@@ -2,6 +2,11 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.1.0 — 2026-12-26
+
+- New drill, Find the note on the guitar: Euterpe names a note and a string, you play it into the mic (or tap the neck), and a note counts as known when you find it first time inside the time limit.
+- Drill one string at a time or one note on all six strings low to high, with naturals, all twelve notes or just the notes of your key, and every string-and-note is remembered on its own so what you miss comes back first.
+
 ## v3.0.1 — 2026-12-26
 
 - On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.

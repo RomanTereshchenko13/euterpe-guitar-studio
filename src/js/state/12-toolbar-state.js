@@ -221,7 +221,13 @@ function savedFields(){ return [
                         return out; },                    ()=>drillSeen,    v=>{ drillSeen=v; }],
   // one-minute changes: your own pair, two [root, quality] (a quality the picker offers)
   ['cmCustom',     v=>Array.isArray(v) && v.length===2 && v.every(c=>Array.isArray(c) && svInt(0, 11)(c[0])!==undefined && CM_QUALS.includes(c[1]))
-                       ? v.map(c=>[c[0], c[1]]) : undefined, ()=>cmCustom, v=>{ cmCustom=v; }]
+                       ? v.map(c=>[c[0], c[1]]) : undefined, ()=>cmCustom, v=>{ cmCustom=v; }],
+  // find the note (new in v2.21.0; absent = the defaults)
+  ['ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ ffMode=v; }],
+  ['ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
+                                                          ()=>ffStrings,    v=>{ ffStrings=v; }],
+  ['ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }],
+  ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule

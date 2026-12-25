@@ -96,6 +96,21 @@
   .dot.quiz.hit { background: var(--root); border-color: var(--root); color: #0e1408; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
   .dot.quiz.miss { background: #d64a4a; border-color: #d64a4a; color: #fff; }
 
+  /* find the note: the string to play stands out; the answer shows after a time-out */
+  #ff-board .srow:not(.ff-target) .dot.quiz { opacity: 0.35; pointer-events: none; }
+  #ff-board .srow.ff-target .cell::before, #ff-board .srow.ff-target .ocell::before { background: var(--accent); box-shadow: 0 0 6px rgba(45,182,166,0.55); }
+  #ff-board .srow.ff-target .slabel { color: var(--accent); }
+  .dot.quiz.reveal { background: transparent; border: 2px dashed var(--third); color: var(--third); }
+  .ff-on { font-size: 17px; color: var(--text-dim); }
+  .ff-clock { height: 4px; border-radius: 2px; background: rgba(220,200,160,0.12); overflow: hidden; margin: 0 0 10px; max-width: 620px; }
+  .ff-clock i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: ff-clock linear forwards; }
+  @keyframes ff-clock { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .ff-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-bottom: 8px; }
+  .ff-feedback { font-size: 14px; font-weight: 600; }
+  .ff-feedback.good { color: var(--root); }
+  .ff-feedback.bad { color: #e07a7a; }
+  .ff-feedback.warn { color: var(--third); }
+  @media (prefers-reduced-motion: reduce) { .ff-clock i { animation: none; } }
   .drill-summary { margin-top: 6px; }
   .drill-done-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; margin-bottom: 14px; }
   .drill-actions { display: flex; gap: 10px; margin-top: 18px; }

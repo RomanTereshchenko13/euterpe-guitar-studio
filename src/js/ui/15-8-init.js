@@ -91,6 +91,11 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     resetSaveFailShown:()=>{ saveFailShown=false; },
     // the drills, opened and closed through the registry (drillOpen / drillDone)
     // note-naming drill
+    // find the note on the guitar (pitch lock is pure; the mic loop needs a browser)
+    startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
+    getFx:()=>ffx, FF_LEN, FF_LIMITS, pitchLocker, PL_LOCK_FRAMES, PL_RELEASE_FRAMES,
+    setFf:(o)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
+    getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     startDrill:()=>drillOpen(drillById('notes')), drillAnswer, drillTargetsFor, exitDrill:()=>drillDone(drillById('notes')), DRILL_LEN, getDrill:()=>drill,
     // ear-training drills
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,

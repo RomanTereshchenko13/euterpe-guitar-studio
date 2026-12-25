@@ -397,6 +397,11 @@
       <!-- the drills, one list, grouped by skill (v3) -->
       <ul class="practice-list">
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф</h3></li>
+        <li><button type="button" class="drill-card" id="start-fretfind" data-track="fretfind">
+          <span class="dc-name" data-i18n="ff_title">Знайди ноту на гітарі</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ff_meta">Нота й струна · грай у мікрофон або торкайся грифа</span>
+          <span class="dc-last"></span>
+        </button></li>
         <li><button type="button" class="drill-card" id="start-notes" data-track="note">
           <span class="dc-name" data-i18n="drill_notes">Назви ноти на грифі</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="drill_notes_meta">Грифознавство · рахунок за точністю</span>
@@ -528,6 +533,28 @@
       <!-- filled after a scored run only: an empty scoreboard would imply the app had been
            listening -->
       <div class="scored-panel" id="sd-score" hidden></div>
+    </div>
+
+    <!-- find the note: a note and a string, answered on the guitar (mic) or on the neck -->
+    <div id="ff-area" hidden>
+      <div class="drill-setup" id="ff-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="ff_mode">Як</span><div class="group" id="ff-modes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_strings">Струни</span><div class="group" id="ff-strings"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_notes">Ноти</span><div class="group" id="ff-notes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_limit">Час на ноту</span><div class="group" id="ff-limits"></div></div>
+      </div>
+      <div id="ff-active">
+        <p class="drill-hint" id="ff-hint"></p>
+        <p class="scored-status" id="ff-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ff-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ff-count"></span>
+        </div>
+        <div class="ff-clock" id="ff-clock" hidden></div>
+        <div class="ff-row"><div class="ff-feedback" id="ff-feedback" role="status"></div><button type="button" class="btn" id="ff-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ff-board"></div></div><div class="fretnums" id="ff-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ff-summary" hidden></div>
     </div>
 
     <!-- note naming, on its own board so the reference board stays put -->

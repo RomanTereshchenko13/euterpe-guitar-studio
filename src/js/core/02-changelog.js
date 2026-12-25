@@ -4,6 +4,11 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'3.1.0', date:'2026-12-26',
+    en:['New drill, Find the note on the guitar: Euterpe names a note and a string, you play it into the mic (or tap the neck), and a note counts as known when you find it first time inside the time limit.',
+        'Drill one string at a time or one note on all six strings low to high, with naturals, all twelve notes or just the notes of your key, and every string-and-note is remembered on its own so what you miss comes back first.'],
+    uk:['Нова вправа «Знайди ноту на гітарі»: Euterpe називає ноту й струну, ти граєш її в мікрофон (або торкаєшся грифа), і нота вважається вивченою, коли знаходиш її з першої спроби в межах часу.',
+        'Тренуй одну струну за раз або одну ноту на всіх шести струнах від низької до високої — натуральні, усі дванадцять чи лише ноти твоєї тональності, — і кожну пару «струна й нота» запам\'ятовано окремо, тож пропущене повертається першим.'] },
   { v:'3.0.1', date:'2026-12-26',
     en:['On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.',
         'Chord shapes read "up the neck · fret 2", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.',
@@ -31,12 +36,5 @@ const CHANGELOG = [
         'The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck.'],
     uk:['Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.',
         'Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.',
-        'Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф.'] },
-  { v:'2.18.0', date:'2026-10-13',
-    en:['One row above the neck now holds the key (with the circle of fifths as its picker), the chord, the tempo, a single ▶ for the chord or your progression with an optional band, the tuner and Settings — and drills use the same row.',
-        'Rhythm guitar replaces Strumming and Comp: play a pattern or your own rhythm over a chord or a progression, and your earlier strumming and comping history carries over.',
-        'Timing is now scored on how close you land, one-minute changes takes any two chords you pick, the ear drills start with a few intervals and widen as you master them, and each Practice card shows your last result and when it is due.'],
-    uk:['Один рядок над грифом тепер містить тональність (з колом квінт для вибору), акорд, темп, одну кнопку ▶ для акорду чи твоєї прогресії з гуртом за бажанням, тюнер і налаштування — і вправи користуються тим самим рядком.',
-        '«Ритм-гітара» замінює «Бій» і «Акомпанемент»: грай малюнок або свій ритм над акордом чи прогресією, а попередня історія з бою й акомпанементу зберігається.',
-        'Таймінг тепер оцінюється за тим, наскільки точно ти влучаєш, «Зміна акордів за хвилину» бере будь-які два обрані акорди, вправи на слух починаються з кількох інтервалів і розширюються, коли їх опановуєш, а кожна картка «Практики» показує останній результат і коли час повторити.'] }
+        'Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф.'] }
 ];

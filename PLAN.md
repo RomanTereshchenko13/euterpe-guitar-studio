@@ -1,6 +1,6 @@
 # Euterpe — Plan
 
-_Shipping: v3.0.1 · Updated: 2026-12-26_
+_Shipping: v3.0.1 · Branch claude/fretboard-improv-week: v3.1.0 · Updated: 2026-12-26_
 
 ## What Euterpe is
 
@@ -309,6 +309,23 @@ findings are bugs.
     it is clamped as before. Still to do by hand: hear it and look at it on a real phone.
 
 ---
+
+## The week of 2026-12-25: the fretboard and improvisation first
+
+Roman's direction (2026-12-25): the app's foundation is **knowing the fretboard and
+improvising**; everything else serves that or is improved where needed. That un-parks the
+pitch-scored drills below. Work happens on the branch `claude/fretboard-improv-week`
+(based on PR #1's branch), in rounds, one draft PR.
+
+- [x] **Round 1 — Find the note on the guitar** (v2.21.0): a note and a string, played into
+      the mic (pitch, `13-pitch.js`: one lock per note played) or tapped; a find counts
+      when clean and inside the time limit; one learner item per string × note
+      (`fret:A2:G`). On a string / on every string; naturals, all 12, the key's notes.
+      _Data:_ additive — `ffMode`, `ffStrings`, `ffNotes`, `ffLimit`; items under `fret:`,
+      sessions `fretfind:<mode>`.
+- [ ] Next candidates: chord tones over the changes, played and heard (improvisation);
+      folding Name notes into Find the note (one fretboard-notes card); scale positions
+      connected across the neck.
 
 ## Parked — only if real use asks for it
 

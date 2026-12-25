@@ -20,6 +20,8 @@
        mic:()=>boolean|undefined,  // optional: does it offer a scored tier right now?
        micOn:()=>boolean|undefined,  // optional: is that tier switched on?
        onMic:fn|undefined,         // optional: the shared mic button was pressed
+       latency:false|undefined,    // optional: false = it listens for pitch, not timing, so
+                                   //   the latency calibration is not offered
        tracks:[...] }              // what this drill teaches + how its result is measured
 
    The learner model works in TRACKS, not drills: ear training is one drill with two
@@ -238,7 +240,7 @@ function applyDrillCtx(){
     mb.hidden=!on;
   }
   // the latency, in the mic flow: its button while the mic is on, its box when offered
-  applyCalBox(drillMicOn());
+  applyCalBox(drillMicOn() && !(d && d.latency===false));
   renderStrip();
 }
 /* is the running drill's scored tier switched on? */

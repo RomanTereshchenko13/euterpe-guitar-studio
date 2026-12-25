@@ -535,11 +535,11 @@ module.exports = function (ctx) {
     /* --- the badge is DERIVED, so a card cannot drift from its drill --- */
     T.setMode('practice');
     const cards = [...doc.querySelectorAll('#practice-home .drill-card[data-track]')];
-    ok('step 9: six practice cards, each with a tag slot and a last-result line',
-       cards.length === 6 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
+    ok('step 9: seven practice cards, each with a tag slot and a last-result line',
+       cards.length === 7 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
     ok('step 9: one 🎤 where the drill listens — from the registry, not the markup',
-       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'rhythm-guitar,timing'
-       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'rhythm-guitar,timing');
+       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'fretfind,rhythm-guitar,timing'
+       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'fretfind,rhythm-guitar,timing');
     ok('step 9: the three badge kinds are gone', !doc.querySelector('.dc-badge') && T.I18N.en.badge_acc === undefined && T.I18N.en.badge_coach === undefined);
 
     /* --- the narrative: a row per drill you have run --- */

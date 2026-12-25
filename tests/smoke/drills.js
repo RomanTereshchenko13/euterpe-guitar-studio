@@ -53,6 +53,139 @@ module.exports = function (ctx) {
     T.resetLearner();
   })();
 
+  /* ---- v2.21.0: find the note on the guitar — a note and a string, by mic or tap ---- */
+  (function fretFind() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const std = T.getOpenMidi();
+    // targets: one pitch per string inside frets 0–12, two at the open string and the 12th
+    const gA = T.ffTargets(4, 7);           // G on the A string
+    ok('ff: G on the A string is fret 10 only', gA.frets.join() === '10' && [...gA.midis].join() === String(std[4] + 10), gA.frets.join());
+    const eE = T.ffTargets(5, 4);           // E on the low E string
+    ok('ff: E on the low E string is the open string and the 12th fret', eE.frets.join() === '0,12' && eE.midis.size === 2);
+    ok('ff: items are named by the open string\'s pitch, so a tuning is its own set of facts',
+       T.ffItemId(4, 7) === 'fret:A2:G' && T.ffItemId(0, 0) === 'fret:E4:C');
+
+    /* the lock: one event per note played, however long it rings */
+    const got = []; const L = T.pitchLocker(m => got.push(m));
+    let now = 1000;
+    for (let i = 0; i < 20; i++) L.feed(55.1, now += 16);
+    ok('ff lock: a held note locks once', got.join() === '55', got.join());
+    for (let i = 0; i < T.PL_LOCK_FRAMES + 2; i++) L.feed(57, now += 16);
+    ok('ff lock: a new pitch (a hammer-on) is a new note', got.join() === '55,57', got.join());
+    for (let i = 0; i < T.PL_RELEASE_FRAMES + 1; i++) L.feed(null, now += 16);
+    for (let i = 0; i < T.PL_LOCK_FRAMES; i++) L.feed(57, now += 16);
+    ok('ff lock: the same note plucked again after silence counts again', got.join() === '55,57,57', got.join());
+    const g2 = []; const L2 = T.pitchLocker(m => g2.push(m)); now = 5000;
+    [55, 55, 67, 55, 55, 55, 55, 55].forEach(m => L2.feed(m, now += 16));
+    ok('ff lock: a one-frame octave flip neither locks nor breaks the note', g2.join() === '55', g2.join());
+    const g3 = []; const L3 = T.pitchLocker(m => g3.push(m)); now = 9000;
+    for (let i = 0; i < 12; i++) L3.feed(55 + i * 0.25, now += 16);   // a slide/bend through frets
+    ok('ff lock: a slide passing through frets locks nothing it only passes', g3.length <= 1, g3.join());
+    const g4 = []; const L4 = T.pitchLocker(m => g4.push(m)); now = 20000;
+    L4.deafen(450, now);
+    for (let i = 0; i < 10; i++) L4.feed(76, now += 16);              // the app's own cue
+    ok('ff lock: deaf while the app\'s own cue plays', g4.length === 0);
+
+    /* the queue: the strings picked, due items first, never the same note twice running */
+    T.resetLearner();
+    T.setFf({ mode: 'string', strings: [false, false, false, false, true, false], notes: 'nat', limit: 1 });
+    const q = T.ffBuildQueue();
+    ok('ff queue: a round is FF_LEN prompts on the picked string', q.length === T.FF_LEN && q.every(x => x.si === 4), q.map(x => x.si).join());
+    ok('ff queue: naturals only', q.every(x => [0, 2, 4, 5, 7, 9, 11].includes(x.pc)));
+    ok('ff queue: never the same note twice running', q.every((x, i) => !i || x.pc !== q[i - 1].pc));
+    const NOW = Date.now();
+    T.recordAttempt('fret:A2:D', false, NOW - 120000);      // missed two minutes ago: due
+    ['C', 'E', 'F', 'G', 'A', 'B'].forEach(n => T.recordAttempt('fret:A2:' + n, true, NOW));
+    ok('ff queue: a due item comes first', T.ffBuildQueue()[0].pc === 2, T.ffBuildQueue().map(x => x.pc).join());
+    T.setFf({ mode: 'across' });
+    const qa = T.ffBuildQueue();
+    ok('ff queue: every string = a note on all six strings, low to high', qa.length === 12 &&
+       qa.slice(0, 6).map(x => x.si).join() === '5,4,3,2,1,0' && qa.slice(0, 6).every(x => x.pc === qa[0].pc), qa.map(x => x.si + ':' + x.pc).join(' '));
+    T.setFf({ notes: 'key' });
+    const was = T.state();
+    T.setKey(10, 'Bb', 0);
+    ok('ff: the key\'s notes are spelled as the key writes them (B♭ major: E♭, not D♯)', T.ffNoteName(3) === 'E♭' && T.ffNoteName(10) === 'B♭', T.ffNoteName(3));
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.setFf({ mode: 'string', notes: 'all' });
+    ok('ff: a sharp is shown with its flat name, both being what a chart may say', T.ffNoteName(6) === 'F♯/G♭', T.ffNoteName(6));
+    T.setFf({ notes: 'nat' });
+
+    /* the drill: a card, the setup, ▶ starts a round */
+    T.resetLearner();
+    T.setMode('practice');
+    doc.getElementById('start-fretfind').click();
+    ok('ff: the card opens its area', vis('ff-area') && !vis('practice-home'));
+    ok('ff: nothing runs until ▶ — the setup comes first', T.getFx() && !T.getFx().running && vis('ff-setup'));
+    ok('ff: ▶ says Start', doc.getElementById('chip-play') && !doc.getElementById('chip-play').hidden);
+    ok('ff: the setup offers the two ways, the strings and the notes',
+       doc.querySelectorAll('#ff-modes .btn').length === 2 && doc.querySelectorAll('#ff-strings .btn').length === 6 && doc.querySelectorAll('#ff-notes .btn').length === 3);
+    ok('ff: the strings read 6 first, as a player counts them', doc.querySelector('#ff-strings .btn').textContent.indexOf('6') === 0);
+    ok('ff: no latency box — the mic hears pitch, not timing', T.DRILLS.find(d => d.id === 'fretfind').latency === false);
+    T.ffToggle();
+    let fx = T.getFx();
+    ok('ff: ▶ starts a round', fx.running && fx.cur && fx.total === T.FF_LEN);
+    ok('ff: the prompt names the note and the string', /drill-target/.test(doc.getElementById('ff-prompt').innerHTML) && /5/.test(doc.getElementById('ff-prompt').textContent));
+    ok('ff: the board lights the string to play', doc.querySelectorAll('#ff-board .srow.ff-target').length === 1 &&
+       [...doc.querySelectorAll('#ff-board .srow')].indexOf(doc.querySelector('#ff-board .srow.ff-target')) === fx.cur.si);
+
+    // a wrong note: a miss, the prompt stays, and the player hears what they played
+    const c0 = fx.cur, wrongPc = (c0.pc + 1) % 12;
+    T.ffHeard(std[c0.si] + ((wrongPc - std[c0.si] % 12 + 12) % 12) + 0);
+    ok('ff: a wrong pitch is a miss, and the prompt stays', T.getFx().wrongThis === 1 && T.getFx().cur === c0);
+    ok('ff: ...and it says which note that was', doc.getElementById('ff-feedback').textContent.length > 2);
+    // the same note in another octave: a hint, not a miss
+    T.ffHeard([...c0.midis][0] + 12);
+    ok('ff: the right note in another octave is a hint, not a miss', T.getFx().wrongThis === 1 && /ff-feedback warn/.test(doc.getElementById('ff-feedback').className));
+    // the right pitch: found, recorded as not known (there was a wrong note first)
+    T.ffHeard([...c0.midis][0]);
+    fx = T.getFx();
+    ok('ff: the right pitch finds it', fx.done === 1 && fx.results[0].ok === false && !fx.cur);
+    ok('ff: ...recorded on its string × note item', T.getLearner().items[T.ffItemId(c0.si, c0.pc)].seen === 1);
+    T.ffNext();
+    // a tap on the right place, first time, in time: known
+    const c1 = T.getFx().cur;
+    T.ffTap(c1.si, c1.frets[0]);
+    ok('ff: a clean tap in time counts as known', T.getFx().results[1].ok === true);
+    T.ffNext();
+    // a tap on the same note on another string: a hint only
+    const c2 = T.getFx().cur, other = c2.si === 5 ? 4 : 5, of = T.ffTargets(other, c2.pc).frets[0];
+    T.ffTap(other, of);
+    ok('ff: the same note on another string is a hint, not a find', T.getFx().cur === c2 && T.getFx().wrongThis === 0);
+    // time is up: the answer shows, and the find no longer counts
+    T.ffReveal();
+    ok('ff: a time-out shows where it is', doc.querySelectorAll('#ff-board .dot.quiz.reveal').length === c2.frets.length);
+    T.ffTap(c2.si, c2.frets[0]);
+    ok('ff: a find after the reveal is not known', T.getFx().results[2].ok === false && T.getFx().results[2].revealed === true);
+    T.ffNext();
+    // skip: a miss
+    T.ffSkip();
+    ok('ff: Skip records a miss and moves on', T.getFx().results.length === 4 && T.getFx().results[3].ok === false && T.getFx().done === 4);
+    // finish the round cleanly
+    let guard = 0;
+    while (T.getFx().running && guard++ < 40) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } T.ffTap(c.si, c.frets[0]); T.ffNext(); }
+    fx = T.getFx();
+    ok('ff: the round finishes after FF_LEN prompts', fx.finished && fx.results.length === T.FF_LEN);
+    ok('ff: the summary shows', vis('ff-summary') && !vis('ff-active'));
+    const pct = Math.round(fx.results.filter(r => r.ok).length / T.FF_LEN * 100);
+    ok('ff: the round is recorded as % known', T.learnerTrend('fretfind:' + T.getFf().mode).last === pct, T.learnerTrend('fretfind:string').last + ' vs ' + pct);
+    ok('ff: the summary offers the misses for review on the neck', doc.querySelectorAll('#ff-summary [data-rv]').length >= 1);
+    ok('ff: the track is a recall namespace for Next up', T.learnerReview().by.fret !== undefined);
+    doc.querySelector('#ff-summary [data-sum="again"]').click();
+    ok('ff: Again starts a fresh round in place', T.getFx().running && T.getFx().results.length === 0 && vis('ff-active') && !vis('ff-summary'));
+    T.ffStop();
+    ok('ff: ■ stops the round and keeps the drill open', T.getFx() && !T.getFx().running && vis('ff-area'));
+
+    /* the setup is saved, and an old save without it opens on the defaults */
+    T.setFf({ mode: 'across', limit: 2 });
+    const snap = T.snapshotState();
+    ok('ff: the setup is saved', snap.ffMode === 'across' && snap.ffLimit === 2 && Array.isArray(snap.ffStrings));
+    T.setFf({ mode: 'string', limit: 1 });
+    T.exitAllDrills && T.exitAllDrills();
+    T.resetLearner();
+  })();
+
+
   /* ---- Phase 4: the three recognition drills, now an Ear group under Practice ---- */
   (function earMode() {
     const doc = win.document;
@@ -262,12 +395,12 @@ module.exports = function (ctx) {
     // home gains the Rhythm group + the new card; the drill area exists
     ok('5a: rhythm drill card present (start-changes)', !!doc.getElementById('start-changes'));
     ok('5a: chord-change area present (cm-area)', !!doc.getElementById('cm-area'));
-    ok('step 11: the practice home is one list of six cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 6
+    ok('step 11: the practice home is one list of seven cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 7
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
     // the drill uses chord-diagram SVGs, not a fretboard, so the board count is unchanged
     // (3 total: reference #board + the note-naming and timing drill boards)
-    ok('5a: no extra fretboard added', doc.querySelectorAll('.fretboard').length === 3);
+    ok('5a: no extra fretboard added', doc.querySelectorAll('.fretboard').length === 4);
 
     // presets + durations are sane
     ok('5a: at least 6 chord pairs', T.CM_PAIRS.length >= 6);
@@ -507,8 +640,8 @@ module.exports = function (ctx) {
     const doc = win.document;
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
-    ok('step 1: Practice has 7 cards or fewer (6 since step 9)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 6);
+    ok('step 1: Practice has 7 cards or fewer (7 since v2.21.0: find the note)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 7);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;
