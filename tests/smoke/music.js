@@ -290,12 +290,36 @@ module.exports = function (ctx) {
     ok('C major offers an E-shape barre', cMaj.some(v => v.shape === 'E'));
     ok('C major offers an A-shape barre', cMaj.some(v => v.shape === 'A'));
     ok('C major voicings ≥ 3', cMaj.length >= 3, 'got ' + cMaj.length);
-    // extended chords keep a single computed voicing (no canonical CAGED set)
-    if (byShort['13'] !== undefined) {
-      const c13 = T.chordVoicings(0, '13', T.QUALITIES[byShort['13']].iv);
-      ok('extended chord (13) keeps one computed voicing',
-         c13.length === 1 && (c13[0].shape === 'computed' || c13[0].generated));
+    // every chord, every root: real grips — chord tones only, the root in the bass, no
+    // more than a 4-fret span, and never without the tones that name the chord (a grip
+    // may drop the 5th, and the 9th under a 13th, as guitarists do)
+    {
+      const bad = [];
+      T.QUALITIES.forEach(q => { for (let root = 0; root < 12; root++) {
+        const list = T.chordVoicings(root, q.short, q.iv), want = chordPcs(root, q.iv);
+        if (!list.length) { bad.push(root + q.short + ' none'); continue; }
+        list.forEach(v => {
+          const notes = v.frets.map((f, s) => f == null ? null : pcOf(T.STD_LOW6_MIDI[s] + f)).filter(x => x != null);
+          const held = v.frets.filter(f => f != null && f > 0);
+          const span = held.length ? Math.max(...held) - Math.min(...held) : 0;
+          const lost = q.iv.filter(iv => !notes.includes(pcOf(root + iv)) && iv !== 7 && !(iv === 14 && q.iv.includes(21)));
+          if (notes.some(pc => !want.has(pc))) bad.push(root + q.short + ' non-chord tone ' + v.frets.join());
+          if (notes[0] !== root) bad.push(root + q.short + ' bass ' + v.frets.join());
+          if (span > 4) bad.push(root + q.short + ' span ' + v.frets.join());
+          if (notes.length < 3) bad.push(root + q.short + ' thin ' + v.frets.join());
+          if (lost.length) bad.push(root + q.short + ' drops ' + lost.join('/') + ' ' + v.frets.join());
+        });
+      } });
+      ok('voicings: every chord in every key is a full, playable grip', !bad.length, bad.slice(0, 6).join(' · '));
     }
+    // the extended chords have the movable shapes guitarists use, named by their string
+    [['9', 'A', 'x,3,2,3,3,3'], ['m9', 'A', 'x,3,1,3,3,x'], ['13', 'E', '8,x,8,9,10,x'], ['7♯9', 'A', 'x,3,2,3,4,x'], ['m7♭5', 'A', 'x,3,4,3,4,x']]
+      .forEach(([short, shape, frets]) => {
+        const list = T.chordVoicings(0, short, T.QUALITIES[byShort[short]].iv);
+        ok('voicings: C' + short + ' has the ' + shape + '-shape grip ' + frets,
+           list.some(v => v.shape === shape && v.frets.map(f => f == null ? 'x' : f).join() === frets),
+           list.map(v => v.shape + ':' + v.frets.map(f => f == null ? 'x' : f).join('')).join(' '));
+      });
     // selecting a card changes what Listen/Loop will sound
     T.selectTab('harmony'); T.setHView('chords');
     T.setChQual(byShort['']);            // C major-ish, 3 voicings
