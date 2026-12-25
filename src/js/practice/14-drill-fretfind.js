@@ -145,7 +145,7 @@ function ffNext(){
   ffClearTimers();
   if(!ffx.queue.length){ ffFinish(); return; }
   const q=ffx.queue.shift(), tg=ffTargets(q.si, q.pc);
-  ffx.cur={ si:q.si, pc:q.pc, midis:tg.midis, frets:tg.frets };
+  ffx.cur={ si:q.si, pc:q.pc, midis:tg.midis, frets:tg.frets }; ffx.lastSi=q.si;
   ffx.wrongThis=0; ffx.revealed=false; ffx.t0=Date.now();
   if(ffMic.locker) ffMic.locker.reset();
   ffClearMarks();
@@ -314,7 +314,8 @@ function ffRenderBoard(){
 }
 /* the target string stands out, and only its dots take a tap or the keyboard */
 function ffMarkString(){
-  const si=ffx && ffx.cur ? ffx.cur.si : -1;
+  // between prompts the string just found stays lit, with its find on it
+  const si=ffx && ffx.cur ? ffx.cur.si : (ffx && ffx.running && ffx.lastSi!=null ? ffx.lastSi : -1);
   document.querySelectorAll('#ff-board .srow').forEach((row,i)=>{
     row.classList.toggle('ff-target', i===si);
     row.querySelectorAll('.dot.quiz').forEach(d=>{ d.tabIndex = i===si ? 0 : -1; });
