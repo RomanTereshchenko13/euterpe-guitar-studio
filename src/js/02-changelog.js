@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'2.20.0', date:'2026-12-25',
+    en:['Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian\'s raised fourth is ♯4.',
+        'Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.',
+        'The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D.'],
+    uk:['Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.',
+        'Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п\'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.',
+        'Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D.'] },
   { v:'2.19.0', date:'2026-10-13',
     en:['The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.',
         'One metronome: "Click with ▶" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a "Next up" card in place of timed sessions.',
@@ -31,12 +38,5 @@ const CHANGELOG = [
         'If the browser cannot save at all (private mode, storage full), you are told once, with a button to export what you have.'],
     uk:['«Налаштування ▸ Прогрес» експортує історію практики й налаштування у файл на твоєму пристрої та імпортує його назад — на новому телефоні чи після очищення браузера.',
         'Після першого завершеного заняття Euterpe просить браузер зберігати її дані, щоб Safari та інші не стерли твою історію після тижня без відвідувань.',
-        'Якщо браузер узагалі не може зберігати (приватний режим, забракло місця), ти дізнаєшся про це один раз — з кнопкою, щоб експортувати те, що є.'] },
-  { v:'2.15.0', date:'2026-08-03',
-    en:['Practice sessions: say how long you have and Euterpe lines up what is due, runs the clock, moves between drills and sums up at the end.',
-        'Every reference view can open the drill about what is on screen, and "Jam over this" starts the band under the chord or progression in one tap.',
-        'The progress card shows each drill\'s latest result, trend and best, and one drill header names the drill and holds its key, tempo, mic and Quit.'],
-    uk:['Заняття: скажи, скільки маєш часу, — і Euterpe збере те, що час повторити, відлічить час, переведе з вправи у вправу й підсумує.',
-        'Кожен довідковий вид відкриває вправу про те, що на екрані, а «Джем над цим» вмикає гурт під акорд чи прогресію одним натисканням.',
-        'Картка прогресу показує останній результат, напрямок і рекорд кожної вправи, а одна шапка вправи називає її й тримає тональність, темп, мікрофон і вихід.'] }
+        'Якщо браузер узагалі не може зберігати (приватний режим, забракло місця), ти дізнаєшся про це один раз — з кнопкою, щоб експортувати те, що є.'] }
 ];
