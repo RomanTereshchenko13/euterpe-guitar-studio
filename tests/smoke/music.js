@@ -312,6 +312,16 @@ module.exports = function (ctx) {
       } });
       ok('voicings: every chord in every key is a full, playable grip', !bad.length, bad.slice(0, 6).join(' · '));
     }
+    // a run of chords is strummed on grips led from one to the next
+    {
+      const lowOf = m => Math.min(...m), maj = byShort[''], min = byShort['m'];
+      const pop = T.gripsFor([[0, maj], [7, maj], [9, min], [5, maj]].map(([pc, qi]) => ({ pc, qi })));
+      ok('grips: I–V–vi–IV in C stays in open position (C x32010 · G · Am · F barre at 1)', pop.every(m => lowOf(m) <= 48 && Math.max(...m) <= 67), pop.map(m => m.join('.')).join(' | '));
+      ok('grips: each grip is a real 3+ string chord', pop.every(m => m.length >= 3));
+      const jazz = T.gripsFor([[0, byShort['m7']], [5, byShort['7']], [10, byShort['maj7']]].map(([pc, qi]) => ({ pc, qi })));
+      const lows = jazz.map(lowOf);
+      ok('grips: ii–V–I in B♭ moves the hand a few frets at most', Math.max(...lows) - Math.min(...lows) <= 7, jazz.map(m => m.join('.')).join(' | '));
+    }
     // the extended chords have the movable shapes guitarists use, named by their string
     [['9', 'A', 'x,3,2,3,3,3'], ['m9', 'A', 'x,3,1,3,3,x'], ['13', 'E', '8,x,8,9,10,x'], ['7♯9', 'A', 'x,3,2,3,4,x'], ['m7♭5', 'A', 'x,3,4,3,4,x']]
       .forEach(([short, shape, frets]) => {

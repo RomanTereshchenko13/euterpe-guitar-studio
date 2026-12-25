@@ -2372,15 +2372,39 @@ function tunerTone(midi){
 function clearPlayHighlights(){ document.querySelectorAll('.dot.playing').forEach(d=>d.classList.remove('playing')); }
 function setDotPlaying(boardEl, pc, on){ boardEl.querySelectorAll('.dot').forEach(d=>{ if(d.dataset.midi!=null && mod(parseInt(d.dataset.midi),12)===pc) d.classList.toggle('playing', on); }); }
 const SCHED_MS=25, LOOKAHEAD=0.1, SCHED_LEAD=0.06;
+const LOOKAHEAD_HIDDEN=0.4;
 const clocks=new Set();
-let schedTimer=null;
+let schedTimer=null, schedWorker=null, schedWorkerOK=true;
 function schedAdvance(){
   if(!actx) return;
-  const horizon=actx.currentTime+LOOKAHEAD;
+  const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
+  const horizon=actx.currentTime+ahead;
   clocks.forEach(c=>{ while(c.next<horizon){ c.tick(c.next, c.count); c.count++; c.next+=Math.max(0.02, c.interval()); } });
 }
-function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); if(!schedTimer) schedTimer=setInterval(schedAdvance, SCHED_MS); schedAdvance(); }
-function removeClock(c){ clocks.delete(c); if(clocks.size===0 && schedTimer){ clearInterval(schedTimer); schedTimer=null; } }
+function schedStart(){
+  if(schedTimer || schedWorker && schedWorker.running) return;
+  if(schedWorkerOK && typeof Worker!=='undefined' && typeof Blob!=='undefined' && typeof URL!=='undefined' && URL.createObjectURL){
+    try{
+      if(!schedWorker){
+        const src='let t=null;onmessage=e=>{clearInterval(t);t=null;if(e.data>0)t=setInterval(()=>postMessage(0),e.data);};';
+        const url=URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+        schedWorker=new Worker(url);
+        URL.revokeObjectURL(url);
+        schedWorker.onmessage=schedAdvance;
+        schedWorker.onerror=()=>{ schedWorkerOK=false; schedWorker=null; if(clocks.size && !schedTimer) schedTimer=setInterval(schedAdvance, SCHED_MS); };
+      }
+      schedWorker.postMessage(SCHED_MS); schedWorker.running=true;
+      return;
+    }catch(e){ schedWorkerOK=false; schedWorker=null; devWarn('scheduler worker unavailable', e); }
+  }
+  schedTimer=setInterval(schedAdvance, SCHED_MS);
+}
+function schedStop(){
+  if(schedWorker && schedWorker.running){ schedWorker.postMessage(0); schedWorker.running=false; }
+  if(schedTimer){ clearInterval(schedTimer); schedTimer=null; }
+}
+function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); schedStart(); schedAdvance(); }
+function removeClock(c){ clocks.delete(c); if(clocks.size===0) schedStop(); }
 const visualQ=[]; let visRAF=null;
 function enqueueVisual(time, fn){ visualQ.push({time, fn}); if(!visRAF) visRAF=requestAnimationFrame(visualDrain); }
 function clearVisualQ(){ visualQ.length=0; }
@@ -2407,15 +2431,15 @@ function playCue(kind, when){
   else if(kind==='wrong'){ cueBlip(when, 220, 0.28, 0.16, 'sawtooth'); cueBlip(when+0.005, 207, 0.2, 0.18, 'sawtooth'); }     
   else { cueBlip(when, 1500, 0.24, 0.05, 'square'); }                                                                         
 }
-function strumMidi(midis, when, vel, spread, dir){
+function strumMidi(midis, when, vel, spread, dir, dur){
   if(!midis.length) return;
   const order = dir<0 ? midis.slice().reverse() : midis.slice();
-  const barSec=beat()*4, n=order.length;
+  const n=order.length, ring=dur || Math.min(barSec()+0.4,2.4);
   order.forEach((m,i)=>{
     const tt=when + i*spread + (Math.random()*0.005-0.0025);
     let v=vel*(0.9+Math.random()*0.14) - i*0.012;
     if(dir>=0 && i>=n-2) v+=0.05;                 
-    pluckAt(m, tt, Math.min(barSec+0.4,2.4), Math.max(0.4, v));
+    pluckAt(m, tt, ring, Math.max(0.4, v));
   });
 }
 let bassOn=false, grooveOn=false;
@@ -2494,14 +2518,6 @@ function hatHit(when, vel){
   const pan=makePanner(0.18);   
   src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
   src.start(when); src.stop(when+0.08);
-}
-function compStrum(base, ivs, when, vel, spread){
-  const bs=barSec();
-  ivs.forEach((iv,i)=>{
-    const tt=when + i*spread + (Math.random()*0.006-0.003);
-    const v=vel*(0.9+Math.random()*0.16) - i*0.015;
-    pluckAt(base+iv, tt, Math.min(bs+0.4,2.4), Math.max(0.4, v));
-  });
 }
 function scheduleBand(pc, qi, when, force){
   const b=beat(), p=pulseSec(), m=curMeter(), fifth=fifthInterval(qi), bassRoot=36+pc, bOn=force||bassOn, gOn=force||grooveOn;
@@ -2624,7 +2640,7 @@ const SEQ_PRESETS = [
   { name:'i–iv–V',     steps:[[0,1,1],[5,1,1],[7,6,1]] },                 
   { name:'Blues 12',   steps:[[0,6,1],[0,6,1],[0,6,1],[0,6,1],[5,6,1],[5,6,1],[0,6,1],[0,6,1],[7,6,1],[5,6,1],[0,6,1],[7,6,1]] },
 ];
-let seq=[], seqClock=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap=[], seqSaved=null;
+let seq=[], seqClock=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap=[], seqSaved=null, seqGrips=[];
 function seqChordName(st){ return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
 function renderSeq(){
   const strip=document.getElementById('seq-strip'); if(!strip) return;
@@ -2638,16 +2654,16 @@ function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
 function applyPreset(p){ const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
-function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); }
+function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i, when){
   const st=seq[i]; if(!st) return;
-  const ivs=QUALITIES[st.qi].iv, base=48+st.pc, bs=barSec();
-  compStrum(base, ivs, when, 0.9, 0.028);                 
-  if(bandActive()) compStrum(base, ivs, when+midPulseSec(), 0.55, 0.022);   
+  const midis=seqGrips[i] || gripsFor([st])[0], bs=barSec();
+  strumMidi(midis, when, 0.9, 0.028, +1);                 
+  if(bandActive()) strumMidi(midis, when+midPulseSec(), 0.55, 0.022, +1);   
   scheduleBand(st.pc, st.qi, when);                       
   if(clickOn) scheduleClick(when);
   enqueueBeats(when);                                     
-  const pcs=ivs.map(iv=>mod(base+iv,12));
+  const pcs=[...new Set(midis.map(m=>mod(m,12)))];
   enqueueVisual(when, ()=>{
     if(i!==seqStepIdx){ seqStepIdx=i; _boardStagger=false; setChord(st.pc, st.lbl, st.qi); _boardStagger=true; renderSeq(); updateGlobalTransport(); }
     const b=document.getElementById('board'); pcs.forEach(pc=>setDotPlaying(b, pc, true));
@@ -2947,7 +2963,7 @@ function keyDegrees(){
 }
 function keyCadence(){
   const d=keyDegrees();
-  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, roman:d[k].roman }));
+  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, qi:d[k].qi, roman:d[k].roman }));
 }
 function keyCadenceName(){ return keyCadence().slice(0,3).map(c=>c.roman).join('–'); }
 function setChord(pc, lbl, qi){
@@ -3112,6 +3128,21 @@ function chordVoicings(rootPc, short, ivs){
   }
   out.sort((a,b)=> (a.shape==='open'?-1:b.shape==='open'?1:0) || (a.barre-b.barre) );
   return out;
+}
+function voicingCentre(v){ const f=v.frets.filter(x=>x!=null); return f.reduce((a,b)=>a+b,0)/Math.max(1,f.length); }
+function gripsFor(steps){
+  let prev=null;
+  return steps.map(st=>{
+    const q=QUALITIES[st.qi], list=chordVoicings(st.pc, q.short, q.iv);
+    if(!list.length) return q.iv.map(iv=>48+st.pc+iv);
+    let v=list[0];
+    if(prev){
+      const c=voicingCentre(prev); let bd=Infinity;
+      list.forEach((x,i)=>{ const d=Math.abs(voicingCentre(x)-c)+i*0.25; if(d<bd){ bd=d; v=x; } });
+    }
+    prev=v;
+    return voicingMidi(v);
+  });
 }
 function currentChordVoicing(){
   const q=QUALITIES[chQual];
@@ -5143,8 +5174,11 @@ function spBars(){
 }
 function spMidis(ch){
   if(spDrill && spDrill.over!=='prog') return currentChordVoicing().midis;
-  const q=QUALITIES[ch.qi], v=chordVoicings(ch.pc, q.short, q.iv)[0];
-  return v ? voicingMidi(v) : q.iv.map(iv=>48+ch.pc+iv);
+  if(spDrill){
+    if(!spDrill.grips || spDrill.grips.bars!==spDrill.bars){ spDrill.grips=gripsFor(spDrill.bars); spDrill.grips.bars=spDrill.bars; }
+    const g=spDrill.grips[spDrill.bar]; if(g) return g;
+  }
+  return gripsFor([ch])[0];
 }
 function spSessId(){
   const d=spDrill, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
@@ -5211,9 +5245,9 @@ function spTick(time, count){
     if(slot===0){
       if(spDrill.playing) spScore.mark(time);
       if(!spScore.on()){
-        const base=48+ch.pc, ivs=QUALITIES[ch.qi].iv;
-        compStrum(base, ivs, time, 0.9, 0.028);
-        compStrum(base, ivs, time+2*b, 0.55, 0.022);             
+        const m=spMidis(ch);
+        strumMidi(m, time, 0.9, 0.028, +1);
+        strumMidi(m, time+2*b, 0.55, 0.022, +1);                 
       }
     }
   } else {
@@ -5493,11 +5527,16 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
 const MT_FFT = 2048;
 const MT_CLARITY = 0.9, MT_RMS = 0.008;
 const MT_HZ_LO = 60, MT_HZ_HI = 1400;
+function micBand(){
+  const low=440*Math.pow(2,(Math.min(...OPEN_MIDI)-69)/12);
+  return { lo:Math.min(MT_HZ_LO, low*0.85), fft: low<70 ? MT_FFT*2 : MT_FFT };
+}
 const MT_HIST = 7;
 const MT_IN_TUNE = 5;
 const MT_HOLD = 40;
 let mt = null;          
 let mtCents = null;
+let mtNear = null;
 let mtClosing = false;
 function micMidiFromHz(hz){ return 69 + 12*Math.log2(hz/440); }
 function micCentsOff(midi){ return (midi - Math.round(midi))*100; }
@@ -5512,7 +5551,7 @@ function micFrame(){
   mt.raf = requestAnimationFrame(micFrame);
   mt.analyser.getFloatTimeDomainData(mt.buf);
   const [hz, clarity] = mt.detector.findPitch(mt.buf, mt.rate);
-  const good = hz>=MT_HZ_LO && hz<=MT_HZ_HI && clarity>=MT_CLARITY;
+  const good = hz>=mt.lo && hz<=MT_HZ_HI && clarity>=MT_CLARITY;
   if(good){
     mt.quiet = 0;
     mt.hist.push(micMidiFromHz(hz));
@@ -5524,7 +5563,7 @@ function micFrame(){
 }
 function micEl(id){ return document.getElementById(id); }
 function micPaintIdle(){
-  mtCents=null;                    
+  mtCents=null; mtNear=null;       
   const n=micEl('mt-note'); if(n) n.textContent='—';
   const o=micEl('mt-oct');  if(o) o.textContent='';
   const c=micEl('mt-cents');if(c) c.textContent='';
@@ -5534,7 +5573,8 @@ function micPaintIdle(){
 }
 function micPaint(midi){
   const near=Math.round(midi), cents=micCentsOff(midi);
-  mtCents = (mtCents==null) ? cents : mtCents + (cents-mtCents)*0.35;
+  mtCents = (mtCents==null || near!==mtNear) ? cents : mtCents + (cents-mtCents)*0.35;
+  mtNear = near;
   const shown=mtCents;
   const n=micEl('mt-note');
   if(n) n.textContent=NOTES[mod(near,12)].replace('#','♯');
@@ -5572,13 +5612,14 @@ async function micStart(){
   const got = await micAcquire();
   if(!got.ok){ micStatus(got.key); micSyncButtons(false); tunerEarShow(true); return; }
   if(mtClosing){ mtClosing=false; micRelease(); micSyncButtons(false); return; }
+  const band=micBand();
   const analyser=ctx.createAnalyser();
-  analyser.fftSize=MT_FFT;
+  analyser.fftSize=band.fft;
   got.src.connect(analyser);
   const detector=PitchDetector.forFloat32Array(analyser.fftSize);
   detector.minVolumeDecibels = 20*Math.log10(MT_RMS);
   mt={ src:got.src, analyser, detector,
-       buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate,
+       buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate, lo:band.lo,
        raf:null, hist:[], quiet:0 };
   micStatus(null);
   micPaintIdle();
@@ -6105,8 +6146,9 @@ function applyHarmonyExtras(){
   applyShapesPanel();
 }
 function playCadence(){
-  const b=48+keyRoot, bt=0.5;
-  keyCadence().forEach((c,i)=>{ const base=b+c.off; c.iv.forEach((x,j)=>pluck(base+x, i*bt + j*0.018, Math.max(0.9, bt*1.4))); });
+  const ctx=audio(); if(!ctx) return;
+  const bt=0.5, cad=keyCadence(), now=ctx.currentTime+0.02;
+  gripsFor(cad.map(c=>({ pc:mod(keyRoot+c.off,12), qi:c.qi }))).forEach((m,i)=>strumMidi(m, now+i*bt, i===3?0.95:0.85, 0.018, +1, Math.max(0.9, bt*1.4)));
 }
 buildSeqPresets();
 document.getElementById('seq-add').onclick=seqAddCurrent;
@@ -6412,7 +6454,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setScale, setChordQual, setPlaySrc, playCadence, clickToggle, getClickOn:()=>clickOn, bandActive, bassToggle, drumsToggle,
     getPlaySrc:()=>playSrc,
     scalesOverChord, triadQi, currentHarmonyChord,
-    chordVoicings, voicingMidi, currentChordVoicing, currentTriadVoicing, STD_LOW6_MIDI, TRI_TO_QUAL,
+    chordVoicings, voicingMidi, gripsFor, currentChordVoicing, currentTriadVoicing, STD_LOW6_MIDI, TRI_TO_QUAL,
     cellW, boardWidth, leftFixed, FRET_LO, FRET_HI,
     schedAdvance, clocks, beat,
     TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
@@ -6460,7 +6502,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
     micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
-    MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI,
+    MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
     onsetSupported, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
     onOnset, onsetActive, onsetRecent, onsetClear, onsetProcessorSrc,

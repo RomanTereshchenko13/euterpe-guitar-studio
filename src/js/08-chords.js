@@ -91,7 +91,7 @@ function keyDegrees(){
    tonic, and the triad. */
 function keyCadence(){
   const d=keyDegrees();
-  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, roman:d[k].roman }));
+  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, qi:d[k].qi, roman:d[k].roman }));
 }
 function keyCadenceName(){ return keyCadence().slice(0,3).map(c=>c.roman).join('–'); }
 /* The one way the chord changes without the key: a degree, a progression step, a
@@ -292,6 +292,26 @@ function chordVoicings(rootPc, short, ivs){
   }
   out.sort((a,b)=> (a.shape==='open'?-1:b.shape==='open'?1:0) || (a.barre-b.barre) );
   return out;
+}
+/* The grips a run of chords is strummed with (the progression, the Rhythm guitar drill
+   over one, the key's cadence): the first chord takes its first card, and each next chord
+   the card nearest where the hand already is, so I–V–vi–IV stays in open position and a
+   ii–V–I in B♭ doesn't leap between the nut and the 8th fret. Real MIDI, low → high. */
+function voicingCentre(v){ const f=v.frets.filter(x=>x!=null); return f.reduce((a,b)=>a+b,0)/Math.max(1,f.length); }
+function gripsFor(steps){
+  let prev=null;
+  return steps.map(st=>{
+    const q=QUALITIES[st.qi], list=chordVoicings(st.pc, q.short, q.iv);
+    if(!list.length) return q.iv.map(iv=>48+st.pc+iv);
+    let v=list[0];
+    if(prev){
+      const c=voicingCentre(prev); let bd=Infinity;
+      // a card further down the list costs a little, so ties keep the plainer grip
+      list.forEach((x,i)=>{ const d=Math.abs(voicingCentre(x)-c)+i*0.25; if(d<bd){ bd=d; v=x; } });
+    }
+    prev=v;
+    return voicingMidi(v);
+  });
 }
 /* The voicing the transport should sound: the selected card (clamped). Returns
    real MIDI (low->high) plus the pitch classes to light on the board. */

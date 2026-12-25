@@ -18,6 +18,12 @@ const MT_CLARITY = 0.9, MT_RMS = 0.008;
 /* guitar range with headroom (Drop D's 73 Hz up past the 12th fret); outside is a
    harmonic or a mis-read */
 const MT_HZ_LO = 60, MT_HZ_HI = 1400;
+/* A tuning below Drop D (a custom tuning reaches B♭1, 58 Hz) widens the band to its
+   lowest string and doubles the window, so MPM still sees two periods of it. */
+function micBand(){
+  const low=440*Math.pow(2,(Math.min(...OPEN_MIDI)-69)/12);
+  return { lo:Math.min(MT_HZ_LO, low*0.85), fft: low<70 ? MT_FFT*2 : MT_FFT };
+}
 /* readings in the median filter: ~0.1 s, enough to kill a one-frame octave flip */
 const MT_HIST = 7;
 /* |cents| within this reads as in tune — the standard ±5 */
@@ -29,6 +35,9 @@ let mt = null;          // live session: { stream, src, analyser, detector, buf,
 /* Needle smoothing lives outside the session, so the readout can be driven (and
    tested) with no mic attached. null = no reading yet. */
 let mtCents = null;
+/* the note the needle is easing on: a new note starts the needle where it reads, rather
+   than sweeping it through "in tune" on the way */
+let mtNear = null;
 /* Stop/close while an acquire is still awaiting the permission prompt: micStart()
    gives the mic back instead of starting. */
 let mtClosing = false;
@@ -57,7 +66,7 @@ function micFrame(){
   mt.raf = requestAnimationFrame(micFrame);
   mt.analyser.getFloatTimeDomainData(mt.buf);
   const [hz, clarity] = mt.detector.findPitch(mt.buf, mt.rate);
-  const good = hz>=MT_HZ_LO && hz<=MT_HZ_HI && clarity>=MT_CLARITY;
+  const good = hz>=mt.lo && hz<=MT_HZ_HI && clarity>=MT_CLARITY;
   if(good){
     mt.quiet = 0;
     mt.hist.push(micMidiFromHz(hz));
@@ -73,7 +82,7 @@ function micFrame(){
 function micEl(id){ return document.getElementById(id); }
 
 function micPaintIdle(){
-  mtCents=null;                    // next reading starts the easing fresh
+  mtCents=null; mtNear=null;       // next reading starts the easing fresh
   const n=micEl('mt-note'); if(n) n.textContent='—';
   const o=micEl('mt-oct');  if(o) o.textContent='';
   const c=micEl('mt-cents');if(c) c.textContent='';
@@ -85,7 +94,8 @@ function micPaintIdle(){
 function micPaint(midi){
   const near=Math.round(midi), cents=micCentsOff(midi);
   // ease the needle so it glides; the number shows the eased value too, so they agree
-  mtCents = (mtCents==null) ? cents : mtCents + (cents-mtCents)*0.35;
+  mtCents = (mtCents==null || near!==mtNear) ? cents : mtCents + (cents-mtCents)*0.35;
+  mtNear = near;
   const shown=mtCents;
   const n=micEl('mt-note');
   if(n) n.textContent=NOTES[mod(near,12)].replace('#','♯');
@@ -132,14 +142,15 @@ async function micStart(){
   if(!got.ok){ micStatus(got.key); micSyncButtons(false); tunerEarShow(true); return; }
   // the user may have hit Stop or closed the panel during the permission prompt
   if(mtClosing){ mtClosing=false; micRelease(); micSyncButtons(false); return; }
+  const band=micBand();
   const analyser=ctx.createAnalyser();
-  analyser.fftSize=MT_FFT;
+  analyser.fftSize=band.fft;
   // NOT connected to the speakers: that would be a feedback loop, not a monitor
   got.src.connect(analyser);
   const detector=PitchDetector.forFloat32Array(analyser.fftSize);
   detector.minVolumeDecibels = 20*Math.log10(MT_RMS);
   mt={ src:got.src, analyser, detector,
-       buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate,
+       buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate, lo:band.lo,
        raf:null, hist:[], quiet:0 };
   micStatus(null);
   micPaintIdle();

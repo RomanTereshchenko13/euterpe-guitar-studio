@@ -70,12 +70,15 @@ function spBars(){
   }
   return presetBars(SEQ_PRESETS[spProg] || SEQ_PRESETS[1]);
 }
-/* the voicing to strum: the selected shape card over the chord, the first shape of
-   each chord over a progression */
+/* the voicing to strum: the selected shape card over the chord; over a progression each
+   bar's grip, led from the one before (gripsFor), worked out once per run or change */
 function spMidis(ch){
   if(spDrill && spDrill.over!=='prog') return currentChordVoicing().midis;
-  const q=QUALITIES[ch.qi], v=chordVoicings(ch.pc, q.short, q.iv)[0];
-  return v ? voicingMidi(v) : q.iv.map(iv=>48+ch.pc+iv);
+  if(spDrill){
+    if(!spDrill.grips || spDrill.grips.bars!==spDrill.bars){ spDrill.grips=gripsFor(spDrill.bars); spDrill.grips.bars=spDrill.bars; }
+    const g=spDrill.grips[spDrill.bar]; if(g) return g;
+  }
+  return gripsFor([ch])[0];
 }
 function spSessId(){
   const d=spDrill, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
@@ -150,9 +153,9 @@ function spTick(time, count){
     if(slot===0){
       if(spDrill.playing) spScore.mark(time);
       if(!spScore.on()){
-        const base=48+ch.pc, ivs=QUALITIES[ch.qi].iv;
-        compStrum(base, ivs, time, 0.9, 0.028);
-        compStrum(base, ivs, time+2*b, 0.55, 0.022);             // softer push on beat 3
+        const m=spMidis(ch);
+        strumMidi(m, time, 0.9, 0.028, +1);
+        strumMidi(m, time+2*b, 0.55, 0.022, +1);                 // softer push on beat 3
       }
     }
   } else {
