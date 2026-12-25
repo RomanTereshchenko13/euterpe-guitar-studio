@@ -1,7 +1,7 @@
 /* ===================== TOOLBAR + PERSISTENCE ===================== */
 function buildToolbar(){
   const tun=document.getElementById('tb-tuning');
-  tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
+  tun.innerHTML=tuningOrder().map(i=>{ const tu=TUNINGS[i]; return `<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`; }).join('');
   const fr=document.getElementById('tb-frets');
   fr.innerHTML=FRET_RANGES.map((r,i)=>`<option value="${i}"${i===fretRangeIdx?' selected':''}>${r.key?t(r.key):r.label}</option>`).join('');
   const cp=document.getElementById('tb-capo');
@@ -233,7 +233,11 @@ function savedFields(){ return [
   ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
   ['ivTarget',     svOneOf('chord','third','guide'),      ()=>ivTarget,     v=>{ ivTarget=v; }],
   ['ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }],
-  ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }]
+  ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
+  // echo the phrase (new in v2.21.0)
+  ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
+  ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
+  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule

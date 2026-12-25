@@ -23,6 +23,12 @@ const SCALES=[
   {iv:[0,3,5,6,7,10],en:'Blues (minor)',uk:'Блюзова (мінорна)',                 grp:'basic', kn:{en:'blues',uk:'блюз'}},
   {iv:[0,2,3,5,7,8,11],en:'Harmonic minor',uk:'Гармонічний мінор',              grp:'mode',  kn:{en:'harmonic minor',uk:'гарм. мінор'}},
   {iv:[0,2,3,5,7,9,11],en:'Melodic minor',uk:'Мелодичний мінор',                grp:'mode',  kn:{en:'melodic minor',uk:'мел. мінор'}},
+  /* modes of the minor scales above, with the scale they come from (`parent`: its tonic
+     `off` semitones up, letter `deg`; its key signature's major `sigOff`/`sigDeg`) */
+  {iv:[0,1,4,5,7,8,10],en:'Phrygian dominant',uk:'Фригійський домінантовий',      grp:'mode',  kn:{en:'Phrygian dominant',uk:'фриг. домінантовий'},
+   parent:{ si:10, off:5, deg:4, sigOff:8, sigDeg:6 }},
+  {iv:[0,2,4,6,7,9,10],en:'Lydian dominant',uk:'Лідійський домінантовий',         grp:'mode',  kn:{en:'Lydian dominant',uk:'лід. домінантовий'},
+   parent:{ si:11, off:7, deg:5, sigOff:10, sigDeg:7 }},
 ];
 function sName(s){ return lang==='en'?s.en:s.uk; }
 function sKeyName(s){ return lang==='en'?s.kn.en:s.kn.uk; }

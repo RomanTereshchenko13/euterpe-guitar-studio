@@ -337,9 +337,19 @@ pitch-scored drills below. Work happens on the branch `claude/fretboard-improv-w
       on a fresh profile is Find the note (`first:true`). The header 🎤 is painted by the
       registry for every drill. Practice: improv · find the note · timing · changes ·
       rhythm · two ear drills (7 cards).
-- [ ] Next candidates: connect scale positions across the neck; a call-and-response or
-      phrase drill heard by the mic; tunings E♭ / Drop C / D standard and phrygian /
-      lydian dominant; a visual pass on phone sizes.
+- [x] **Round 3 — Echo the phrase, the fretboard map, tunings and scales**:
+      Echo plays a 3–5 note phrase from the key's scale inside one position (starts and
+      ends on a tonic-chord tone, steps or skips, never rocking between two notes); you play
+      it back (mic: exact pitch in order; or taps). A wrong note ends the try and another
+      starts; the phrase is shown numbered after a try. Records `echo:<n>:<motion>` (% right
+      first time). Find the note shows a 6 × 12 map of every string × note: not met /
+      missed / learning / known. Tunings E♭ standard, D standard, Drop C appended after
+      Custom (saved index kept; the picker lists Custom last). Scales Phrygian dominant and
+      Lydian dominant appended, written in their parent minor's signature. Practice cap: 8
+      cards (three are the fretboard and improvisation).
+- [ ] Next candidates: connect scale positions across the neck (a path through the five
+      boxes); a visual pass on phone sizes; Practice home emphasis; improvise with a
+      backing in the style picker.
 
 ## Parked — only if real use asks for it
 

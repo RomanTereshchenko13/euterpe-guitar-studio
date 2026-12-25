@@ -402,6 +402,11 @@
           <span class="dc-meta" data-i18n="iv_meta">Гриф іде за акордами · влучай у тони акорду</span>
           <span class="dc-last"></span>
         </button></li>
+        <li><button type="button" class="drill-card" id="start-echo" data-track="echo">
+          <span class="dc-name" data-i18n="ec_title">Повтори фразу</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ec_meta">Почуй фразу · зіграй її в позиції</span>
+          <span class="dc-last"></span>
+        </button></li>
         <li><button type="button" class="drill-card" id="start-fretfind" data-track="fretfind">
           <span class="dc-name" data-i18n="ff_title">Знайди ноту на гітарі</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="ff_meta">Нота й струна · грай у мікрофон або торкайся грифа</span>
@@ -557,6 +562,27 @@
       <div class="iv-hud" id="iv-hud" hidden></div>
     </div>
 
+    <!-- echo the phrase: hear a short line, play it back in one position -->
+    <div id="ec-area" hidden>
+      <div class="drill-setup" id="ec-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="ec_size">Нот у фразі</span><div class="group" id="ec-sizes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ec_motion">Рух</span><div class="group" id="ec-motions"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="ec-pos"></div></div>
+      </div>
+      <div id="ec-active">
+        <p class="drill-hint" id="ec-hint"></p>
+        <p class="scored-status" id="ec-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ec-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ec-count"></span>
+        </div>
+        <div class="ec-played" id="ec-played"></div>
+        <div class="ff-row"><div class="ec-feedback" id="ec-feedback" role="status"></div><button type="button" class="btn" id="ec-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ec-board"></div></div><div class="fretnums" id="ec-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ec-summary" hidden></div>
+    </div>
+
     <!-- find the note: a note and a string, answered on the guitar (mic) or on the neck -->
     <div id="ff-area" hidden>
       <div class="drill-setup" id="ff-setup">
@@ -564,6 +590,7 @@
         <div class="row"><span class="ctrl-label" data-i18n="ff_strings">Струни</span><div class="group" id="ff-strings"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="ff_notes">Ноти</span><div class="group" id="ff-notes"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="ff_limit">Час на ноту</span><div class="group" id="ff-limits"></div></div>
+        <div class="ff-map" id="ff-map"></div>
       </div>
       <div id="ff-active">
         <p class="drill-hint" id="ff-hint"></p>

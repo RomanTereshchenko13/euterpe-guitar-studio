@@ -49,7 +49,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
   window.__GS_TEST__ = {
     APP_VERSION, I18N, QUALITIES, TRIADS, SCALES, COF, FRET_RANGES, SEQ_PRESETS,
     fifthInterval, spellNote, rootParts, simpleName,
-    diatonicTriads, isMajorFamily, ctxCofSel, ctxCofMinor, setKey, noteTxt, keyDegrees, keyCadence,
+    diatonicTriads, isMajorFamily, ctxCofSel, ctxCofMinor, renderCofInfo, setKey, noteTxt, keyDegrees, keyCadence,
     // the context strip
     renderStrip, toggleSheet, closeSheets, sheetShown, chipOffered, placeStrip, stripPlay, refPlayToggle,
     setScale, setChordQual, setPlaySrc, playCadence, clickToggle, getClickOn:()=>clickOn, getClickCount:()=>clickCount, bandActive, bassToggle, drumsToggle,
@@ -91,6 +91,12 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     resetSaveFailShown:()=>{ saveFailShown=false; },
     // the drills, opened and closed through the registry (drillOpen / drillDone)
     // note-naming drill
+    // echo the phrase
+    echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
+    echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
+    echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },
+    setEcho:(o)=>{ if(o.size!=null) echoSize=o.size; if(o.motion) echoMotion=o.motion; if(o.pos!=null) echoPos=o.pos; },
+    ffMapStats, ffItemState, tuningOrder,
     // improvise over the changes
     ivPlay, ivStop, ivToggle, ivHeard, ivClassify, ivIsTarget, ivBars, getIv:()=>iv,
     ivTickNow:(t,c)=>ivTick(t,c), ivDetach:()=>{ if(iv && iv.clock){ removeClock(iv.clock); iv.clock=null; } if(iv){ iv.changes=[]; iv.bar=0; } }, setIvMic:(v)=>{ ivMic.on=!!v; },

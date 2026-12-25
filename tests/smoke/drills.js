@@ -215,6 +215,110 @@ module.exports = function (ctx) {
     T.resetLearner();
   })();
 
+  /* ---- v2.21.0: echo the phrase — hear a line, play it back in position ---- */
+  (function echoDrill() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state();
+    T.setKey(9, 'A', 7);                                  // A minor pentatonic
+    T.resetLearner();
+    T.setEcho({ size: 1, motion: 'step', pos: 1 });     // 4 notes, steps, position 1
+    const pool = T.echoPool();
+    const pent = new Set([9, 0, 2, 4, 7]);
+    ok('echo: the pool is the key\'s scale inside the position', pool.length >= 10 && pool.every(n => pent.has(n.midi % 12)) && pool.every(n => n.f >= 5 && n.f <= 9), pool.map(n => n.f).join());
+    ok('echo: one place per pitch, lowest first', pool.every((n, i) => !i || n.midi > pool[i - 1].midi));
+    let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const home = T.echoTonicPcs();
+    let fine = true, bad = '';
+    for (let k = 0; k < 40; k++) {
+      const ph = T.echoPhrase(4, 'step', rnd);
+      const idx = ph.map(n => pool.findIndex(p => p.midi === n.midi));
+      const steps = idx.slice(1).every((x, i) => Math.abs(x - idx[i]) <= 2 && x !== idx[i]);
+      const zigzag = idx.slice(2).some((x, i) => x === idx[i]);
+      if (ph.length !== 4 || !home.has(ph[0].midi % 12) || !steps || zigzag) { fine = false; bad = idx.join(); break; }
+    }
+    ok('echo: a phrase starts on a tonic-chord tone and moves by step, never repeating a note or rocking between two', fine, bad);
+    const ends = Array.from({ length: 30 }, () => T.echoPhrase(4, 'step', rnd)).filter(ph => home.has(ph[ph.length - 1].midi % 12)).length;
+    ok('echo: ...and nearly always comes home to one', ends >= 24, ends + '/30');
+    const skips = Array.from({ length: 30 }, () => T.echoPhrase(5, 'skip', rnd)).some(ph => {
+      const idx = ph.map(n => pool.findIndex(p => p.midi === n.midi)); return idx.slice(1).some((x, i) => Math.abs(x - idx[i]) >= 2); });
+    ok('echo: the skip level leaps', skips);
+
+    T.setMode('practice');
+    doc.getElementById('start-echo').click();
+    ok('echo: the card opens its area', vis('ec-area') && T.getEcho() && !T.getEcho().running);
+    ok('echo: the neck shows the position before a phrase', doc.querySelectorAll('#ec-board .dot').length === pool.length + 0 || doc.querySelectorAll('#ec-board .dot').length >= pool.length);
+    T.echoStart();
+    let e = T.getEcho();
+    ok('echo: ▶ plays a phrase and waits for you', e.running && e.phrase.length === 4 && !e.listening);
+    T.echoHeard(e.phrase[0].midi);
+    ok('echo: notes played while the app plays are not taken', T.getEcho().played.length === 0);
+    T.echoListen();
+    // a wrong first note: the try ends, and the octave is named when it is only the octave
+    T.echoHeard(e.phrase[0].midi + 12);
+    ok('echo: the right note in the wrong octave ends the try, and says so', T.getEcho().tries === 1 && /ec-feedback bad/.test(doc.getElementById('ec-feedback').className) && !T.getEcho().listening);
+    ok('echo: after a try the phrase is shown on the neck, numbered', doc.querySelectorAll('#ec-board .dot.ec-step').length === new Set(T.getEcho().phrase.map(n => n.si + ':' + n.f)).size, doc.querySelectorAll('#ec-board .dot').length + ' dots, ' + JSON.stringify(T.getEcho().phrase));
+    T.echoListen();
+    e.phrase.forEach(n => T.echoHeard(n.midi));
+    e = T.getEcho();
+    ok('echo: played back right on the second try: counted, not first time', e.done === 1 && e.okN === 0 && e.results[0].ok === false && e.results[0].tries === 2, JSON.stringify({ d: e.done, ok: e.okN, r: e.results, p: e.played, l: e.listening }));
+    T.echoNextNow();
+    T.echoListen();
+    T.getEcho().phrase.forEach(n => T.echoTap(n.si, n.f));
+    ok('echo: tapped right first time counts', T.getEcho().okN === 1);
+    let guard = 0;
+    while (T.getEcho().running && guard++ < 40) { T.echoNextNow(); if (!T.getEcho().running) break; T.echoListen(); T.getEcho().phrase.forEach(n => T.echoHeard(n.midi)); }
+    e = T.getEcho();
+    ok('echo: a round is ECHO_LEN phrases, then the summary', e.finished && e.results.length === T.ECHO_LEN && vis('ec-summary'));
+    const ss = T.getLearner().sessions;
+    ok('echo: the round is recorded as % right first time', ss[ss.length - 1].drill === 'echo:4:step' && ss[ss.length - 1].score === Math.round(e.okN / T.ECHO_LEN * 100), ss[ss.length - 1].drill + ' ' + ss[ss.length - 1].score);
+    ok('echo: the setup is saved', T.snapshotState().echoSize === 1 && T.snapshotState().echoMotion === 'step' && T.snapshotState().echoPos === 1);
+    T.exitAllDrills(); T.setMode('reference');
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
+  /* ---- v2.21.0: the fretboard map, new tunings and two dominant scales ---- */
+  (function mapTuningsScales() {
+    const doc = win.document;
+    T.resetLearner();
+    ok('map: a fresh profile knows nothing yet', T.ffMapStats().known === 0 && T.ffMapStats().met === 0 && T.ffMapStats().total === 72);
+    const NOW = Date.now();
+    ['fret:A2:C'].forEach(id => { T.recordAttempt(id, true, NOW); T.recordAttempt(id, true, NOW); T.recordAttempt(id, true, NOW); });
+    T.recordAttempt('fret:A2:D', true, NOW);
+    T.recordAttempt('fret:A2:E', false, NOW);
+    ok('map: states follow the item (3 in a row = known, 1–2 = learning, a miss = missed)',
+       T.ffItemState(4, 0) === 'known' && T.ffItemState(4, 2) === 'learning' && T.ffItemState(4, 4) === 'weak' && T.ffItemState(5, 0) === 'new');
+    T.setMode('practice'); doc.getElementById('start-fretfind').click();
+    ok('map: the setup shows the map, 6 strings × 12 notes', doc.querySelectorAll('#ff-map .ffm-row').length === 6 && doc.querySelectorAll('#ff-map .ffm-cell:not(.ffm-legend .ffm-cell)').length >= 72
+       && doc.querySelectorAll('#ff-map .ffm-grid .ffm-known').length === 1);
+    T.exitAllDrills(); T.setMode('reference');
+    T.resetLearner();
+    // tunings: three added after Custom, listed before it
+    const ids = T.TUNINGS.map(tu => tu.id);
+    ok('tunings: E♭ standard, D standard and Drop C exist', ['ebstd', 'dstd', 'dropc'].every(id => ids.includes(id)));
+    ok('tunings: Custom keeps its saved index (4)', T.TUNINGS[4].custom === true);
+    ok('tunings: the picker lists Custom last', T.TUNINGS[T.tuningOrder()[T.tuningOrder().length - 1]].custom === true);
+    const opts = [...doc.querySelectorAll('#tb-tuning option')];
+    ok('tunings: ...and the select follows that order', opts.length === T.TUNINGS.length && /Custom|Власний/.test(opts[opts.length - 1].textContent));
+    ok('tunings: Drop C is C G C F A D', T.TUNINGS.find(tu => tu.id === 'dropc').midi.join() === '62,57,53,48,43,36');
+    // scales
+    const pd = T.SCALES.findIndex(s => s.en === 'Phrygian dominant'), ld = T.SCALES.findIndex(s => s.en === 'Lydian dominant');
+    ok('scales: Phrygian dominant and Lydian dominant are appended (saved indices keep their meaning)', pd === 12 && ld === 13);
+    const was = T.state();
+    T.setKey(4, 'E', pd);
+    T.selectTab('scales'); T.setScView('scale'); T.renderAllBoards();
+    ok('scales: E Phrygian dominant is E F G♯ A B C D', /E – F – G♯ – A – B – C – D/.test(doc.getElementById('sc-info').textContent), doc.getElementById('sc-info').textContent);
+    T.renderCofInfo && T.renderCofInfo();
+    const ci = doc.getElementById('cof-info').textContent;
+    ok('scales: ...written in A minor\'s signature, the notes of A harmonic minor', /A (harmonic minor|гарм\. мінор)/.test(ci), ci);
+    T.setKey(0, 'C', ld); T.renderCofInfo && T.renderCofInfo();
+    const ci2 = doc.getElementById('cof-info').textContent;
+    ok('scales: C Lydian dominant shares its notes with G melodic minor', /G (melodic minor|мел\. мінор)/.test(ci2), ci2);
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+  })();
+
+
 
 
   /* ---- Phase 4: the three recognition drills, now an Ear group under Practice ---- */
@@ -422,12 +526,12 @@ module.exports = function (ctx) {
     // home gains the Rhythm group + the new card; the drill area exists
     ok('5a: rhythm drill card present (start-changes)', !!doc.getElementById('start-changes'));
     ok('5a: chord-change area present (cm-area)', !!doc.getElementById('cm-area'));
-    ok('step 11: the practice home is one list of seven cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 7
+    ok('step 11: the practice home is one list of eight cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 8
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
     // the drill uses chord-diagram SVGs, not a fretboard, so the board count is unchanged
     // (3 total: reference #board + the note-naming and timing drill boards)
-    ok('5a: no extra fretboard added', doc.querySelectorAll('.fretboard').length === 4);
+    ok('5a: no extra fretboard added', doc.querySelectorAll('.fretboard').length === 5);
 
     // presets + durations are sane
     ok('5a: at least 6 chord pairs', T.CM_PAIRS.length >= 6);
@@ -667,8 +771,10 @@ module.exports = function (ctx) {
     const doc = win.document;
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
-    ok('step 1: Practice has 7 cards or fewer (7 since v2.21.0: find the note)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 7);
+    /* v2.21.0 raised the cap to 8 on purpose: the fretboard and improvisation are the
+       app's foundation, and three of the eight cards are theirs */
+    ok('step 1: Practice has 8 cards or fewer (8 since v2.21.0: improvise, echo, find the note)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 8);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;

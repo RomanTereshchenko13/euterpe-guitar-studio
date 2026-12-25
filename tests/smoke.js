@@ -170,11 +170,11 @@ if (T) {
     ok('1b: old per-tab board gone: ' + id, !win.document.getElementById(id)));
   // 1b's single shared reference board (#board) is still exactly one; the Practice
   // drills add their own boards — find the note (#ff-board), subdivision/timing
-  // (#sd-board) and improvise (#iv-board) — so four fretboards total.
+  // (#sd-board), improvise (#iv-board) and echo (#ec-board) — so five fretboards total.
   ok('1b: one shared reference board (#board)',
      win.document.querySelectorAll('#board.fretboard').length === 1);
-  ok('3c: drill has its own board, four fretboards total',
-     win.document.querySelectorAll('.fretboard').length === 4 && !!win.document.getElementById('ff-board') && !!win.document.getElementById('iv-board'),
+  ok('3c: drill has its own board, five fretboards total',
+     win.document.querySelectorAll('.fretboard').length === 5 && !!win.document.getElementById('ff-board') && !!win.document.getElementById('iv-board'),
      win.document.querySelectorAll('.fretboard').length + ' found');
   // A2: the tab strip became the one nav; step 8 folded the circle into the key sheet
   ok('step 8: two reference subjects (Notes and the circle folded away)',

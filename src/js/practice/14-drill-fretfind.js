@@ -255,6 +255,42 @@ function ffStatus(key){
   el.hidden=!key;
 }
 
+/* ---- the fretboard map: what you know, string by string ----
+   Frets 0–11 of every string (each note once), coloured by that string × note item:
+   not met · missed last time · learning (found 1–2 times running) · known (3+). */
+function ffItemState(si, pc){
+  const it=learner.items[ffItemId(si,pc)];
+  if(!it || !it.seen) return 'new';
+  if(it.streak>=3) return 'known';
+  if(it.streak>=1) return 'learning';
+  return 'weak';
+}
+function ffMapStats(){
+  let known=0, met=0;
+  for(let si=0; si<6; si++) for(let pc=0; pc<12; pc++){ const s=ffItemState(si,pc); if(s==='known') known++; if(s!=='new') met++; }
+  return { known, met, total:72 };
+}
+function ffMapHTML(){
+  const st=ffMapStats();
+  let rows='';
+  for(let si=0; si<6; si++){
+    let cells='';
+    for(let f=0; f<12; f++){
+      const pc=mod(OPEN_MIDI[si]+f,12), s=ffItemState(si,pc);
+      cells+='<span class="ffm-cell ffm-'+s+'" title="'+ffStringLabel(si)+' · '+noteTxt(NOTES[pc])+'">'+noteTxt(NOTES[pc])+'</span>';
+    }
+    rows+='<div class="ffm-row"><span class="ffm-lab">'+(si+1)+'</span>'+cells+'</div>';
+  }
+  return '<div class="ffm-head"><span>'+t('ff_map')+'</span><span class="ffm-count">'+
+    t('ff_map_known').replace('{k}', st.known).replace('{n}', st.total)+'</span></div>'+
+    '<div class="ffm-grid">'+rows+'</div>'+
+    '<div class="ffm-legend"><span class="ffm-cell ffm-known"></span>'+t('ff_map_k')+
+    '<span class="ffm-cell ffm-learning"></span>'+t('ff_map_l')+
+    '<span class="ffm-cell ffm-weak"></span>'+t('ff_map_w')+
+    '<span class="ffm-cell ffm-new"></span>'+t('ff_map_n')+'</div>';
+}
+function ffRenderMap(hostId){ const el=document.getElementById(hostId); if(el) el.innerHTML=ffMapHTML(); }
+
 /* ---- DOM paint ---- */
 function ffStringLabel(si){ return t('ff_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
 /* the drill's own window, whatever the saved zoom: the nut (or the capo) to 12 above it */
@@ -339,6 +375,7 @@ function renderFretFind(){
     {label:t('ff_notes_key').replace('{k}', noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]))}],
     FF_NOTESETS.indexOf(ffNotes), i=>ffSet(()=>{ ffNotes=FF_NOTESETS[i]; }));
   segButtons('ff-limits', FF_LIMITS.map(s=>({label:s+' '+t('cm_sec')})), ffLimit, i=>ffSet(()=>{ ffLimit=i; }));
+  ffRenderMap('ff-map');
   const hint=document.getElementById('ff-hint');
   if(hint) hint.textContent=t(ffMic.on ? 'ff_hint_mic' : (micSupported() ? 'ff_hint_tap' : 'ff_hint_tap_nomic'));
   const st=document.getElementById('ff-status');
@@ -362,6 +399,9 @@ function ffRenderSummary(pct, okN, n){
     [okN+' / '+n, t('ff_in_time')],
     [(med/1000).toFixed(1)+' '+t('cm_sec'), t('ff_median')],
     [ffx.wrong, t('ff_wrong_notes')] ] });
+  // the map, after the round: where this round moved it
+  const sum=document.getElementById('ff-summary');
+  if(sum){ const m=document.createElement('div'); m.className='ff-map'; m.innerHTML=ffMapHTML(); sum.insertBefore(m, sum.querySelector('.drill-actions')); }
 }
 
 registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
