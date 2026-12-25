@@ -12,7 +12,7 @@
    Tokens (any order; each adds its name to the file, w{W}[-panel][-token…].png):
      sizes      390  390x844  1280x800 …       default 390 768 1280, height 3200
      tabs       harmony · scales · tabs (both)  default: the first-load tab
-     Practice   practice (the home) · drill (note naming) · ear · ear-interval · ear-chordq
+     Practice   practice (the home) · drill / drill-run (find the note) · improv / improv-run · ear · ear-interval · ear-chordq
                 changes · changes-run (pressed ▶) · rhythm · rhythm-run · rhythm-prog
                 timing · timing-run
      sheets     settings · key · chord · tempo · drawer — opened last, in whatever mode
@@ -61,7 +61,7 @@ for (const a of process.argv.slice(2)) {
   else if (a === 'pos4') pickPos = true;                   // Scales position 4 (the neck scrolls to it)
   else if (a === 'shape3') pickShape = true;               // the third chord-shape card
   else if (/^\d+\/\d+$/.test(a)) meterArg = a;              // time signature, e.g. 3/4
-  else if (a === 'practice' || a === 'reference' || a === 'drill'
+  else if (a === 'practice' || a === 'reference' || a === 'drill' || a === 'drill-run' || a === 'improv' || a === 'improv-run'
            || a === 'changes' || a === 'changes-run'
            || a === 'rhythm' || a === 'rhythm-run' || a === 'rhythm-prog'
            || a === 'timing' || a === 'timing-run'
@@ -89,7 +89,10 @@ function appFor(panel) {
   // every drill lives under Practice now (the Ear mode folded in), so any non-reference
   // token starts by entering Practice — the ear tokens included.
   if (mode) clicks.push(`var m=document.querySelector('.navbtn[data-panel="practice"]');if(m)m.click();`);   // the one nav
-  if (mode === 'drill') clicks.push(`var s=document.getElementById('start-notes');if(s)s.click();`);
+  if (mode === 'drill' || mode === 'drill-run') clicks.push(`var s=document.getElementById('start-fretfind');if(s)s.click();`);
+  if (mode === 'drill-run') clicks.push(`var g=document.getElementById('g-play');if(g)g.click();`);
+  if (mode === 'improv' || mode === 'improv-run') clicks.push(`var s=document.getElementById('start-improv');if(s)s.click();`);
+  if (mode === 'improv-run') clicks.push(`var g=document.getElementById('g-play');if(g)g.click();`);
   if (mode === 'changes' || mode === 'changes-run') clicks.push(`var s=document.getElementById('start-changes');if(s)s.click();`);
   // every drill's Play / Start is the strip's ▶
   if (mode === 'changes-run') clicks.push(`var g=document.getElementById('g-play');if(g)g.click();`);

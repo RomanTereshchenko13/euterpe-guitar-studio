@@ -5,10 +5,12 @@
    there (the release skill says how). */
 const CHANGELOG = [
   { v:'3.1.0', date:'2026-12-26',
-    en:['New drill, Find the note on the guitar: Euterpe names a note and a string, you play it into the mic (or tap the neck), and a note counts as known when you find it first time inside the time limit.',
-        'Drill one string at a time or one note on all six strings low to high, with naturals, all twelve notes or just the notes of your key, and every string-and-note is remembered on its own so what you miss comes back first.'],
-    uk:['Нова вправа «Знайди ноту на гітарі»: Euterpe називає ноту й струну, ти граєш її в мікрофон (або торкаєшся грифа), і нота вважається вивченою, коли знаходиш її з першої спроби в межах часу.',
-        'Тренуй одну струну за раз або одну ноту на всіх шести струнах від низької до високої — натуральні, усі дванадцять чи лише ноти твоєї тональності, — і кожну пару «струна й нота» запам\'ятовано окремо, тож пропущене повертається першим.'] },
+    en:['New drill, Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar (the chord sounding, the key\'s scale under it, the next chord ringed on the last beat), and with the mic on every note you play lights up and each change counts whether you landed on a chord tone, the 3rd or the guide tones.',
+        'New drill, Find the note on the guitar, replaces Name notes: Euterpe names a note and a string, you play it into the mic (or tap it), one string at a time or one note on all six, and every string-and-note is remembered on its own so what you miss comes back first.',
+        'Practice now starts a new player on the fretboard, "Play over this" in Harmony opens Improvise over the chord, and the drill header\'s 🎤 shows whether it is listening.'],
+    uk:['Нова вправа «Імпровізація над гармонією»: гурт грає акорд або прогресію, а гриф іде за ним такт за тактом (акорд, що звучить, гама тональності під ним, на останній долі — кільця наступного акорду); з мікрофоном кожна зіграна нота спалахує, а кожна зміна акорду рахує, чи влучив ти в тон акорду, терцію або терцію чи септиму.',
+        'Нова вправа «Знайди ноту на гітарі» замінює «Назви ноти»: Euterpe називає ноту й струну, ти граєш її в мікрофон (або торкаєшся), по одній струні або одну ноту на всіх шести, і кожна пара «струна й нота» запам\'ятовується окремо, тож пропущене повертається першим.',
+        '«Практика» тепер починає новачка з грифа, «Що грати над цим» у «Акордах» відкриває імпровізацію над акордом, а 🎤 у шапці вправи показує, чи вона слухає.'] },
   { v:'3.0.1', date:'2026-12-26',
     en:['On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.',
         'Chord shapes read "up the neck · fret 2", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.',

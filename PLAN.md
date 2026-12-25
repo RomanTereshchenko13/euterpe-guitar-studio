@@ -323,9 +323,23 @@ pitch-scored drills below. Work happens on the branch `claude/fretboard-improv-w
       (`fret:A2:G`). On a string / on every string; naturals, all 12, the key's notes.
       _Data:_ additive — `ffMode`, `ffStrings`, `ffNotes`, `ffLimit`; items under `fret:`,
       sessions `fretfind:<mode>`.
-- [ ] Next candidates: chord tones over the changes, played and heard (improvisation);
-      folding Name notes into Find the note (one fretboard-notes card); scale positions
-      connected across the neck.
+- [x] **Round 2 — Improvise over the changes** (same night, Roman asked for a bolder
+      round): the band plays a chord or a progression (presets in the key or the ▶
+      drawer's); the neck follows it bar by bar — chord tones bright, the key's scale
+      quiet, the next chord ringed on the last beat; a scale position limits it to one box.
+      With the mic: each note flashes as target / chord tone / scale / outside, and each
+      change is landed if its first note (¼ beat early to 1 beat late) is a target (any
+      chord tone, the 3rd, or 3rd/7th). The guide guitar is silent and the bass an octave
+      down while it listens. Records `improv:<over>:<target>` (% landed) for 4+ changes.
+      Harmony's "Play over this" opens it.
+- [x] **Name notes folded into Find the note** — one fretboard-notes card; Find the note's
+      track reads the old `notes` sessions; `note:*` items stay stored, unoffered. Next up
+      on a fresh profile is Find the note (`first:true`). The header 🎤 is painted by the
+      registry for every drill. Practice: improv · find the note · timing · changes ·
+      rhythm · two ear drills (7 cards).
+- [ ] Next candidates: connect scale positions across the neck; a call-and-response or
+      phrase drill heard by the mic; tunings E♭ / Drop C / D standard and phrygian /
+      lydian dominant; a visual pass on phone sizes.
 
 ## Parked — only if real use asks for it
 

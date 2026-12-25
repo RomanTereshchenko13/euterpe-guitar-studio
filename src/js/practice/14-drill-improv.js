@@ -1,0 +1,322 @@
+/* ===================== Drill: improvise over the changes =====================
+   The band plays a chord or a progression; the neck follows it bar by bar: the key's
+   scale as quiet dots, the chord that is sounding as the bright ones, and on the bar's
+   last beat the next chord's tones ringed — so you see where to land before you get
+   there. Improvising is choosing notes against moving harmony; this puts the harmony on
+   the neck while it moves.
+
+   With the mic on it listens to what you play: each note flashes on the neck as a chord
+   tone, a scale tone or outside, and every chord change asks one thing — did the first
+   note you played in it land on a target (any chord tone, the 3rd, or the guide tones 3
+   and 7)? A run of 4+ changes records the share you landed.
+
+   Honest hearing: the guide guitar goes quiet while the mic listens (it plays chord
+   tones, and would score itself), and the bass drops an octave, below where the pitch
+   detector listens — headphones still help. Timing is judged in beats, not
+   milliseconds: a note counts for a change from a quarter beat before it to one beat
+   after, with the mic's own delay taken off. */
+
+const IV_LAND_BEATS = 1;        // a change is landed by a target played within this many beats of it
+const IV_EARLY_BEATS = 0.25;    // ...or this little ahead of it (anticipating the change is good playing)
+const IV_LOCK_LAT = 0.1;        // s: a lock fires ~this long after the note began (frames held + window)
+const IV_FLASH_MS = 650;
+const IV_MIN_CHANGES = 4;       // fewer changes than this is not a result worth charting
+const IV_TARGETS = ['chord', 'third', 'guide'];
+
+// saved
+let ivOver = 'prog';            // 'chord' (the strip's chord) | 'prog'
+let ivProg = 0;                 // a SEQ_PRESETS index (default ii–V–I), or -1 = the ▶ drawer's
+let ivTarget = 'chord';
+let ivPos = 0;                  // 0 = the whole neck, 1..5 = a scale position of the key
+let ivLabels = 'deg';           // 'deg' (against the chord) | 'names'
+
+let iv = null;
+// iv = { bars, bar, pulse, playing, clock, changes:[{t,bar,judged,landed}], notes, chordN, scaleN, grips, showNext, lastRun }
+const ivMic = { on:false, live:null, starting:false, locker:null };
+
+/* ---- what it is played over ---- */
+function ivYoursOffered(){ return seq.length>0; }
+function ivBars(){
+  if(ivOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
+  if(ivProg<0 && ivYoursOffered()){
+    const out=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
+    return out;
+  }
+  return presetBars(SEQ_PRESETS[ivProg] || SEQ_PRESETS[0]);
+}
+function ivChordName(ch){ return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
+/* the chord's tones as pc → { lab, deg } */
+function ivTones(ch){
+  const q=QUALITIES[ch.qi], m={};
+  q.iv.forEach((x,i)=>{ m[mod(ch.pc+x,12)]={ lab:q.lab[i], deg:q.deg[i] }; });
+  return m;
+}
+/* is pc a target of chord ch under the current setting? */
+function ivIsTarget(pc, ch, target){
+  const m=ivTones(ch)[pc]; if(!m) return false;
+  target=target||ivTarget;
+  if(target==='third') return m.deg===3;
+  if(target==='guide') return m.deg===3 || m.deg===7;
+  return true;
+}
+function ivScalePcs(){ return new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12))); }
+/* what a heard note is against the chord: 'target' · 'chord' · 'scale' · 'out' */
+function ivClassify(pc, ch){
+  if(ivIsTarget(pc, ch)) return 'target';
+  if(ivTones(ch)[pc]) return 'chord';
+  if(ivScalePcs().has(pc)) return 'scale';
+  return 'out';
+}
+/* the change a note heard at audio time `tt` belongs to: the last one begun, or the next
+   one if it is only a little away (an anticipated landing) */
+function ivChangeAt(tt){
+  if(!iv || !iv.changes.length) return null;
+  const early=IV_EARLY_BEATS*pulseSec();
+  let c=null;
+  for(const ch of iv.changes){ if(ch.t <= tt+early) c=ch; else break; }
+  return c;
+}
+/* changes whose landing window has closed by audio time `now` */
+function ivClosed(now){ const w=IV_LAND_BEATS*pulseSec(); return iv.changes.filter(c=>c.t+w < now); }
+function ivScore(now){
+  const closed=ivClosed(now), landed=closed.filter(c=>c.landed).length;
+  return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0,
+           notes:iv.notes, chordPct: iv.notes ? Math.round(iv.chordN/iv.notes*100) : 0,
+           scalePct: iv.notes ? Math.round(iv.scaleN/iv.notes*100) : 0 };
+}
+
+/* ---- lifecycle ---- */
+function beginImprov(){
+  iv={ bars:ivBars(), bar:0, pulse:-1, playing:false, clock:null, changes:[], notes:0, chordN:0, scaleN:0, grips:null, showNext:false, lastRun:null };
+  renderImprov();
+}
+function endImprov(){
+  ivStop();
+  ivMicStop();
+  iv=null;
+}
+function ivToggle(){ if(iv && iv.playing) ivStop(); else ivPlay(); }
+function ivPlay(){
+  if(!iv || iv.playing) return;
+  audio();
+  stopLoop(); seqStop();
+  drillRunStarted();
+  Object.assign(iv, { bars:ivBars(), bar:0, pulse:-1, playing:true, changes:[], notes:0, chordN:0, scaleN:0, grips:null, showNext:false, lastRun:null });
+  iv.clock={ interval:()=>pulseSec(), tick:(time,count)=>ivTick(time,count) };
+  addClock(iv.clock);
+  renderImprov();
+}
+function ivStop(){
+  if(!iv || !iv.playing) return;
+  if(iv.clock){ removeClock(iv.clock); iv.clock=null; }
+  clearVisualQ();
+  iv.playing=false; iv.pulse=-1; iv.showNext=false;
+  const ctx=audio(), sc=ivScore(ctx ? ctx.currentTime+60 : Infinity);   // every window has closed now
+  if(ivMic.on && sc.changes>=IV_MIN_CHANGES){
+    drillRecord('improv:'+(ivOver==='prog' ? (ivProg<0 ? 'yours' : SEQ_PRESETS[ivProg].name) : 'chord')+':'+ivTarget, sc.pct);
+    iv.lastRun=sc;
+  } else iv.lastRun = ivMic.on && sc.changes ? Object.assign({ short:true }, sc) : null;
+  renderImprov();
+}
+function ivMidis(){
+  if(!iv.grips || iv.grips.bars!==iv.bars){ iv.grips=gripsFor(iv.bars); iv.grips.bars=iv.bars; }
+  return iv.grips[iv.bar] || [];
+}
+function ivTick(time, count){
+  if(!iv) return;
+  const n=barBeats(), pulse=count%n, p=pulseSec();
+  if(pulse===0 && count>0) iv.bar=(iv.bar+1)%iv.bars.length;
+  iv.pulse=pulse;
+  const ch=iv.bars[iv.bar], nxt=iv.bars[(iv.bar+1)%iv.bars.length];
+  const mid=Math.floor(n/2);
+  if(pulse===0) iv.changes.push({ t:time, bar:iv.bar, ch, judged:false, landed:false });
+  // the guide guitar: a strum on the change and a softer one mid-bar — quiet while the mic listens
+  if(!ivMic.on){
+    if(pulse===0) strumMidi(ivMidis(), time, 0.62, 0.026, +1);
+    else if(pulse===mid) strumMidi(ivMidis(), time, 0.38, 0.02, +1);
+  }
+  // the band: the drawer's Bass and Drums; the bass an octave down while the mic listens
+  const bassOct = ivMic.on ? 24 : 36;
+  if(bassOn){
+    if(pulse===0) bassNote(time, bassOct+ch.pc, p*(mid||1)*0.95, 0.95);
+    if(pulse===mid && mid>0) bassNote(time, bassOct+ch.pc+fifthInterval(ch.qi), p*(n-mid)*0.9, 0.8);
+  }
+  if(grooveOn){
+    hatHit(time, pulse===0 ? 1 : 0.6);
+    if(pulse===0 || pulse===mid) kickHit(time, pulse===0 ? 1 : 0.85);
+    if(n>=4 && pulse%2===1) snareHit(time, 0.8);
+  }
+  if((clickOn || (!bassOn && !grooveOn && ivMic.on))) metroClick(time, pulse===0);
+  enqueueVisual(time, ()=>{
+    if(!iv) return;
+    iv.showNext = iv.bars.length>1 && pulse===n-1;
+    if(pulse===0 || iv.showNext) ivPaintBoard();
+    ivPaintStage(ch, nxt, pulse);
+  });
+}
+
+/* ---- the mic ---- */
+function ivMicToggle(){ if(ivMic.on) ivMicStop(); else ivMicStart(); if(iv) renderImprov(); }
+function ivMicStart(){
+  if(ivMic.on || ivMic.starting) return;
+  ivMic.on=true; ivMic.starting=true;
+  ivStatus('mic_asking');
+  const locker=pitchLocker(m=>ivHeard(m));
+  ivMic.locker=locker;
+  pitchListen(m=>locker.feed(m)).then(r=>{
+    ivMic.starting=false;
+    if(!ivMic.on || !iv || ivMic.locker!==locker){ if(r.ok) r.stop(); return; }
+    if(!r.ok){ ivMic.on=false; ivMic.locker=null; ivStatus(r.key); renderImprov(); return; }
+    ivMic.live=r; ivStatus(null); renderImprov();
+  });
+}
+function ivMicStop(){
+  ivMic.on=false; ivMic.starting=false; ivMic.locker=null;
+  if(ivMic.live){ ivMic.live.stop(); ivMic.live=null; }
+  ivStatus(null);
+}
+function ivStatus(key){
+  const el=document.getElementById('iv-status'); if(!el) return;
+  if(key) el.dataset.key=key; else delete el.dataset.key;
+  el.textContent=key ? t(key) : ''; el.hidden=!key;
+}
+/* One note heard. `at` is the audio time the note began (tests pass it; live it is now,
+   less the lock's own delay and the measured round trip). */
+function ivHeard(midi, at){
+  if(!iv) return null;
+  // below the lowest open string is the bass bleeding in, not the guitar
+  if(midi < Math.min(...OPEN_MIDI)) return null;
+  const ctx=audio();
+  const tt = (typeof at==='number') ? at : (ctx ? ctx.currentTime : 0) - IV_LOCK_LAT - (calMeasured() ? calOffsetSec() : 0);
+  const pc=mod(midi,12);
+  const c=iv.playing ? ivChangeAt(tt) : null;
+  const ch=c ? c.ch : iv.bars[iv.bar];
+  const kind=ivClassify(pc, ch);
+  if(iv.playing){
+    iv.notes++;
+    if(kind==='target' || kind==='chord') iv.chordN++;
+    if(kind!=='out') iv.scaleN++;
+    // the first note inside a change's window decides it
+    if(c && !c.judged && tt <= c.t + IV_LAND_BEATS*pulseSec()){ c.judged=true; c.landed = kind==='target'; }
+  }
+  ivFlash(midi, kind);
+  ivPaintHud();
+  return kind;
+}
+
+/* ---- DOM paint ---- */
+function ivWindow(){ return ivPos ? boxWindow(ivPos) : null; }
+function ivPaintBoard(){
+  const el=document.getElementById('iv-board'); if(!el || !iv) return;
+  const ch=iv.bars[iv.bar], nxt=iv.bars[(iv.bar+1)%iv.bars.length];
+  const cur=ivTones(ch), next=iv.showNext ? ivTones(nxt) : null, scale=ivScalePcs(), win=ivWindow();
+  const inWin=f=>!win || (f>=win[0] && f<=win[1]);
+  const label=(pc, m, c)=> ivLabels==='names' ? spellNote(c.lbl, pc, m.deg) : m.lab;
+  withFretsFor(win, ()=>{
+    renderBoard(el, (pc,si,f)=>{
+      if(!inWin(f)) return null;
+      const m=cur[pc], nm=next && next[pc];
+      let d=null;
+      if(m){
+        d=makeDot(labClass(m.lab)+' iv-tone'+(ivIsTarget(pc, ch) ? ' iv-target' : ''), label(pc, m, ch), OPEN_MIDI[si]+f);
+      } else if(nm){
+        d=makeDot('iv-ghost', label(pc, nm, nxt), OPEN_MIDI[si]+f);
+      } else if(scale.has(pc)){
+        d=makeDot('iv-scale', ivLabels==='names' ? simpleName(pc, keyLbl) : scDeg(mod(pc-keyRoot,12), SCALES[scIdx].iv), OPEN_MIDI[si]+f);
+      }
+      if(d){ d.dataset.si=si; d.dataset.f=f; if(nm) d.classList.add('iv-next'); }
+      return d;
+    });
+    renderNums(document.getElementById('iv-nums'));
+    if(win) revealFrets(el, win);
+  });
+}
+function ivFlash(midi, kind){
+  document.querySelectorAll('#iv-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+    d.classList.remove('iv-heard-target','iv-heard-chord','iv-heard-scale','iv-heard-out');
+    void d.offsetWidth;    // restart the animation on a repeated note
+    d.classList.add('iv-heard-'+kind);
+    setTimeout(()=>d.classList.remove('iv-heard-'+kind), IV_FLASH_MS);
+  });
+  const fb=document.getElementById('iv-heard');
+  if(fb){ fb.className='iv-heard '+kind; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('iv_kind_'+kind); }
+}
+function ivPaintStage(ch, nxt, pulse){
+  const now=document.getElementById('iv-now'), nx=document.getElementById('iv-next');
+  if(now) now.textContent=ivChordName(ch);
+  if(nx) nx.textContent = iv && iv.bars.length>1 ? ivChordName(nxt) : '';
+  const nb=document.getElementById('iv-next-box'); if(nb) nb.hidden = !(iv && iv.bars.length>1);
+  const bt=document.getElementById('iv-beats');
+  if(bt){
+    const n=barBeats();
+    if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
+    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+  }
+}
+function ivPaintHud(){
+  const el=document.getElementById('iv-hud'); if(!el || !iv) return;
+  const ctx=audio();
+  const sc = iv.playing ? ivScore(ctx ? ctx.currentTime : 0) : iv.lastRun;
+  const show = ivMic.on && (iv.playing || !!iv.lastRun);
+  el.hidden=!show;
+  if(!show || !sc) { if(show) el.innerHTML=''; return; }
+  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  el.innerHTML='<div class="pp-stats">'+
+    stat(sc.landed+' / '+sc.changes, t('iv_landed_'+ivTarget))+
+    stat(sc.chordPct+'%', t('iv_chord_pct'))+
+    stat(sc.scalePct+'%', t('iv_scale_pct'))+
+    stat(sc.notes, t('iv_notes'))+'</div>'+
+    (!iv.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
+}
+function renderImprov(){
+  if(!iv) return;
+  segButtons('iv-over', [{label:t('pl_chord')},{label:t('pl_prog')}], ivOver==='prog'?1:0, i=>ivSet(()=>{ ivOver=i?'prog':'chord'; }));
+  const pr=document.getElementById('iv-progs-row'); if(pr) pr.hidden = ivOver!=='prog';
+  const yours=ivYoursOffered(), cur=(ivProg<0 && !yours) ? 0 : ivProg;
+  const progs=SEQ_PRESETS.map(p=>({label:p.name}));
+  if(yours) progs.push({label:t('sp_yours')});
+  segButtons('iv-progs', progs, cur<0 ? progs.length-1 : cur, i=>ivSet(()=>{ ivProg = (yours && i===progs.length-1) ? -1 : i; }));
+  segButtons('iv-targets', IV_TARGETS.map(k=>({label:t('iv_target_'+k)})), IV_TARGETS.indexOf(ivTarget), i=>ivSet(()=>{ ivTarget=IV_TARGETS[i]; }));
+  segButtons('iv-pos', [{label:t('frets_all')}].concat([1,2,3,4,5].map(n=>({label:String(n)}))), ivPos, i=>ivSet(()=>{ ivPos=i; }));
+  segButtons('iv-labels', [{label:t('iv_labels_deg')},{label:t('iv_labels_names')}], ivLabels==='names'?1:0, i=>ivSet(()=>{ ivLabels=i?'names':'deg'; }));
+  const hint=document.getElementById('iv-hint');
+  if(hint) hint.textContent=t(ivMic.on ? 'iv_hint_mic' : (micSupported() ? 'iv_hint' : 'iv_hint_nomic'));
+  const st=document.getElementById('iv-status'); if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
+  const lg=document.getElementById('iv-legend');
+  if(lg) lg.innerHTML='<span><i class="dot d-third iv-target"></i>'+t('iv_leg_target')+'</span>'+
+    '<span><i class="dot d-root iv-tone"></i>'+t('iv_leg_chord')+'</span>'+
+    '<span><i class="dot iv-scale"></i>'+t('iv_leg_scale')+'</span>'+
+    '<span><i class="dot iv-ghost iv-next"></i>'+t('iv_leg_next')+'</span>';
+  const hd=document.getElementById('iv-heard'); if(hd && !ivMic.on){ hd.textContent=''; hd.className='iv-heard'; }
+  if(!iv.playing){ iv.bars=ivBars(); if(iv.bar>=iv.bars.length) iv.bar=0; }
+  ivPaintBoard();
+  ivPaintStage(iv.bars[iv.bar], iv.bars[(iv.bar+1)%iv.bars.length], iv.pulse);
+  ivPaintHud();
+  applyDrillCtx();
+}
+/* a setup change: saved; a run in progress follows along (the score is kept — the
+   target is per change, judged when it happens) */
+function ivSet(fn){
+  fn(); saveState();
+  if(iv){
+    if(iv.playing){ iv.bars=ivBars(); iv.grips=null; if(iv.bar>=iv.bars.length) iv.bar=0; }
+    renderImprov();
+  }
+}
+
+registerDrill({ id:'improv', area:'iv-area', tempo:true, setup:'iv-setup',
+                // a progression is laid on the key; one chord is the strip's chord. The scale
+                // under it is always the key's.
+                key:true, chord:()=>ivOver!=='prog',
+                play:ivToggle, playing:()=>!!(iv && iv.playing),
+                begin:beginImprov, end:endImprov, isActive:()=>!!iv, refreshLang:renderImprov,
+                latency:false,
+                mic:()=>micSupported(), micOn:()=>ivMic.on, onMic:ivMicToggle,
+                onKey:()=>{ if(!iv) return; ivSet(()=>{}); },
+                tracks:[{ id:'improv', kind:'perf', sess:'improv', label:'iv_title',
+                          better:'high', unit:'pct', scored:'mic' }] });
+
+(function initImprov(){
+  if(!document.getElementById('iv-area')) return;
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ivMic.on){ ivMicStop(); if(iv) renderImprov(); } });
+})();

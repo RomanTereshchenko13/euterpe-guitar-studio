@@ -37,6 +37,7 @@ let ffx = null;
 const ffMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- pure helpers ---- */
+function drillShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 function ffStringId(si){ const m=OPEN_MIDI[si]; return NOTES[mod(m,12)]+(Math.floor(m/12)-1); }
 function ffItemId(si, pc){ return 'fret:'+ffStringId(si)+':'+NOTES[pc]; }
 function ffLo(){ return capo; }
@@ -101,6 +102,7 @@ function beginFretFind(){
   ffx={ running:false, queue:[], total:0, done:0, cur:null, t0:0, wrong:0, wrongThis:0, revealed:false, results:[], timer:null, nextTimer:null, finished:false };
   const act=document.getElementById('ff-active'), sum=document.getElementById('ff-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
+  ffRenderBoard();
   renderFretFind();
 }
 function endFretFind(){
@@ -359,7 +361,7 @@ function ffRenderSummary(pct, okN, n){
     [pct+'%', t('ff_known')],
     [okN+' / '+n, t('ff_in_time')],
     [(med/1000).toFixed(1)+' '+t('cm_sec'), t('ff_median')],
-    [ffx.wrong, t('drill_misses')] ] });
+    [ffx.wrong, t('ff_wrong_notes')] ] });
 }
 
 registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
@@ -370,8 +372,9 @@ registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
                 latency:false,
                 mic:()=>micSupported(), micOn:()=>ffMic.on, onMic:ffMicToggle,
                 onKey:()=>{ if(!ffx) return; if(ffNotes==='key' && ffx.running) ffStart(); else renderFretFind(); },
-                tracks:[{ id:'fretfind', kind:'recall', items:'fret', sess:'fretfind', label:'ff_title',
-                          better:'high', unit:'pct', scored:'mic' }] });
+                // it replaced Name notes (v2.21.0): that drill's rounds stay in its history
+                tracks:[{ id:'fretfind', kind:'recall', items:'fret', sess:'fretfind', reads:['notes'], label:'ff_title',
+                          better:'high', unit:'pct', scored:'mic', first:true }] });
 
 (function initFretFind(){
   const b=document.getElementById('ff-board'); if(!b) return;

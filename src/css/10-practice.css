@@ -89,15 +89,42 @@
   .drill-target { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; color: var(--accent); }
   /* action bar: the drill's primary verb */
   .drill-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px auto 0; max-width: 620px; }
-  .drill-sub { font-size: 13.5px; color: var(--text-dim); margin: 4px 0 16px; }
   /* blank tappable quiz dots; a hit reveals the note in green, a wrong tap flashes red */
   .dot.quiz { background: rgba(220,200,160,0.14); border: 1px solid rgba(220,200,160,0.28); box-shadow: none; color: var(--text); }
   .dot.quiz:hover { background: rgba(220,200,160,0.26); }
   .dot.quiz.hit { background: var(--root); border-color: var(--root); color: #0e1408; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
   .dot.quiz.miss { background: #d64a4a; border-color: #d64a4a; color: #fff; }
 
+  /* improvise over the changes */
+  .iv-stage { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 4px 0 8px; max-width: 620px; }
+  .iv-box { display: flex; flex-direction: column; min-width: 86px; }
+  .iv-box-next { text-align: right; opacity: 0.7; }
+  .iv-lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); }
+  .iv-chord { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; color: var(--accent); min-height: 38px; }
+  .iv-box-next .iv-chord { font-size: 20px; color: var(--text); }
+  .iv-beats { margin: 0; }
+  .iv-heard { min-height: 22px; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .iv-heard.target { color: var(--root); } .iv-heard.chord { color: var(--root); opacity: 0.8; }
+  .iv-heard.scale { color: var(--text-dim); } .iv-heard.out { color: #e07a7a; }
+  .dot.iv-scale { background: rgba(220,200,160,0.16); color: rgba(240,235,224,0.55); box-shadow: none; width: 21px; height: 21px; font-size: 9px; }
+  .dot.iv-target { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px currentColor; color: #0e1408; }
+  .dot.iv-tone:not(.iv-target) { opacity: 0.82; }
+  .dot.iv-ghost { background: transparent; border: 2px dashed rgba(240,235,224,0.6); color: rgba(240,235,224,0.8); box-shadow: none; }
+  .dot.iv-next:not(.iv-ghost) { outline: 2px dashed rgba(240,235,224,0.75); outline-offset: 2px; }
+  .dot.iv-heard-target, .dot.iv-heard-chord { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
+  .dot.iv-heard-scale { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px rgba(240,235,224,0.8); z-index: 6; }
+  .dot.iv-heard-out { animation: iv-pop 0.65s ease-out; background: #d64a4a; color: #fff; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
+  @keyframes iv-pop { from { transform: scale(1.4); } to { transform: scale(1); } }
+  .iv-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; font-size: 12.5px; color: var(--text-dim); }
+  .iv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .iv-legend .dot { width: 14px; height: 14px; cursor: default; }
+  .iv-legend .dot:hover { transform: none; }
+  .iv-hud { margin-top: 12px; }
+  .iv-note { font-size: 13px; color: var(--text-dim); margin: 8px 0 0; }
+  .sug-improv { margin-top: 12px; width: 100%; }
+  @media (prefers-reduced-motion: reduce) { .dot.iv-heard-target, .dot.iv-heard-chord, .dot.iv-heard-scale, .dot.iv-heard-out { animation: none; } }
   /* find the note: the string to play stands out; the answer shows after a time-out */
-  #ff-board .srow:not(.ff-target) .dot.quiz { opacity: 0.35; pointer-events: none; }
+  #ff-board .srow:not(.ff-target) .dot.quiz { visibility: hidden; }
   #ff-board .srow.ff-target .cell::before, #ff-board .srow.ff-target .ocell::before { background: var(--accent); box-shadow: 0 0 6px rgba(45,182,166,0.55); }
   #ff-board .srow.ff-target .slabel { color: var(--accent); }
   .dot.quiz.reveal { background: transparent; border: 2px dashed var(--third); color: var(--third); }

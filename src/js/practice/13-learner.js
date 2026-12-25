@@ -211,6 +211,12 @@ function learnerReview(now){
 /* What to practise next: the head of the review queue (overdue recall first, then an
    untried, cold or slipping performance track); with nothing due, the first drill. */
 function nextUp(now){
+  /* a fresh profile starts where the app's foundation is: the track that says it comes
+     first (the fretboard), not whichever untried drill registered first */
+  if(!learner.sessions.length && !Object.keys(learner.items).length){
+    const first=drillTracks().find(tr=>tr.first);
+    if(first) return { track:first.id, reason:'new', n:0 };
+  }
   const d=(learnerReview(now).due||[]).find(x=>trackById(x.track));
   if(d) return { track:d.track, reason:d.reason, n:d.n };
   const tr=drillTracks()[0];

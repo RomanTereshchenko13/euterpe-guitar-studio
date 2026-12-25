@@ -6,52 +6,7 @@ module.exports = function (ctx) {
   const { ok, approx, html, dom, win, T, byShort } = ctx;
 
 
-  /* ---- 3c: note-naming drill — target positions, scoring, learner writes ---- */
-  (function noteDrill() {
-    // drillTargetsFor mirrors the board's cell set (open strings + window)
-    const eT = T.drillTargetsFor(4);   // pc 4 = E
-    ok('3c: targets include both open E strings', eT.has('0:0') && eT.has('5:0'));
-    ok('3c: targets find E on the A string at fret 7', eT.has('4:7'));
-    ok('3c: targets exclude a wrong position', !eT.has('1:0'));   // B string open = B, not E
-
-    T.resetLearner();
-    T.startDrill();
-    let d = T.getDrill();
-    ok('3c: drill starts active', !!d && !d.finished);
-    ok('3c: session length = DRILL_LEN', d.total === T.DRILL_LEN);
-    ok('3c: first prompt has a target pc', Number.isInteger(d.targetPc));
-
-    // a wrong tap (a position of a DIFFERENT note) registers a miss, never advances
-    const wrongPos = [...T.drillTargetsFor((d.targetPc + 1) % 12)][0];
-    const [wsi, wf] = wrongPos.split(':').map(Number);
-    const wrongBefore = T.getDrill().totalWrong;
-    T.drillAnswer(wsi, wf);
-    ok('3c: wrong tap counts a miss', T.getDrill().totalWrong === wrongBefore + 1);
-    ok('3c: wrong tap does not advance the prompt', T.getDrill().done === 0);
-
-    // drive the whole session correctly: answer every target of each prompt
-    let guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      const cur = T.getDrill();
-      for (const key of T.drillTargetsFor(cur.targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    const fin = T.getDrill();
-    ok('3c: drill finishes after all prompts', fin.finished);
-    ok('3c: every prompt scored', fin.done === fin.total);
-    // only the first prompt had a wrong tap, so exactly one prompt is non-clean
-    ok('3c: clean prompts = total - 1 (the one with a wrong tap)', fin.correctPrompts === fin.total - 1);
-
-    // learner writes: one item per distinct note prompt + one bounded session
-    ok('3c: per-note attempts recorded to learner', T.learnerStats().items === fin.total);
-    const sessions = T.getLearner().sessions;
-    ok('3c: a session was recorded', sessions.length === 1);
-    ok('3c: session score = clean-prompt accuracy %',
-       sessions[0].score === Math.round((fin.correctPrompts / fin.total) * 100));
-
-    T.exitDrill();
-    ok('3c: exit clears the active drill', T.getDrill() === null);
-    T.resetLearner();
-  })();
+  /* (the note-naming drill's checks went with it in v2.21.0: Find the note below replaces it) */
 
   /* ---- v2.21.0: find the note on the guitar — a note and a string, by mic or tap ---- */
   (function fretFind() {
@@ -184,6 +139,79 @@ module.exports = function (ctx) {
     T.exitAllDrills && T.exitAllDrills();
     T.resetLearner();
   })();
+
+  /* ---- v2.21.0: improvise over the changes — the neck follows the band, the mic hears the landings ---- */
+  (function improv() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state();
+    T.setKey(0, 'C', 0);                                  // C major
+    T.resetLearner();
+    T.setIv({ over: 'prog', prog: 0, target: 'third', pos: 0, labels: 'deg' });   // ii–V–I
+    T.setMode('practice');
+    doc.getElementById('start-improv').click();
+    ok('iv: the card opens its area, nothing playing yet', vis('iv-area') && T.getIv() && !T.getIv().playing);
+    const bars = T.ivBars().map(b => b.lbl + b.qi);
+    ok('iv: ii–V–I is laid on the key, one chord per bar (I held two)', bars.join() === 'D8,G6,C7,C7', bars.join());
+    ok('iv: the neck shows the chord sounding and the key\'s scale under it',
+       doc.querySelectorAll('#iv-board .dot.iv-tone').length > 0 && doc.querySelectorAll('#iv-board .dot.iv-scale').length > 0);
+    ok('iv: the 3rd is marked as the target', [...doc.querySelectorAll('#iv-board .dot.iv-target')].every(d => d.textContent === '♭3') &&
+       doc.querySelectorAll('#iv-board .dot.iv-target').length > 0);
+    T.ivShowNext();
+    ok('iv: on the last beat the next chord\'s tones are ringed', doc.querySelectorAll('#iv-board .dot.iv-next').length > 0);
+    ok('iv: NOW names the chord sounding, NEXT the one coming', doc.getElementById('iv-now').textContent === 'Dm7' && doc.getElementById('iv-next').textContent === 'G7');
+    // classification against the chord
+    const Dm7 = { pc: 2, qi: 8, lbl: 'D' };
+    ok('iv: F over Dm7 is the target (its 3rd)', T.ivClassify(5, Dm7) === 'target');
+    ok('iv: D over Dm7 is a chord tone', T.ivClassify(2, Dm7) === 'chord');
+    ok('iv: E over Dm7 is in the scale', T.ivClassify(4, Dm7) === 'scale');
+    ok('iv: F♯ over Dm7 is outside', T.ivClassify(6, Dm7) === 'out');
+    ok('iv: guide tones are the 3rd and the 7th', T.ivIsTarget(0, Dm7, 'guide') && T.ivIsTarget(5, Dm7, 'guide') && !T.ivIsTarget(2, Dm7, 'guide'));
+
+    // a scored run: five changes, landed on three
+    T.setIvMic(true);
+    T.ivPlay();
+    ok('iv: ▶ starts the band', T.getIv().playing);
+    T.ivDetach();                     // the test drives the clock itself
+    const p = 60 / T.getTempo() * (4 / T.curMeter().unit);
+    for (let c = 0; c < 20; c++) T.ivTickNow(c * p, c);
+    T.ivHeard(65, 0.1 * p);           // F over Dm7, on the change: landed
+    T.ivHeard(71, 4 * p - 0.1 * p);   // B over G7, a hair early: anticipated, landed
+    T.ivHeard(67, 8 * p + 0.2 * p);   // G over Cmaj7: a chord tone, not the 3rd
+    T.ivHeard(64, 8 * p + 0.5 * p);   // ...the 3rd after that does not count — the first note decides
+    T.ivHeard(64, 12 * p + 0.5 * p);  // E over Cmaj7 (bar 2): landed
+    ok('iv: a note below the lowest string is the bass, not the guitar', T.ivHeard(30, 16 * p) === null);
+    T.ivHeard(66, 16 * p + 2 * p);    // F♯ two beats into Dm7: outside, and too late to decide the change
+    T.ivStop();
+    const iv = T.getIv();
+    ok('iv: the run is scored on the changes landed', iv.lastRun && iv.lastRun.changes === 5 && iv.lastRun.landed === 3 && iv.lastRun.pct === 60, JSON.stringify(iv.lastRun));
+    ok('iv: ...and on what share of notes were chord tones / in the scale', iv.lastRun.notes === 6 && iv.lastRun.chordPct === 83 && iv.lastRun.scalePct === 83, JSON.stringify(iv.lastRun));
+    const ss = T.getLearner().sessions;
+    ok('iv: a scored run is recorded by progression and target', ss.length && ss[ss.length - 1].drill === 'improv:ii–V–I:third' && ss[ss.length - 1].score === 60);
+    ok('iv: the result shows under the neck', vis('iv-hud') && /3 \/ 5/.test(doc.getElementById('iv-hud').textContent));
+    // without the mic it is a jam companion: nothing is recorded
+    T.setIvMic(false);
+    T.ivPlay(); T.ivDetach(); for (let c = 0; c < 20; c++) T.ivTickNow(c * p, c); T.ivStop();
+    ok('iv: a run without the mic records nothing', T.getLearner().sessions.length === ss.length);
+    // the setup is saved
+    T.setIv({ target: 'guide', pos: 2, labels: 'names' });
+    const snap = T.snapshotState();
+    ok('iv: the setup is saved', snap.ivTarget === 'guide' && snap.ivPos === 2 && snap.ivLabels === 'names' && snap.ivOver === 'prog' && snap.ivProg === 0);
+    { const fr = [...doc.querySelectorAll('#iv-board .dot')].map(d => +d.dataset.f);
+      ok('iv: a position shows only that box', fr.length > 0 && Math.max.apply(null, fr) - Math.min.apply(null, fr) <= 4, fr.join()); }
+    T.setIv({ target: 'chord', pos: 0, labels: 'deg' });
+    T.exitAllDrills();
+    // Reference: "Play over this" opens it
+    T.setMode('reference'); T.selectTab('harmony');
+    const seam = doc.querySelector('#suggest-body [data-seam="improv"]');
+    ok('iv: Play over this offers Improvise over this', !!seam);
+    if (seam) seam.click();
+    ok('iv: ...which opens the drill', T.getIv() && vis('iv-area'));
+    T.exitAllDrills(); T.setMode('reference');
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
 
 
   /* ---- Phase 4: the three recognition drills, now an Ear group under Practice ---- */
@@ -334,30 +362,26 @@ module.exports = function (ctx) {
 
     /* drill summaries lead back to the view that teaches the misses */
     T.resetLearner();
-    T.setMode('practice'); T.startDrill();
-    const missed = T.getDrill().targetPc;
-    const [wsi, wf] = [...T.drillTargetsFor((missed + 1) % 12)][0].split(':').map(Number);
-    T.drillAnswer(wsi, wf);
+    T.setMode('practice'); T.startTrack('fretfind'); T.ffStart();
+    const missed = T.getFx().cur.pc;
+    T.ffSkip();
     let guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      for (const key of T.drillTargetsFor(T.getDrill().targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    let rv = [...doc.querySelectorAll('#drill-summary [data-rv]')];
-    ok('step 3: the note summary offers the one missed note', rv.length === 1 && rv[0].textContent.startsWith(T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed])));
+    while (T.getFx().running && guard++ < 50) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } if (c.pc === missed) T.ffSkip(); else { T.ffTap(c.si, c.frets[0]); T.ffNext(); } }
+    let rv = [...doc.querySelectorAll('#ff-summary [data-rv]')];
+    const nm = T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed]);
+    ok('step 3: the find-the-note summary offers the missed note', rv.length >= 1 && rv.every(b => b.textContent.startsWith(nm)), rv.map(b => b.textContent).join());
     rv[0].click();
     ok('step 3: ...which opens Scales ▸ Notes with that note lit',
        T.state().currentMode === 'reference' && T.state().currentTab === 'scales' && T.state().scView === 'notes'
-       && T.state().ntRoot === ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed] && T.getDrill() === null);
+       && T.state().ntRoot === ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed] && T.getFx() === null);
     ok('step 3: ...and leaves the key alone', T.state().keyRoot === 9);
     T.setScView('scale');
 
-    T.setMode('practice'); T.startDrill();
+    T.setMode('practice'); T.startTrack('fretfind'); T.ffStart();
     guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      for (const key of T.drillTargetsFor(T.getDrill().targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    ok('step 3: a clean round has no review row', !doc.querySelector('#drill-summary .drill-review'));
-    T.exitDrill();
+    while (T.getFx().running && guard++ < 50) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } T.ffTap(c.si, c.frets[0]); T.ffNext(); }
+    ok('step 3: a clean round has no review row', !doc.querySelector('#ff-summary .drill-review'));
+    T.exitAllDrills();
 
     T.startEar('interval');
     guard = 0;

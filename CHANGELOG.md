@@ -4,8 +4,9 @@ _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by 
 
 ## v3.1.0 — 2026-12-26
 
-- New drill, Find the note on the guitar: Euterpe names a note and a string, you play it into the mic (or tap the neck), and a note counts as known when you find it first time inside the time limit.
-- Drill one string at a time or one note on all six strings low to high, with naturals, all twelve notes or just the notes of your key, and every string-and-note is remembered on its own so what you miss comes back first.
+- New drill, Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar (the chord sounding, the key's scale under it, the next chord ringed on the last beat), and with the mic on every note you play lights up and each change counts whether you landed on a chord tone, the 3rd or the guide tones.
+- New drill, Find the note on the guitar, replaces Name notes: Euterpe names a note and a string, you play it into the mic (or tap it), one string at a time or one note on all six, and every string-and-note is remembered on its own so what you miss comes back first.
+- Practice now starts a new player on the fretboard, "Play over this" in Harmony opens Improvise over the chord, and the drill header's 🎤 shows whether it is listening.
 
 ## v3.0.1 — 2026-12-26
 

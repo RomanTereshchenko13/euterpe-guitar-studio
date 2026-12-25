@@ -276,9 +276,9 @@ module.exports = function (ctx) {
     T.closeSheets();
     T.setMode('practice');
     ok('step 11: the Practice home has no strip row', !vis('strip-row'));
-    T.startDrill();
-    ok('step 11: ...nor does note naming, which declares no key, chord, tempo or ▶', !vis('strip-row'));
-    T.exitDrill();
+    T.startTrack('fretfind');
+    ok('step 11: ...find the note declares only its ▶', vis('strip-row') && vis('chip-play') && !vis('chip-tempo') && !vis('chip-chord'));
+    T.exitAllDrills();
     T.startTrack('changes');
     ok('step 11: a drill with a tempo and a ▶ has its row', vis('strip-row') && vis('chip-tempo') && vis('chip-play'));
     ok('step 11: the drill has no Click button of its own', !doc.getElementById('cm-click') && !doc.getElementById('sp-click'));
@@ -353,15 +353,15 @@ module.exports = function (ctx) {
        && /\.cof-toggle \{ display: none; \}/.test(html));
     T.closeSheets();
 
-    /* --- note naming: frets 0–12 whatever the range --- */
+    /* --- find the note: frets 0–12 whatever the saved zoom --- */
     const fr0 = T.snapshotState().fretRangeIdx;
-    T.setFret(0);                                   // All frets
-    T.setMode('practice'); T.startDrill();
-    const frets =[...doc.querySelectorAll('#drill-board .dot.quiz')].map(d => +d.dataset.f);
-    ok('step 12: note naming stops at the 12th fret', frets.length > 0 && Math.max.apply(null, frets) === 12, String(Math.max.apply(null, frets)));
-    ok('step 12: ...and its targets do too', [...T.drillTargetsFor(4)].every(k => +k.split(':')[1] <= 12));
-    ok('step 12: ...without touching the reference neck\'s range', T.FRET_HI() === 22);
-    T.exitDrill(); T.setFret(fr0);
+    T.setFret(1);                                   // a phone zoom, 1–5
+    T.setMode('practice'); T.startTrack('fretfind'); T.ffStart();
+    const frets =[...doc.querySelectorAll('#ff-board .dot.quiz')].map(d => +d.dataset.f);
+    ok('step 12: find the note shows frets 0–12 whatever the zoom', frets.length > 0 && Math.min.apply(null, frets) === 0 && Math.max.apply(null, frets) === 12, String(Math.max.apply(null, frets)));
+    ok('step 12: ...and its targets stay inside them', [0, 1, 2, 3, 4, 5].every(si => T.ffTargets(si, 4).frets.every(f => f <= 12)));
+    ok('step 12: ...without touching the reference neck\'s range', T.FRET_HI() === 5);
+    T.exitAllDrills(); T.setFret(fr0);
 
     /* --- rhythm guitar's band is the drawer's --- */
     T.startRhythm();

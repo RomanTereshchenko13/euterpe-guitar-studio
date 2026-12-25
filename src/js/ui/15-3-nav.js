@@ -100,11 +100,13 @@ function navWithMotion(panel){
 
      chord tones (+ triads) → rhythm-guitar   the chord on screen, strummed in time
      scale                  → timing   this scale, walked in one box on the beat
-     notes                  → note     find every instance of the note
+     notes                  → fretfind find the note on the guitar, string by string
 
-   Arpeggio has no drill seam: its notes are practised over the band (▶ with the Jam).
+     "play over this"       → improv   improvise over the chord with the band, the neck following it
+
+   Arpeggio has no drill seam of its own: its notes are what Improvise lands on.
    Everything else goes through startTrack(), like every door. */
-const SEAM_TRACKS = { chords:'rhythm-guitar', scale:'timing', notes:'note' };
+const SEAM_TRACKS = { chords:'rhythm-guitar', scale:'timing', notes:'fretfind', improv:'improv' };
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-seam]'); if(!b) return;
   const track=SEAM_TRACKS[b.dataset.seam]; if(!track) return;

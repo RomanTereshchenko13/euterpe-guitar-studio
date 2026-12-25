@@ -227,7 +227,13 @@ function savedFields(){ return [
   ['ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
                                                           ()=>ffStrings,    v=>{ ffStrings=v; }],
   ['ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }],
-  ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }]
+  ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }],
+  // improvise over the changes (new in v2.21.0)
+  ['ivOver',       svOneOf('chord','prog'),               ()=>ivOver,       v=>{ ivOver=v; }],
+  ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<SEQ_PRESETS.length ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
+  ['ivTarget',     svOneOf('chord','third','guide'),      ()=>ivTarget,     v=>{ ivTarget=v; }],
+  ['ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }],
+  ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule
