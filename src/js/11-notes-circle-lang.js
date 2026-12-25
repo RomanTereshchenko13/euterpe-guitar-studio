@@ -29,9 +29,10 @@ const COF=[
 ];
 const SHARP_ORDER=['F','C','G','D','A','E','B'], FLAT_ORDER=['B','E','A','D','G','C','F'];
 const MAJ_IV=[0,2,4,5,7,9,11], MIN_IV=[0,2,3,5,7,8,10];
+/* a major key's signature by its spelled tonic: + sharps, − flats */
+const KEY_SIG={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
 function sigText(sig){
   if(sig===0) return t('cof_sig0');
-  if(sig===6) return '6 ♯ / 6 ♭';
   if(sig>0) return sig+' ♯ — '+SHARP_ORDER.slice(0,sig).map(x=>x+'♯').join(' ');
   const a=-sig; return a+' ♭ — '+FLAT_ORDER.slice(0,a).map(x=>x+'♭').join(' ');
 }
@@ -92,18 +93,23 @@ function renderCircle(){
    (for a mode, the major it shares its notes with) and its neighbours on the circle. The
    key's chords are the chord sheet's degree row (keyDegrees), not repeated here. */
 function renderCofInfo(){
-  const cofSel=ctxCofSel(), cofMinor=ctxCofMinor(), c=COF[cofSel];
+  const cofMinor=ctxCofMinor();
   const off=MODE_OFF[scIdx], mode=off!==undefined && scIdx!==5;
-  // the major whose signature the key is written in: a mode's parent; any other scale
-  // (pentatonic, blues, harmonic or melodic minor) its family's major or minor key
-  const sigPc=mod(keyRoot-(off!==undefined ? off : cofMinor ? 9 : 0), 12), sk=COF.find(k=>k.majPc===sigPc);
-  const rel = mode ? `${t('samenotes')} ${sk.enh||sk.maj} ${t('major_word')} ${t('mode_tail')}`
-    : cofMinor ? `${t('cof_rel_major')}: ${c.enh||c.maj} ${t('major_word')}` : `${t('cof_rel_minor')}: ${c.min}`;
-  const sub=COF[(cofSel+11)%12], dom=COF[(cofSel+1)%12];
-  const subL=cofMinor?sub.min:sub.maj, domL=cofMinor?dom.min:dom.maj;
+  // the major the key is written in: a mode's parent, spelled from the key's own letters
+  // (C Dorian → B♭, C♯ Dorian → B); any other scale (pentatonic, blues, harmonic or
+  // melodic minor) its family's major or relative major
+  const sigLbl = off!==undefined ? parentMajorLbl()
+    : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
+  const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12)).sig;
+  const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
+    : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
+    : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
+  // the neighbours on the circle: its IV and V, on the key's own ring, spelled in the key
+  const ring=cofMinor?'m':'';
+  const subL=spellNote(keyLbl, mod(keyRoot+5,12), 4)+ring, domL=spellNote(keyLbl, mod(keyRoot+7,12), 5)+ring;
   document.getElementById('cof-info').innerHTML=
     `<div class="big">${noteTxt(keyLbl)} ${sKeyName(SCALES[scIdx])}</div>`+
-    `<div class="sub">${t('cof_sig')}: ${sigText(sk.sig)}</div>`+
+    `<div class="sub">${t('cof_sig')}: ${sigText(sig)}</div>`+
     `<div class="sub">${rel}</div>`+
     `<div class="sub">${t('cof_neighbors')}: ${subL} (${t('cof_subdom')}) · ${domL} (${t('cof_dom')})</div>`;
 }

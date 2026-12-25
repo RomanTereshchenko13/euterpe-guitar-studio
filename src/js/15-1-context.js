@@ -61,8 +61,9 @@ function paintDrillCards(){
    the chord home to its tonic root, quality kept (setChord moves it within the key). A
    running drill that reads the key re-derives from it. */
 function setKey(pc, lbl, mode){
-  keyRoot=pc; keyLbl=lbl;
   if(Number.isInteger(mode) && SCALES[mode]) scIdx=mode;
+  lbl=keySpell(pc, scIdx, lbl);   // the key's conventional spelling (D♭ major, G♯ minor)
+  keyRoot=pc; keyLbl=lbl;
   chRoot=pc; chLbl=lbl;
   chVoicing=0;
   ntRoot=lbl;                                   // Notes follows the shared root

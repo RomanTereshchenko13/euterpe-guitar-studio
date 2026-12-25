@@ -24,8 +24,9 @@ module.exports = function (ctx) {
       }
     };
     ok('glyphs: noteTxt spells for display', T.noteTxt('Eb') === 'E♭' && T.noteTxt('C#') === 'C♯' && T.noteTxt('B') === 'B');
+    // minor keys, where each of these is already the conventional spelling (C♯ minor, E♭ minor, B♭ minor)
     [[3, 'Eb'], [1, 'C#'], [10, 'Bb']].forEach(([pc, lbl]) => {
-      T.setKey(pc, lbl);
+      T.setKey(pc, lbl, 5);
       ok('glyphs: the key label itself stays ASCII in state (' + lbl + ')', T.state().keyLbl === lbl && T.state().chLbl === lbl);
       ['harmony', 'scales', 'key sheet', 'chord sheet'].forEach(tab => {
         if (tab === 'harmony') { T.selectTab(tab); ['chords', 'triads', 'arp'].forEach(v => { T.setHView(v); scan(lbl + '/' + v); }); }

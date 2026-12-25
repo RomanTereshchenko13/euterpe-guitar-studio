@@ -537,9 +537,10 @@ module.exports = function (ctx) {
 
     // the progression moves the chord, never the key
     T.setKey(1, 'C#', 0);
+    ok('key spelling: C♯ major is written as D♭ major (5 flats, not 7 sharps)', s().keyLbl === 'Db' && s().chLbl === 'Db', s().keyLbl);
     T.applyPreset(T.SEQ_PRESETS.find(p => p.name === 'I–V–vi–IV'));
-    ok('step 6: a preset is spelled in the key (C♯: C# G# A# F#)',
-       T.getSeq().map(x => x.lbl).join(' ') === 'C# G# A# F#', T.getSeq().map(x => x.lbl).join(' '));
+    ok('step 6: a preset is spelled in the key (D♭: Db Ab Bb Gb)',
+       T.getSeq().map(x => x.lbl).join(' ') === 'Db Ab Bb Gb', T.getSeq().map(x => x.lbl).join(' '));
     doc.querySelectorAll('#seq-strip .seq-chip .nm')[1].click();
     ok('step 6: a progression chip sets the chord, not the key', s().chRoot === 8 && s().keyRoot === 1);
     T.setChord(1, 'C#', 0);
@@ -569,6 +570,50 @@ module.exports = function (ctx) {
 
     // put everything back
     T.seqClear(); T.setSeq(seq0);
+    T.setKey(st0.keyRoot, st0.keyLbl, st0.scIdx);
+    T.setChord(st0.chRoot, st0.chLbl, st0.chQual);
+    T.selectTab('harmony'); T.setHView('chords');
+  })();
+
+  /* ---- the key spelled as musicians write it ---- */
+  (function(){
+    const doc = win.document, s = () => T.state();
+    const st0 = s();
+    const txt = id => (doc.getElementById(id).textContent || '').replace(/\s+/g, ' ');
+    const scaleIdx = en => T.SCALES.findIndex(x => x.en === en);
+    T.selectTab('scales'); T.setScView('scale');
+    if (!T.sheetShown('key')) T.toggleSheet('key');   // the key panel paints only while its sheet is up
+    const look = (pc, lbl, en) => { T.setKey(pc, lbl, scaleIdx(en)); return { keyLbl: s().keyLbl, sc: txt('sc-info'), cof: txt('cof-info') }; };
+
+    let r = look(0, 'C', 'Dorian');
+    ok('spelling: C Dorian shares its notes with B♭ major, not A♯', /B♭ major/.test(r.sc) && !/A♯/.test(r.sc), r.sc);
+    ok('spelling: the key panel agrees (2 flats)', /2 ♭/.test(r.cof) && /B♭ major/.test(r.cof), r.cof);
+    r = look(0, 'C', 'Aeolian (natural minor)');
+    ok('spelling: C minor shares its notes with E♭ major', /E♭ major/.test(r.sc) && !/D♯/.test(r.sc), r.sc);
+    r = look(0, 'C', 'Minor pentatonic');
+    ok('spelling: C minor pentatonic is C E♭ F G B♭', /C – E♭ – F – G – B♭/.test(r.sc), r.sc);
+    r = look(0, 'C', 'Blues (minor)');
+    ok('spelling: the C blues note is G♭ (the ♭5)', /C – E♭ – F – G♭ – G – B♭/.test(r.sc), r.sc);
+    r = look(5, 'F', 'Lydian');
+    ok('spelling: Lydian\'s raised fourth reads ♯4, not ♭5', /1 2 3 ♯4 5 6 7/.test(r.sc), r.sc);
+    r = look(6, 'F#', 'Locrian');
+    ok('spelling: Locrian keeps its ♭5', /1 ♭2 ♭3 4 ♭5 ♭6 ♭7/.test(r.sc), r.sc);
+
+    r = look(1, 'C#', 'Major (Ionian)');
+    ok('key spelling: C♯ major → D♭ major, written in 5 flats', r.keyLbl === 'Db' && /5 ♭/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    T.setScale(scaleIdx('Aeolian (natural minor)'));
+    ok('key spelling: the same tonic in minor is C♯ minor (4 sharps)', s().keyLbl === 'C#' && s().chLbl === 'C#' && /4 ♯/.test(txt('cof-info')), s().keyLbl + ' / ' + txt('cof-info'));
+    r = look(8, 'Ab', 'Aeolian (natural minor)');
+    ok('key spelling: A♭ minor → G♯ minor (5 sharps, not 7 flats)', r.keyLbl === 'G#' && /5 ♯/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(6, 'F#', 'Major (Ionian)');
+    ok('key spelling: a tie keeps the pick (F♯ major, 6 sharps, relative D♯m)', r.keyLbl === 'F#' && /6 ♯/.test(r.cof) && /D♯m/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(6, 'Gb', 'Major (Ionian)');
+    ok('key spelling: …and G♭ major, 6 flats, relative E♭m', r.keyLbl === 'Gb' && /6 ♭/.test(r.cof) && /E♭m/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(3, 'Eb', 'Phrygian');
+    ok('key spelling: E♭ Phrygian → D♯ Phrygian (the notes of B major)', r.keyLbl === 'D#' && /B major/.test(r.sc), r.keyLbl + ' / ' + r.sc);
+    ok('key spelling: every key label stays ASCII', /^[A-G][#b]?$/.test(s().keyLbl));
+    T.closeSheets();
+
     T.setKey(st0.keyRoot, st0.keyLbl, st0.scIdx);
     T.setChord(st0.chRoot, st0.chLbl, st0.chQual);
     T.selectTab('harmony'); T.setHView('chords');

@@ -3308,6 +3308,8 @@ function renderTriads(){
   }
 }
 const SDEG=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];
+function scDeg(iv, ivs){ return (iv===6 && ivs.includes(7) && !ivs.includes(5)) ? '♯4' : SDEG[iv]; }
+const GAP_DEG={0:1,1:2,2:2,3:3,4:3,5:4,6:5,7:5,8:6,9:6,10:7,11:7};
 const SCALES=[
   {iv:[0,2,4,5,7,9,11],en:'Major (Ionian)',uk:'Мажор (іонійський)',             grp:'basic', kn:{en:'major',uk:'мажор'}},
   {iv:[0,2,3,5,7,9,10],en:'Dorian',uk:'Дорійський',                             grp:'mode',  kn:{en:'Dorian',uk:'дорійський'}},
@@ -3340,6 +3342,23 @@ function triadQi(iv){
   return TRI_TO_QUAL[tri];
 }
 const MODE_OFF={1:2,2:4,3:5,4:7,5:9,6:11};
+function keySeven(si){ const s=SCALES[si].iv; return s.length===7 ? s : (isMajorFamily(si) ? MAJ_IV : MIN_IV); }
+function keyAccidentals(pc, si, lbl){
+  const {li, acc}=rootParts(lbl);
+  if(li<0 || mod(LET_PC[li]+acc,12)!==pc) return Infinity;
+  return keySeven(si).reduce((n,iv,d)=>{ let a=mod(pc+iv-LET_PC[(li+d)%7],12); if(a>6) a-=12; return n+Math.abs(a); }, 0);
+}
+function keySpell(pc, si, lbl){
+  const names=[NOTES[pc]]; if(FLAT_MAP[pc]) names.push(FLAT_MAP[pc]);
+  const keep=names.includes(lbl) ? lbl : names[0];
+  let best=keep, bestN=keyAccidentals(pc, si, keep);
+  names.forEach(n=>{ const k=keyAccidentals(pc, si, n); if(k<bestN){ best=n; bestN=k; } });
+  return best;
+}
+function parentMajorLbl(){
+  const off=MODE_OFF[scIdx]; if(off===undefined) return keyLbl;
+  return noteAscii(spellNote(keyLbl, mod(keyRoot-off,12), 8-scIdx));
+}
 const BOX_OFFSETS=[0,3,5,7,10];
 const CAGED_BY_POS=['E','D','C','A','G'];
 function isCAGEDScale(){ return scIdx===0; }
@@ -3361,14 +3380,14 @@ function renderScChordBtn(){
   b.classList.toggle('active', scShowChord); b.setAttribute('aria-pressed', scShowChord?'true':'false');
 }
 function renderScales(){
-  const s=SCALES[scIdx], flat=useFlatFor(keyLbl);
+  const s=SCALES[scIdx];
   const seven = s.iv.length===7;
-  const map={}, deg={}; s.iv.forEach((iv,di)=>{ const pc=(keyRoot+iv)%12; map[pc]=iv; deg[pc]=di+1; });
-  const scName = pc => seven ? spellNote(keyLbl, pc, deg[pc]) : simpleName(pc, keyLbl);
+  const map={}, deg={}; s.iv.forEach((iv,di)=>{ const pc=(keyRoot+iv)%12; map[pc]=iv; deg[pc]=seven ? di+1 : GAP_DEG[iv]; });
+  const scName = pc => spellNote(keyLbl, pc, deg[pc]);
   const notes=s.iv.map(iv=>scName((keyRoot+iv)%12)).join(' – ');
-  const degs=s.iv.map(iv=>SDEG[iv]).join(' ');
+  const degs=s.iv.map(iv=>scDeg(iv, s.iv)).join(' ');
   let html=`<div class="big">${noteTxt(keyLbl)} ${sName(s)}: ${notes}</div><div class="sub">${t('degrees_word')}: ${degs}</div>`;
-  if(MODE_OFF[scIdx]!==undefined){ const pr=noteName((keyRoot-MODE_OFF[scIdx]+120)%12,flat); html+=`<div class="sub">${t('samenotes')} ${pr} ${t('major_word')} ${t('mode_tail')}</div>`; }
+  if(MODE_OFF[scIdx]!==undefined) html+=`<div class="sub">${t('samenotes')} ${noteTxt(parentMajorLbl())} ${t('major_word')} ${t('mode_tail')}</div>`;
   if(isCAGEDScale() && scPos>0){ const letter=CAGED_BY_POS[scPos-1]; html+=`<div class="sub">CAGED · ${cagedShapeName(letter)} — ${t('caged_desc')}</div>`; }
   document.getElementById('sc-info').innerHTML=html;
   renderScChordBtn();
@@ -3381,7 +3400,7 @@ function renderScales(){
       if(!inSc && !inCh) return null;
       if(win && (f<win[0]||f>win[1])) return null;
       const cls = !chMap ? scClass(map[pc], s.iv) : inCh ? labClass(q.lab[chMap[pc]]) : 'd-dim';
-      const lbl = gMode==='names' ? (inSc ? scName(pc) : spellNote(chLbl, pc, q.deg[chMap[pc]])) : SDEG[mod(pc-keyRoot,12)];
+      const lbl = gMode==='names' ? (inSc ? scName(pc) : spellNote(chLbl, pc, q.deg[chMap[pc]])) : scDeg(mod(pc-keyRoot,12), s.iv);
       return makeDot(cls, lbl, OPEN_MIDI[si]+f);
     }, scaleLegendHTML(), '', win);
   }
@@ -3399,6 +3418,8 @@ function buildScFams(){
 function setScale(i){
   if(!SCALES[i]) return;
   scIdx=i;
+  const nl=keySpell(keyRoot, i, keyLbl);
+  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) chLbl=nl; if(ntRoot===keyLbl) ntRoot=nl; keyLbl=nl; }
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }
@@ -3438,9 +3459,9 @@ const COF=[
 ];
 const SHARP_ORDER=['F','C','G','D','A','E','B'], FLAT_ORDER=['B','E','A','D','G','C','F'];
 const MAJ_IV=[0,2,4,5,7,9,11], MIN_IV=[0,2,3,5,7,8,10];
+const KEY_SIG={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
 function sigText(sig){
   if(sig===0) return t('cof_sig0');
-  if(sig===6) return '6 ♯ / 6 ♭';
   if(sig>0) return sig+' ♯ — '+SHARP_ORDER.slice(0,sig).map(x=>x+'♯').join(' ');
   const a=-sig; return a+' ♭ — '+FLAT_ORDER.slice(0,a).map(x=>x+'♭').join(' ');
 }
@@ -3486,16 +3507,19 @@ function renderCircle(){
   renderCofInfo();
 }
 function renderCofInfo(){
-  const cofSel=ctxCofSel(), cofMinor=ctxCofMinor(), c=COF[cofSel];
+  const cofMinor=ctxCofMinor();
   const off=MODE_OFF[scIdx], mode=off!==undefined && scIdx!==5;
-  const sigPc=mod(keyRoot-(off!==undefined ? off : cofMinor ? 9 : 0), 12), sk=COF.find(k=>k.majPc===sigPc);
-  const rel = mode ? `${t('samenotes')} ${sk.enh||sk.maj} ${t('major_word')} ${t('mode_tail')}`
-    : cofMinor ? `${t('cof_rel_major')}: ${c.enh||c.maj} ${t('major_word')}` : `${t('cof_rel_minor')}: ${c.min}`;
-  const sub=COF[(cofSel+11)%12], dom=COF[(cofSel+1)%12];
-  const subL=cofMinor?sub.min:sub.maj, domL=cofMinor?dom.min:dom.maj;
+  const sigLbl = off!==undefined ? parentMajorLbl()
+    : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
+  const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12)).sig;
+  const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
+    : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
+    : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
+  const ring=cofMinor?'m':'';
+  const subL=spellNote(keyLbl, mod(keyRoot+5,12), 4)+ring, domL=spellNote(keyLbl, mod(keyRoot+7,12), 5)+ring;
   document.getElementById('cof-info').innerHTML=
     `<div class="big">${noteTxt(keyLbl)} ${sKeyName(SCALES[scIdx])}</div>`+
-    `<div class="sub">${t('cof_sig')}: ${sigText(sk.sig)}</div>`+
+    `<div class="sub">${t('cof_sig')}: ${sigText(sig)}</div>`+
     `<div class="sub">${rel}</div>`+
     `<div class="sub">${t('cof_neighbors')}: ${subL} (${t('cof_subdom')}) · ${domL} (${t('cof_dom')})</div>`;
 }
@@ -4361,33 +4385,23 @@ function micRelease(){
 }
 function micReleaseAll(){ micUsers = 0; micRelease(); }
 function micLive(){ return !!micSrc; }
-
-
 const SC_TOL_MAX = 0.12;    
 const SC_MAX_MARKS = 512;   
-
-
 function scoredErr(score){
   if(!score || !score.n || !isFinite(score.meanAbsMs)) return undefined;
   if(onsetSelfHeard(score)) return undefined;
   if(!calMeasured()) return undefined;
   return { err: score.meanAbsMs };
 }
-
-
 function scoredRun(cfg){
   const st = { on:false, live:false, grid:[], heard:[], off:null, score:null };
-
   function available(){ return onsetSupported(); }
-
   function status(key){
     const el = document.getElementById(cfg.statusId); if(!el) return;
     if(key) el.dataset.key = key; else delete el.dataset.key;
     el.textContent = key ? t(key) : '';
     el.hidden = !key;
   }
-
-  
   function listen(){
     if(st.off) return;
     st.off = onOnset(when => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
@@ -4403,8 +4417,6 @@ function scoredRun(cfg){
     if(st.off){ st.off(); st.off = null; }
     onsetStop();
   }
-
-  
   function compute(){
     if(!st.on || !st.grid.length || !st.heard.length) return null;
     const offSec = calOffsetSec();
@@ -4412,7 +4424,6 @@ function scoredRun(cfg){
     const tol = Math.min(cfg.tol ? cfg.tol() : SC_TOL_MAX, SC_TOL_MAX);
     return onsetScore(onsetMatch(st.grid, actual, tol));
   }
-
   function renderPanel(){
     const box = document.getElementById(cfg.scoreId); if(!box) return;
     const s = st.score;
@@ -4422,7 +4433,6 @@ function scoredRun(cfg){
       box.innerHTML = `<div class="sc-verdict sc-warn">${t('on_selfheard')}</div>`;
       return;
     }
-    
     if(!calMeasured()){
       box.innerHTML = [
         `<div class="sc-main"><b>±${Math.round(s.spreadMs)}</b> <span>${t('on_ms')}</span></div>`,
@@ -4442,12 +4452,9 @@ function scoredRun(cfg){
         `<b>${s.n}/${Math.round(s.n / Math.max(s.hitRate, 0.0001))}</b></div>`,
     ].join('');
   }
-
   return {
     on: () => st.on,
     available,
-    
-    
     toggle(){
       st.on = !st.on; st.score = null;
       status(st.on && !calMeasured() ? 'on_needcal' : null);
@@ -4455,17 +4462,12 @@ function scoredRun(cfg){
       if(!st.on) unlisten();
     },
     setOn(v){ st.on = !!v; },
-    
     begin(){ st.grid = []; st.heard = []; st.score = null; st.live = true; if(st.on){ if(!calMeasured()) calOffer(); listen(); } },
-    
     mark(when){ if(st.on && st.live && st.grid.length < SC_MAX_MARKS) st.grid.push(when); },
-    
     end(){ st.live = false; unlisten(); st.score = compute(); return st.score; },
-    
     release(){ st.live = false; unlisten(); },
     score: () => st.score,
     clearScore(){ st.score = null; status(null); },
-    
     render(){
       const mb = document.getElementById(cfg.micId);
       if(mb){
@@ -4476,7 +4478,6 @@ function scoredRun(cfg){
       }
       renderPanel();
     },
-    
     refreshLang(){
       const el = document.getElementById(cfg.statusId);
       if(el && !el.hidden && el.dataset.key) el.textContent = t(el.dataset.key);
@@ -4485,24 +4486,17 @@ function scoredRun(cfg){
     _compute: compute,
   };
 }
-
-
 const CAL_CLICKS = 7;        
 const CAL_SPACING = 0.55;    
 const CAL_WINDOW = 0.45;     
 const CAL_MIN_HITS = 3;      
 const CAL_MAX_MS = 400;      
-
 let calMs = 0;               
 let calKnown = false;        
 let calRun = null;           
 let calOpen = false;         
 let calDeclined = false;     
-
-
 function calOffsetSec(){ return calMs/1000; }
-
-
 function calClick(when){
   const ctx=audio(); if(!ctx) return;
   const o=ctx.createOscillator(), g=ctx.createGain();
@@ -4512,15 +4506,12 @@ function calClick(when){
   g.gain.exponentialRampToValueAtTime(0.0001, when+0.03);
   o.connect(g).connect(cue); o.start(when); o.stop(when+0.05);
 }
-
-
 async function calRunTest(onProgress){
   if(calRun) return { ok:false, key:'cal_busy' };
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const started = await onsetStart();
   if(!started.ok) return started;
-
   const emitted=[], heard=[];
   const off = onOnset(t=>{ heard.push(t); });
   calRun = { cancelled:false };
@@ -4545,7 +4536,6 @@ async function calRunTest(onProgress){
     calRun = null;
   }
   if(wasCancelled) return { ok:false, key:'cal_cancelled' };
-
   const deltas=[];
   emitted.forEach(when=>{
     const hit = heard.find(t=> t>=when && t-when<=CAL_WINDOW);
@@ -4557,22 +4547,17 @@ async function calRunTest(onProgress){
   calSetMs(ms, true);
   return { ok:true, ms, hits:deltas.length };
 }
-
 function calCancel(){ if(calRun) calRun.cancelled=true; }
 function calSleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
 function calMedian(a){ const s=a.slice().sort((x,y)=>x-y); const n=s.length;
   return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
-
-
 function calSetMs(ms, known){
   calMs = Math.max(0, Math.min(CAL_MAX_MS, Math.round(Number(ms)||0)));
   if(known !== undefined) calKnown = !!known;
   saveState();
   calRender();
 }
-
 function calMeasured(){ return calKnown; }
-
 function calRender(){
   const v=document.getElementById('cal-val'); if(v) v.textContent=calMs+' '+t('on_ms');
   const s=document.getElementById('cal-slider'); if(s && String(s.value)!==String(calMs)) s.value=calMs;
@@ -4580,22 +4565,18 @@ function calRender(){
   if(b){ b.textContent='⏱ '+(calKnown ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
   const c=document.getElementById('cal-close'); if(c) c.textContent=t(calKnown ? 'drill_done' : 'cal_later');
 }
-
 function calOffer(){ if(!calKnown && !calDeclined) calOpen=true; }
-
 function calBoxToggle(){
   calOpen=!calOpen;
   if(!calOpen && !calKnown) calDeclined=true;
   applyDrillCtx();
 }
-
 function applyCalBox(micOn){
   const box=document.getElementById('cal-box'); if(box) box.hidden=!(micOn && calOpen);
   const b=document.getElementById('drill-ctx-cal');
   if(b){ b.hidden=!micOn; b.setAttribute('aria-expanded', micOn && calOpen ? 'true' : 'false'); }
   calRender();
 }
-
 function calStatus(key, ms){
   const el=document.getElementById('cal-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
@@ -4606,7 +4587,6 @@ function calStatus(key, ms){
 function calStatusText(key, ms){
   return t(key) + (ms!=null ? ' ' + Math.round(ms) + ' ' + t('on_ms') : '');
 }
-
 function calRefreshLang(){
   calRender();
   const el=document.getElementById('cal-status');
@@ -4614,7 +4594,6 @@ function calRefreshLang(){
     el.textContent=calStatusText(el.dataset.key, el.dataset.ms!=null ? Number(el.dataset.ms) : null);
   const b=document.getElementById('cal-run'); if(b) b.textContent=t('cal_run');
 }
-
 (function initCalibration(){
   const box=document.getElementById('cal-box');
   if(!box) return;
@@ -6032,8 +6011,9 @@ function paintDrillCards(){
   });
 }
 function setKey(pc, lbl, mode){
-  keyRoot=pc; keyLbl=lbl;
   if(Number.isInteger(mode) && SCALES[mode]) scIdx=mode;
+  lbl=keySpell(pc, scIdx, lbl);   
+  keyRoot=pc; keyLbl=lbl;
   chRoot=pc; chLbl=lbl;
   chVoicing=0;
   ntRoot=lbl;                                   
