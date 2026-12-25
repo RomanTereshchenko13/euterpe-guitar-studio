@@ -153,6 +153,9 @@ module.exports = function (ctx) {
     ok('iv: the card opens its area, nothing playing yet', vis('iv-area') && T.getIv() && !T.getIv().playing);
     const bars = T.ivBars().map(b => b.lbl + b.qi);
     ok('iv: ii–V–I is laid on the key, one chord per bar (I held two)', bars.join() === 'D8,G6,C7,C7', bars.join());
+    T.setKey(9, 'A', 5);
+    ok('iv: a minor key gets minor progressions (iiø–V–i: Bm7♭5 · E7 · Am7)', T.ivBars().map(b => b.lbl + b.qi).join() === 'B9,E6,A8,A8', T.ivBars().map(b => b.lbl + b.qi).join());
+    T.setKey(0, 'C', 0);
     ok('iv: the neck shows the chord sounding and the key\'s scale under it',
        doc.querySelectorAll('#iv-board .dot.iv-tone').length > 0 && doc.querySelectorAll('#iv-board .dot.iv-scale').length > 0);
     ok('iv: the 3rd is marked as the target', [...doc.querySelectorAll('#iv-board .dot.iv-target')].every(d => d.textContent === '♭3') &&

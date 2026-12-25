@@ -230,7 +230,7 @@ function savedFields(){ return [
   ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }],
   // improvise over the changes (new in v2.21.0)
   ['ivOver',       svOneOf('chord','prog'),               ()=>ivOver,       v=>{ ivOver=v; }],
-  ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<SEQ_PRESETS.length ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
+  ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
   ['ivTarget',     svOneOf('chord','third','guide'),      ()=>ivTarget,     v=>{ ivTarget=v; }],
   ['ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }],
   ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }]

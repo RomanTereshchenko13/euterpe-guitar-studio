@@ -34,7 +34,18 @@ let iv = null;
 // iv = { bars, bar, pulse, playing, clock, changes:[{t,bar,judged,landed}], notes, chordN, scaleN, grips, showNext, lastRun }
 const ivMic = { on:false, live:null, starting:false, locker:null };
 
-/* ---- what it is played over ---- */
+/* ---- what it is played over ----
+   A major key takes the band's presets; a minor key gets its own, so a ii–V–I in A minor
+   is Bm7♭5 · E7 · Am7 and not a major I that clashes with the scale. Same count, so the
+   saved index means "the n-th progression of the key's family". */
+const IV_MINOR_PRESETS = [
+  { name:'iiø–V–i',      steps:[[2,9,1],[7,6,1],[0,8,2]] },
+  { name:'i–VI–III–VII', steps:[[0,1,1],[8,0,1],[3,0,1],[10,0,1]] },
+  { name:'i–iv–v',       steps:[[0,1,1],[5,1,1],[7,1,1]] },
+  { name:'i–iv–V',       steps:[[0,1,1],[5,1,1],[7,6,1]] },
+  { name:'Minor blues',  steps:[[0,8,1],[0,8,1],[0,8,1],[0,8,1],[5,8,1],[5,8,1],[0,8,1],[0,8,1],[8,6,1],[7,6,1],[0,8,1],[7,6,1]] },
+];
+function ivPresets(){ return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
 function ivYoursOffered(){ return seq.length>0; }
 function ivBars(){
   if(ivOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
@@ -42,7 +53,8 @@ function ivBars(){
     const out=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
     return out;
   }
-  return presetBars(SEQ_PRESETS[ivProg] || SEQ_PRESETS[0]);
+  const ps=ivPresets();
+  return presetBars(ps[ivProg] || ps[0]);
 }
 function ivChordName(ch){ return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
 /* the chord's tones as pc → { lab, deg } */
@@ -113,7 +125,7 @@ function ivStop(){
   iv.playing=false; iv.pulse=-1; iv.showNext=false;
   const ctx=audio(), sc=ivScore(ctx ? ctx.currentTime+60 : Infinity);   // every window has closed now
   if(ivMic.on && sc.changes>=IV_MIN_CHANGES){
-    drillRecord('improv:'+(ivOver==='prog' ? (ivProg<0 ? 'yours' : SEQ_PRESETS[ivProg].name) : 'chord')+':'+ivTarget, sc.pct);
+    drillRecord('improv:'+(ivOver==='prog' ? (ivProg<0 ? 'yours' : ivPresets()[ivProg].name) : 'chord')+':'+ivTarget, sc.pct);
     iv.lastRun=sc;
   } else iv.lastRun = ivMic.on && sc.changes ? Object.assign({ short:true }, sc) : null;
   renderImprov();
@@ -222,9 +234,10 @@ function ivPaintBoard(){
       } else if(nm){
         d=makeDot('iv-ghost', label(pc, nm, nxt), OPEN_MIDI[si]+f);
       } else if(scale.has(pc)){
-        d=makeDot('iv-scale', ivLabels==='names' ? simpleName(pc, keyLbl) : scDeg(mod(pc-keyRoot,12), SCALES[scIdx].iv), OPEN_MIDI[si]+f);
+        // unlabelled in degree mode: their degrees would be the key's, the bright ones' the chord's
+        d=makeDot('iv-scale', ivLabels==='names' ? simpleName(pc, keyLbl) : '', OPEN_MIDI[si]+f);
       }
-      if(d){ d.dataset.si=si; d.dataset.f=f; if(nm) d.classList.add('iv-next'); }
+      if(d){ d.dataset.si=si; d.dataset.f=f; if(nm) d.classList.add('iv-next'); if(!d.textContent) d.setAttribute('aria-label', simpleName(pc, keyLbl)); }
       return d;
     });
     renderNums(document.getElementById('iv-nums'));
@@ -273,7 +286,7 @@ function renderImprov(){
   segButtons('iv-over', [{label:t('pl_chord')},{label:t('pl_prog')}], ivOver==='prog'?1:0, i=>ivSet(()=>{ ivOver=i?'prog':'chord'; }));
   const pr=document.getElementById('iv-progs-row'); if(pr) pr.hidden = ivOver!=='prog';
   const yours=ivYoursOffered(), cur=(ivProg<0 && !yours) ? 0 : ivProg;
-  const progs=SEQ_PRESETS.map(p=>({label:p.name}));
+  const progs=ivPresets().map(p=>({label:p.name}));
   if(yours) progs.push({label:t('sp_yours')});
   segButtons('iv-progs', progs, cur<0 ? progs.length-1 : cur, i=>ivSet(()=>{ ivProg = (yours && i===progs.length-1) ? -1 : i; }));
   segButtons('iv-targets', IV_TARGETS.map(k=>({label:t('iv_target_'+k)})), IV_TARGETS.indexOf(ivTarget), i=>ivSet(()=>{ ivTarget=IV_TARGETS[i]; }));
@@ -283,7 +296,7 @@ function renderImprov(){
   if(hint) hint.textContent=t(ivMic.on ? 'iv_hint_mic' : (micSupported() ? 'iv_hint' : 'iv_hint_nomic'));
   const st=document.getElementById('iv-status'); if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
   const lg=document.getElementById('iv-legend');
-  if(lg) lg.innerHTML='<span><i class="dot d-third iv-target"></i>'+t('iv_leg_target')+'</span>'+
+  if(lg) lg.innerHTML='<span><i class="dot iv-leg-target"></i>'+t('iv_leg_target')+'</span>'+
     '<span><i class="dot d-root iv-tone"></i>'+t('iv_leg_chord')+'</span>'+
     '<span><i class="dot iv-scale"></i>'+t('iv_leg_scale')+'</span>'+
     '<span><i class="dot iv-ghost iv-next"></i>'+t('iv_leg_next')+'</span>';

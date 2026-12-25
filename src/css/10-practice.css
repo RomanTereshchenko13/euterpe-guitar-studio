@@ -119,6 +119,7 @@
   .iv-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .iv-legend .dot { width: 14px; height: 14px; cursor: default; }
   .iv-legend .dot:hover { transform: none; }
+  .iv-legend .dot.iv-leg-target { background: var(--text-dim); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
   .iv-hud { margin-top: 12px; }
   .iv-note { font-size: 13px; color: var(--text-dim); margin: 8px 0 0; }
   .sug-improv { margin-top: 12px; width: 100%; }
