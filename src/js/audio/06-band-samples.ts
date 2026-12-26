@@ -7,7 +7,10 @@
    Each piece has velocity layers (a soft hit is a different sound, not only a quieter
    one) and round robins: the same recording twice in a row is what makes a programmed
    drum part sound like a machine gun, so a hit never repeats the one before it. */
-const DRUM_LAYERS={
+type DrumKind = 'kick' | 'snare' | 'hat' | 'ohat' | 'crash' | 'tom0' | 'tom1' | 'tom2';
+/** a voice the next one may cut short (the same drum piece, or the bass's next note) */
+interface Voice { src: AudioBufferSourceNode; g: GainNode; end: number }
+const DRUM_LAYERS: Record<DrumKind, string[][]>={
   kick:  [['bd-kick-1'], ['bd-kick-2','bd-kick-3'], ['bd-kick-4']],
   snare: [['bd-snare-1'], ['bd-snare-2','bd-snare-3'], ['bd-snare-4','bd-snare-5']],
   hat:   [['bd-hat-1','bd-hat-2'], ['bd-hat-3','bd-hat-4'], ['bd-hat-5']],
@@ -19,18 +22,18 @@ const DRUM_LAYERS={
 };
 /* level, place in the stereo field and pitch per piece; the mid tom is the high one tuned
    down, the recordings having two */
-const DRUM_MIX={
+const DRUM_MIX: Record<DrumKind, { g: number; pan: number; rate?: number }>={
   kick:  { g:0.72, pan:0 },     snare: { g:0.72, pan:0.04 },
   hat:   { g:0.34, pan:0.2 },   ohat:  { g:0.3, pan:0.2 },    crash: { g:0.42, pan:-0.3 },
   tom0:  { g:0.66, pan:0.22 },  tom1:  { g:0.66, pan:0, rate:0.84 }, tom2: { g:0.7, pan:-0.2 },
 };
-const _rrLast={};
+const _rrLast: Partial<Record<DrumKind, string>>={};
 /* which recording a hit plays: the velocity picks the layer, then any but the last one */
-function drumPick(kind, vel){
+function drumPick(kind: DrumKind, vel: number): string | null {
   const L=DRUM_LAYERS[kind]; if(!L) return null;
   const li = L.length===1 ? 0 : Math.min(L.length-1, vel<0.42 ? 0 : vel<0.8 ? 1 : 2);
   let opts=L[li].filter(k=>bandBufs[k]);
-  if(!opts.length) opts=[].concat(...L).filter(k=>bandBufs[k]);
+  if(!opts.length) opts=([] as string[]).concat(...L).filter(k=>bandBufs[k]);
   if(!opts.length) return null;
   if(opts.length>1) opts=opts.filter(k=>k!==_rrLast[kind]);
   const k=opts[Math.floor(Math.random()*opts.length)];
@@ -38,7 +41,7 @@ function drumPick(kind, vel){
   return k;
 }
 /* one recorded drum hit; null when there is no recording to play (the synth takes over) */
-function drumSample(kind, when, vel){
+function drumSample(kind: DrumKind, when: number, vel: number): Voice | null {
   const k=drumPick(kind, vel); if(!k || !actx) return null;
   const mix=DRUM_MIX[kind], buf=bandBufs[k], ctx=actx;
   const src=ctx.createBufferSource(); src.buffer=buf;
@@ -54,17 +57,17 @@ function drumSample(kind, when, vel){
 /* ---- bass ----
    Recordings every three semitones, two takes each, played at the nearest; one bass
    voice at a time, as a bassist's next note stops the last. A lighter touch is darker. */
-let _bassMidis=null, _bassVoice=null;
-const _bassRr={};
-function bassSampleMidis(){
+let _bassMidis: number[] | null=null, _bassVoice: Voice | null=null;
+const _bassRr: Record<number, number>={};
+function bassSampleMidis(): number[] {
   if(_bassMidis && _bassMidis.length) return _bassMidis;
-  const s=new Set(); Object.keys(bandBufs).forEach(k=>{ const m=/^bs-(\d+)-\d+$/.exec(k); if(m) s.add(+m[1]); });
+  const s=new Set<number>(); Object.keys(bandBufs).forEach(k=>{ const m=/^bs-(\d+)-\d+$/.exec(k); if(m) s.add(+m[1]); });
   _bassMidis=[...s].sort((a,b)=>a-b);
   return _bassMidis;
 }
-function bassSample(when, midi, dur, vel){
+function bassSample(when: number, midi: number, dur: number, vel: number): boolean {
   const ms=bassSampleMidis(); if(!ms.length || !actx) return false;
-  let base=null, d=99; ms.forEach(m=>{ const dd=Math.abs(midi-m); if(dd<d){ d=dd; base=m; } });
+  let base=0, d=99; ms.forEach(m=>{ const dd=Math.abs(midi-m); if(dd<d){ d=dd; base=m; } });
   if(d>1.5) return false;
   const takes=[1,2].map(r=>'bs-'+base+'-'+r).filter(k=>bandBufs[k]);
   if(!takes.length) return false;

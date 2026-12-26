@@ -224,7 +224,7 @@ const CHANGELOG_KEEP = 5;
 const changelogJs = 'const CHANGELOG = ' + JSON.stringify(CHANGELOG.slice(0, CHANGELOG_KEEP)) + ';\n';
 
 // Guitar samples (src/samples/gs-<midi>.mp3) go into the bundle as base64, so the app
-// stays one file that fetches nothing: 05-samples.js holds the token '@@SAMPLES@@'.
+// stays one file that fetches nothing: 05-samples.ts holds the token '@@SAMPLES@@'.
 const samplesDir = path.join(root, 'src', 'samples');
 const samples = {};
 if (fs.existsSync(samplesDir)) {
@@ -233,7 +233,7 @@ if (fs.existsSync(samplesDir)) {
   });
 }
 // The band's recordings (v3.1): src/samples/bd-*.mp3 (drums) and bs-*.mp3 (bass), keyed
-// by file name, into 05-samples.js's token '@@BAND_SAMPLES@@'.
+// by file name, into 05-samples.ts's token '@@BAND_SAMPLES@@'.
 const bandSamples = {};
 if (fs.existsSync(samplesDir)) {
   fs.readdirSync(samplesDir).filter(f => /^b[ds]-[a-z0-9-]+\.mp3$/.test(f)).sort().forEach(f => {
