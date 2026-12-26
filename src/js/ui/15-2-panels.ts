@@ -1,4 +1,21 @@
 /* ===================== REFERENCE PANELS: progression drawer, chord cards, scales, circle, notes ===================== */
+import { assignShapesOpen, shapesOpen } from '../core/04-constants.ts';
+import { pluck } from '../audio/05-audio.ts';
+import {
+  SEQ_PRESETS, applyPreset, assignSeqStepIdx, buildSeqPresets, renderSeq, seq, seqAddCurrent,
+  seqClear, seqClock, seqLoopToggle, seqRebuild, seqStop, setSeqTransport,
+} from '../audio/06-backing.ts';
+import { assignBoardStagger, wirePlay } from '../board/07-render-shared.ts';
+import {
+  assignChShapesExpanded, assignChVoicing, chShapesExpanded, currentChordVoicing,
+  currentHarmonyChord, keyDegrees, renderChordDiagram, renderChords, setChord,
+} from '../theory/08-chords.ts';
+import { assignScShowChord, renderScales, scShowChord } from '../theory/10-scales.ts';
+import { COF, assignNtFilter, ntFilter, pcToRootLabel, renderNotes } from '../theory/11-notes-circle-lang.ts';
+import { applyShapesPanel, saveState } from '../state/12-toolbar-state.ts';
+import { setKey, setScView } from './15-1-context.ts';
+import { selectTab } from './15-3-nav.ts';
+
 /* the progression, in the ▶ drawer: what ▶ plays when the drawer says "the progression" */
 buildSeqPresets();
 document.getElementById('seq-add')!.onclick=seqAddCurrent;
@@ -69,7 +86,7 @@ document.getElementById('h-degrees')!.addEventListener('click', e=>{
 });
 
 /* Notes: one "Naturals only" toggle; the highlighted note follows the shared root. */
-function applyNtFilter(){ const b=document.getElementById('nt-nat'); if(b){ const on=ntFilter==='nat'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); } }
+export function applyNtFilter(){ const b=document.getElementById('nt-nat'); if(b){ const on=ntFilter==='nat'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); } }
 document.getElementById('nt-nat')!.onclick=function(){ assignNtFilter(ntFilter==='nat'?'all':'nat'); applyNtFilter(); renderNotes(); saveState(); };
 applyNtFilter();
 

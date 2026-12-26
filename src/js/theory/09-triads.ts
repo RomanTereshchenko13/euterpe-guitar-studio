@@ -2,34 +2,42 @@
    A toggle on Chord tones, not a view of its own: the triad shown is the triad
    inside the chosen chord (Am7 → Am, m7♭5 → dim), on one three-string set, by
    inversion. A chord with no third or no fifth (sus2, sus4, 11) has no triad. */
+import { t } from '../core/03-i18n.ts';
+import { DEG_OF, FRETS, OPEN, OPEN_MIDI, mod, noteTxt, spellNote } from '../core/04-constants.ts';
+import {
+  chordFingers, fretGrid, isBoardMode, makeDot, paintBoard, segButtons, triadLegendHTML,
+} from '../board/07-render-shared.ts';
+import { DEG_LABEL, QUALITIES, chLbl, chQual, chRoot, chTriads, gMode, qName } from './08-chords.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+
 interface Triad { short: string; iv: number[]; en: string; uk: string }
-const TRIADS: Triad[]=[
+export const TRIADS: Triad[]=[
   {short:'',iv:[0,4,7],en:'Major',uk:'Мажор'},
   {short:'m',iv:[0,3,7],en:'Minor',uk:'Мінор'},
   {short:'dim',iv:[0,3,6],en:'Dim',uk:'Зменшений'},
   {short:'aug',iv:[0,4,8],en:'Aug',uk:'Збільшений'},
 ];
-const STRING_SETS=[
+export const STRING_SETS=[
   {label:'1·2·3', idx:[2,1,0]},
   {label:'2·3·4', idx:[3,2,1]},
   {label:'3·4·5', idx:[4,3,2]},
   {label:'4·5·6', idx:[5,4,3]},
 ];
-const ROT=[[0,1,2],[1,2,0],[2,0,1]];
-let trSet=0, trInv=1;
-function assignTrSet(v: typeof trSet): void { trSet=v; }
-function assignTrInv(v: typeof trInv): void { trInv=v; }
+export const ROT=[[0,1,2],[1,2,0],[2,0,1]];
+export let trSet=0, trInv=1;
+export function assignTrSet(v: typeof trSet): void { trSet=v; }
+export function assignTrInv(v: typeof trInv): void { trInv=v; }
 // the TRIADS index of the chosen chord's triad, or -1 when it has none
-function chTriadIdx(): number {
+export function chTriadIdx(): number {
   const iv=QUALITIES[chQual].iv;
   const third=iv.includes(4)?4:iv.includes(3)?3:-1;
   const fifth=iv.includes(7)?7:iv.includes(6)?6:iv.includes(8)?8:-1;
   return TRIADS.findIndex(tr=>tr.iv[1]===third && tr.iv[2]===fifth);
 }
 // is the neck showing triads right now? (the toggle is on AND the chord has one)
-function triadsOn(): boolean { return chTriads && chTriadIdx()>=0; }
-function curTriad(): Triad { return TRIADS[Math.max(0, chTriadIdx())]; }
-function nearestFret(open: number, pc: number, ref: number): number {
+export function triadsOn(): boolean { return chTriads && chTriadIdx()>=0; }
+export function curTriad(): Triad { return TRIADS[Math.max(0, chTriadIdx())]; }
+export function nearestFret(open: number, pc: number, ref: number): number {
   let base=mod(pc-open,12), best=base, bd=Math.abs(base-ref);
   [base-12, base+12, base+24].forEach(c=>{ if(Math.abs(c-ref)<bd){ bd=Math.abs(c-ref); best=c; } });
   return best;
@@ -64,10 +72,10 @@ function normalizeTriPat(notes: TriNote[]): TriNote[] {
   while(mn+sh<1) sh+=12;
   return notes.map(n=>({si:n.si, fr:n.fr+sh, o:n.o}));
 }
-const TRI_TO_QUAL=[0,1,10,12];   // triad index -> QUALITIES index (maj/m/dim/aug) for the bass's true fifth
+export const TRI_TO_QUAL=[0,1,10,12];   // triad index -> QUALITIES index (maj/m/dim/aug) for the bass's true fifth
 /* the triad the transport sounds: the selected inversion (root position when "all" is
    shown), in its real register */
-function currentTriadVoicing(): { midis: number[]; pcs: number[] } {
+export function currentTriadVoicing(): { midis: number[]; pcs: number[] } {
   const {pats}=triadCells();
   const p = (trInv===0) ? (pats.find(x=>x.inv===0)||pats[0]) : pats[0];
   const notes=normalizeTriPat(p.notes);
@@ -100,15 +108,15 @@ function renderTriadCards(): void {
            `${triadCardSVG(notes, iv)}<div class="cb-cap">${t('strings_word')} ${set.label}</div></div>`;
   }).join('');
 }
-function buildTrSets(): void {
+export function buildTrSets(): void {
   segButtons('tr-sets', STRING_SETS.map(s=>({label:s.label})), trSet,
     (i: number)=>{ trSet=i; buildTrSets(); renderTriads(); saveState(); });
 }
-function buildTrInvs(): void {
+export function buildTrInvs(): void {
   segButtons('tr-invs', [t('inv_all'),t('inv_root'),t('inv_1st'),t('inv_2nd')].map(label=>({label})), trInv,
     (i: number)=>{ trInv=i; buildTrInvs(); renderTriads(); saveState(); });
 }
-function renderTriads(): void {
+export function renderTriads(): void {
   const {cells,iv}=triadCells(), tri=curTriad(), set=STRING_SETS[trSet];
   const notes=iv.map(i=>spellNote(chLbl,mod(chRoot+i,12),DEG_OF[i])).join(' – ');
   const invDesc=[t('inv_all_desc'),t('inv_root_desc'),t('inv_1st_desc'),t('inv_2nd_desc')][trInv];

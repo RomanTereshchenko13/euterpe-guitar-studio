@@ -110,8 +110,8 @@ Edit the sources under `src/`, never the generated files:
 
 - CSS: `src/css/NN-*.css`, in cascade order by the `NN-` prefix
 - JS: `src/js/<area>/NN-*.ts` (strict TypeScript, types stripped at build time; the version
-  and changelog stay `.js`), one
-  shared script scope loaded in `NN-` order across the folders ([`tools/sources.js`](./tools/sources.js) is the one list)
+  and changelog stay `.js`); each module imports what it uses, and the build
+  concatenates them into one script in `NN-` order across the folders ([`tools/sources.js`](./tools/sources.js) is the one list)
 - markup: `src/index.template.html`
 - every UI string needs both a Ukrainian and an English entry in
   `src/js/core/03-i18n.ts` (lint and tests enforce it)
@@ -210,7 +210,7 @@ Releases are marked with git tags. The plan and the shipping version are in
 
 ## Architecture notes
 
-- Plain HTML, CSS and JavaScript, concatenated by `build.js` into one script scope.
+- TypeScript modules (strict), concatenated by `build.js` into one script with no runtime dependencies.
 - Web Audio: recorded guitar samples (decoded ahead of time in an OfflineAudioContext) with Karplus-Strong
   synthesis as the fallback, body-resonance EQ, compressor and convolution reverb, a
   lookahead scheduler for steady timing, and a backing band on recorded CC0 drums and bass

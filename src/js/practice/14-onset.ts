@@ -13,19 +13,24 @@
 
    A detected time means something only after the round-trip latency is subtracted
    (14-calibration.ts); raw times measure the audio stack, not the player. */
+import { devWarn } from '../core/04-constants.ts';
+import { audio } from '../audio/05-audio.ts';
+import { micAcquire, micRelease, micSupported } from './13-mic.ts';
+import type { OnsetHit, OnsetMatch, OnsetScore } from './13-scored.ts';
+
 
 /* Tuned for a steel string in a room, and conservative: a missed onset costs one
    unscored note, a false one corrupts the score of a note you played right. */
-const ON_REFRACTORY = 0.055;   // s — two picks closer than this are one attack (>16ths at 200bpm)
-const ON_RATIO = 2.6;          // attack when fast envelope exceeds the slow baseline by this factor
-const ON_FLOOR = 0.004;        // absolute RMS floor, so room tone can't trigger anything
+export const ON_REFRACTORY = 0.055;   // s — two picks closer than this are one attack (>16ths at 200bpm)
+export const ON_RATIO = 2.6;          // attack when fast envelope exceeds the slow baseline by this factor
+export const ON_FLOOR = 0.004;        // absolute RMS floor, so room tone can't trigger anything
 const ON_FAST_MS = 3;          // fast envelope: tracks the attack itself
 const ON_SLOW_MS = 180;        // slow envelope: the adaptive baseline the attack must beat
 const ON_MAX_EVENTS = 512;     // ring cap, so a long run can't grow without bound
 
 /* The worklet processor as source text: it compiles in AudioWorkletGlobalScope and
    can't see anything in this file, so everything it needs is baked in. */
-function onsetProcessorSrc(): string {
+export function onsetProcessorSrc(): string {
   return `
 class OnsetDetector extends AudioWorkletProcessor {
   constructor(opts){
@@ -89,13 +94,13 @@ let onsetEvents: { t: number; level: number }[] = [];      // ring of detected t
 let onsetOn = false;
 let onsetListeners: OnsetListener[] = [];   // fn(timeSec) called live — the drills score from here
 
-function onsetSupported(): boolean {
+export function onsetSupported(): boolean {
   return micSupported() && typeof AudioWorkletNode !== 'undefined';
 }
 
 /* Register a live listener; returns an unsubscribe fn. Listeners get the RAW audio-clock
    time — only the scorer knows what to correct it against. */
-function onOnset(fn: OnsetListener): () => void {
+export function onOnset(fn: OnsetListener): () => void {
   onsetListeners.push(fn);
   return ()=>{ onsetListeners = onsetListeners.filter(f=>f!==fn); };
 }
@@ -112,9 +117,9 @@ function onsetPush(t: number, level: number): void {
    it, and only the last onsetStop() takes the node down — the test used to stop it under
    a drill that was still listening. Two starts while the first is still waiting on the
    permission prompt share that one start, so a double tap builds one node, not two. */
-let onsetUsers = 0;
+export let onsetUsers = 0;
 let onsetPending: Promise<OnsetStarted> | null = null;
-function onsetStart(): Promise<OnsetStarted> {
+export function onsetStart(): Promise<OnsetStarted> {
   onsetUsers++;
   if(onsetOn) return Promise.resolve({ ok:true });
   if(!onsetPending) onsetPending = onsetBoot().then(r=>{ onsetPending=null; return r; });
@@ -191,7 +196,7 @@ function onsetFallbackNode(ctx: AudioContext, o: OnsetOpts): ScriptProcessorNode
   return node;
 }
 
-function onsetStop(): void {
+export function onsetStop(): void {
   if(onsetUsers>0) onsetUsers--;
   if(onsetUsers===0) onsetTeardown();
 }
@@ -205,9 +210,9 @@ function onsetTeardown(): void {
   micRelease();
 }
 
-function onsetActive(): boolean { return onsetOn; }
-function onsetRecent(): { t: number; level: number }[] { return onsetEvents.slice(); }
-function onsetClear(): void { onsetEvents = []; }
+export function onsetActive(): boolean { return onsetOn; }
+export function onsetRecent(): { t: number; level: number }[] { return onsetEvents.slice(); }
+export function onsetClear(): void { onsetEvents = []; }
 
 /* ---- scoring helpers (pure, so the numbers are testable with no microphone) ---- */
 
@@ -215,7 +220,7 @@ function onsetClear(): void { onsetEvents = []; }
    each slot claimed once — a flam around one beat is one hit plus one extra.
    Returns { hits:[{expected, actual, err}], missed:[expected…], extra:[actual…] };
    err is SIGNED: negative = early (rushing), positive = late (dragging). */
-function onsetMatch(expected: number[], actual: number[], tol: number): OnsetMatch {
+export function onsetMatch(expected: number[], actual: number[], tol: number): OnsetMatch {
   const hits: OnsetHit[]=[], missed: number[]=[], usedActual=new Set<number>();
   expected.forEach(e=>{
     let bestI=-1, bestD=Infinity;
@@ -237,7 +242,7 @@ function onsetMatch(expected: number[], actual: number[], tol: number): OnsetMat
      spreadMs  — standard deviation: evenness. 40 ms late on EVERY note is even but
                  mis-calibrated, ±40 ms at random is not; they need different advice.
      hitRate   — fraction of expected slots actually played */
-function onsetScore(match: OnsetMatch): OnsetScore {
+export function onsetScore(match: OnsetMatch): OnsetScore {
   const errs=match.hits.map(h=>h.err*1000);
   const n=errs.length;
   const total=match.hits.length+match.missed.length;
@@ -251,7 +256,7 @@ function onsetScore(match: OnsetMatch): OnsetScore {
 
 /* The verdict bands. The setup resolves a few ms, so "tight" below ~15 ms would claim
    precision it doesn't have; ~20 ms is about where a listener hears a note as displaced. */
-function onsetVerdict(scoreObj: OnsetScore): string {
+export function onsetVerdict(scoreObj: OnsetScore): string {
   if(!scoreObj.n) return 'on_none';
   if(scoreObj.meanAbsMs <= 20) return 'on_tight';
   if(scoreObj.meanAbsMs <= 45) return 'on_close';
@@ -259,7 +264,7 @@ function onsetVerdict(scoreObj: OnsetScore): string {
 }
 /* Rushing / dragging is a real tendency only when the bias is a sensible slice of the
    spread — otherwise it is noise with a sign. */
-function onsetFeel(scoreObj: OnsetScore): string | null {
+export function onsetFeel(scoreObj: OnsetScore): string | null {
   if(!scoreObj.n) return null;
   if(Math.abs(scoreObj.biasMs) < 12 || Math.abs(scoreObj.biasMs) < scoreObj.spreadMs*0.6) return null;
   return scoreObj.biasMs < 0 ? 'on_rushing' : 'on_dragging';
@@ -276,10 +281,10 @@ function onsetFeel(scoreObj: OnsetScore): string | null {
    than any hand, over a long enough run, means the mic is hearing the speakers — refuse
    the score and suggest headphones. Conservative, because a false accusation calls a
    good player a liar. */
-const ON_HUMAN_MS = 6;         // tightest spread a human hand plausibly sustains
-const ON_SELF_HITRATE = 0.95;  // ...while also hitting essentially every slot
-const ON_SELF_MIN_N = 8;       // ...over a run long enough to mean something
-function onsetSelfHeard(scoreObj: OnsetScore | null | undefined): boolean {
+export const ON_HUMAN_MS = 6;         // tightest spread a human hand plausibly sustains
+export const ON_SELF_HITRATE = 0.95;  // ...while also hitting essentially every slot
+export const ON_SELF_MIN_N = 8;       // ...over a run long enough to mean something
+export function onsetSelfHeard(scoreObj: OnsetScore | null | undefined): boolean {
   return !!scoreObj && scoreObj.n >= ON_SELF_MIN_N
     && scoreObj.hitRate >= ON_SELF_HITRATE
     && scoreObj.spreadMs < ON_HUMAN_MS;

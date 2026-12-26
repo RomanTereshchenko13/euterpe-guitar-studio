@@ -13,6 +13,24 @@
    Stages (13-stages.ts): one note (the root) with rests · two notes (root and 5th) with
    rests · three notes (the tonic triad) · one string (the key's pentatonic along it).
    A stage counts a mic run of 8+ play bars at ST_PASS_PCT, two in a row. */
+import { t } from '../core/03-i18n.ts';
+import { NOTES, OPEN_MIDI, barBeats, mod, noteTxt, pulseSec, simpleName } from '../core/04-constants.ts';
+import type { ClockSpec } from '../audio/05-audio.ts';
+import { addClock, audio, clearVisualQ, enqueueVisual, removeClock } from '../audio/05-audio.ts';
+import { seqStop, stopLoop } from '../audio/06-backing.ts';
+import { makeDot, renderBoard, renderNums, segButtons, withFretsFor } from '../board/07-render-shared.ts';
+import { gripsFor, keyLbl, keyRoot, labClass } from '../theory/08-chords.ts';
+import { isMajorFamily, scIdx } from '../theory/10-scales.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, drillRunStarted, registerDrill } from './13-drill-registry.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { ST_PASS_PCT, renderStageRow, stageAt, stageRun } from './13-stages.ts';
+import { calMeasured, calOffsetSec } from './14-calibration.ts';
+import { DG_NAMES, degTxt } from './14-drill-degrees.ts';
+import { IV_LOCK_LAT, IV_MIN_CHANGES, ivBand, ivChordName } from './14-drill-improv.ts';
+
 
 const LM_STAGE_BARS = 8;        // play bars a run needs to count toward a stage
 const LM_FLASH_MS = 650;
@@ -26,7 +44,7 @@ interface LmRun {
   restNoise: number; lastRun: LmScore | null; fresh: boolean; grips: number[][] | null;
 }
 type LmKind = 'in' | 'out' | 'rest';
-const LM_STAGES: LmStage[] = [
+export const LM_STAGES: LmStage[] = [
   { id:'one',    degs:[0],       rest:true },
   { id:'two',    degs:[0,7],     rest:true },
   { id:'three',  degs:[0,'3',7], rest:false },
@@ -34,22 +52,22 @@ const LM_STAGES: LmStage[] = [
 ];
 
 // saved
-let lmStr = 2;                  // the string of the one-string stage (board row; 2 = G)
-function assignLmStr(v: typeof lmStr): void { lmStr=v; }
+export let lmStr = 2;                  // the string of the one-string stage (board row; 2 = G)
+export function assignLmStr(v: typeof lmStr): void { lmStr=v; }
 
-let lm: LmRun | null = null;
-const lmMic: DrillMic = { on:false, live:null, starting:false, locker:null };
+export let lm: LmRun | null = null;
+export const lmMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 function lmStageNow(): number { return stageAt('limits', LM_STAGES.length); }
 function lmStage(): LmStage { return LM_STAGES[lmStageNow()]; }
-function lmStageName(st: LmStage): string { return t('lm_st_'+st.id); }
+export function lmStageName(st: LmStage): string { return t('lm_st_'+st.id); }
 /* the key's tonic chord, the vamp's one chord */
 function lmChord(): { pc: number; qi: number; lbl: string } {
   const maj=isMajorFamily(scIdx);
   return { pc:keyRoot, qi:maj ? 0 : 1, lbl:keyLbl };
 }
 /* the pitch classes inside the limit, with their degree labels */
-function lmAllowed(): Record<number, string> {
+export function lmAllowed(): Record<number, string> {
   const st=lmStage(), maj=isMajorFamily(scIdx);
   const steps = st.degs==='penta' ? (maj ? [0,2,4,7,9] : [0,3,5,7,10]) : st.degs.map(d=>d==='3' ? (maj ? 4 : 3) : d);
   const out: Record<number, string>={};
@@ -58,14 +76,14 @@ function lmAllowed(): Record<number, string> {
 }
 /* is a heard note inside the limit? on the one-string stage it must also be playable on
    that string (the mic cannot see strings; the pitch range is what it can check) */
-function lmInside(midi: number): boolean {
+export function lmInside(midi: number): boolean {
   const pc=mod(midi,12);
   if(!(pc in lmAllowed())) return false;
   if(lmStage().string){ const o=OPEN_MIDI[lmStr]; return midi>=o && midi<=o+LM_STR_SPAN; }
   return true;
 }
-function lmRestBar(n: number): boolean { return lmStage().rest && Math.floor(n/2)%2===1; }
-function lmScore(): LmScore {
+export function lmRestBar(n: number): boolean { return lmStage().rest && Math.floor(n/2)%2===1; }
+export function lmScore(): LmScore {
   const run=lm!;
   const plays=run.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
   const inPct = run.notes ? Math.round(run.inN/run.notes*100) : 0;
@@ -81,7 +99,7 @@ function beginLimits(): void {
 }
 function endLimits(): void { lmStop(); lmMicStop(); lm=null; }
 function lmToggle(): void { if(lm && lm.playing) lmStop(); else lmPlay(); }
-function lmPlay(): void {
+export function lmPlay(): void {
   if(!lm || lm.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -91,7 +109,7 @@ function lmPlay(): void {
   addClock(lm.clock);
   renderLimits();
 }
-function lmStop(): void {
+export function lmStop(): void {
   if(!lm || !lm.playing) return;
   if(lm.clock){ removeClock(lm.clock); lm.clock=null; }
   clearVisualQ();
@@ -110,7 +128,7 @@ function lmStop(): void {
   renderLimits();
 }
 function lmMidis(): number[] { const run=lm!; if(!run.grips) run.grips=gripsFor([lmChord()]); return run.grips[0] || []; }
-function lmTick(time: number, count: number): void {
+export function lmTick(time: number, count: number): void {
   if(!lm) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0) lm.barN++;
@@ -149,7 +167,7 @@ function lmStatus(key: string | null): void {
   el.textContent=key ? t(key) : ''; el.hidden=!key;
 }
 /* one note heard; `at` is its audio time (tests pass it) */
-function lmHeard(midi: number, at?: number): LmKind | null {
+export function lmHeard(midi: number, at?: number): LmKind | null {
   if(!lm) return null;
   if(midi < Math.min(...OPEN_MIDI)) return null;           // the bass, not the guitar
   const ctx=audio();

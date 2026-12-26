@@ -1,4 +1,17 @@
 /* ===================== NAVIGATION: help, tabs, the mode axis, seams into and out of Practice ===================== */
+import { stopReferenceTransport } from '../audio/06-backing.ts';
+import { motionOK } from '../board/07-render-shared.ts';
+import { scView } from '../theory/10-scales.ts';
+import {
+  applyAsideState, assignCurrentMode, assignCurrentTab, currentMode, currentTab, saveState,
+} from '../state/12-toolbar-state.ts';
+import { activeDrill, exitAllDrills, showDrillHome } from '../practice/13-drill-registry.ts';
+import { startTrack } from '../practice/13-learner.ts';
+import { closePopSheets, placeStrip, renderStrip } from './15-0-strip.ts';
+import {
+  applyBoardRegion, applyHarmonyExtras, renderActiveContext, renderPractice, setHView, setScView,
+} from './15-1-context.ts';
+
 /* One ? folds both the view's description and the board hint. A body class drives it
    because the two texts live in different subtrees (.main vs .board-meta). */
 let helpOpen = false;
@@ -9,7 +22,7 @@ function applyHelpState(): void {
 document.querySelectorAll('.ph-help').forEach(btn=>{ btn.addEventListener('click',()=>{ helpOpen=!helpOpen; applyHelpState(); }); });
 applyHelpState();
 
-function selectTab(name: string): void {
+export function selectTab(name: string): void {
   // Playback persists across tabs on purpose — it is a backing track; the strip's ▶,
   // on both tabs, stops it.
   assignCurrentTab(name==='scales' ? 'scales' : 'harmony');
@@ -27,7 +40,7 @@ function selectTab(name: string): void {
 // Playback does NOT persist across modes: a drill brings its own click, bed and
 // scheduler, and a surviving reference loop would play over it with its controls
 // hidden. Reference owns the transport, Practice owns the drill.
-function setMode(mode: string): void {
+export function setMode(mode: string): void {
   assignCurrentMode(mode==='practice' ? 'practice' : 'reference');
   document.body.classList.toggle('mode-reference', currentMode==='reference');
   document.body.classList.toggle('mode-practice', currentMode==='practice');
@@ -49,7 +62,7 @@ function setMode(mode: string): void {
 }
 /* One navigation: two reference subjects and Practice, each a real tabpanel.
    navTo() sets the mode the destination belongs to and, for a reference one, the tab. */
-function navTo(panel: string): void {
+export function navTo(panel: string): void {
   if(panel==='practice'){ setMode('practice'); }
   else { if(currentMode!=='reference') setMode('reference'); selectTab(panel); }
   applyNav();
@@ -109,7 +122,7 @@ function navWithMotion(panel: string): void {
 
    Arpeggio has no drill seam of its own: its notes are what Improvise lands on.
    Everything else goes through startTrack(), like every door. */
-const SEAM_TRACKS: Record<string, string> = { chords:'rhythm-guitar', scale:'timing', notes:'fretfind', improv:'improv' };
+export const SEAM_TRACKS: Record<string, string> = { chords:'rhythm-guitar', scale:'timing', notes:'fretfind', improv:'improv' };
 document.addEventListener('click', e=>{
   const b=(e.target as Element).closest<HTMLElement>('[data-seam]'); if(!b) return;
   const track=SEAM_TRACKS[b.dataset.seam!]; if(!track) return;
@@ -119,7 +132,7 @@ document.addEventListener('click', e=>{
 /* ---- the way back: a drill summary's "Review on the neck" ----
    Leaving Practice ends the drill; the page starts at the top, where the view's heading
    and neck are. */
-function openReference(tab: string, sub: string): void {
+export function openReference(tab: string, sub: string): void {
   navTo(tab);
   if(tab==='harmony') setHView(sub); else setScView(sub as typeof scView);
   (document.scrollingElement || document.documentElement).scrollTop = 0;

@@ -6,16 +6,36 @@
    (a pure plan: strum pattern, bass line, drum pattern, a fill every 4th and 8th bar, a
    crash into each phrase, an ending) and are played with small timing and velocity
    offsets, the snare a hair behind the beat as drummers lay it. */
-let bassOn=false, grooveOn=false;
-function assignBassOn(v: typeof bassOn): void { bassOn=v; }
-function assignGrooveOn(v: typeof grooveOn): void { grooveOn=v; }
+import { t } from '../core/03-i18n.ts';
+import { ROOTS, barBeats, barSec, meterGroupStarts, mod, noteTxt, pulseSec } from '../core/04-constants.ts';
+import type { ClockSpec } from './05-audio.ts';
+import {
+  actx, addClock, audio, bass, clearVisualQ, clocks, enqueueVisual, groove, makePanner,
+  removeClock, setDotPlaying, woodClick,
+} from './05-audio.ts';
+import { samplesWhenReady } from './05-samples.ts';
+import { assignShuffleOn, chokeOpenHat, scheduleBar, shuffleOn } from './06-band-arrange.ts';
+import { bassSample, drumSample } from './06-band-samples.ts';
+import { assignBoardStagger, isBoardMode } from '../board/07-render-shared.ts';
+import {
+  QUALITIES, chLbl, chQual, chRoot, currentChordVoicing, gripsFor, keyDegrees, keyRoot, setChord,
+} from '../theory/08-chords.ts';
+import { TRI_TO_QUAL, chTriadIdx, curTriad, currentTriadVoicing } from '../theory/09-triads.ts';
+import type { SeqStep } from '../state/12-toolbar-state.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { micLive } from '../practice/13-mic.ts';
+import { renderPlayBtn, renderStrip } from '../ui/15-0-strip.ts';
+
+export let bassOn=false, grooveOn=false;
+export function assignBassOn(v: typeof bassOn): void { bassOn=v; }
+export function assignGrooveOn(v: typeof grooveOn): void { grooveOn=v; }
 /* what the strip's ▶ plays in Reference: the chord on a loop, or the progression */
-let playSrc='chord';
-function assignPlaySrc(v: typeof playSrc): void { playSrc=v; }
+export let playSrc='chord';
+export function assignPlaySrc(v: typeof playSrc): void { playSrc=v; }
 
 /* the chord's actual fifth — perfect, ♭5 (dim / dim7 / m7♭5) or ♯5 (aug) — so the
    bass never clashes */
-function fifthInterval(qi: number): number { const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
+export function fifthInterval(qi: number): number { const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
 
 /* white-noise buffer, cached: the hats, snare, cymbals, the pick, the wood click, the knock.
    v3.1: 2 s, read from a random place each hit. The old 0.1 s one, looped under a crash,
@@ -23,15 +43,15 @@ function fifthInterval(qi: number): number { const q=QUALITIES[qi]; const k=q.de
    (one hat, copied: the "machine gun" sound). */
 const NOISE_SEC=2;
 let _noiseBuf: AudioBuffer | null=null;
-function noiseBuf(): AudioBuffer { if(_noiseBuf) return _noiseBuf;
+export function noiseBuf(): AudioBuffer { if(_noiseBuf) return _noiseBuf;
   const n=Math.floor(actx!.sampleRate*NOISE_SEC), b=actx!.createBuffer(1,n,actx!.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<n;i++) d[i]=Math.random()*2-1; _noiseBuf=b; return b; }
 /* where a hit of `len` seconds starts in the noise */
-function noiseAt(len?: number): number { return Math.random()*Math.max(0, NOISE_SEC-(len||0.2)-0.05); }
+export function noiseAt(len?: number): number { return Math.random()*Math.max(0, NOISE_SEC-(len||0.2)-0.05); }
 
 /* bass: triangle + a quieter sine an octave down, through a plucky low-pass that opens
    with velocity then closes */
-function bassNote(when: number, midi: number, dur: number, vel?: number | null): void {
+export function bassNote(when: number, midi: number, dur: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return;
   vel=Math.max(0.2, Math.min(1, vel==null?0.9:vel));
   if(bassSample(when, midi, dur, vel)) return;              // the recorded bass, once decoded (v3.1)
@@ -63,7 +83,7 @@ function bassNote(when: number, midi: number, dur: number, vel?: number | null):
 }
 /* kick: a sine dropping in pitch with a fast decay, plus a short high-passed noise
    click so the attack reads on small speakers */
-function kickHit(when: number, vel?: number | null): void {
+export function kickHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?1:vel;
   if(drumSample('kick', when, vel)) return;                 // the recorded kit, once decoded (v3.1)
   const o=ctx.createOscillator(); o.type='sine';
@@ -81,7 +101,7 @@ function kickHit(when: number, vel?: number | null): void {
   click.connect(chp).connect(cg).connect(groove); click.start(when, noiseAt(0.03)); click.stop(when+0.03);
 }
 /* snare: bandpassed noise over a short tonal body, the backbeat */
-function snareHit(when: number, vel?: number | null): void {
+export function snareHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.9:vel;
   if(drumSample('snare', when, vel)) return;
   const src=ctx.createBufferSource(); src.buffer=noiseBuf();
@@ -107,7 +127,7 @@ function snareHit(when: number, vel?: number | null): void {
   o.connect(og).connect(groove); o.start(when); o.stop(when+0.12);
 }
 /* hi-hat: filtered white noise, very short */
-function hatHit(when: number, vel?: number | null): void {
+export function hatHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
   chokeOpenHat(when);
   if(drumSample('hat', when, vel)) return;
@@ -122,36 +142,36 @@ function hatHit(when: number, vel?: number | null): void {
   src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
   src.start(when, noiseAt(0.08)); src.stop(when+0.08);
 }
-function bandActive(): boolean { return bassOn || grooveOn; }
+export function bandActive(): boolean { return bassOn || grooveOn; }
 
 /* ---- the click: one metronome, "click with ▶" ----
    Not a transport of its own: a flag (the tempo sheet, or M) that whatever ▶ starts
    honours — the reference loop and progression schedule it bar by bar beside the band,
    and a drill with a tempo ticks it on its own clock. Persisted. */
-let clickOn=false;
-function assignClickOn(v: typeof clickOn): void { clickOn=v; }
-function metroClick(when: number, accent: boolean): void { woodClick(when, accent ? 2 : 1); }
+export let clickOn=false;
+export function assignClickOn(v: typeof clickOn): void { clickOn=v; }
+export function metroClick(when: number, accent: boolean): void { woodClick(when, accent ? 2 : 1); }
 /* one bar of clicks from `when`, accented on the meter's group starts */
 function scheduleClick(when: number): void {
   const p=pulseSec(), starts=meterGroupStarts();
   for(let k=0;k<barBeats();k++) metroClick(when+k*p, k===0 || starts.has(k));
 }
-function clickToggle(){ clickOn=!clickOn; setMetroLabel(); setBackingToggle(); renderStrip(); saveState(); }
-function setMetroLabel(){
+export function clickToggle(){ clickOn=!clickOn; setMetroLabel(); setBackingToggle(); renderStrip(); saveState(); }
+export function setMetroLabel(){
   const b=document.getElementById('tb-metro'); if(!b) return;
   b.innerHTML='&#9833; '+t('tb_click'); b.title=t('tb_click_tip');
   b.classList.toggle('active', clickOn); b.setAttribute('aria-pressed', clickOn?'true':'false');
 }
 /* tint the strip while something it hides is on: the drawer's caret for the band, the
    tempo chip for the click */
-function setBackingToggle(){
+export function setBackingToggle(){
   const b=document.getElementById('backing-toggle'); if(b) b.classList.toggle('on', bandActive());
   const tc=document.getElementById('chip-tempo'); if(tc) tc.classList.toggle('on', clickOn);
 }
 /* ---- bass + drums: what the band adds under ▶ ----
    Settings for the next ▶, not a start of their own; while something plays they join
    on the next bar. Persisted. */
-function setBandLabels(){
+export function setBandLabels(){
   const bb=document.getElementById('tb-bass');
   if(bb){ bb.innerHTML='&#9834; '+t('tb_bass'); bb.classList.toggle('active', bassOn); bb.setAttribute('aria-pressed', bassOn?'true':'false'); bb.setAttribute('aria-label', t('tb_bass')); }
   const db=document.getElementById('tb-drums');
@@ -159,15 +179,15 @@ function setBandLabels(){
   const sb=document.getElementById('tb-shuffle');
   if(sb){ sb.textContent=t('tb_shuffle'); sb.title=t('tb_shuffle_tip'); sb.classList.toggle('active', shuffleOn); sb.setAttribute('aria-pressed', shuffleOn?'true':'false'); sb.setAttribute('aria-label', t('tb_shuffle_tip')); }
 }
-function bassToggle(){ bassOn=!bassOn; setBandLabels(); setBackingToggle(); saveState(); }
-function drumsToggle(){ grooveOn=!grooveOn; setBandLabels(); setBackingToggle(); saveState(); }
+export function bassToggle(){ bassOn=!bassOn; setBandLabels(); setBackingToggle(); saveState(); }
+export function drumsToggle(){ grooveOn=!grooveOn; setBandLabels(); setBackingToggle(); saveState(); }
 /* the band's feel (v3.1): straight or shuffled eighths; a preset may set it (the blues) */
-function shuffleToggle(){ assignShuffleOn(!shuffleOn); setBandLabels(); saveState(); }
+export function shuffleToggle(){ assignShuffleOn(!shuffleOn); setBandLabels(); saveState(); }
 
 /* ---- single-chord / single-triad loop: re-strums the current voicing every bar ----
    loopMode (chord vs triad) is captured at start, but the voicing is read live, so a
    change of root, quality, card or triad shape mid-loop follows along. */
-let loopClock: ClockSpec | null=null, loopMode: 'chord' | 'triad'='chord';
+export let loopClock: ClockSpec | null=null, loopMode: 'chord' | 'triad'='chord';
 function loopStrum(when: number, count: number): void {
   const ctx=audio(); if(!ctx) return;
   const bs=barSec();
@@ -187,7 +207,7 @@ function loopStrum(when: number, count: number): void {
   enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById(boardId); if(b) pcs.forEach(p=>setDotPlaying(b, p, false)); });
 }
 function stopLoopVisual(){ document.querySelectorAll('#board .dot.playing').forEach(d=>d.classList.remove('playing')); }
-function loopToggle(){
+export function loopToggle(){
   if(loopClock){ stopLoop(); return; }
   seqStop();
   loopMode = isBoardMode('triads') ? 'triad' : 'chord';
@@ -205,11 +225,11 @@ function startWhenReady(c: ClockSpec): void {
   c.waiting=true;
   samplesWhenReady(()=>{ if(!c.waiting) return; c.waiting=false; addClock(c); updateGlobalTransport(); }, SAMPLE_WAIT_MS);
 }
-function stopLoop(){ if(!loopClock) return; removeClock(loopClock); loopClock=null; clearVisualQ(); stopLoopVisual(); updateGlobalTransport(); }
+export function stopLoop(){ if(!loopClock) return; removeClock(loopClock); loopClock=null; clearVisualQ(); stopLoopVisual(); updateGlobalTransport(); }
 
 /* Stop everything the reference transport owns, on entering Practice: a drill brings
    its own click and bed on its own scheduler, and the reference loop would play over it. */
-function stopReferenceTransport(){
+export function stopReferenceTransport(){
   if(seqClock) seqStop();
   stopLoop();
 }
@@ -223,8 +243,8 @@ function pulseTransport(strong: boolean): void {
   d.classList.add(strong?'bp-strong':'bp');
 }
 function enqueueBeats(when: number): void { const p=pulseSec(), n=barBeats(), starts=meterGroupStarts(); for(let k=0;k<n;k++) enqueueVisual(when+k*p, ()=>pulseTransport(k===0 || starts.has(k))); }
-function loopChordLabel(){ return noteTxt(chLbl)+(loopMode==='triad' && chTriadIdx()>=0 ? curTriad().short : QUALITIES[chQual].short); }
-function updateGlobalTransport(){
+export function loopChordLabel(){ return noteTxt(chLbl)+(loopMode==='triad' && chTriadIdx()>=0 ? curTriad().short : QUALITIES[chQual].short); }
+export function updateGlobalTransport(){
   renderPlayBtn();
   syncWakeLock();
 }
@@ -233,11 +253,11 @@ function updateGlobalTransport(){
    Keep a phone awake while anything sounds; re-acquired on return to visibility (the
    browser drops it when hidden). Silently absent where the API is (iOS < 16.4, http). */
 let _wakeLock: WakeLockSentinel | null=null, _wakeReq=false;
-function transportActive(){ return !!(loopClock || seqClock); }
+export function transportActive(){ return !!(loopClock || seqClock); }
 /* awake while anything keeps time — a drill's clock as much as the loop — or the mic
    listens: both hands are on the guitar */
-function wakeWanted(){ return clocks.size>0 || micLive(); }
-function syncWakeLock(){
+export function wakeWanted(){ return clocks.size>0 || micLive(); }
+export function syncWakeLock(){
   if(typeof navigator==='undefined' || !navigator.wakeLock) return;
   const want=wakeWanted();
   if(want && !_wakeLock && !_wakeReq){
@@ -263,23 +283,23 @@ if(typeof document!=='undefined'){
    Mutually exclusive with the single-chord loop. */
 /** a preset progression: steps [semitones above the key, quality, bars], laid on the key */
 /** one bar's chord, as a drill lays a progression out bar by bar */
-interface BarChord { pc: number; qi: number; lbl: string }
-interface SeqPreset { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }
-const SEQ_PRESETS: SeqPreset[] = [
+export interface BarChord { pc: number; qi: number; lbl: string }
+export interface SeqPreset { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }
+export const SEQ_PRESETS: SeqPreset[] = [
   { name:'ii–V–I',     steps:[[2,8,1],[7,6,1],[0,7,2]] },                 // Dm7 · G7 · Cmaj7
   { name:'I–V–vi–IV',  steps:[[0,0,1],[7,0,1],[9,1,1],[5,0,1]] },         // C · G · Am · F
   { name:'I–IV–V',     steps:[[0,0,1],[5,0,1],[7,0,1]] },                 // C · F · G
   { name:'i–iv–V',     steps:[[0,1,1],[5,1,1],[7,6,1]] },                 // Cm · Fm · G7
   { name:'Blues 12',   feel:'shuffle', steps:[[0,6,1],[0,6,1],[0,6,1],[0,6,1],[5,6,1],[5,6,1],[0,6,1],[0,6,1],[7,6,1],[5,6,1],[0,6,1],[7,6,1]] },
 ];
-let seq: SeqStep[]=[], seqClock: ClockSpec | null=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap: number[]=[],
+export let seq: SeqStep[]=[], seqClock: ClockSpec | null=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap: number[]=[],
     seqSaved: { pc: number; lbl: string; qi: number } | null=null, seqGrips: number[][]=[];
-function assignSeq(v: typeof seq): void { seq=v; }
-function assignSeqLoopOn(v: typeof seqLoopOn): void { seqLoopOn=v; }
-function assignSeqStepIdx(v: typeof seqStepIdx): void { seqStepIdx=v; }
+export function assignSeq(v: typeof seq): void { seq=v; }
+export function assignSeqLoopOn(v: typeof seqLoopOn): void { seqLoopOn=v; }
+export function assignSeqStepIdx(v: typeof seqStepIdx): void { seqStepIdx=v; }
 
-function seqChordName(st: Pick<SeqStep, 'lbl' | 'qi'>): string { return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
-function renderSeq(){
+export function seqChordName(st: Pick<SeqStep, 'lbl' | 'qi'>): string { return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
+export function renderSeq(){
   const strip=document.getElementById('seq-strip'); if(!strip) return;
   if(!seq.length){ strip.innerHTML=`<span class="seq-empty">${t('seq_empty')}</span>`; return; }
   strip.innerHTML = seq.map((st,i)=>
@@ -287,10 +307,10 @@ function renderSeq(){
     `<span class="bars" data-bars="${i}" title="${t('seq_bars')}">${st.bars}</span>`+
     `<span class="x" data-x="${i}" aria-label="remove">×</span></span>`).join('');
 }
-function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
+export function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p: SeqPreset): void { assignShuffleOn(p.feel==='shuffle'); setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
-function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+export function applyPreset(p: SeqPreset): void { assignShuffleOn(p.feel==='shuffle'); setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+export function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i: number, when: number, bar?: { count: number; at: number; ending: boolean }): void {
   const st=seq[i]; if(!st) return;
@@ -322,7 +342,7 @@ function seqTick(when: number, count: number): void {
     else { removeClock(seqClock!, true); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  // stop after the final bar rings
   }
 }
-function seqPlay(){
+export function seqPlay(){
   if(!seq.length) return;
   if(seqClock){ seqStop(); return; }      // transport is a play/stop toggle
   stopLoop(); audio();
@@ -332,17 +352,17 @@ function seqPlay(){
   startWhenReady(seqClock);
   setSeqTransport();
 }
-function seqStop(){
+export function seqStop(){
   if(seqClock){ removeClock(seqClock); seqClock=null; }
   clearVisualQ(); stopLoopVisual();
   seqStepIdx=-1;
   if(seqSaved){ setChord(seqSaved.pc, seqSaved.lbl, seqSaved.qi); seqSaved=null; }
   renderSeq(); setSeqTransport();
 }
-function seqRebuild(){ if(seqClock){ seqBuildMap(); if(seqBar>=seqBarMap.length) seqBar=0; } }  // clock keeps ticking; just refresh the map
-function seqLoopToggle(){ seqLoopOn=!seqLoopOn; setSeqTransport(); saveState(); }
-function seqClear(){ seq=[]; if(seqClock) seqStop(); seqStepIdx=-1; renderSeq(); saveState(); }
-function setSeqTransport(){
+export function seqRebuild(){ if(seqClock){ seqBuildMap(); if(seqBar>=seqBarMap.length) seqBar=0; } }  // clock keeps ticking; just refresh the map
+export function seqLoopToggle(){ seqLoopOn=!seqLoopOn; setSeqTransport(); saveState(); }
+export function seqClear(){ seq=[]; if(seqClock) seqStop(); seqStepIdx=-1; renderSeq(); saveState(); }
+export function setSeqTransport(){
   const l=document.getElementById('seq-loopbtn'); if(l){ l.innerHTML='&#8635; '+t('seq_loop'); l.setAttribute('aria-label', t('seq_loop_tip')); l.title=t('seq_loop_tip'); l.classList.toggle('active', seqLoopOn); l.setAttribute('aria-pressed', seqLoopOn?'true':'false'); }
   updateGlobalTransport();
 }

@@ -16,6 +16,22 @@
    was retired (it built the least for the neck and improvising), and chord quality grew
    into Song chords by ear (14-drill-songchords.ts). Their items (interval:*, chordq:*)
    and sessions (ear-interval, ear-chordq) stay in the learner store. */
+import { t } from '../core/03-i18n.ts';
+import { NOTES, mod, noteTxt } from '../core/04-constants.ts';
+import { audio, playCue, pluck, strumMidi } from '../audio/05-audio.ts';
+import { QUALITIES, gripsFor, keyCadence, keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { SCALES, isMajorFamily, sKeyName, scIdx } from '../theory/10-scales.ts';
+import { MAJ_IV, MIN_IV } from '../theory/11-notes-circle-lang.ts';
+import type { ReviewItem } from './13-drill-registry.ts';
+import { applyDrillCtx, drillRecord, registerDrill, renderDrillSummary } from './13-drill-registry.ts';
+import { itemTop, learner, recordAttempt, startTrack } from './13-learner.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { DG_NAMES, degTxt } from './14-drill-degrees.ts';
+import { setGMode } from '../ui/15-1-context.ts';
+import { openReference } from '../ui/15-3-nav.ts';
+
 
 /* Scale degrees by ear: the levels follow the key's own scale — its 1 3 5, then 2 4,
    then 6 7, then the five notes outside it — so in A minor the first level is 1 ♭3 5.
@@ -27,29 +43,29 @@ function earDegLevels(): string[][] {
   const sc=earDegScale(), out=[[sc[0],sc[2],sc[4]], [sc[1],sc[3]], [sc[5],sc[6]], [...Array(12).keys()].filter(x=>!sc.includes(x))];
   return out.map(l=>l.map(earDegKey));
 }
-function earLevels(): string[][] { return earDegLevels(); }
-const EAR_MASTERED = 2;      // right this many times in a row
+export function earLevels(): string[][] { return earDegLevels(); }
+export const EAR_MASTERED = 2;      // right this many times in a row
 /* mastered once answered right twice in a row, ever: a later miss brings it back for
    review (its streak), but the level you reached stays (itemTop) */
 function earMastered(key: string): boolean { return itemTop(key)>=EAR_MASTERED; }
 /* 0-based: the first level with an item not yet mastered (the last when all are) */
-function earLevel(): number {
+export function earLevel(): number {
   const lv=earLevels(); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
   return k;
 }
-function earPool(): string[] { return ([] as string[]).concat(...earLevels().slice(0, earLevel()+1)); }
+export function earPool(): string[] { return ([] as string[]).concat(...earLevels().slice(0, earLevel()+1)); }
 function earKeyName(): string { return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
 /* The cadence that sets the tonic: the key's own I–IV–V–I, except that a minor key's
    minor v becomes the major V (harmonic minor's), because a minor dominant barely leads
    home and the tonic is the one thing the cadence is for. */
-function earCadence(): ReturnType<typeof keyCadence> {
+export function earCadence(): ReturnType<typeof keyCadence> {
   return keyCadence().map((c,i)=>i===2 && QUALITIES[c.qi].iv[1]===3 && !isMajorFamily(scIdx) ? Object.assign({}, c, { qi:0 }) : c);
 }
 const EAR_BEAT = 0.48;       // the cadence's chord length, s
 /* how long a prompt sounds (cadence, gap, the note ringing): the mic is deaf for this,
    or it would hear the app's own note and answer for you */
-function earPromptSec(): number { return 4*EAR_BEAT+0.75+2.0; }
+export function earPromptSec(): number { return 4*EAR_BEAT+0.75+2.0; }
 
 /* the one prompt type (the engine below only reads cfg.pool/make/play/choices/prompt) */
 /** one prompt of an ear round: the item, and the degree it asks for */
@@ -83,14 +99,14 @@ const EAR: Record<string, EarCfg> = {
         .map(st=>({ key:earDegKey(st), html:degTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', degTxt(DG_NAMES[st])) })); }
   }
 };
-const earMic: DrillMic = { on:false, live:null, starting:false, locker:null };
+export const earMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
-let ear: EarRound | null = null;
+export let ear: EarRound | null = null;
 
-function earShuffle<T>(a: T[]): T[] { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+export function earShuffle<T>(a: T[]): T[] { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 /* SRS-weighted queue: due items first, then the rest, each shuffled; a narrow pool is
    dealt again (never the same prompt twice running) until the round is full */
-function buildEarQueue(keys: string[], len: number): string[] {
+export function buildEarQueue(keys: string[], len: number): string[] {
   const now=Date.now();
   const due=keys.filter(k=>((learner.items[k]||{due:0}).due)<=now);
   const rest=keys.filter(k=>due.indexOf(k)<0);
@@ -119,7 +135,7 @@ function nextEarPrompt(): void {
   renderEarPrompt();
   earReplay();                 // auto-play the prompt (rides the start/Next click gesture)
 }
-function earReplay(): void {
+export function earReplay(): void {
   if(!ear || !ear.cur) return;
   audio(); ear.cfg.play(ear.cur);
   if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
@@ -127,7 +143,7 @@ function earReplay(): void {
 
 // one guess: score it, record it, reveal the answer + Next; the last Next finishes.
 // `midi` is the note the mic heard, when the guitar answered: it is shown either way.
-function earAnswer(key: string, midi?: number): void {
+export function earAnswer(key: string, midi?: number): void {
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
   ear.heard=(typeof midi==='number' && isFinite(midi)) ? midi : null;
@@ -137,7 +153,7 @@ function earAnswer(key: string, midi?: number): void {
   playCue(correct?'correct':'wrong');
   renderEarAnswered(key, correct);
 }
-function earNext(): void { if(!ear || !ear.answered) return; nextEarPrompt(); }
+export function earNext(): void { if(!ear || !ear.answered) return; nextEarPrompt(); }
 function finishEar(): void {
   ear!.finished=true;
   const elapsed=Math.max(0, Math.round((Date.now()-ear!.startT)/1000));
@@ -159,7 +175,7 @@ function earHeardLabel(midi: number): string {
   return noteTxt(NOTES[pc])+' ('+degTxt(DG_NAMES[mod(pc-keyRoot,12)])+')';
 }
 /* a note played on the guitar: its degree in the key, any octave, is the answer */
-function earHeard(midi: number): void {
+export function earHeard(midi: number): void {
   if(!ear || ear.finished || ear.answered || !ear.cur) return;
   earAnswer(earDegKey(mod(midi-keyRoot,12)), midi);
 }

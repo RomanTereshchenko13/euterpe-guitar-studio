@@ -1,4 +1,166 @@
 /* ===================== INIT: restore, render, restore the tab; the test hook ===================== */
+import { APP_VERSION } from '../core/01-version.js';
+import { I18N, assignLang, lang } from '../core/03-i18n.ts';
+import {
+  FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning,
+  assignBackingOpen, assignCapo, assignCbPalette, assignChordSheetOpen, assignCustomTuning,
+  assignFnShapes, assignFretRangeIdx, assignKbdOn, assignKeySheetOpen, assignTempoSheetOpen,
+  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, barBeats, barSec, beat, capo,
+  cbPalette, chordSheetOpen, curMeter, customTuning, diatonicTriads, fnShapes, fretRangeIdx, kbdOn,
+  keySheetOpen, meterGroupStarts, meterIdx, midPulseSec, noteTxt, pulseSec, rootParts, setMeter,
+  simpleName, spellNote, tempo, tempoSheetOpen, toolbarOpen, tuningMidi, welcomeSeen,
+} from '../core/04-constants.ts';
+import {
+  actx, addClock, audio, backing, bass, clickCount, clocks, cue, deferVoice, fx, groove,
+  leadTarget, removeClock, sampleBus, schedAdvance,
+} from '../audio/05-audio.ts';
+import {
+  BAND_SAMPLE_DATA, bandBufs, measureOnset, sampleBufs, samplesPrewarm, samplesState,
+  samplesWhenReady,
+} from '../audio/05-samples.ts';
+import {
+  SEQ_PRESETS, applyPreset, assignBassOn, assignGrooveOn, assignSeq, bandActive, bassOn,
+  bassToggle, clickOn, clickToggle, drumsToggle, fifthInterval, grooveOn, loopClock, loopMode,
+  loopToggle, noiseAt, playSrc, renderSeq, seq, seqAddCurrent, seqClear, seqClock, seqPlay,
+  shuffleToggle, stopReferenceTransport, transportActive, wakeWanted,
+} from '../audio/06-backing.ts';
+import {
+  BASS_LINES, COMP_PATTERNS, FILLS, GROOVE, bandBarPlan, barForm, compNotes, grooveAt, pickFill,
+  scheduleBar, shuffleOn, swingRatio, swingSlot,
+} from '../audio/06-band-arrange.ts';
+import { DRUM_LAYERS, bassSample, drumPick, drumSample } from '../audio/06-band-samples.ts';
+import {
+  boardWidth, cellW, isBoardMode, leftFixed, markScrollables, revealFrets,
+} from '../board/07-render-shared.ts';
+import {
+  QUALITIES, STD_LOW6_MIDI, assignChQual, assignChTriads, assignChVoicing, chLbl, chQual, chRoot,
+  chTriads, chVoicing, chordVoicings, currentChordVoicing, currentHarmonyChord, gMode, gripsFor,
+  keyCadence, keyDegrees, keyLbl, keyRoot, setChord, setChordQual, voicingMidi,
+} from '../theory/08-chords.ts';
+import {
+  TRIADS, TRI_TO_QUAL, assignTrInv, assignTrSet, chTriadIdx, currentTriadVoicing, triadsOn,
+} from '../theory/09-triads.ts';
+import {
+  CAGED_BY_POS, SCALES, isCAGEDScale, isMajorFamily, scIdx, scView, scalesOverChord, setScale,
+  triadQi,
+} from '../theory/10-scales.ts';
+import {
+  COF, applyLang, assignNtRoot, ctxCofMinor, ctxCofSel, ntRoot, renderCofInfo,
+} from '../theory/11-notes-circle-lang.ts';
+import {
+  assignSaveBlocked, clearOldShareHash, currentMode, currentTab, lblSpells, loadState, migrateSave,
+  renderAllBoards, saveBlocked, saveState, setTempo, snapshotState,
+} from '../state/12-toolbar-state.ts';
+import {
+  BACKUP_FORMAT, assignSaveFailShown, progressApply, progressFileName, progressParse,
+  progressPayload, saveFailed,
+} from '../state/13-backup.ts';
+import {
+  DRILLS, activeDrill, applyDrillCtx, assignDrillSeen, curTrack, drillById, drillDone,
+  drillHintToggle, drillKeyChanged, drillMicToggle, drillOpen, drillRunStarted, drillSeen,
+  drillSetupToggle, drillTracks, exitAllDrills, quitDrill, refreshDrillsLang, renderDrillSummary,
+  sessFamily, sessNs, setCurTrack, showDrillHome, trackById, trackByItems, trackBySess, trackMic,
+} from '../practice/13-drill-registry.ts';
+import {
+  GOAL_MIN_BARS, LEARNER_V, PERF_STALE_DAYS, SESS_MAX, SESS_PER_ID, assignLearner, dueItems,
+  itemTop, learner, learnerActivity, learnerBest, learnerReview, learnerStats, learnerToday,
+  learnerTrend, newLearner, nextUp, normalizeLearner, recordAttempt, recordSession,
+  renderProgressInto, sessCounts, srsInterval, startTrack, trendScore,
+} from '../practice/13-learner.ts';
+import {
+  micAcquire, micErrKey, micLive, micRelease, micReleaseAll, micSupported,
+} from '../practice/13-mic.ts';
+import {
+  PL_LOCK_FRAMES, PL_REATTACK, PL_RELEASE_FRAMES, frameRms, pitchDetectorFor, pitchLocker,
+} from '../practice/13-pitch.ts';
+import { SC_TOL_MAX, scoredErr, scoredNoteCheck, scoredRun, scoredSlots } from '../practice/13-scored.ts';
+import {
+  ST_PASS_PCT, ST_PASS_RUNS, assignStageProg, stageAt, stagePick, stageProg, stageRec, stageRun,
+  stageScoredPass,
+} from '../practice/13-stages.ts';
+import {
+  CAL_MAX_MAD, CAL_MAX_MS, CAL_MIN_HITS, assignCalDevSig, assignCalKnown, assignCalOutMs,
+  assignCalStale, calBoxToggle, calCancel, calDevicesChanged, calMeasured, calMedian, calMs,
+  calOffer, calOffsetSec, calOpen, calOutMs, calOutNow, calSetMs, calStale, calVerdict,
+} from '../practice/14-calibration.ts';
+import {
+  DG_LEN, DG_LEVELS, DG_LIMITS, DG_NAMES, assignDgLimit, assignDgRootPc, assignDgRoots,
+  assignDgSet, dg, dgHeard, dgItemId, dgLevel, dgLimit, dgNext, dgPickRoot, dgPlaces, dgPool,
+  dgReveal, dgRootPc, dgRoots, dgSet, dgSkip, dgStart, dgStop, dgTap,
+} from '../practice/14-drill-degrees.ts';
+import {
+  ear, earAnswer, earCadence, earHeard, earLevel, earLevels, earMic, earNext, earPool,
+  earPromptSec, earReplay,
+} from '../practice/14-drill-ear.ts';
+import {
+  ECHO_LEN, assignEchoMotion, assignEchoPos, assignEchoSize, echo, echoHeard, echoNext, echoPhrase,
+  echoPool, echoSkip, echoStart, echoTap, echoToggle, echoTonicPcs, echoTryAgain,
+} from '../practice/14-drill-echo.ts';
+import {
+  FF_LEN, FF_LIMITS, assignFfLimit, assignFfMode, assignFfNotes, assignFfStrings, ffBuildQueue,
+  ffHeard, ffItemId, ffItemState, ffLimit, ffMapStats, ffMode, ffNext, ffNoteName, ffNotes,
+  ffReveal, ffSkip, ffStart, ffStop, ffStrings, ffTap, ffTargets, ffToggle, ffx,
+} from '../practice/14-drill-fretfind.ts';
+import {
+  RN_STAGES, assignRnPos, assignRnStr, rn, rnBoxUp, rnDiagonal, rnPair, rnPath, rnPlay, rnScore,
+  rnStop, rnString, rnTick,
+} from '../practice/14-drill-fretrun.ts';
+import {
+  IV_STAGES, assignIvHints, assignIvLabels, assignIvOver, assignIvPos, assignIvProg, assignIvRest,
+  assignIvTarget, iv, ivApplyStage, ivBars, ivClassify, ivHeard, ivHints, ivIsTarget,
+  ivMatchesStage, ivMic, ivNextChord, ivOver, ivPaintBoard, ivPlay, ivPos, ivRest, ivRestBar,
+  ivScalePcs, ivScore, ivStageNow, ivStop, ivTarget, ivTick, ivToggle, renderImprov,
+} from '../practice/14-drill-improv.ts';
+import {
+  LM_STAGES, assignLmStr, lm, lmAllowed, lmHeard, lmInside, lmMic, lmPlay, lmRestBar, lmScore,
+  lmStop, lmTick,
+} from '../practice/14-drill-limits.ts';
+import {
+  SP_CHANGES, SP_STAGES, SP_SWINGS, STRUM_PATTERNS, assignSpAccent, assignSpChange, assignSpIdx,
+  assignSpMute, assignSpOver, assignSpProg, assignSpSwing, presetBars, spApplyStage, spBars,
+  spChange, spDrill, spPlay, spScore, spSessId, spSet, spStop, spTick, spToggle, spUnits,
+} from '../practice/14-drill-rhythm-2-guitar.ts';
+import {
+  SCH_LEN, SCH_STAGES, sch, schChord, schDegrees, schItemId, schNext, schPick, schReplay,
+  schRomanTxt, schStart,
+} from '../practice/14-drill-songchords.ts';
+import {
+  SD_BEATS, SD_GROUPS, SD_RAMP_BARS, SD_RAMP_STEP, SD_SEQS, SD_STAGES, SUBDIVS, assignSdGroup,
+  assignSdNotes, assignSdPos, assignSdRamp, assignSdSeq, assignSdSub, sd, sdApplyStage, sdGroup,
+  sdNotes, sdPath, sdScore, sdSequence, sdSub, sdTick, sdToggle,
+} from '../practice/14-drill-timing.ts';
+import {
+  TS_LEN, TS_STAGES, ts, tsBuildQueue, tsHeard, tsMicFrets, tsNext, tsOrder, tsShapeInv, tsShapes,
+  tsSkip, tsStart, tsStop, tsTap,
+} from '../practice/14-drill-triads.ts';
+import {
+  LEVELS, LV_JAM_PCT, assignLvJamFor, lvAfterJam, lvAllDone, lvJamFor, lvKey, lvNow, lvOpenRow,
+  lvPassed, lvPick, lvPlan, lvSetsDone, lvStepDone, lvStepTxt, lvStepsDone,
+} from '../practice/14-levels.ts';
+import {
+  MT_CLARITY, MT_FFT, MT_HZ_HI, MT_HZ_LO, MT_IN_TUNE, MT_RMS, buildTuner, micBand, micCentsOff,
+  micClose, micMidiFromHz, micNearestString, micOpen, micPaint, micPaintIdle, micStatus, mt,
+  tunerEarOpen, tunerEarShow,
+} from '../practice/14-mic-tuner.ts';
+import {
+  ON_FLOOR, ON_HUMAN_MS, ON_RATIO, ON_REFRACTORY, ON_SELF_HITRATE, ON_SELF_MIN_N, onOnset,
+  onsetActive, onsetClear, onsetFeel, onsetMatch, onsetProcessorSrc, onsetRecent, onsetScore,
+  onsetSelfHeard, onsetStart, onsetStop, onsetSupported, onsetUsers, onsetVerdict,
+} from '../practice/14-onset.ts';
+import {
+  chipOffered, closeSheets, placeStrip, renderStrip, setPlaySrc, sheetShown, stripPlay,
+  toggleSheet,
+} from './15-0-strip.ts';
+import {
+  applyBoardRegion, hView, paintDrillCards, playCadence, renderNextUp, renderPractice, setGMode,
+  setHView, setKey, setScView,
+} from './15-1-context.ts';
+import { SEAM_TRACKS, selectTab, setMode } from './15-3-nav.ts';
+import { applyAudioAvailability, refPlayToggle } from './15-4-play.ts';
+import { applyA11y } from './15-5-settings.ts';
+import { dismissWelcome, showWelcome } from './15-6-modals.ts';
+import { shortcutKey } from './15-7-shortcuts.ts';
+
 /* ---- init: restore saved state, apply tuning, render, restore tab ---- */
 const hadState = loadState();
 if(!hadState){

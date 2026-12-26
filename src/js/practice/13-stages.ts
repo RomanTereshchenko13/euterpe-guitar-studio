@@ -14,25 +14,31 @@
    Saved under `stageProg` as { <track id>: { at, ok, top } }: the stage you are on, the
    qualifying runs in a row at it, and how many stages are passed (0 … the stage count).
    Slot 13, before the slot-14 drills that read ST_* at load. */
+import { t } from '../core/03-i18n.ts';
+import { segButtons } from '../board/07-render-shared.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import type { OnsetScore } from './13-scored.ts';
+import { scoredErr } from './13-scored.ts';
 
-const ST_PASS_PCT = 85;     // a round (or a scored run's hit rate) at or above this qualifies
-const ST_PASS_RUNS = 2;     // in a row
+
+export const ST_PASS_PCT = 85;     // a round (or a scored run's hit rate) at or above this qualifies
+export const ST_PASS_RUNS = 2;     // in a row
 const ST_MAX_MS = 45;       // a scored run must also stay this close to the grid (onsetVerdict's "close")
 const ST_MIN_BARS = 4;      // and last at least this many bars
 
 /** Per drill: the stage it is on, qualifying runs in a row there, stages passed. */
-interface StageRec { at: number; ok: number; top: number }
+export interface StageRec { at: number; ok: number; top: number }
 
-let stageProg: Record<string, StageRec> = {};
-function assignStageProg(v: typeof stageProg): void { stageProg=v; }
+export let stageProg: Record<string, StageRec> = {};
+export function assignStageProg(v: typeof stageProg): void { stageProg=v; }
 
-function stageRec(id: string): StageRec { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
+export function stageRec(id: string): StageRec { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
 /* the stage a drill with n stages is on, clamped (a save from a build with more stages) */
-function stageAt(id: string, n: number): number { return Math.max(0, Math.min(stageRec(id).at, n-1)); }
-function stagePick(id: string, i: number): void { const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
+export function stageAt(id: string, n: number): number { return Math.max(0, Math.min(stageRec(id).at, n-1)); }
+export function stagePick(id: string, i: number): void { const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
 /* One run at the current stage. Returns 'up' when it moved the drill to the next stage,
    'top' when it passed the last one, or null. */
-function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
+export function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
   const r=stageRec(id);
   r.at=Math.max(0, Math.min(r.at, n-1));
   if(!pass){ r.ok=0; stageProg[id]=r; return null; }
@@ -47,7 +53,7 @@ function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
   return out;
 }
 /* a scored run (13-scored.ts) that counts toward a stage */
-function stageScoredPass(score: OnsetScore | null, bars: number): boolean {
+export function stageScoredPass(score: OnsetScore | null, bars: number): boolean {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
   return score!.hitRate*100>=ST_PASS_PCT && score!.meanAbsMs<=ST_MAX_MS;
 }
@@ -55,7 +61,7 @@ function stageScoredPass(score: OnsetScore | null, bars: number): boolean {
    is and what moves you on. `stages` is [{ name }…] (already localized); `how` is the
    i18n key that says what qualifies; `fresh` names a stage just opened; `matches` false
    says the drill is set up off the stage, where a run does not count toward it. */
-function renderStageRow(hostId: string, descId: string, id: string, stages: { name: string }[], how: string,
+export function renderStageRow(hostId: string, descId: string, id: string, stages: { name: string }[], how: string,
                         onPick: (i: number) => void, fresh?: boolean, matches?: boolean): void {
   const n=stages.length, at=stageAt(id, n), r=stageRec(id);
   segButtons(hostId, stages.map((s,i)=>({ label:(i<r.top ? '✓ ' : '')+(i+1), title:s.name,

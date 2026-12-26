@@ -1,10 +1,34 @@
 /* ===================== ALL NOTES ===================== */
-const NAT=['C','D','E','F','G','A','B'], SHARP=['C#','D#','F#','G#','A#'], FLAT=['Db','Eb','Gb','Ab','Bb'];
-let ntFilter='all', ntRoot='';
-function assignNtFilter(v: typeof ntFilter): void { ntFilter=v; }
-function assignNtRoot(v: typeof ntRoot): void { ntRoot=v; }
+import { I18N, lang, t } from '../core/03-i18n.ts';
+import {
+  ENHARM, FLAT_ROOTS, NOTES, OPEN_MIDI, ROOTS, mod, noteAscii, noteTxt, spellNote,
+} from '../core/04-constants.ts';
+import {
+  buildSeqPresets, renderSeq, setBackingToggle, setBandLabels, setMetroLabel, setSeqTransport,
+} from '../audio/06-backing.ts';
+import { isBoardMode, makeDot, notesLegendHTML, paintBoard } from '../board/07-render-shared.ts';
+import { QUALITIES, buildArpPos, chQual, chRoot, gMode, keyLbl, keyRoot } from './08-chords.ts';
+import { buildTrInvs, buildTrSets } from './09-triads.ts';
+import {
+  MODE_OFF, SCALES, buildScPos, isMajorFamily, parentMajorLbl, sKeyName, scIdx, scView,
+} from './10-scales.ts';
+import { buildToolbar } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, refreshDrillsLang } from '../practice/13-drill-registry.ts';
+import { calRefreshLang } from '../practice/14-calibration.ts';
+import { micRefreshLang } from '../practice/14-mic-tuner.ts';
+import { renderStrip } from '../ui/15-0-strip.ts';
+import { hView, renderPractice, setHView, setScView } from '../ui/15-1-context.ts';
+import { applyNtFilter } from '../ui/15-2-panels.ts';
+import { applyAudioAvailability } from '../ui/15-4-play.ts';
+import { renderChangelog } from '../ui/15-6-modals.ts';
+import { paintNeckFocus } from '../ui/15-9-focus.ts';
+
+export const NAT=['C','D','E','F','G','A','B'], SHARP=['C#','D#','F#','G#','A#'], FLAT=['Db','Eb','Gb','Ab','Bb'];
+export let ntFilter='all', ntRoot='';
+export function assignNtFilter(v: typeof ntFilter): void { ntFilter=v; }
+export function assignNtRoot(v: typeof ntRoot): void { ntRoot=v; }
 function ntMatch(note: string){ if(!ntRoot) return false; if(note===ntRoot) return true; if(ENHARM[note]===ntRoot) return true; const rev=Object.entries(ENHARM).find(([,v])=>v===ntRoot); return rev && rev[0]===note; }
-function renderNotes(): void {
+export function renderNotes(): void {
   if(!isBoardMode('notes')) return;
   paintBoard((pc: number, si: number, f: number)=>{
     const note=NOTES[pc], sharp=note.includes('#'), root=ntMatch(note);
@@ -18,7 +42,7 @@ function renderNotes(): void {
 /** one position on the circle: its major key and relative minor, with pitch classes and
     the major key's signature (+ sharps, − flats); `enh` names an enharmonic pair */
 interface CofKey { i: number; maj: string; majPc: number; sig: number; min: string; minPc: number; enh?: string }
-const COF: CofKey[]=[
+export const COF: CofKey[]=[
   {i:0,  maj:'C',  majPc:0,  sig:0,  min:'Am',  minPc:9},
   {i:1,  maj:'G',  majPc:7,  sig:1,  min:'Em',  minPc:4},
   {i:2,  maj:'D',  majPc:2,  sig:2,  min:'Bm',  minPc:11},
@@ -33,7 +57,7 @@ const COF: CofKey[]=[
   {i:11, maj:'F',  majPc:5,  sig:-1, min:'Dm',  minPc:2},
 ];
 const SHARP_ORDER=['F','C','G','D','A','E','B'], FLAT_ORDER=['B','E','A','D','G','C','F'];
-const MAJ_IV=[0,2,4,5,7,9,11], MIN_IV=[0,2,3,5,7,8,10];
+export const MAJ_IV=[0,2,4,5,7,9,11], MIN_IV=[0,2,3,5,7,8,10];
 /* a major key's signature by its spelled tonic: + sharps, − flats */
 const KEY_SIG: Record<string, number>={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
 function sigText(sig: number): string {
@@ -45,10 +69,10 @@ function sigText(sig: number): string {
    instead of keeping its own selection: the ring comes from the mode (major third →
    outer ring), the node from the root. Clicks go through setKey(); nothing here persists. The chord is marked on top of the key: a
    major- or minor-triad chord rings its node (ii in C rings Dm). */
-function ctxCofMinor(): boolean { return !isMajorFamily(scIdx); }
-function ctxCofSel(): number { const minor=ctxCofMinor(); const i=COF.findIndex(c=>(minor?c.minPc:c.majPc)===keyRoot); return i<0?0:i; }
-function pcToRootLabel(pc: number): string { const i=ROOTS.findIndex(r=> (FLAT_ROOTS[r]!==undefined?FLAT_ROOTS[r]:NOTES.indexOf(r))===pc ); return ROOTS[i]; }
-function activateRoot(container: Element, pc: number): void { [...container.children].forEach(b=>{ const on=+(b as HTMLElement).dataset.pc! ===pc; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); }); }
+export function ctxCofMinor(): boolean { return !isMajorFamily(scIdx); }
+export function ctxCofSel(): number { const minor=ctxCofMinor(); const i=COF.findIndex(c=>(minor?c.minPc:c.majPc)===keyRoot); return i<0?0:i; }
+export function pcToRootLabel(pc: number): string { const i=ROOTS.findIndex(r=> (FLAT_ROOTS[r]!==undefined?FLAT_ROOTS[r]:NOTES.indexOf(r))===pc ); return ROOTS[i]; }
+export function activateRoot(container: Element, pc: number): void { [...container.children].forEach(b=>{ const on=+(b as HTMLElement).dataset.pc! ===pc; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); }); }
 /* the ring the chord sits on, or null: unmarked when it is the key's own tonic chord
    (the key already shows it) or has no plain major/minor triad (sus, dim, aug, 11) */
 function cofChordRing(): 'maj' | 'min' | null {
@@ -57,7 +81,7 @@ function cofChordRing(): 'maj' | 'min' | null {
 }
 let _cofArcKey='';
 function cofXY(i: number, r: number): [number, number] { const a=(-90+i*30)*Math.PI/180; return [180+r*Math.cos(a), 180+r*Math.sin(a)]; }
-function renderCircle(): void {
+export function renderCircle(): void {
   const cofSel=ctxCofSel(), cofMinor=ctxCofMinor();
   const RO=132, RI=85, rMaj=27, rMin=21, dom=(cofSel+1)%12, sub=(cofSel+11)%12, ring=cofChordRing();
   // the arc draws in on a new key only; a chord moving under the same key leaves it drawn
@@ -97,7 +121,7 @@ function renderCircle(): void {
 /* The key panel: the key by its own name, the signature it is written in, its relative
    (for a mode, the major it shares its notes with) and its neighbours on the circle. The
    key's chords are the chord sheet's degree row (keyDegrees), not repeated here. */
-function renderCofInfo(): void {
+export function renderCofInfo(): void {
   const cofMinor=ctxCofMinor();
   const off=MODE_OFF[scIdx], mode=off!==undefined && scIdx!==5;
   // the major the key is written in: a mode's parent, spelled from the key's own letters
@@ -120,7 +144,7 @@ function renderCofInfo(): void {
 }
 
 /* ===================== APPLY LANGUAGE ===================== */
-function applyLang(): void {
+export function applyLang(): void {
   document.documentElement.lang = lang;
   const dict=I18N[lang] as Record<string, string>;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n')!; if(dict[k]!==undefined) el.textContent=dict[k]; });

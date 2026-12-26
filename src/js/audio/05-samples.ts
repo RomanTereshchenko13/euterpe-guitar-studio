@@ -1,6 +1,10 @@
 /* ===================== RECORDED GUITAR =====================
    The sampled steel-string voice that pluckAt (05-audio) plays when a recording is near
    the pitch; split out of 05-audio in v3.1. */
+import { devWarn } from '../core/04-constants.ts';
+import { actx, panForMidi, sampleBus, sharedPanner } from './05-audio.ts';
+import { paintGuitarSource } from '../ui/15-5-settings.ts';
+
 /* ---- recorded guitar (v3.0) ----
    Fifteen steel-string notes (Meta Steel Guitar, CC0; src/samples/README.md), one every
    three semitones, embedded by build.js as base64 so nothing is fetched. Each note plays
@@ -17,19 +21,19 @@
    the synth. */
 /** build.js puts the recordings here (base64 by MIDI note) */
 const SAMPLE_DATA = '@@SAMPLES@@' as unknown as Record<string, string>;
-const sampleBufs: Record<number, AudioBuffer> = {};
+export const sampleBufs: Record<number, AudioBuffer> = {};
 /* the band's recordings (v3.1, CC0; src/samples/README.md): drums `bd-<piece>-<n>` from
    the Versilian Community Sample Library and bass `bs-<midi>-<rr>` from Karoryfer's
    Growlybass. They decode beside the guitar; until they do (or where they can't), the
    band's synthesized voices play. */
 /** build.js puts the band's recordings here (base64 by file name) */
-const BAND_SAMPLE_DATA = '@@BAND_SAMPLES@@' as unknown as Record<string, string>;
-const bandBufs: Record<string, AudioBuffer> = {}, bandOnset: Record<string, number> = {};
+export const BAND_SAMPLE_DATA = '@@BAND_SAMPLES@@' as unknown as Record<string, string>;
+export const bandBufs: Record<string, AudioBuffer> = {}, bandOnset: Record<string, number> = {};
 /* where each recording's attack starts (s into the buffer): the notes were cut with
    0–45 ms of lead-in that differs per note, so a strum came out smeared and late, and a
    new note that damps the one ringing left a gap before its own attack (v3.1) */
 const sampleOnset: Record<number, number> = {};
-function measureOnset(b: AudioBuffer): number {
+export function measureOnset(b: AudioBuffer): number {
   try{
     const d=b.getChannelData(0), n=Math.min(d.length, Math.floor(b.sampleRate*0.3));
     let pk=0; for(let i=0;i<n;i++){ const a=Math.abs(d[i]); if(a>pk) pk=a; }
@@ -43,7 +47,7 @@ function keepSample(k: number | string, b: AudioBuffer | null | undefined): void
   if(typeof k==='number'){ if(sampleBufs[k]) return; sampleBufs[k]=b; sampleOnset[k]=measureOnset(b); }
   else { if(bandBufs[k]) return; bandBufs[k]=b; bandOnset[k]=measureOnset(b); }
 }
-let samplesState: 'idle' | 'loading' | 'ready' | 'off' = 'idle';
+export let samplesState: 'idle' | 'loading' | 'ready' | 'off' = 'idle';
 let _samplesWaiters: (() => void)[]=[];
 function samplesSettled(): void {
   const w=_samplesWaiters; _samplesWaiters=[];
@@ -52,7 +56,7 @@ function samplesSettled(): void {
 }
 /* decode with `ctx` (the live context, or an offline one ahead of time). An offline pass
    that decodes nothing hands over to the live context instead of giving up. */
-function loadSamples(ctx: BaseAudioContext | null | undefined, offline: boolean): void {
+export function loadSamples(ctx: BaseAudioContext | null | undefined, offline: boolean): void {
   if(samplesState!=='idle') return;
   if(!ctx || typeof ctx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ if(!offline){ samplesState='off'; samplesSettled(); } return; }
   samplesState='loading';
@@ -80,7 +84,7 @@ function loadSamples(ctx: BaseAudioContext | null | undefined, offline: boolean)
   });
 }
 /* ahead of time, off the audio output: an offline context only decodes */
-function samplesPrewarm(): void {
+export function samplesPrewarm(): void {
   if(samplesState!=='idle' || actx || typeof window==='undefined') return;
   const OAC=window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if(!OAC) return;
@@ -90,7 +94,7 @@ function samplesPrewarm(): void {
 }
 /* run fn once the recordings are decoded (or can't be), at most maxMs from now; at once
    when nothing is loading. Returns true when fn ran now. */
-function samplesWhenReady(fn: () => void, maxMs?: number): boolean {
+export function samplesWhenReady(fn: () => void, maxMs?: number): boolean {
   if(samplesState!=='loading'){ fn(); return true; }
   let done=false;
   const go=()=>{ if(done) return; done=true; fn(); };
@@ -105,7 +109,7 @@ if(typeof window!=='undefined' && typeof document!=='undefined'){
   else setTimeout(kick, 600);
   ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev, kick, { capture:true, passive:true, once:true }));
 }
-function nearestSample(midi: number): number | null {
+export function nearestSample(midi: number): number | null {
   let best: number | null=null, d=99;
   for(const k in sampleBufs){ const dd=Math.abs(midi-(+k)); if(dd<d){ d=dd; best=+k; } }
   return d<=1.5 ? best : null;
@@ -116,7 +120,7 @@ function nearestSample(midi: number): number | null {
    softer and darker; and the same pitch struck again damps the one still ringing, as a
    finger on the string would, instead of doubling it. */
 const sampleVoices: Record<number, { src: AudioBufferSourceNode; g: GainNode; end: number }>={};
-function samplePluck(midi: number, base: number, when: number, dur: number, vel: number, exact?: boolean): void {
+export function samplePluck(midi: number, base: number, when: number, dur: number, vel: number, exact?: boolean): void {
   const ctx=actx!, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
   src.playbackRate.value=Math.pow(2, (midi-base)/12);
   if(src.detune) src.detune.value=(Math.random()*4-2);

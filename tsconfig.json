@@ -14,6 +14,13 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": [],
     "skipLibCheck": true,
+    // Every module imports what it uses (see tools/sources.js toScript): the type checker
+    // treats them as ES modules, though the bundle concatenates them into one script.
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    // a type-only import says so (`import type`), so stripping types never leaves one behind
+    "verbatimModuleSyntax": true,
     // only TypeScript that strips to plain JS: no enum, namespace, parameter properties
     "erasableSyntaxOnly": true,
     // Loose: the JS predates the check. New code goes into .ts, which is strict.

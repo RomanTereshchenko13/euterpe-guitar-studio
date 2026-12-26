@@ -1,4 +1,28 @@
 /* ===================== THE CONTEXT STRIP: key · chord · tempo · ▶ ===================== */
+import { t } from '../core/03-i18n.ts';
+import {
+  assignBackingOpen, assignChordSheetOpen, assignKeySheetOpen, assignTempoSheetOpen,
+  assignToolbarOpen, backingOpen, chordSheetOpen, curMeter, keySheetOpen, noteTxt, tempo,
+  tempoSheetOpen, toolbarOpen,
+} from '../core/04-constants.ts';
+import { ico } from '../core/04-icons.ts';
+import {
+  assignPlaySrc, loopChordLabel, loopClock, playSrc, seq, seqChordName, seqClock, seqStop,
+  setBandLabels, stopLoop,
+} from '../audio/06-backing.ts';
+import { markScrollables, segButtons } from '../board/07-render-shared.ts';
+import {
+  QUALITIES, buildChQuals, chLbl, chQual, keyCadenceName, keyLbl, keyRoot, renderDegrees,
+} from '../theory/08-chords.ts';
+import {
+  SCALES, assignScFamsAdv, buildScFams, sKeyName, scFamsAdv, scIdx, setScale,
+} from '../theory/10-scales.ts';
+import { activateRoot, renderCircle } from '../theory/11-notes-circle-lang.ts';
+import { currentMode, saveState } from '../state/12-toolbar-state.ts';
+import { activeDrill, applyDrillCtx } from '../practice/13-drill-registry.ts';
+import { playCadence } from './15-1-context.ts';
+import { refPlayToggle } from './15-4-play.ts';
+
 /* One row directly above the neck in Reference and above the drill stage in Practice.
    It is one element, moved between the two slots (placeStrip), so both layers share one
    layout grammar and one set of listeners. Each chip opens a sheet under the row, one
@@ -20,17 +44,17 @@ function setSheetFlag(k: string, on: boolean): void {
 }
 /* Is this chip on screen? A sheet whose chip is not stays shut but keeps its flag, so
    the drawer is back where it was when Practice hands the strip back. */
-function chipOffered(k: string): boolean {
+export function chipOffered(k: string): boolean {
   if(k==='settings' || currentMode!=='practice') return true;
   if(k==='play') return false;                     // the drawer is the reference transport's
   const d=activeDrill(); if(!d) return false;
   const v = k==='key' ? d.key : k==='chord' ? d.chord : k==='tempo' ? d.tempo : false;
   return typeof v==='function' ? !!v() : !!v;
 }
-function sheetShown(k: string): boolean { return sheetIsOpen(k) && chipOffered(k); }
+export function sheetShown(k: string): boolean { return sheetIsOpen(k) && chipOffered(k); }
 
 /* one sheet at a time: opening one closes the rest */
-function toggleSheet(k: string): void {
+export function toggleSheet(k: string): void {
   const on=!sheetShown(k);
   Object.keys(SHEET_IDS).forEach(o=>setSheetFlag(o, false));
   if(on && chipOffered(k)) setSheetFlag(k, true);
@@ -40,20 +64,20 @@ function toggleSheet(k: string): void {
 /* Moving somewhere else (another section, into or out of a drill) shuts the pickers
    and Settings: a sheet left open from the last screen covers half of the next one on a
    phone. The ▶ drawer is a transport panel, not a picker, so it keeps its place. */
-function closePopSheets(){
+export function closePopSheets(){
   const pops=['key','chord','tempo','settings'];
   if(!pops.some(sheetIsOpen)) return;
   pops.forEach(k=>setSheetFlag(k, false));
   applySheets();
 }
 /* Escape, or the ✕: returns whether anything was open */
-function closeSheets(){
+export function closeSheets(){
   if(!Object.keys(SHEET_IDS).some(sheetShown)) return false;
   Object.keys(SHEET_IDS).forEach(o=>setSheetFlag(o, false));
   applySheets(); saveState();
   return true;
 }
-function applySheets(){
+export function applySheets(){
   let any=false;
   Object.keys(SHEET_IDS).forEach(k=>{
     const on=sheetShown(k);
@@ -95,7 +119,7 @@ function renderPlaySheet(){
   setBandLabels();
 }
 /* what ▶ plays; switching while it sounds switches what is sounding */
-function setPlaySrc(v: string): void {
+export function setPlaySrc(v: string): void {
   assignPlaySrc(v==='prog' ? 'prog' : 'chord');
   if(loopClock || seqClock){ stopLoop(); seqStop(); refPlayToggle(); }
   renderPlaySheet(); renderPlayBtn(); saveState();
@@ -109,13 +133,13 @@ function chipHTML(txt: string, cap: string): string {
   return '<span class="chip-stack">'+(cap ? '<span class="chip-cap" aria-hidden="true">'+cap+'</span>' : '')+
     '<span class="chip-val">'+txt+'</span></span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>';
 }
-function paintTempoChip(){
+export function paintTempoChip(){
   const c=document.getElementById('chip-tempo'); if(!c) return;
   const m=curMeter().id;
   c.innerHTML='<span class="chip-ico" aria-hidden="true">♩</span>'+chipHTML(tempo+' · '+m, t('tb_tempo'));
   c.setAttribute('aria-label', t('tb_tempo')+': '+tempo+' BPM, '+m); c.title=t('tb_tempo');
 }
-function renderStrip(){
+export function renderStrip(){
   const pr=currentMode==='practice', d=pr ? activeDrill() : null;
   const show=(id: string,on: boolean)=>{ const el=document.getElementById(id); if(el) el.hidden=!on; };
   ['key','chord','tempo','play'].forEach(k=>show(SHEET_CHIPS[k], chipOffered(k)));
@@ -138,7 +162,7 @@ function renderStrip(){
 /* The one ▶. In Reference it is the backing transport — the chord on a loop or the
    progression, with whatever band the drawer has on; in a drill it is that drill's own
    verb (Play, Start, Replay), and its label says which. */
-function renderPlayBtn(){
+export function renderPlayBtn(){
   const b=document.getElementById('g-play'); if(!b) return;
   let on=false, txt, tip, toggle=true;
   if(currentMode==='practice'){
@@ -158,12 +182,12 @@ function renderPlayBtn(){
   b.setAttribute('aria-label', tip); b.title=tip;
   if(toggle) b.setAttribute('aria-pressed', on?'true':'false'); else b.removeAttribute('aria-pressed');
 }
-function stripPlay(){
+export function stripPlay(){
   if(currentMode==='practice'){ const d=activeDrill(); if(d && d.play){ d.play(); applyDrillCtx(); } return; }
   refPlayToggle();
 }
 /* the strip lives above the neck in Reference, under the drill header in Practice */
-function placeStrip(){
+export function placeStrip(){
   const s=document.getElementById('strip'), slot=document.getElementById(currentMode==='practice' ? 'strip-drill' : 'strip-ref');
   if(s && slot && s.parentNode!==slot) slot.appendChild(s);
 }

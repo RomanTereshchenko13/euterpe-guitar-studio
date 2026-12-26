@@ -10,11 +10,23 @@
 
    Slot 13, before the slot-14 drills that use it: `const SC_*` would be in the TDZ
    for a drill touching it at load time. */
+import { t } from '../core/03-i18n.ts';
+import { ico } from '../core/04-icons.ts';
+import { actx } from '../audio/05-audio.ts';
+import { btnTxt } from './13-drill-registry.ts';
+import type { PitchListen } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { calDevSig, calMeasured, calOffer, calOffsetSec, calSnapDevices } from './14-calibration.ts';
+import {
+  onOnset, onsetFeel, onsetMatch, onsetScore, onsetSelfHeard, onsetStart, onsetStop,
+  onsetSupported, onsetVerdict,
+} from './14-onset.ts';
+
 
 /** what onsetMatch / onsetScore (14-onset.ts) return; the note check adds wrong/unheard */
-interface OnsetHit { expected: number; actual: number; err: number }
-interface OnsetMatch { hits: OnsetHit[]; missed: number[]; extra: number[]; wrong?: number; unheard?: number }
-interface OnsetScore { n: number; meanAbsMs: number; biasMs: number; spreadMs: number; hitRate: number; extra: number; wrong?: number; unheard?: number }
+export interface OnsetHit { expected: number; actual: number; err: number }
+export interface OnsetMatch { hits: OnsetHit[]; missed: number[]; extra: number[]; wrong?: number; unheard?: number }
+export interface OnsetScore { n: number; meanAbsMs: number; biasMs: number; spreadMs: number; hitRate: number; extra: number; wrong?: number; unheard?: number }
 interface PitchMark { t: number; midi: number }
 interface ScoredCfg {
   micId: string; statusId: string; scoreId: string;
@@ -23,14 +35,14 @@ interface ScoredCfg {
 }
 /** the test seam's listening window: what was asked, heard and sounded, and its edges */
 interface ScoredWin { want?: (number | null)[]; pitches?: PitchMark[]; sounds?: number[]; from?: number | null; to?: number | null }
-const SC_TOL_MAX = 0.12;    // s — past this a "hit" stops meaning the slot you aimed at
+export const SC_TOL_MAX = 0.12;    // s — past this a "hit" stops meaning the slot you aimed at
 const SC_MAX_MARKS = 512;   // ring cap per run, so a long session can't grow without bound
 
 /* The `extra` a scored drill hands recordSession: the run's mean absolute error in ms,
    or undefined when there is nothing honest to record — no mic tier, no hits, a run the
    self-hearing guard refused, or an uncalibrated run. Storing those would chart the
    app's own click, or a device change, as progress. */
-function scoredErr(score: OnsetScore | null | undefined): { err: number } | undefined {
+export function scoredErr(score: OnsetScore | null | undefined): { err: number } | undefined {
   if(!score || !score.n || !isFinite(score.meanAbsMs)) return undefined;
   if(onsetSelfHeard(score)) return undefined;
   if(!calMeasured()) return undefined;
@@ -41,7 +53,7 @@ function scoredErr(score: OnsetScore | null | undefined): { err: number } | unde
    window [from, to] — both already on the corrected clock — and with no sound of the
    app's own within `tol` of them. Slots outside are dropped, not missed: a slot the mic
    could not have heard is not a slot the player failed to play. */
-function scoredSlots(grid: number[], sounds: number[], from: number, to: number, tol: number): number[] {
+export function scoredSlots(grid: number[], sounds: number[], from: number, to: number, tol: number): number[] {
   return grid.filter(g => g >= from && g <= to && !sounds.some(x => Math.abs(x - g) < tol));
 }
 
@@ -57,7 +69,7 @@ function scoredSlots(grid: number[], sounds: number[], from: number, to: number,
    with none is not checked); `pitches` are [{ t, midi }] on the hits' clock. */
 const SC_PITCH_LAG = 0.4;     // s: attack → locked pitch, at most (~80 ms lock + the analyser's window, with room)
 const SC_PITCH_EARLY = 0.015; // s: a pitch timestamped a hair before its attack still belongs to it
-function scoredNoteCheck(match: OnsetMatch, wantAt: Map<number, number>, pitches: PitchMark[] | null | undefined): OnsetMatch & { wrong: number; unheard: number } {
+export function scoredNoteCheck(match: OnsetMatch, wantAt: Map<number, number>, pitches: PitchMark[] | null | undefined): OnsetMatch & { wrong: number; unheard: number } {
   const hits = match.hits.slice().sort((a,b) => a.actual - b.actual);
   const got = hits.map((): number[] => []);
   (pitches || []).forEach(p => {
@@ -93,7 +105,7 @@ function scoredNoteCheck(match: OnsetMatch, wantAt: Map<number, number>, pitches
    detector inside the listening window (the mic was open; the run had not stopped), and
    when the app put no sound of its own inside its window (sounded()): on speakers the mic
    hears that sound exactly on the grid and would score it instead of the player. */
-function scoredRun(cfg: ScoredCfg) {
+export function scoredRun(cfg: ScoredCfg) {
   const st = { on:false, ready:false, asking:false, live:false, grid:[] as number[], heard:[] as number[], sounds:[] as number[],
                want:[] as (number | null)[], pitches:[] as PitchMark[], pitchLive:null as Extract<PitchListen, { ok: true }> | null, pitchAsking:false,
                off:null as (() => void) | null, held:false, from:Infinity, to:Infinity, pinned:false, score:null as OnsetScore | null };

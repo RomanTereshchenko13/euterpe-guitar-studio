@@ -7,10 +7,13 @@
    Each piece has velocity layers (a soft hit is a different sound, not only a quieter
    one) and round robins: the same recording twice in a row is what makes a programmed
    drum part sound like a machine gun, so a hit never repeats the one before it. */
-type DrumKind = 'kick' | 'snare' | 'hat' | 'ohat' | 'crash' | 'tom0' | 'tom1' | 'tom2';
+import { actx, bass, groove, sharedPanner } from './05-audio.ts';
+import { bandBufs, bandOnset } from './05-samples.ts';
+
+export type DrumKind = 'kick' | 'snare' | 'hat' | 'ohat' | 'crash' | 'tom0' | 'tom1' | 'tom2';
 /** a voice the next one may cut short (the same drum piece, or the bass's next note) */
 interface Voice { src: AudioBufferSourceNode; g: GainNode; end: number }
-const DRUM_LAYERS: Record<DrumKind, string[][]>={
+export const DRUM_LAYERS: Record<DrumKind, string[][]>={
   kick:  [['bd-kick-1'], ['bd-kick-2','bd-kick-3'], ['bd-kick-4']],
   snare: [['bd-snare-1'], ['bd-snare-2','bd-snare-3'], ['bd-snare-4','bd-snare-5']],
   hat:   [['bd-hat-1','bd-hat-2'], ['bd-hat-3','bd-hat-4'], ['bd-hat-5']],
@@ -29,7 +32,7 @@ const DRUM_MIX: Record<DrumKind, { g: number; pan: number; rate?: number }>={
 };
 const _rrLast: Partial<Record<DrumKind, string>>={};
 /* which recording a hit plays: the velocity picks the layer, then any but the last one */
-function drumPick(kind: DrumKind, vel: number): string | null {
+export function drumPick(kind: DrumKind, vel: number): string | null {
   const L=DRUM_LAYERS[kind]; if(!L) return null;
   const li = L.length===1 ? 0 : Math.min(L.length-1, vel<0.42 ? 0 : vel<0.8 ? 1 : 2);
   let opts=L[li].filter(k=>bandBufs[k]);
@@ -41,7 +44,7 @@ function drumPick(kind: DrumKind, vel: number): string | null {
   return k;
 }
 /* one recorded drum hit; null when there is no recording to play (the synth takes over) */
-function drumSample(kind: DrumKind, when: number, vel: number): Voice | null {
+export function drumSample(kind: DrumKind, when: number, vel: number): Voice | null {
   const k=drumPick(kind, vel); if(!k || !actx) return null;
   const mix=DRUM_MIX[kind], buf=bandBufs[k], ctx=actx;
   const src=ctx.createBufferSource(); src.buffer=buf;
@@ -65,7 +68,7 @@ function bassSampleMidis(): number[] {
   _bassMidis=[...s].sort((a,b)=>a-b);
   return _bassMidis;
 }
-function bassSample(when: number, midi: number, dur: number, vel: number): boolean {
+export function bassSample(when: number, midi: number, dur: number, vel: number): boolean {
   const ms=bassSampleMidis(); if(!ms.length || !actx) return false;
   let base=0, d=99; ms.forEach(m=>{ const dd=Math.abs(midi-m); if(dd<d){ d=dd; base=m; } });
   if(d>1.5) return false;

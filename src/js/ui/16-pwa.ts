@@ -3,6 +3,9 @@
    new version is waiting, and offer a native install via beforeinstallprompt. Service
    workers need http(s), so this is a silent no-op on file:// and in jsdom. A relative
    'sw.js' keeps it working on a GitHub Pages subpath. */
+import { t } from '../core/03-i18n.ts';
+import { ico } from '../core/04-icons.ts';
+
 (function () {
   /* ---- update toast: shown when a new SW is installed and waiting ---- */
   function showUpdateToast(worker: ServiceWorker | null) {

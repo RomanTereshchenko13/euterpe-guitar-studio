@@ -8,26 +8,33 @@
 
    Slot 14, not 17: applyLang (11) calls micRefreshLang and first runs from 15, and
    `let mt` below is not hoisted — loaded after 15, that first call hits the TDZ. */
+import { t } from '../core/03-i18n.ts';
+import { NOTES, OPEN_MIDI, SNAMES, mod } from '../core/04-constants.ts';
+import { audio, tunerStop, tunerTone } from '../audio/05-audio.ts';
+import { midiLabel } from '../state/12-toolbar-state.ts';
+import { micAcquire, micRelease, micReleaseAll, micSupported } from './13-mic.ts';
+import { pitchDetectorFor } from './13-pitch.ts';
+
 
 /* 2048 samples @44.1kHz ≈ 46 ms ≈ 3.8 periods of low E: MPM wants at least two
    periods of the lowest pitch, and this is the smallest power of two that has them. */
-const MT_FFT = 2048;
+export const MT_FFT = 2048;
 /* Clarity is MPM's confidence: a clean string sits ~0.95+, white noise measured ~0.41.
    RMS ignores near-silence between plucks. */
-const MT_CLARITY = 0.9, MT_RMS = 0.008;
+export const MT_CLARITY = 0.9, MT_RMS = 0.008;
 /* guitar range with headroom (Drop D's 73 Hz up past the 12th fret); outside is a
    harmonic or a mis-read */
-const MT_HZ_LO = 60, MT_HZ_HI = 1400;
+export const MT_HZ_LO = 60, MT_HZ_HI = 1400;
 /* A tuning below Drop D (a custom tuning reaches B♭1, 58 Hz) widens the band to its
    lowest string and doubles the window, so MPM still sees two periods of it. */
-function micBand(): { lo: number; fft: number } {
+export function micBand(): { lo: number; fft: number } {
   const low=440*Math.pow(2,(Math.min(...OPEN_MIDI)-69)/12);
   return { lo:Math.min(MT_HZ_LO, low*0.85), fft: low<70 ? MT_FFT*2 : MT_FFT };
 }
 /* readings in the median filter: ~0.1 s, enough to kill a one-frame octave flip */
 const MT_HIST = 7;
 /* |cents| within this reads as in tune — the standard ±5 */
-const MT_IN_TUNE = 5;
+export const MT_IN_TUNE = 5;
 /* frames of silence before the readout clears (~0.7 s), so it doesn't blank between plucks */
 const MT_HOLD = 40;
 
@@ -36,7 +43,7 @@ interface TunerSession {
   src: MediaStreamAudioSourceNode; analyser: AnalyserNode; detector: PitchDetector;
   buf: Float32Array<ArrayBuffer>; rate: number; lo: number; raf: number | null; hist: number[]; quiet: number;
 }
-let mt: TunerSession | null = null;
+export let mt: TunerSession | null = null;
 /* Needle smoothing lives outside the session, so the readout can be driven (and
    tested) with no mic attached. null = no reading yet. */
 let mtCents: number | null = null;
@@ -51,11 +58,11 @@ let mtClosing = false;
    with onset detection and calibration). */
 
 /* ---- pitch → musical readout ---------------------------------------------- */
-function micMidiFromHz(hz: number): number { return 69 + 12*Math.log2(hz/440); }
+export function micMidiFromHz(hz: number): number { return 69 + 12*Math.log2(hz/440); }
 /* Cents off the nearest equal-tempered semitone, in [-50, +50). */
-function micCentsOff(midi: number): number { return (midi - Math.round(midi))*100; }
+export function micCentsOff(midi: number): number { return (midi - Math.round(midi))*100; }
 /* Nearest open string of the CURRENT tuning, so Drop D and the rest re-label. */
-function micNearestString(midi: number): number {
+export function micNearestString(midi: number): number {
   let best=0, bestD=Infinity;
   for(let i=0;i<OPEN_MIDI.length;i++){ const d=Math.abs(midi-OPEN_MIDI[i]); if(d<bestD){ bestD=d; best=i; } }
   return best;
@@ -64,7 +71,7 @@ function micNearestString(midi: number): number {
 /* ---- the live loop -------------------------------------------------------- */
 /* MPM sometimes latches a harmonic for one frame (an octave jump); a median drops it,
    an average would smear it across the needle. */
-function micMedian(a: number[]): number { const s=a.slice().sort((x,y)=>x-y); return s[(s.length-1)>>1]; }
+export function micMedian(a: number[]): number { const s=a.slice().sort((x,y)=>x-y); return s[(s.length-1)>>1]; }
 
 function micFrame(): void {
   if(!mt) return;
@@ -86,7 +93,7 @@ function micFrame(): void {
 /* ---- rendering ------------------------------------------------------------ */
 function micEl(id: string): HTMLElement | null { return document.getElementById(id); }
 
-function micPaintIdle(): void {
+export function micPaintIdle(): void {
   mtCents=null; mtNear=null;       // next reading starts the easing fresh
   const n=micEl('mt-note'); if(n) n.textContent='—';
   const o=micEl('mt-oct');  if(o) o.textContent='';
@@ -96,7 +103,7 @@ function micPaintIdle(): void {
   const g=micEl('mt-gauge'); if(g){ g.classList.remove('in-tune'); g.removeAttribute('data-dir'); }
 }
 
-function micPaint(midi: number): void {
+export function micPaint(midi: number): void {
   const near=Math.round(midi), cents=micCentsOff(midi);
   // ease the needle so it glides; the number shows the eased value too, so they agree
   mtCents = (mtCents==null || near!==mtNear) ? cents : mtCents + (cents-mtCents)*0.35;
@@ -124,7 +131,7 @@ function micPaint(midi: number): void {
 
 /* Every "why isn't this working" line. The key is kept on the element so a language
    switch can re-render it (micRefreshLang). */
-function micStatus(key: string | null): void {
+export function micStatus(key: string | null): void {
   const el=micEl('mt-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent = key ? t(key) : '';
@@ -190,7 +197,7 @@ function micSyncButtons(on: boolean): void {
 /* ---- overlay open / close ------------------------------------------------- */
 /* Like the other modals: `hidden` for assistive tech and the keyboard guard, `.open`
    for the CSS that shows it. Always both. */
-function micOpen(): void {
+export function micOpen(): void {
   const o=micEl('mic-overlay'); if(!o) return;
   o.hidden=false; o.classList.add('open');
   micStatus(null);
@@ -199,7 +206,7 @@ function micOpen(): void {
   const b=micSupported() ? micEl('mt-toggle') : document.querySelector<HTMLElement>('#mt-strings .tuner-str');
   if(b) try{ b.focus(); }catch(_){}
 }
-function micClose(): void {
+export function micClose(): void {
   micStop();                       // closing the panel always releases the mic
   tunerStop();                     // ...and silences a reference tone
   const o=micEl('mic-overlay'); if(!o) return;
@@ -209,22 +216,22 @@ function micClose(): void {
 /* ---- tune by ear ----------------------------------------------------------- */
 /* One button per open string, low → high, each holding a reference pitch. Rebuilt
    on a tuning change. OPEN_MIDI / SNAMES are stored high → low, hence the reverse. */
-function buildTuner(): void {
+export function buildTuner(): void {
   const ts=micEl('mt-strings'); if(!ts) return;
   ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, nm:SNAMES[i]})).reverse()
     .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" aria-label="${o.nm}">${o.nm}</button>`).join('');
 }
 /* The strings' disclosure. Where there is no mic they are the whole panel, so the
    toggle hides and the strings stay open. */
-function tunerEarShow(on: boolean): void {
+export function tunerEarShow(on: boolean): void {
   const body=micEl('mt-ear-body'), tg=micEl('mt-ear-toggle'), always=!micSupported();
   if(body) body.hidden = !(on || always);
   if(tg){ tg.hidden=always; tg.textContent=t('tuner_ear')+(on?' ▴':' ▾'); tg.setAttribute('aria-expanded', on?'true':'false'); }
 }
-function tunerEarOpen(): boolean { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
+export function tunerEarOpen(): boolean { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
 
 /* re-localize an open panel on a language switch (from applyLang) */
-function micRefreshLang(): void {
+export function micRefreshLang(): void {
   micSyncButtons(!!mt);
   if(!mt) micPaintIdle();
   const st=micEl('mt-status');

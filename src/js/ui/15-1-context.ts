@@ -1,10 +1,37 @@
 /* ===================== CONTEXT: the one key, the views that read it, the view on screen ===================== */
+import { t } from '../core/03-i18n.ts';
+import { mod } from '../core/04-constants.ts';
+import { ico } from '../core/04-icons.ts';
+import { audio, playCue, strumMidi } from '../audio/05-audio.ts';
+import { buildRootBtns, markScrollables, motionOK } from '../board/07-render-shared.ts';
+import {
+  assignChLbl, assignChRoot, assignChTriads, assignChVoicing, assignGMode, assignKeyLbl,
+  assignKeyRoot, buildArpPos, chTriads, gMode, gripsFor, keyCadence, keyRoot, renderArp,
+  renderChords,
+} from '../theory/08-chords.ts';
+import { chTriadIdx, triadsOn } from '../theory/09-triads.ts';
+import {
+  SCALES, assignScIdx, assignScView, buildScPos, keySpell, renderScales, scIdx, scView,
+} from '../theory/10-scales.ts';
+import { assignNtRoot, renderNotes } from '../theory/11-notes-circle-lang.ts';
+import { applyShapesPanel, currentMode, currentTab, saveState } from '../state/12-toolbar-state.ts';
+import { drillKeyChanged, trackById, trackMic } from '../practice/13-drill-registry.ts';
+import {
+  learnerReview, learnerToday, learnerTrend, nextUp, renderProgressInto, trendArrow, trendScore,
+} from '../practice/13-learner.ts';
+import type { LvRow } from '../practice/14-levels.ts';
+import {
+  LEVELS, lvGoal, lvKeyTxt, lvName, lvNow, lvPassed, lvPlan, lvRowWhy, lvStepDone, lvStepTxt,
+  lvStepsDone,
+} from '../practice/14-levels.ts';
+import { renderPlayBtn, renderStrip } from './15-0-strip.ts';
+
 /* ---- shared root picker, display mode, sub-view toggle ---- */
 /* Only the view on screen paints, controls and board both. A hidden view is stale until
    it is shown, and every way of showing one — selectTab, setHView, setScView, setMode —
    ends here, so a key, tuning or language change costs one view, not five. The strip's
    sheets follow the same rule (paintSheets). */
-function renderActiveContext(){
+export function renderActiveContext(){
   if(currentMode!=='reference') return;
   if(currentTab==='harmony'){
     if(hView==='arp'){ buildArpPos(); renderArp(); paintHarmonyLens(); }
@@ -19,7 +46,7 @@ function renderActiveContext(){
 /* The Practice home, painted from the model in one pass: Next up and progress from the
    learner model, the cards from the registry. Re-run on a mode switch and a language
    change. */
-function renderPractice(){
+export function renderPractice(){
   renderNextUp();
   renderProgressInto('practice-progress');
   paintDrillCards();
@@ -34,7 +61,7 @@ const TRACK_ICONS: Record<string, string> = { note:'grid', fretfind:'grid', degf
 // roughly how long one run takes, for the cards
 const TRACK_MINUTES: Record<string, number> = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
 function trackIcon(id: string): string { return ico(TRACK_ICONS[id] || 'target'); }
-function renderNextUp(): void {
+export function renderNextUp(): void {
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
@@ -111,7 +138,7 @@ function celebrateGoal(host: HTMLElement): void {
 /* Each card says, from the model and never from markup: whether the drill listens (one
    🎤), whether it is due (a dot — overdue items, gone cold, or slipping; not merely
    new), and its last result with the direction of travel. */
-function paintDrillCards(){
+export function paintDrillCards(){
   const due=new Set((learnerReview().due||[]).filter(d=>d.reason!=='new').map(d=>d.track));
   document.querySelectorAll<HTMLElement>('#practice-home .drill-card[data-track]').forEach(card=>{
     const tr=trackById(card.dataset.track!);
@@ -135,7 +162,7 @@ function paintDrillCards(){
    `mode` to also move the scale (a circle click); omit it to keep it. A new key brings
    the chord home to its tonic root, quality kept (setChord moves it within the key). A
    running drill that reads the key re-derives from it. */
-function setKey(pc: number, lbl: string, mode?: number): void {
+export function setKey(pc: number, lbl: string, mode?: number): void {
   if(Number.isInteger(mode) && SCALES[mode!]) assignScIdx(mode!);
   lbl=keySpell(pc, scIdx, lbl);   // the key's conventional spelling (D♭ major, G♯ minor)
   assignKeyRoot(pc); assignKeyLbl(lbl);
@@ -148,7 +175,7 @@ function setKey(pc: number, lbl: string, mode?: number): void {
 buildRootBtns(document.getElementById('g-roots')!, keyRoot, (pc,r)=>{ setKey(pc,r); });
 
 /* Names | Intervals, on the board's lens */
-function setGMode(m: typeof gMode): void { assignGMode(m);
+export function setGMode(m: typeof gMode): void { assignGMode(m);
   const on=document.getElementById(m==='names'?'g-names':'g-deg'), off=document.getElementById(m==='names'?'g-deg':'g-names');
   on!.classList.add('active'); on!.setAttribute('aria-pressed','true'); off!.classList.remove('active'); off!.setAttribute('aria-pressed','false');
   renderActiveContext(); saveState();
@@ -156,9 +183,9 @@ function setGMode(m: typeof gMode): void { assignGMode(m);
 document.getElementById('g-names')!.onclick=()=>setGMode('names');
 document.getElementById('g-deg')!.onclick=()=>setGMode('deg');
 
-let hView='chords';
-function assignHView(v: typeof hView): void { hView=v; }
-function setHView(v: string): void { hView = v==='arp' ? 'arp' : 'chords'; v=hView;
+export let hView='chords';
+export function assignHView(v: typeof hView): void { hView=v; }
+export function setHView(v: string): void { hView = v==='arp' ? 'arp' : 'chords'; v=hView;
   document.getElementById('sub-chords')!.hidden = v!=='chords';
   document.getElementById('sub-arp')!.hidden = v!=='arp';
   paintHarmonyLens(); paintViewDesc();
@@ -175,7 +202,7 @@ function setHarmonyLens(k: 'chords' | 'triads' | 'arp'): void {
   setHView(k==='arp' ? 'arp' : 'chords');
   renderPlayBtn();
 }
-function paintHarmonyLens(){
+export function paintHarmonyLens(){
   const cur=harmonyLens();
   ['chords','triads','arp'].forEach(k=>{ const b=document.getElementById('hv-'+k); if(b){ b.classList.toggle('active', k===cur); b.setAttribute('aria-pressed', k===cur?'true':'false'); } });
   const tb=document.getElementById('hv-triads') as HTMLButtonElement | null;
@@ -189,7 +216,7 @@ function paintViewDesc(){
 }
 
 /* Scales sub-view: Scale | Notes. Notes reuses the shared board and root. */
-function setScView(v: typeof scView): void { assignScView(v);
+export function setScView(v: typeof scView): void { assignScView(v);
   document.getElementById('sub-scale')!.hidden = v!=='scale';
   document.getElementById('sub-notes')!.hidden = v!=='notes';
   ['scale','notes'].forEach(k=>{ const b=document.getElementById('sv-'+k)!; b.classList.toggle('active', k===v); b.setAttribute('aria-pressed', k===v?'true':'false'); });
@@ -202,7 +229,7 @@ document.getElementById('sv-notes')!.onclick=()=>setScView('notes');
 
 /* Both reference subjects show the neck; the lens shows the active subject's view
    switch, and Names/Intervals wherever the dots have labels to switch (not Notes). */
-function applyBoardRegion(){
+export function applyBoardRegion(){
   const vh=document.getElementById('ctx-view-harmony'); if(vh) vh.hidden = currentTab!=='harmony';
   const vs=document.getElementById('ctx-view-scales');  if(vs) vs.hidden = currentTab!=='scales';
   const cd=document.getElementById('ctx-display');      if(cd) cd.hidden = currentTab==='scales' && scView==='notes';
@@ -210,14 +237,14 @@ function applyBoardRegion(){
 }
 /* the voicing cards belong only to Harmony's chord-tones view. With triads on, the
    triad cards in the panel stand in for the chord shapes. */
-function applyHarmonyExtras(){
+export function applyHarmonyExtras(){
   const on = currentTab==='harmony' && hView==='chords';
   const sc=document.getElementById('shapes-card'); if(sc) sc.hidden = !on || triadsOn();
   applyShapesPanel();
 }
 /* the key sheet's cadence: the key's own I–IV–V–I, strummed on real grips at a fixed
    pace independent of the tempo */
-function playCadence(){
+export function playCadence(){
   const ctx=audio(); if(!ctx) return;
   const bt=0.5, cad=keyCadence(), now=ctx.currentTime+0.02;
   gripsFor(cad.map(c=>({ pc:mod(keyRoot+c.off,12), qi:c.qi }))).forEach((m,i)=>strumMidi(m, now+i*bt, i===3?0.95:0.85, 0.018, +1, Math.max(0.9, bt*1.4)));

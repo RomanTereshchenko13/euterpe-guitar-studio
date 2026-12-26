@@ -6,6 +6,24 @@
    bars, its `err` the mean timing error — and the track is read on that error (metric
    'err'), so a coach run is recorded unscored, which still keeps it from falling due.
    Stages (SD_STAGES) walk the subdivisions and then groupings across the barline. */
+import { lang, t } from '../core/03-i18n.ts';
+import { OPEN_MIDI, beat, mod, noteTxt, tempo } from '../core/04-constants.ts';
+import type { ClockSpec } from '../audio/05-audio.ts';
+import {
+  addClock, audio, clearVisualQ, enqueueVisual, pluckAt, removeClock, woodClick,
+} from '../audio/05-audio.ts';
+import { seqStop, stopLoop } from '../audio/06-backing.ts';
+import type { NeckNote } from '../board/07-render-shared.ts';
+import {
+  renderBoard, renderNums, revealFrets, rippleDot, segButtons, withFretsFor,
+} from '../board/07-render-shared.ts';
+import { keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { SCALES, boxWindow, sName, scIdx } from '../theory/10-scales.ts';
+import { saveState, setTempo } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, drillRunStarted, registerDrill } from './13-drill-registry.ts';
+import { scoredErr, scoredRun } from './13-scored.ts';
+import { renderStageRow, stageAt, stageRun, stageScoredPass } from './13-stages.ts';
+
 
 /* subdivisions per beat; en/uk inline so the i18n check only guards the I18N table */
 interface Subdiv { id: string; div: number; en: string; uk: string }
@@ -15,7 +33,7 @@ interface SdRun {
   playing: boolean; clock: ClockSpec | null; count: number; bars: number; div: number;
   path: NeckNote[]; pathIdx: number; fresh: boolean; tempo0?: number; top?: number; topShown?: number;
 }
-const SUBDIVS: Subdiv[] = [
+export const SUBDIVS: Subdiv[] = [
   { id:'quarter',   div:1, en:'Quarter notes', uk:'Чвертки' },
   { id:'eighth',    div:2, en:'Eighth notes',  uk:'Вісімки' },
   { id:'triplet',   div:3, en:'Triplets',      uk:'Тріолі' },
@@ -24,7 +42,7 @@ const SUBDIVS: Subdiv[] = [
 function sdSubName(s: Subdiv): string { return lang==='en'?s.en:s.uk; }
 /* What the walk plays: the scale straight, or one of the sequences every teacher gives
    to turn a scale into lines — in 3rds, groups of 3, groups of 4 — up, then back down. */
-const SD_SEQS = [
+export const SD_SEQS = [
   { id:'line',   en:'Straight',     uk:'Підряд' },
   { id:'thirds', en:'In 3rds',      uk:'Терціями' },
   { id:'threes', en:'Groups of 3',  uk:'Групи по 3' },
@@ -32,40 +50,40 @@ const SD_SEQS = [
 ];
 /* the speed trainer: the tempo climbs this much every SD_RAMP_BARS bars, to SD_RAMP_MAX,
    and goes back where it started when the run stops */
-const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
-const SD_BEATS = 4;   // the grid is always one 4/4 bar — it does not follow the time signature
+export const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
+export const SD_BEATS = 4;   // the grid is always one 4/4 bar — it does not follow the time signature
 /* Groupings across the barline (Saindon's odd groupings): the notes are played in groups
    of 3 or 5 and the first of each group is accented, while the click keeps the beat. A
    group of 3 sixteenths lands on a different part of the beat each time, and only comes
    back to the downbeat after three bars — the feel of a phrase that ignores the barline,
    which is what playing "over the bar" in a solo needs. */
-const SD_GROUPS = [0, 3, 5];
+export const SD_GROUPS = [0, 3, 5];
 /* The stages (13-stages.ts): the subdivision ladder, then the groupings over sixteenths.
    A stage counts a mic run the scoring trusts (stageScoredPass), at its own settings. */
-const SD_STAGES: { id: string; sub: number; group: number }[] = [
+export const SD_STAGES: { id: string; sub: number; group: number }[] = [
   { id:'q',  sub:0, group:0 }, { id:'8', sub:1, group:0 }, { id:'3', sub:2, group:0 },
   { id:'16', sub:3, group:0 }, { id:'g3', sub:3, group:3 }, { id:'g5', sub:3, group:5 },
 ];
 
-let sdSub = 1;        // index into SUBDIVS (default eighths)
-function assignSdSub(v: typeof sdSub): void { sdSub=v; }
+export let sdSub = 1;        // index into SUBDIVS (default eighths)
+export function assignSdSub(v: typeof sdSub): void { sdSub=v; }
 let sdPos = 1;        // neck box (1–5, boxWindow) the scale is walked inside
-function assignSdPos(v: typeof sdPos): void { sdPos=v; }
-let sdNotes = true;   // walk a scale note per tick (off = pure metronome grid)
-function assignSdNotes(v: typeof sdNotes): void { sdNotes=v; }
-let sdSeq = 0;        // index into SD_SEQS
-function assignSdSeq(v: typeof sdSeq): void { sdSeq=v; }
-let sdRamp = false;   // the speed trainer
-function assignSdRamp(v: typeof sdRamp): void { sdRamp=v; }
-let sdGroup = 0;      // SD_GROUPS value: 0 = accents on the beat, 3 / 5 = groups across the barline
-function assignSdGroup(v: typeof sdGroup): void { sdGroup=v; }
-let sd: SdRun | null = null;
+export function assignSdPos(v: typeof sdPos): void { sdPos=v; }
+export let sdNotes = true;   // walk a scale note per tick (off = pure metronome grid)
+export function assignSdNotes(v: typeof sdNotes): void { sdNotes=v; }
+export let sdSeq = 0;        // index into SD_SEQS
+export function assignSdSeq(v: typeof sdSeq): void { sdSeq=v; }
+export let sdRamp = false;   // the speed trainer
+export function assignSdRamp(v: typeof sdRamp): void { sdRamp=v; }
+export let sdGroup = 0;      // SD_GROUPS value: 0 = accents on the beat, 3 / 5 = groups across the barline
+export function assignSdGroup(v: typeof sdGroup): void { sdGroup=v; }
+export let sd: SdRun | null = null;
 let sdLit: HTMLElement | null = null;     // the currently-lit board dot (so we can clear it next tick)
 // sd = { playing, clock, count, bars, div, path, pathIdx }
 
 /* Every grid tick is a slot you're expected to play, so the tolerance is half a
    subdivision — wider would steal the neighbouring slot's note. */
-const sdScore = scoredRun({
+export const sdScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'sd-status', scoreId:'sd-score', countKey:'on_played',
   tol:()=>beat()/(sd?sd.div:2)/2,
   onChange:()=>{ if(sd) renderTiming(); },
@@ -74,7 +92,7 @@ const sdScore = scoredRun({
 /* the key's scale notes inside the box, walked up then down (turnarounds not repeated),
    so consecutive notes are neighbours. Returns [{si,f,midi}…]. */
 function sdWin(): [number, number] { return boxWindow(sdPos)||[0,4]; }
-function sdPath(): NeckNote[] {
+export function sdPath(): NeckNote[] {
   const s=SCALES[scIdx], win=sdWin(), lo=win[0], hi=win[1];
   const scPcs=new Set(s.iv.map(iv=>mod(keyRoot+iv,12))), pool: NeckNote[]=[];
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){ const midi=OPEN_MIDI[si]+f; if(scPcs.has(midi%12)) pool.push({si, f, midi}); }
@@ -86,7 +104,7 @@ function sdPath(): NeckNote[] {
 }
 /* the walk as indices into the box's n notes (lowest first): up, then the mirror image
    down, the turnaround not played twice */
-function sdSequence(n: number, id: string): number[] {
+export function sdSequence(n: number, id: string): number[] {
   if(n<2) return [...Array(n).keys()];
   const up: number[]=[], down: number[]=[];
   if(id==='thirds' && n>=3){
@@ -120,7 +138,7 @@ function endTiming(): void {
   sdScore.release();     // never leave the mic open behind a closed drill
   sd=null; sdLit=null;
 }
-function sdToggle(): void { if(sd && sd.playing) sdStop(); else sdPlay(); }
+export function sdToggle(): void { if(sd && sd.playing) sdStop(); else sdPlay(); }
 function sdPlay(): void {
   if(!sd || sd.playing) return;
   audio();
@@ -166,7 +184,7 @@ function sdRestart(): void {
   sd.clock={ interval:()=>beat()/sd!.div, tick:(time,count)=>sdTick(time,count) };
   addClock(sd.clock);
 }
-function sdTick(when: number, count: number): void {
+export function sdTick(when: number, count: number): void {
   if(!sd) return;
   const div=sd.div, perBar=div*SD_BEATS, pos=count%perBar, sub=pos%div;
   if(pos===0 && count>0){
@@ -199,13 +217,13 @@ function sdTick(when: number, count: number): void {
 /* ---- DOM paint (no-ops cleanly when the panel isn't in the DOM, e.g. some tests) ---- */
 /* the stage's subdivision and grouping, set on the drill (a run in progress follows) */
 function sdStageNow(): number { return stageAt('timing', SD_STAGES.length); }
-function sdApplyStage(): void {
+export function sdApplyStage(): void {
   const st=SD_STAGES[sdStageNow()];
   sdSub=st.sub; sdGroup=st.group;
   if(sd && sd.playing) sdRestart();
 }
-function sdStageName(st: { id: string }): string { return t('sd_st_'+st.id); }
-function renderTiming(): void {
+export function sdStageName(st: { id: string }): string { return t('sd_st_'+st.id); }
+export function renderTiming(): void {
   if(!sd) return;
   renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
     ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh,

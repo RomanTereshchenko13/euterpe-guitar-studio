@@ -17,6 +17,26 @@
    A string. On one string within frets 0–12 a note has one pitch (two at the open string
    and the 12th fret), so the right pitch is the right place unless you played the same
    pitch on a neighbouring string — the hint says so rather than pretend otherwise. */
+import { t } from '../core/03-i18n.ts';
+import {
+  FLAT_MAP, NOTES, OPEN_MIDI, assignFretZoomOff, capo, fretZoomOff, mod, noteTxt, spellNote,
+  withFretCap,
+} from '../core/04-constants.ts';
+import { playCue, pluck } from '../audio/05-audio.ts';
+import { renderBoard, renderNums, rippleDot, segButtons } from '../board/07-render-shared.ts';
+import { keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { GAP_DEG, SCALES, sKeyName, scIdx } from '../theory/10-scales.ts';
+import { NAT, assignNtRoot } from '../theory/11-notes-circle-lang.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import {
+  applyDrillCtx, drillRecord, drillRunStarted, registerDrill, renderDrillSummary,
+} from './13-drill-registry.ts';
+import { learner, recordAttempt } from './13-learner.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { openReference } from '../ui/15-3-nav.ts';
+
 
 /** one prompt: a string and a note on it */
 interface FfAsk { si: number; pc: number }
@@ -28,34 +48,34 @@ interface FfRound {
   t0: number; wrong: number; wrongThis: number; revealed: boolean; results: FfResult[];
   timer: ReturnType<typeof setTimeout> | null; nextTimer: ReturnType<typeof setTimeout> | null; finished: boolean;
 }
-const FF_LEN = 12;                 // prompts in a round
-const FF_LIMITS = [8, 5, 3];       // seconds: a find inside this counts as known
+export const FF_LEN = 12;                 // prompts in a round
+export const FF_LIMITS = [8, 5, 3];       // seconds: a find inside this counts as known
 const FF_FRET_SPAN = 12;           // frets above the capo (or the nut): every note once, open/12 twice
 const FF_NEXT_MS = 700;            // a hit stays on screen this long before the next prompt
 const FF_DEAF_MS = 450;            // after the app's own cue the mic ignores the speakers
 const FF_NOTESETS = ['nat', 'all', 'key'];
 
 // saved
-let ffMode = 'string';             // 'string' | 'across'
-function assignFfMode(v: typeof ffMode): void { ffMode=v; }
-let ffStrings = [false, false, false, false, true, true];   // per si (high → low): 6th + 5th
-function assignFfStrings(v: typeof ffStrings): void { ffStrings=v; }
-let ffNotes = 'nat';
-function assignFfNotes(v: typeof ffNotes): void { ffNotes=v; }
-let ffLimit = 1;
-function assignFfLimit(v: typeof ffLimit): void { ffLimit=v; }
+export let ffMode = 'string';             // 'string' | 'across'
+export function assignFfMode(v: typeof ffMode): void { ffMode=v; }
+export let ffStrings = [false, false, false, false, true, true];   // per si (high → low): 6th + 5th
+export function assignFfStrings(v: typeof ffStrings): void { ffStrings=v; }
+export let ffNotes = 'nat';
+export function assignFfNotes(v: typeof ffNotes): void { ffNotes=v; }
+export let ffLimit = 1;
+export function assignFfLimit(v: typeof ffLimit): void { ffLimit=v; }
 
-let ffx: FfRound | null = null;
+export let ffx: FfRound | null = null;
 const ffMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- pure helpers ---- */
 function drillShuffle<T>(a: T[]): T[] { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 function ffStringId(si: number): string { const m=OPEN_MIDI[si]; return NOTES[mod(m,12)]+(Math.floor(m/12)-1); }
-function ffItemId(si: number, pc: number): string { return 'fret:'+ffStringId(si)+':'+NOTES[pc]; }
+export function ffItemId(si: number, pc: number): string { return 'fret:'+ffStringId(si)+':'+NOTES[pc]; }
 function ffLo(): number { return capo; }
 function ffHi(): number { return capo+FF_FRET_SPAN; }
 /* every fret of `pc` on string si inside the drill's span, and the pitch each sounds */
-function ffTargets(si: number, pc: number): { frets: number[]; midis: Set<number> } {
+export function ffTargets(si: number, pc: number): { frets: number[]; midis: Set<number> } {
   const frets: number[]=[], midis=new Set<number>();
   for(let f=ffLo(); f<=ffHi(); f++){ if(mod(OPEN_MIDI[si]+f,12)===pc){ frets.push(f); midis.add(OPEN_MIDI[si]+f); } }
   return { frets, midis };
@@ -68,7 +88,7 @@ function ffPcs(): number[] {
 }
 /* a note as the round names it: in the key, as the key spells it; otherwise a natural,
    or both names of a sharp/flat (you need to find F♯ when a chart says G♭) */
-function ffNoteName(pc: number): string {
+export function ffNoteName(pc: number): string {
   if(ffNotes==='key'){
     const s=SCALES[scIdx], seven=s.iv.length===7, i=s.iv.findIndex(iv=>mod(keyRoot+iv,12)===pc);
     if(i>=0) return spellNote(keyLbl, pc, seven ? i+1 : GAP_DEG[s.iv[i]]);
@@ -82,7 +102,7 @@ function ffSeenItem(si: number, pc: number): boolean { return !!learner.items[ff
 /* A round's prompts. On a string: due items first (most overdue, then never seen), then
    the rest, never the same string and note twice running. Every string: two notes, each
    on all six strings low → high, the notes with most strings due first. */
-function ffBuildQueue(now?: number): FfAsk[] {
+export function ffBuildQueue(now?: number): FfAsk[] {
   now=(typeof now==='number')?now:Date.now();
   const pcs=ffPcs();
   if(ffMode==='across'){
@@ -128,12 +148,12 @@ function ffClearTimers(): void {
   if(ffx.nextTimer){ clearTimeout(ffx.nextTimer); ffx.nextTimer=null; }
 }
 /* ▶: start a round, or stop the one running */
-function ffToggle(): void {
+export function ffToggle(): void {
   if(!ffx) return;
   if(ffx.running){ ffStop(); return; }
   ffStart();
 }
-function ffStart(): void {
+export function ffStart(): void {
   if(!ffx) return;
   ffClearTimers();
   Object.assign(ffx, { running:true, finished:false, queue:ffBuildQueue(), done:0, wrong:0, results:[], cur:null });
@@ -145,14 +165,14 @@ function ffStart(): void {
   ffNext();
   renderFretFind();
 }
-function ffStop(): void {
+export function ffStop(): void {
   if(!ffx) return;
   ffClearTimers();
   ffx.running=false; ffx.cur=null;
   ffRenderBoard();
   renderFretFind();
 }
-function ffNext(): void {
+export function ffNext(): void {
   if(!ffx || !ffx.running) return;
   ffClearTimers();
   if(!ffx.queue.length){ ffFinish(); return; }
@@ -166,7 +186,7 @@ function ffNext(): void {
   ffx.timer=setTimeout(ffReveal, FF_LIMITS[ffLimit]*1000);
 }
 /* time is up: show where it is; the prompt waits until you play (or tap) it, or Skip */
-function ffReveal(): void {
+export function ffReveal(): void {
   if(!ffx || !ffx.cur) return;
   ffx.timer=null; ffx.revealed=true;
   ffx.cur.frets.forEach(f=>ffMarkDot(ffx!.cur!.si, f, 'reveal'));
@@ -174,14 +194,14 @@ function ffReveal(): void {
   ffPaintPrompt();
 }
 /* one answer, from the mic (a pitch) or a tap (a place) */
-function ffHeard(midi: number): void {
+export function ffHeard(midi: number): void {
   if(!ffx || !ffx.cur) return;
   const c=ffx.cur;
   if(c.midis.has(midi)){ ffHit(midi-OPEN_MIDI[c.si]); return; }
   if(mod(midi,12)===c.pc){ ffFeedback('ff_octave', 'warn', ffStringLabel(c.si)); return; }
   ffMiss(mod(midi,12));
 }
-function ffTap(si: number, f: number): void {
+export function ffTap(si: number, f: number): void {
   if(!ffx || !ffx.cur) return;
   const c=ffx.cur, pc=mod(OPEN_MIDI[si]+f,12);
   if(si===c.si && pc===c.pc && c.frets.includes(f)){ ffHit(f); return; }
@@ -210,7 +230,7 @@ function ffHit(f?: number): void {
   ffx!.nextTimer=setTimeout(ffNext, FF_NEXT_MS);
 }
 /* a skipped prompt is a miss; the answer shows on the way out */
-function ffSkip(): void {
+export function ffSkip(): void {
   if(!ffx || !ffx.cur) return;
   const c=ffx.cur;
   recordAttempt(ffItemId(c.si, c.pc), false);
@@ -270,14 +290,14 @@ function ffStatus(key: string | null): void {
 /* ---- the fretboard map: what you know, string by string ----
    Frets 0–11 of every string (each note once), coloured by that string × note item:
    not met · missed last time · learning (found 1–2 times running) · known (3+). */
-function ffItemState(si: number, pc: number): string {
+export function ffItemState(si: number, pc: number): string {
   const it=learner.items[ffItemId(si,pc)];
   if(!it || !it.seen) return 'new';
   if(it.streak>=3) return 'known';
   if(it.streak>=1) return 'learning';
   return 'weak';
 }
-function ffMapStats(): { known: number; met: number; total: number } {
+export function ffMapStats(): { known: number; met: number; total: number } {
   let known=0, met=0;
   for(let si=0; si<6; si++) for(let pc=0; pc<12; pc++){ const s=ffItemState(si,pc); if(s==='known') known++; if(s!=='new') met++; }
   return { known, met, total:72 };

@@ -1,7 +1,20 @@
 /* ===================== SHARED ===================== */
+import { t } from '../core/03-i18n.ts';
+import {
+  DOTS, FLAT_ROOTS, FRET_HI, FRET_LO, FRET_RANGES, NOTES, OPEN, ROOTS, SNAMES, assignFretZoomOff,
+  capo, fretRangeIdx, lefty, noteTxt,
+} from '../core/04-constants.ts';
+import { clearPlayHighlights, pluck } from '../audio/05-audio.ts';
+import type { Grip } from '../theory/08-chords.ts';
+import { QUALITIES, chQual, labClass } from '../theory/08-chords.ts';
+import { triadsOn } from '../theory/09-triads.ts';
+import { SCALES, scClass, scIdx, scShowChord, scView } from '../theory/10-scales.ts';
+import { currentTab } from '../state/12-toolbar-state.ts';
+import { hView } from '../ui/15-1-context.ts';
+
 /* JS-driven motion checks reduced-motion itself (the CSS reset only covers CSS
    animation). False where matchMedia is missing (jsdom), so motion is skipped there. */
-function motionOK(): boolean {
+export function motionOK(): boolean {
   if(typeof window==='undefined' || typeof window.matchMedia!=='function') return false;
   try{ return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return true; }
 }
@@ -9,8 +22,8 @@ function motionOK(): boolean {
    playback-driven repaints (the progression following its chords) turn it off so
    the neck doesn't re-fade on every bar. */
 let _boardStagger=true;
-function assignBoardStagger(v: typeof _boardStagger): void { _boardStagger=v; }
-function renderNums(el: HTMLElement): void {
+export function assignBoardStagger(v: typeof _boardStagger): void { _boardStagger=v; }
+export function renderNums(el: HTMLElement): void {
   const lo=FRET_LO(), hi=FRET_HI();
   let html='';
   for(let f=lo; f<=hi; f++){ html+=`<div class="fretnum ${DOTS.includes(f)?'mark':''}">${f}</div>`; }
@@ -36,20 +49,20 @@ function availW(): number {
   const w = el && el.clientWidth ? el.clientWidth : ((typeof window!=='undefined'?window.innerWidth:1024) - 48);
   return Math.max(280, w);
 }
-function leftFixed(): number { return FRET_LO()<=1 ? 67 : 30; }
-function cellW(): number {
+export function leftFixed(): number { return FRET_LO()<=1 ? 67 : 30; }
+export function cellW(): number {
   const n = FRET_HI() - FRET_LO() + 1;
   const fit = Math.floor((availW() - leftFixed()) / Math.max(1,n));
   return Math.max(CELL_MIN, Math.min(CELL_MAX, fit));
 }
-function boardWidth(): number { return leftFixed() + (FRET_HI()-FRET_LO()+1)*cellW(); }
+export function boardWidth(): number { return leftFixed() + (FRET_HI()-FRET_LO()+1)*cellW(); }
 /** what a board view paints at (pitch class, string row, fret): a dot, or nothing */
 /** a note at a place on the neck: string row (0 = 1st), fret, pitch */
-interface NeckNote { si: number; f: number; midi: number }
+export interface NeckNote { si: number; f: number; midi: number }
 type CellFn = (pc: number, si: number, f: number) => HTMLElement | null | undefined;
 /** a fret window [lo, hi]; fret 0 is the open column */
 type FretWin = readonly number[];
-function renderBoard(boardEl: HTMLElement, cellFn: CellFn): void {
+export function renderBoard(boardEl: HTMLElement, cellFn: CellFn): void {
   clearPlayHighlights();
   boardEl.innerHTML='';
   const lo=FRET_LO(), hi=FRET_HI(), showOpen=lo<=1, stag=_boardStagger;
@@ -103,14 +116,14 @@ function neckHeld(sc: NeckScroll): boolean { return !!sc._held || Date.now() < (
 /* A zoomed fret range that can't hold the view's active window gives way to the whole
    neck for that one paint, so a picked box never lands on an empty board. The saved
    range is untouched; FRET_LO/HI read the override only inside paint(). */
-function withFretsFor(win: FretWin | null | undefined, paint: () => void): void {
+export function withFretsFor(win: FretWin | null | undefined, paint: () => void): void {
   const r=FRET_RANGES[fretRangeIdx];
   assignFretZoomOff(!!win && (win[0] < (r.lo<=1 ? 0 : r.lo) || win[1] > r.hi));
   try{ paint(); } finally { assignFretZoomOff(false); }
 }
 /* win = [loFret, hiFret] (fret 0 = the open column) or null for the whole neck; call it
    inside the withFretsFor() that painted the board */
-function revealFrets(boardEl: HTMLElement | null, win: FretWin | null): void {
+export function revealFrets(boardEl: HTMLElement | null, win: FretWin | null): void {
   const sc=boardEl && boardEl.closest<NeckScroll>('.scroll'); if(!sc || !sc.clientWidth) return;   // hidden or jsdom
   const lo0=FRET_LO(), showOpen=lo0<=1;
   const key = win ? [win[0],win[1],lo0,FRET_HI(),lefty].join(':') : '';
@@ -136,7 +149,7 @@ const INLAY_DOUBLE = new Set([12,24]);
 /* swipe affordance (phone): a control row that overflows its track fades its right
    edge so the clipped buttons read as "more — swipe →". A no-op where groups wrap.
    Re-run after a context change rebuilds the groups. */
-function markScrollables(): void {
+export function markScrollables(): void {
   if(typeof document==='undefined') return;
   document.querySelectorAll('.row > .group, #ch-quals .group, #sc-fams .group').forEach(g=>{
     g.classList.toggle('scrollable', g.scrollWidth > g.clientWidth + 1);
@@ -145,7 +158,7 @@ function markScrollables(): void {
 /* Heuristic fingering for a fretted shape (`frets` by display column; null = muted,
    0 = open). An index barre when the lowest fret is played on 2+ strings with a higher
    fret above it; otherwise fingers ascend by fret, then string. Returns {col: 1..4}. */
-function chordFingers(frets: Grip): Record<number, number> {
+export function chordFingers(frets: Grip): Record<number, number> {
   const fretted=frets.map((fr,i)=>({i,fr})).filter((o): o is { i: number; fr: number } => o.fr!=null&&o.fr>0)
                      .sort((a,b)=> a.fr-b.fr || a.i-b.i);
   const map: Record<number, number>={};
@@ -172,7 +185,7 @@ function chordFingers(frets: Grip): Record<number, number> {
    count (chord boxes: 4); omit it to fit the shape (triad cards). */
 /** a chord-box frame's size (px) and, for chord boxes, a fixed row count */
 interface GridDims { W: number; H: number; padX: number; padTop: number; padBot: number; posDX: number; span?: number }
-function fretGrid(frets: Grip, cols: number, dims: GridDims) {
+export function fretGrid(frets: Grip, cols: number, dims: GridDims) {
   const played=frets.filter((x): x is number => x!=null && x>0);
   const minF=played.length?Math.min(...played):0;
   const maxF=played.length?Math.max(...played):0;
@@ -187,7 +200,7 @@ function fretGrid(frets: Grip, cols: number, dims: GridDims) {
   if(baseFret>1){ svg+=`<text class="cd-pos" x="${x(0)-posDX}" y="${y(0)+gh*0.7}" text-anchor="end">${baseFret}fr</text>`; }
   return {svg, x, y, gh, baseFret, rows, padTop};
 }
-function makeDot(cls: string, text: string, midi?: number | null): HTMLDivElement {
+export function makeDot(cls: string, text: string, midi?: number | null): HTMLDivElement {
   const d=document.createElement('div'); d.className='dot '+cls; d.textContent=text;
   if(midi!=null){ d.dataset.midi=String(midi); d.tabIndex=0; d.setAttribute('role','button'); }
   else { d.setAttribute('role','img'); }
@@ -195,13 +208,13 @@ function makeDot(cls: string, text: string, midi?: number | null): HTMLDivElemen
   return d;
 }
 /* pluck ripple: a one-shot halo from a tapped dot, skipped under reduced motion */
-function rippleDot(d: Element | null): void {
+export function rippleDot(d: Element | null): void {
   if(!d || !motionOK()) return;
   const r=document.createElement('span'); r.className='ripple';
   d.appendChild(r);
   setTimeout(()=>{ if(r.parentNode) r.parentNode.removeChild(r); }, 640);
 }
-function wirePlay(boardEl: HTMLElement): void {
+export function wirePlay(boardEl: HTMLElement): void {
   const trigger=(d: HTMLElement | null)=>{ if(d==null||d.dataset.midi==null) return; pluck(parseInt(d.dataset.midi)); d.classList.add('playing'); rippleDot(d); setTimeout(()=>d.classList.remove('playing'), 420); };
   boardEl.addEventListener('click',e=>{ trigger((e.target as Element).closest<HTMLElement>('.dot')); });
   boardEl.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=(e.target as Element).closest<HTMLElement>('.dot'); if(d&&d.dataset.midi!=null){ e.preventDefault(); trigger(d); } });
@@ -210,7 +223,7 @@ function wirePlay(boardEl: HTMLElement): void {
    Every board view paints into #board. isBoardMode() says whether a render function
    owns it right now (so cross-view passes paint once); paintBoard() draws the board,
    numbers, legend and hint, and brings the view's active window (or null) into view. */
-function isBoardMode(mode: 'chords' | 'triads' | 'arp' | 'scale' | 'notes'): boolean {
+export function isBoardMode(mode: 'chords' | 'triads' | 'arp' | 'scale' | 'notes'): boolean {
   if(mode==='chords')   return currentTab==='harmony' && hView==='chords' && !triadsOn();
   if(mode==='triads')   return currentTab==='harmony' && hView==='chords' && triadsOn();
   if(mode==='arp')      return currentTab==='harmony' && hView==='arp';
@@ -218,7 +231,7 @@ function isBoardMode(mode: 'chords' | 'triads' | 'arp' | 'scale' | 'notes'): boo
   if(mode==='notes')    return currentTab==='scales'  && scView==='notes';
   return false;
 }
-function paintBoard(cellFn: CellFn, legendHTML?: string, hintHTML?: string, win?: FretWin | null): void {
+export function paintBoard(cellFn: CellFn, legendHTML?: string, hintHTML?: string, win?: FretWin | null): void {
   const board=document.getElementById('board')!;
   withFretsFor(win, ()=>{
     renderBoard(board, cellFn);
@@ -234,7 +247,7 @@ function legChip(varName: string, key: string, deg?: string): string { return `<
 /* The chord legend names only the colours on the neck: a triad shows no Seventh and no
    Extensions chip, a sus chord no Third. `labs` is the chord's degree labels
    (QUALITIES[i].lab); without it, every role is listed. */
-function chordLegendHTML(labs?: string[]): string {
+export function chordLegendHTML(labs?: string[]): string {
   const has=labs ? new Set(labs.map(labClass)) : null, on=(c: string)=>!has || has.has(c);
   return (on('d-root')  ? legChip('--root','leg_root','1') : '')+
          (on('d-third') ? legChip('--third','leg_third','3 / ♭3') : '')+
@@ -242,9 +255,9 @@ function chordLegendHTML(labs?: string[]): string {
          (on('d-sev')   ? legChip('--seventh','leg_seventh','7 / ♭7') : '')+
          (on('d-ext')   ? legChip('--ext','leg_ext','6 · 9 · 11 · 13') : '');
 }
-function triadLegendHTML(): string { return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5'); }
-function notesLegendHTML(): string { return legChip('--natural','leg_nat')+legChip('--sharp','leg_sharpflat')+legChip('--root','leg_highlight'); }
-function scaleLegendHTML(): string {
+export function triadLegendHTML(): string { return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5'); }
+export function notesLegendHTML(): string { return legChip('--natural','leg_nat')+legChip('--sharp','leg_sharpflat')+legChip('--root','leg_highlight'); }
+export function scaleLegendHTML(): string {
   if(scShowChord) return chordLegendHTML(QUALITIES[chQual].lab)+
     `<div class="leg"><span class="leg-dot" style="background:rgba(220,200,160,0.4)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   const ivs=SCALES[scIdx].iv;
@@ -255,7 +268,7 @@ function scaleLegendHTML(): string {
   if(present.has('d-other')) out+=`<div class="leg"><span class="leg-dot" style="background:var(--sc-other)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   return out;
 }
-function buildRootBtns(container: HTMLElement, current: number, onPick: (pc: number, lbl: string) => void): void {
+export function buildRootBtns(container: HTMLElement, current: number, onPick: (pc: number, lbl: string) => void): void {
   container.innerHTML='';
   ROOTS.forEach(r=>{
     const pc = FLAT_ROOTS[r]!==undefined ? FLAT_ROOTS[r] : NOTES.indexOf(r);
@@ -268,7 +281,7 @@ function buildRootBtns(container: HTMLElement, current: number, onPick: (pc: num
    each wired to onPick(i). title/aria are set only when given. */
 /** one segmented button: its text, and an optional tooltip and accessible name */
 interface SegItem { label: string; title?: string; aria?: string }
-function segButtons(containerId: string, items: SegItem[], activeIdx: number, onPick: (i: number) => void): void {
+export function segButtons(containerId: string, items: SegItem[], activeIdx: number, onPick: (i: number) => void): void {
   const c=document.getElementById(containerId); if(!c) return; c.innerHTML='';
   items.forEach((it,i)=>{
     const b=document.createElement('button');

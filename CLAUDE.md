@@ -21,8 +21,18 @@ Architecture write-up: `README.md`.
   wrapper (an unwrapped `'use strict'` would turn the whole app strict).
 - **TypeScript, strict.** Every app module is `NN-name.ts`, except `01-version.js` and
   `02-changelog.js` (plain data: build.js, the release step and the static tests read them
-  with regexes) and the vendored libraries. All modules are plain scripts in the one shared
-  scope (no `import`/`export` yet). The build strips a `.ts` file's types with amaro
+  with regexes) and the vendored libraries.
+- **Modules in the source, one script in the bundle.** Each module imports what it uses
+  (`import { a } from '../core/04-constants.ts';`, `import type` for types) and exports
+  what others use, so the type checker sees real module boundaries: a name you didn't
+  import is an error, and another module's variable can't be assigned (call the owner's
+  `assign<Name>()` or another function it exports). The build still concatenates the
+  modules in `NN-` order into one classic script: `tools/sources.js → toScript` removes
+  each top-level `import … from '…';` and `export` keyword, so the bundle is what it was
+  before modules. Hence: top-level names stay unique across all modules, and only
+  `import { … } from '…';` and `export function|class|const|let|var` are allowed at the top
+  level (no `export default`, `export { … }`, re-exports or side-effect imports).
+- The build strips a `.ts` file's types with amaro
   (`tools/sources.js → readJs`), which keeps every line and column, so only erasable
   TypeScript is allowed (no `enum`/`namespace`; `erasableSyntaxOnly`). `npm run typecheck`
   runs two passes: `tsconfig.strict.json` checks the `.ts` modules under `strict` (any error
@@ -101,7 +111,8 @@ responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (C
 
 ## Traps
 
-- **One shared scope, load order matters for `let`/`const` only.** Top-level functions are
+- **One shared scope in the bundle, load order matters for `let`/`const` only.** Imports
+  don't change the order: it is the `NN-` prefix. Top-level functions are
   hoisted across all files, so `typeof fn==='function'` guards are dead (lint rejects
   them). A `let`/`const` read by code that runs at load time before its file executes is a
   TDZ error — that is why the registry sits at slot 13 and the mic tuner at 14.

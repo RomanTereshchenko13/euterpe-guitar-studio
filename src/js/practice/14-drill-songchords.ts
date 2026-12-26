@@ -13,8 +13,23 @@
 
    Each named chord is a learner item ("sch:IV", "sch:bVI"), the round a session
    (songchords:<stage>). */
+import { t } from '../core/03-i18n.ts';
+import { diatonicTriads, noteAscii, noteTxt, spellNote } from '../core/04-constants.ts';
+import { audio, playCue, pluckAt, strumMidi } from '../audio/05-audio.ts';
+import {
+  QUALITIES, ROMAN, assignChTriads, assignChVoicing, gripsFor, keyLbl, keyRoot, setChord,
+} from '../theory/08-chords.ts';
+import { isMajorFamily, scIdx, triadQi } from '../theory/10-scales.ts';
+import { MAJ_IV, MIN_IV } from '../theory/11-notes-circle-lang.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, registerDrill, renderDrillSummary } from './13-drill-registry.ts';
+import { recordAttempt } from './13-learner.ts';
+import { ST_PASS_PCT, renderStageRow, stageAt, stageRun } from './13-stages.ts';
+import { earShuffle } from './14-drill-ear.ts';
+import { openReference } from '../ui/15-3-nav.ts';
 
-const SCH_LEN = 6;              // progressions in a round
+
+export const SCH_LEN = 6;              // progressions in a round
 const SCH_CHORD_SEC = 1.15;     // each chord sounds this long (two strums)
 /* by scale degree (0-based); the minor V is the major one, as songs play it */
 interface SchStage { id: string; degs: number[]; progs: number[][]; sev?: boolean }
@@ -25,7 +40,7 @@ interface SchRound {
   cur: { prog: number[]; slot: number; picks: number[] } | null;
   answered: boolean; right: number; slots: number; wrong: Record<number, 1>; finished: boolean; fresh: boolean;
 }
-const SCH_STAGES: Record<'maj' | 'min', SchStage[]> = {
+export const SCH_STAGES: Record<'maj' | 'min', SchStage[]> = {
   maj: [
     { id:'145',  degs:[0,3,4],         progs:[[0,3,4,0],[0,4,3,0],[0,3,0,4],[0,4,0,3],[0,3,4,3],[0,0,3,4]] },
     { id:'vi',   degs:[0,3,4,5],       progs:[[0,5,3,4],[0,4,5,3],[0,3,5,4],[0,5,4,3],[0,3,4,5],[0,5,3,0]] },
@@ -44,7 +59,7 @@ const SCH_STAGES: Record<'maj' | 'min', SchStage[]> = {
 /* a triad's seventh chord: major → maj7 (the dominant → 7), minor → m7, dim → m7♭5 */
 const QI_MAJ=0, QI_MIN=1, QI_DOM7=6, QI_MAJ7=7, QI_MIN7=8, QI_HDIM7=9, QI_DIM=10;
 
-let sch: SchRound | null = null;
+export let sch: SchRound | null = null;
 
 function schMode(): 'maj' | 'min' { return isMajorFamily(scIdx) ? 'maj' : 'min'; }
 function schStages(): SchStage[] { return SCH_STAGES[schMode()]; }
@@ -54,7 +69,7 @@ function schStageName(st: SchStage): string { return t('sch_st_'+schMode()+'_'+s
 /* The key's chords by degree, from its plain major or natural minor (a mode is heard as
    its family: songs in Dorian or Mixolydian are still worked out against I or i), with a
    minor key's v made the major V. */
-function schDegrees(): { deg: number; roman: string; rootPc: number; lbl: string; qi: number }[] {
+export function schDegrees(): { deg: number; roman: string; rootPc: number; lbl: string; qi: number }[] {
   const sc=schMode()==='maj' ? MAJ_IV : MIN_IV;
   return diatonicTriads(keyRoot, sc).map(c=>{
     const off=sc[c.deg]-MAJ_IV[c.deg];
@@ -73,15 +88,15 @@ function schSeventh(deg: number, qi: number): number {
   return qi;
 }
 /* the chord a degree is played as at this stage */
-function schChord(deg: number, sev?: boolean): SchChord {
+export function schChord(deg: number, sev?: boolean): SchChord {
   const d=schDegrees()[deg]; const qi=sev ? schSeventh(deg, d.qi) : d.qi;
   return { deg, pc:d.rootPc, lbl:d.lbl, qi, roman:d.roman };
 }
 /* an item id is the roman numeral in ASCII ("sch:bVI", "sch:iio") */
-function schItemId(deg: number): string { return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
+export function schItemId(deg: number): string { return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
 function schChordTxt(c: SchChord): string { return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
 /* the numeral as it is written: V7, Imaj7, ii7 (lower case already says minor), iiø7 */
-function schRomanTxt(c: SchChord): string {
+export function schRomanTxt(c: SchChord): string {
   const s=QUALITIES[c.qi].short;
   if(QUALITIES[c.qi].grp!=='seventh') return c.roman;
   if(s==='m7♭5') return c.roman.replace('°','')+'ø7';
@@ -106,7 +121,7 @@ function schBegin(): void {
   schStart();
 }
 function schEnd(): void { sch=null; }
-function schStart(): void {
+export function schStart(): void {
   if(!sch) return;
   const st=schStages()[schStageNow()];
   Object.assign(sch, { stage:schStageNow(), queue:schBuildQueue(st), done:0, right:0, slots:0, wrong:{}, finished:false, cur:null });
@@ -115,7 +130,7 @@ function schStart(): void {
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   schNext();
 }
-function schNext(): void {
+export function schNext(): void {
   if(!sch) return;
   if(!sch.queue.length){ schFinish(); return; }
   sch.cur={ prog:sch.queue.shift()!, slot:1, picks:[] };
@@ -126,7 +141,7 @@ function schNext(): void {
 }
 /* the progression on real grips that stay near each other, two strums a chord, and a
    bass root under each so the function is heard, not only the top note */
-function schReplay(): void {
+export function schReplay(): void {
   if(!sch || !sch.cur) return;
   const ctx=audio(); if(!ctx) return;
   const st=schStages()[sch.stage], chords=sch.cur.prog.map(d=>schChord(d, st.sev));
@@ -139,7 +154,7 @@ function schReplay(): void {
     pluckAt(36+chords[i].pc+(chords[i].pc<4 ? 12 : 0), t0, L*0.95, 0.7);
   });
 }
-function schPick(deg: number): void {
+export function schPick(deg: number): void {
   if(!sch || !sch.cur || sch.answered) return;
   const c=sch.cur, want=c.prog[c.slot], ok=deg===want;
   recordAttempt(schItemId(want), ok);

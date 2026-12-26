@@ -3,14 +3,18 @@
    damping low-pass in the loop, so trebles fade faster than basses, like real strings.
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
+import { barSec, devWarn, mod } from '../core/04-constants.ts';
+import { loadSamples, nearestSample, samplePluck } from './05-samples.ts';
+import { noiseBuf, syncWakeLock, updateGlobalTransport } from './06-backing.ts';
+
 /* actx exists from the first audio() on (a gesture); the buses from setupBus(), right
    after it. Code past either point reads them as built. */
-let actx: AudioContext | undefined, master!: GainNode, backing!: GainNode, leadTarget!: GainNode, cue!: GainNode, fx!: GainNode,
+export let actx: AudioContext | undefined, master!: GainNode, backing!: GainNode, leadTarget!: GainNode, cue!: GainNode, fx!: GainNode,
     dry!: AudioNode, sampleBus!: GainNode, bass!: GainNode, groove!: GainNode, masterOut!: GainNode, busReady=false;
 /** a clock's own gate per bus, so Stop can silence what it already queued (clockGates) */
 type Gates = { backing: GainNode; leadTarget: GainNode; cue: GainNode; fx: GainNode; sampleBus: GainNode; bass: GainNode; groove: GainNode };
 /** what a caller hands addClock: interval() is read live; tick(time, count) queues one step */
-interface ClockSpec { interval(): number; tick(time: number, count: number): void; waiting?: boolean }
+export interface ClockSpec { interval(): number; tick(time: number, count: number): void; waiting?: boolean }
 /** a running clock, as the scheduler keeps it */
 interface Clock extends ClockSpec {
   next: number; count: number; gates?: Gates | null;
@@ -18,15 +22,15 @@ interface Clock extends ClockSpec {
 }
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */
-let masterVol=1;
-function assignMasterVol(v: typeof masterVol): void { masterVol=v; }
+export let masterVol=1;
+export function assignMasterVol(v: typeof masterVol): void { masterVol=v; }
 /* per-part volumes (0..1), persisted: the guitar (plucks, strums, the loop), the click
    (metronome and count-in) and the effects (right / wrong answers) */
-let guitarVol=1, clickVol=1, fxVol=1;
-function assignGuitarVol(v: typeof guitarVol): void { guitarVol=v; }
-function assignClickVol(v: typeof clickVol): void { clickVol=v; }
-function assignFxVol(v: typeof fxVol): void { fxVol=v; }
-function applyPartVolumes(){
+export let guitarVol=1, clickVol=1, fxVol=1;
+export function assignGuitarVol(v: typeof guitarVol): void { guitarVol=v; }
+export function assignClickVol(v: typeof clickVol): void { clickVol=v; }
+export function assignFxVol(v: typeof fxVol): void { fxVol=v; }
+export function applyPartVolumes(){
   if(!busReady) return;
   const now=actx!.currentTime;
   backing.gain.setTargetAtTime(guitarVol, now, 0.01);
@@ -35,7 +39,7 @@ function applyPartVolumes(){
   cue.gain.setTargetAtTime(0.9*clickVol, now, 0.01);
   fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
 }
-function audio(): AudioContext | null {
+export function audio(): AudioContext | null {
   if(!actx){
     try{ actx = new (window.AudioContext||window.webkitAudioContext!)(); }catch(e){ return null; }
     setupBus(); loadSamples(actx, false);
@@ -54,7 +58,7 @@ function audioResume(){
 /* iOS: 'playback' plays through the ring/silent switch, as a music app should;
    'play-and-record' while the mic is open, or Safari picks it itself and moves the sound
    to the earpiece. Absent elsewhere. */
-function audioSessionType(type: AudioSession['type']): void {
+export function audioSessionType(type: AudioSession['type']): void {
   try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
 }
 if(typeof document!=='undefined'){
@@ -133,19 +137,19 @@ function setupBus(){
 }
 /* stereo width by register (low strings centred, trebles wider), plus a little jitter
    so repeated notes don't stack on one spot. Mono where StereoPannerNode is missing. */
-function makePanner(p: number): StereoPannerNode | null { if(!actx!.createStereoPanner) return null; const n=actx!.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,p)); return n; }
+export function makePanner(p: number): StereoPannerNode | null { if(!actx!.createStereoPanner) return null; const n=actx!.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,p)); return n; }
 /* a shared panner per position and bus, for voices that only need a place in the stereo
    field (the recorded guitar): one node fewer per note (v3.1). Keyed per bus node, so a
    clock's gates get their own and Stop still silences them. */
 const _panCache=new WeakMap<AudioNode, Map<number, StereoPannerNode | null>>();
-function sharedPanner(p: number, out: AudioNode | null | undefined): StereoPannerNode | null {
+export function sharedPanner(p: number, out: AudioNode | null | undefined): StereoPannerNode | null {
   if(!actx!.createStereoPanner || !out) return null;
   let m=_panCache.get(out); if(!m){ m=new Map(); _panCache.set(out, m); }
   const k=Math.round(Math.max(-1, Math.min(1, p))*20);
   let n=m.get(k); if(!n){ n=makePanner(k/20)!; n.connect(out); m.set(k, n); }
   return n;
 }
-function panForMidi(midi: number): number { return Math.max(-0.35, Math.min(0.35, (midi-57)/55)) + (Math.random()*0.06-0.03); }
+export function panForMidi(midi: number): number { return Math.max(-0.35, Math.min(0.35, (midi-57)/55)) + (Math.random()*0.06-0.03); }
 /* Karplus-Strong buffer, cached per (pitch, string character); the voice envelope
    decides how long it rings. A pick-position comb on the excitation, a fractional-
    delay allpass for tuning (integer delay alone goes 10–20 cents flat up high), and a
@@ -186,8 +190,8 @@ function ksBuffer(freq: number, wound: number): AudioBuffer {
   }
   ksCache[key]=buf; return buf;
 }
-function pluck(midi: number, t0?: number, dur?: number, vel?: number | null): void { const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
-function pluckAt(midi: number, when: number, dur?: number, vel?: number | null, exact?: boolean): void {
+export function pluck(midi: number, t0?: number, dur?: number, vel?: number | null): void { const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
+export function pluckAt(midi: number, when: number, dur?: number, vel?: number | null, exact?: boolean): void {
   const ctx=audio(); if(!ctx) return;
   dur=dur||1.5;
   // a touch of humanization; a comped note (`exact`) already carries the band's own
@@ -232,7 +236,7 @@ function pickAttack(when: number, freq: number, vel: number, out: AudioNode): vo
    Triangle + sine with a soft attack and release, ~2.6 s, through the guitar bus so it
    follows the master volume. A fresh tap fades out the previous tone. */
 let _tunerVoice: { o: OscillatorNode; o2: OscillatorNode; g: GainNode } | null=null;
-function tunerStop(){
+export function tunerStop(){
   if(!_tunerVoice) return;
   const v=_tunerVoice; _tunerVoice=null;
   try{ const now=actx!.currentTime;
@@ -241,7 +245,7 @@ function tunerStop(){
     v.o.stop(now+0.1); v.o2.stop(now+0.1);
   }catch(e){ /* already stopped */ }
 }
-function tunerTone(midi: number): void {
+export function tunerTone(midi: number): void {
   const ctx=audio(); if(!ctx) return; tunerStop();
   const now=ctx.currentTime, freq=440*Math.pow(2,(midi-69)/12), dur=2.6;
   const o=ctx.createOscillator();  o.type='triangle'; o.frequency.setValueAtTime(freq, now);
@@ -256,8 +260,8 @@ function tunerTone(midi: number): void {
   _tunerVoice={o, o2, g};
 }
 /* ---- synced visual highlighting ---- */
-function clearPlayHighlights(){ document.querySelectorAll('.dot.playing').forEach(d=>d.classList.remove('playing')); }
-function setDotPlaying(boardEl: ParentNode, pc: number, on: boolean): void { boardEl.querySelectorAll<HTMLElement>('.dot').forEach(d=>{ if(d.dataset.midi!=null && mod(parseInt(d.dataset.midi),12)===pc) d.classList.toggle('playing', on); }); }
+export function clearPlayHighlights(){ document.querySelectorAll('.dot.playing').forEach(d=>d.classList.remove('playing')); }
+export function setDotPlaying(boardEl: ParentNode, pc: number, on: boolean): void { boardEl.querySelectorAll<HTMLElement>('.dot').forEach(d=>{ if(d.dataset.midi!=null && mod(parseInt(d.dataset.midi),12)===pc) d.classList.toggle('playing', on); }); }
 
 /* ===================== TRANSPORT SCHEDULER =====================
    "Two clocks": a coarse timer wakes every SCHED_MS and queues audio events up to
@@ -271,9 +275,9 @@ const SCHED_MS=25, LOOKAHEAD=0.1, SCHED_LEAD=0.06;
    ahead; back on screen the short lookahead returns (a stop or a tempo change then takes
    effect within ~0.1 s again). */
 const LOOKAHEAD_HIDDEN=0.4;
-const clocks=new Set<Clock>();
+export const clocks=new Set<Clock>();
 let schedTimer: ReturnType<typeof setInterval> | null=null, schedWorker: (Worker & { running?: boolean }) | null=null, schedWorkerOK=true;
-function schedAdvance(){
+export function schedAdvance(){
   if(!actx) return;
   const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
   const horizon=actx.currentTime+ahead;
@@ -287,7 +291,7 @@ function schedAdvance(){
    within reach, on the same gates (so Stop still silences it), or drops it on Stop. */
 const DEFER_AHEAD=0.25;
 let _tickClock: Clock | null=null;
-function deferVoice(time: number, fn: () => void): void {
+export function deferVoice(time: number, fn: () => void): void {
   const c=_tickClock;
   if(!c || !actx || time<=actx.currentTime+LOOKAHEAD+DEFER_AHEAD){ fn(); return; }
   (c.deferred||(c.deferred=[])).push({ time, fn });
@@ -355,10 +359,10 @@ function closeGates(gt: Gates | null | undefined, hush: boolean): void {
   // a tail allowed to ring keeps its gates until it has; a hushed one, until the fade is done
   setTimeout(()=>nodes.forEach(n=>{ try{ n.disconnect(); }catch(_){} }), hush ? 200 : 12000);
 }
-function addClock(spec: ClockSpec): void { const c=spec as Clock; audio(); c.count=0; c.next=actx!.currentTime+SCHED_LEAD; c.gates=busReady ? clockGates() : null; clocks.add(c); schedStart(); schedAdvance(); syncWakeLock(); }
+export function addClock(spec: ClockSpec): void { const c=spec as Clock; audio(); c.count=0; c.next=actx!.currentTime+SCHED_LEAD; c.gates=busReady ? clockGates() : null; clocks.add(c); schedStart(); schedAdvance(); syncWakeLock(); }
 /* keepTail: the bar already queued rings out (a progression's last bar); otherwise it is
    silenced */
-function removeClock(spec: ClockSpec, keepTail?: boolean): void {
+export function removeClock(spec: ClockSpec, keepTail?: boolean): void {
   const c=spec as Clock;
   c.waiting=false;          // a clock still waiting for the recordings (startWhenReady) never starts
   if(c.deferred){ if(keepTail && actx) drainDeferred(c, Infinity); c.deferred=null; }   // a tail kept rings out whole; a stop drops what wasn't built yet
@@ -370,8 +374,8 @@ function removeClock(spec: ClockSpec, keepTail?: boolean): void {
 
 /* visual events scheduled on the audio clock, drained by rAF (not setTimeout) */
 const visualQ: { time: number; fn: () => void }[]=[]; let visRAF: number | null=null;
-function enqueueVisual(time: number, fn: () => void): void { visualQ.push({time, fn}); if(!visRAF) visRAF=requestAnimationFrame(visualDrain); }
-function clearVisualQ(){ visualQ.length=0; }
+export function enqueueVisual(time: number, fn: () => void): void { visualQ.push({time, fn}); if(!visRAF) visRAF=requestAnimationFrame(visualDrain); }
+export function clearVisualQ(){ visualQ.length=0; }
 function visualDrain(){
   visRAF=null;
   if(!actx) return;
@@ -386,10 +390,10 @@ function visualDrain(){
    v3.1 replaces the square and sawtooth beeps with acoustic-feeling ones: a wood-block
    click for the metronome and count-in (cue bus), a soft two-note mallet chime for a
    right answer and a muted low knock for a wrong one (fx bus). */
-let clickCount=0;   // how many clicks were scheduled (the tests count the metronome by it)
+export let clickCount=0;   // how many clicks were scheduled (the tests count the metronome by it)
 /* a wood block: a sine that drops in pitch over a few ms, plus a short band of noise
    for the strike. level 2 = bar downbeat, 1 = beat, 0 = subdivision. */
-function woodClick(when: number, level: 0 | 1 | 2): void {
+export function woodClick(when: number, level: 0 | 1 | 2): void {
   const ctx=audio(); if(!ctx) return; clickCount++;
   const f = level===2 ? 1250 : level===1 ? 920 : 760;
   const peak = level===2 ? 0.42 : level===1 ? 0.3 : 0.16;
@@ -441,7 +445,7 @@ function haptic(kind: string): void {
   if(typeof navigator==='undefined' || !navigator.vibrate) return;
   try{ navigator.vibrate(kind==='correct' ? 12 : [22, 40, 22]); }catch(e){ /* not allowed here */ }
 }
-function playCue(kind: string, when?: number): void {
+export function playCue(kind: string, when?: number): void {
   if(kind==='correct' || kind==='wrong') haptic(kind);
   const ctx=audio(); if(!ctx) return; when=when||ctx.currentTime;
   if(kind==='correct'){ malletNote(when, 1046.5, 0.22, 0.32); malletNote(when+0.09, 1318.5, 0.22, 0.42); }  // C6 → E6, rising
@@ -453,7 +457,7 @@ function playCue(kind: string, when?: number): void {
 /* a strum sweeps low → high (down) or high → low (up), with a small inter-string delay,
    jitter and a brighter top on downstrokes — a sweep, not a stack. Each note rings for
    `dur`, or about a bar of the current meter. */
-function strumMidi(midis: number[], when: number, vel: number, spread: number, dir: number, dur?: number, exact?: boolean): void {
+export function strumMidi(midis: number[], when: number, vel: number, spread: number, dir: number, dur?: number, exact?: boolean): void {
   if(!midis.length) return;
   const order = dir<0 ? midis.slice().reverse() : midis.slice();
   const n=order.length, ring=dur || Math.min(barSec()+0.4,2.4);

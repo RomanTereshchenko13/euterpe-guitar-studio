@@ -7,15 +7,22 @@
    Saved verbatim under its own key (LS_PROGRESS) and restored through normalizeLearner(), which
    bounds-checks everything — a tampered or garbage blob degrades to a fresh model,
    never throws. */
+import { t } from '../core/03-i18n.ts';
+import { progressPersist } from '../state/13-backup.ts';
+import type { DrillTrack } from './13-drill-registry.ts';
+import {
+  drillOpen, drillTracks, sessFamily, sessNs, setCurTrack, trackById, trackByItems, trackBySess,
+} from './13-drill-registry.ts';
 
-const LEARNER_V = 2;
+
+export const LEARNER_V = 2;
 const SRS_EASE_MIN = 1.3, SRS_EASE_MAX = 3.0, SRS_EASE_START = 2.5;
-const DAY_MS = 86400000;
+export const DAY_MS = 86400000;
 /* Retention is PER SESSION ID (newest kept), so a drill practised daily can't evict
    the history of one practised weekly; the global cap is only a safety ceiling. */
-const SESS_MAX = 300;       // global safety ceiling (newest last)
-const SESS_PER_ID = 20;     // per-session-id history depth — what a trend reads
-const PERF_STALE_DAYS = 5;  // a performance track goes "due" when it's this cold
+export const SESS_MAX = 300;       // global safety ceiling (newest last)
+export const SESS_PER_ID = 20;     // per-session-id history depth — what a trend reads
+export const PERF_STALE_DAYS = 5;  // a performance track goes "due" when it's this cold
 const PERF_TREND_N = 3;     // how many recent runs make up "recently"
 const ITEMS_MAX = 5000;     // hard cap so a tampered store can't grow unbounded
 const IDS_MAX = 400;        // ditto for the per-id best table
@@ -35,10 +42,10 @@ interface Trend {
 }
 interface DueEntry { track: string; ns: string; kind: 'recall' | 'perf'; n: number; reason: 'due' | 'new' | 'stale' | 'slipping' }
 interface NextUp { track: string; reason: DueEntry['reason'] | 'any'; n: number }
-function newLearner(): Learner { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
+export function newLearner(): Learner { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
 // loadState() replaces this with the normalized saved model at boot
-let learner = newLearner();
-function assignLearner(v: typeof learner): void { learner=v; }
+export let learner = newLearner();
+export function assignLearner(v: typeof learner): void { learner=v; }
 
 // fetch-or-create the per-item record for a stable id
 function learnerItem(id: string): LItem {
@@ -49,7 +56,7 @@ function learnerItem(id: string): LItem {
 
 // SM-2-lite interval: 1d, 6d, then ×ease each rep. Derived from streak + ease rather
 // than stored, so the item shape stays {seen,correct,streak,ease,due}.
-function srsInterval(streak: number, ease: number): number {
+export function srsInterval(streak: number, ease: number): number {
   if(streak<=1) return DAY_MS;
   if(streak===2) return 6*DAY_MS;
   return Math.round(6*DAY_MS * Math.pow(ease, streak-2));
@@ -61,7 +68,7 @@ function srsInterval(streak: number, ease: number): number {
 // has none, and reads as its current streak). The review queue still runs on `streak`;
 // a drill's level reads `top`, so one miss sends the item back for review without
 // taking a level away (itemTop).
-function recordAttempt(id: string, correct: boolean, now?: number): LItem {
+export function recordAttempt(id: string, correct: boolean, now?: number): LItem {
   now = (typeof now==='number') ? now : Date.now();
   const it = learnerItem(id);
   it.seen++;
@@ -79,10 +86,10 @@ function recordAttempt(id: string, correct: boolean, now?: number): LItem {
 }
 
 /* the longest streak an item ever had: what a drill's level is counted on */
-function itemTop(id: string): number { const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
+export function itemTop(id: string): number { const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
 
 // ids due now (optionally by id prefix), most overdue first
-function dueItems(now?: number, prefix?: string): string[] {
+export function dueItems(now?: number, prefix?: string): string[] {
   now = (typeof now==='number') ? now : Date.now();
   return Object.keys(learner.items)
     .filter(id => (!prefix || id.indexOf(prefix)===0) && learner.items[id].due <= now)
@@ -92,7 +99,7 @@ function dueItems(now?: number, prefix?: string): string[] {
 /* Append a finished session (newest last), update the personal best, then prune.
    `extra.err` is a scored run's mean absolute timing error in ms, kept alongside the
    score rather than replacing it, so `score` means the same thing in old history. */
-function recordSession(drill: string, score: number, now?: number, extra?: { err?: number } | null): void {
+export function recordSession(drill: string, score: number, now?: number, extra?: { err?: number } | null): void {
   now = (typeof now==='number') ? now : Date.now();
   const id = String(drill);
   const s: LSession = { t: now, drill: id, score: lNum(score, 0) };
@@ -132,7 +139,7 @@ function learnerNoteBest(id: string, s: LSession): void {
   if(typeof s.err==='number' && (typeof b.err!=='number' || s.err < b.err)) b.err = s.err;
 }
 // the stored personal best for one session id, or null
-function learnerBest(id: string): LBest | null { return learner.best[String(id)] || null; }
+export function learnerBest(id: string): LBest | null { return learner.best[String(id)] || null; }
 
 /* ---- the trend ----
    Turns a session id (or a whole namespace) into: latest, best, timing error and
@@ -145,7 +152,7 @@ function learnerBest(id: string): LBest | null { return learner.best[String(id)]
    better, from the runs that have one; its other runs still count for when it was last
    played (`n`, staleness), so a coach run keeps it from falling due. */
 const TREND_EPS = 0.03;
-function learnerTrend(idOrNs: string, now?: number): Trend {
+export function learnerTrend(idOrNs: string, now?: number): Trend {
   now = (typeof now==='number') ? now : Date.now();
   const key = String(idOrNs);
   // exact session id first; fall back to every session in that namespace (and its family)
@@ -187,7 +194,7 @@ function learnerTrend(idOrNs: string, now?: number): Trend {
 }
 
 // aggregates for the progress card's footer
-function learnerStats(){
+export function learnerStats(){
   const ids = Object.keys(learner.items);
   let seen=0, correct=0, bestStreak=0;
   ids.forEach(id => { const it=learner.items[id]; seen+=it.seen; correct+=it.correct; if(it.streak>bestStreak) bestStreak=it.streak; });
@@ -206,7 +213,7 @@ function reviewNamespaces(): string[] {
   return drillTracks()
     .filter(tr => tr.kind==='recall' && tr.items).map(tr => tr.items!);
 }
-function learnerReview(now?: number): { total: number; by: Record<string, number>; top: string | null; due: DueEntry[] } {
+export function learnerReview(now?: number): { total: number; by: Record<string, number>; top: string | null; due: DueEntry[] } {
   now=(typeof now==='number')?now:Date.now();
   const nss=reviewNamespaces();
   const by: Record<string, number>={}; nss.forEach(ns=>by[ns]=0); let total=0;
@@ -233,7 +240,7 @@ function learnerReview(now?: number): { total: number; by: Record<string, number
 }
 /* What to practise next: the head of the review queue (overdue recall first, then an
    untried, cold or slipping performance track); with nothing due, the first drill. */
-function nextUp(now?: number): NextUp | null {
+export function nextUp(now?: number): NextUp | null {
   /* a fresh profile starts where the app's foundation is: the track that says it comes
      first (the fretboard), not whichever untried drill registered first */
   if(!learner.sessions.length && !Object.keys(learner.items).length){
@@ -246,7 +253,7 @@ function nextUp(now?: number): NextUp | null {
   return tr ? { track:tr.id, reason:'any', n:0 } : null;
 }
 /* Open a track by id, via the registry's own `start`. */
-function startTrack(id: string): boolean {
+export function startTrack(id: string): boolean {
   const tr = trackById(id);
   if(!tr) return false;
   /* The ONE door into a drill (cards, Next up, progress rows, seams), so the header can
@@ -260,7 +267,7 @@ function startTrack(id: string): boolean {
    tiers — then the aggregates as a footer. What to do next is the Next-up card's. */
 
 // a track's latest score, in its own unit
-function trendScore(tn: { last: number | null; unit?: string }): string {
+export function trendScore(tn: { last: number | null; unit?: string }): string {
   if(tn.last===null) return '';
   const v=Math.round(tn.last);
   if(tn.unit==='pct') return v+'%';
@@ -269,9 +276,9 @@ function trendScore(tn: { last: number | null; unit?: string }): string {
   return String(v);
 }
 // ▲ / ▼ / → , already oriented by the track's `better`
-function trendArrow(dir: TrendDir): string { return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
+export function trendArrow(dir: TrendDir): string { return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
 
-function renderProgressInto(hostId: string): void {
+export function renderProgressInto(hostId: string): void {
   const host=document.getElementById(hostId); if(!host) return;
   const s=learnerStats();
   // nothing to show yet: the whole card stands down rather than say "no practice yet"
@@ -321,7 +328,7 @@ function renderProgressInto(hostId: string): void {
 }
 
 // distinct calendar days practised in the last `win` days (default 7)
-function learnerActivity(now?: number, win?: number): { days: number; window: number } {
+export function learnerActivity(now?: number, win?: number): { days: number; window: number } {
   now=(typeof now==='number')?now:Date.now(); win=win||7;
   const cutoff=now-win*DAY_MS, days: Record<number, 1>={};
   learner.sessions.forEach(s=>{ if(s.t>=cutoff && sessCounts(s)) days[Math.floor(s.t/DAY_MS)]=1; });
@@ -335,21 +342,21 @@ const DAILY_GOAL = 3;          // drills a day
 /* A run counted in bars goes toward the day's goal and the run of days only from this
    many bars (~16 s at 120 BPM): opening a drill, pressing ▶ and leaving after a few bars
    is not a practised drill. It is still kept in the history, as what it was. */
-const GOAL_MIN_BARS = 8;
-function localDay(t: number): number { const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
-function sessCounts(s: LSession): boolean {
+export const GOAL_MIN_BARS = 8;
+export function localDay(t: number): number { const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+export function sessCounts(s: LSession): boolean {
   const tr=trackBySess(sessNs(s.drill));
   if(tr && tr.kind==='perf' && tr.unit==='bars') return s.score >= GOAL_MIN_BARS;
   return true;
 }
-function trackRunOn(tr: DrillTrack | null | undefined, day: number): boolean {
+export function trackRunOn(tr: DrillTrack | null | undefined, day: number): boolean {
   if(!tr || !tr.sess) return false;
   const fam=sessFamily(tr.sess);
   return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)) && sessCounts(s));
 }
 // drills finished today, and the run of consecutive days with practice (today, or up to
 // yesterday while today is still open)
-function learnerToday(now?: number): { done: number; goal: number; streak: number } {
+export function learnerToday(now?: number): { done: number; goal: number; streak: number } {
   now=(typeof now==='number')?now:Date.now();
   const counted=learner.sessions.filter(sessCounts);
   const today=localDay(now), days=new Set(counted.map(s=>localDay(s.t)));
@@ -365,7 +372,7 @@ function learnerToday(now?: number): { done: number; goal: number; streak: numbe
 function lInt(v: unknown, def?: number): number { return (Number.isFinite(v) && Math.floor(v as number)===v) ? v as number : (def||0); }
 function lNum(v: unknown, def?: number): number { return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
 function lClampNum(v: unknown, lo: number, hi: number, def: number): number { return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
-function normalizeLearner(raw: any): Learner {
+export function normalizeLearner(raw: any): Learner {
   const out = newLearner();
   if(!raw || typeof raw!=='object') return out;
   /* Version gate: v1 → v2 is purely additive (see below); anything older or newer than

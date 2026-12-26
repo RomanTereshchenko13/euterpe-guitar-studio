@@ -3,7 +3,7 @@
    releases live in English only in src/changelog-archive.md, which build.js appends to
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
-const CHANGELOG = [
+export const CHANGELOG = [
   { v:'3.2.0', date:'2026-12-26',
     en:['The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn\'t loop.',
         'Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.',

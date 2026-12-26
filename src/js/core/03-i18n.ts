@@ -1,5 +1,5 @@
 /* ===================== i18n ===================== */
-const I18N = {
+export const I18N = {
   uk: {
     brand:'Euterpe', brand_desc:'гітарна студія',
     // a 3-item nav: single words that fit a phone bottom bar
@@ -530,10 +530,10 @@ const I18N = {
   }
 };
 /** a key every language defines (lint and the smoke suite keep uk and en symmetric) */
-type I18nKey = keyof typeof I18N.uk;
-type Lang = keyof typeof I18N;
-let lang: Lang = 'uk';
-function assignLang(v: typeof lang): void { lang=v; }
+export type I18nKey = keyof typeof I18N.uk;
+export type Lang = keyof typeof I18N;
+export let lang: Lang = 'uk';
+export function assignLang(v: typeof lang): void { lang=v; }
 /* The string for key `k` in the current language. Keys are also built at runtime
    (t('sp_st_'+id)), so `k` is any string; lint checks that each literal key exists. */
-function t(k: I18nKey | (string & {})): string { return (I18N[lang] as Record<string, string>)[k]; }
+export function t(k: I18nKey | (string & {})): string { return (I18N[lang] as Record<string, string>)[k]; }
