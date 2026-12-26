@@ -1,6 +1,6 @@
 # Euterpe — Plan
 
-_Shipping: v3.0.1 · Updated: 2026-12-26_
+_Shipping: v3.0.1 · Branch claude/fretboard-improv-week: v3.1.0 · Updated: 2026-12-26_
 
 ## What Euterpe is
 
@@ -309,6 +309,47 @@ findings are bugs.
     it is clamped as before. Still to do by hand: hear it and look at it on a real phone.
 
 ---
+
+## The week of 2026-12-25: the fretboard and improvisation first
+
+Roman's direction (2026-12-25): the app's foundation is **knowing the fretboard and
+improvising**; everything else serves that or is improved where needed. That un-parks the
+pitch-scored drills below. Work happens on the branch `claude/fretboard-improv-week`
+(based on PR #1's branch), in rounds, one draft PR.
+
+- [x] **Round 1 — Find the note on the guitar** (v2.21.0): a note and a string, played into
+      the mic (pitch, `13-pitch.js`: one lock per note played) or tapped; a find counts
+      when clean and inside the time limit; one learner item per string × note
+      (`fret:A2:G`). On a string / on every string; naturals, all 12, the key's notes.
+      _Data:_ additive — `ffMode`, `ffStrings`, `ffNotes`, `ffLimit`; items under `fret:`,
+      sessions `fretfind:<mode>`.
+- [x] **Round 2 — Improvise over the changes** (same night, Roman asked for a bolder
+      round): the band plays a chord or a progression (presets in the key or the ▶
+      drawer's); the neck follows it bar by bar — chord tones bright, the key's scale
+      quiet, the next chord ringed on the last beat; a scale position limits it to one box.
+      With the mic: each note flashes as target / chord tone / scale / outside, and each
+      change is landed if its first note (¼ beat early to 1 beat late) is a target (any
+      chord tone, the 3rd, or 3rd/7th). The guide guitar is silent and the bass an octave
+      down while it listens. Records `improv:<over>:<target>` (% landed) for 4+ changes.
+      Harmony's "Play over this" opens it.
+- [x] **Name notes folded into Find the note** — one fretboard-notes card; Find the note's
+      track reads the old `notes` sessions; `note:*` items stay stored, unoffered. Next up
+      on a fresh profile is Find the note (`first:true`). The header 🎤 is painted by the
+      registry for every drill. Practice: improv · find the note · timing · changes ·
+      rhythm · two ear drills (7 cards).
+- [x] **Round 3 — Echo the phrase, the fretboard map, tunings and scales**:
+      Echo plays a 3–5 note phrase from the key's scale inside one position (starts and
+      ends on a tonic-chord tone, steps or skips, never rocking between two notes); you play
+      it back (mic: exact pitch in order; or taps). A wrong note ends the try and another
+      starts; the phrase is shown numbered after a try. Records `echo:<n>:<motion>` (% right
+      first time). Find the note shows a 6 × 12 map of every string × note: not met /
+      missed / learning / known. Tunings E♭ standard, D standard, Drop C appended after
+      Custom (saved index kept; the picker lists Custom last). Scales Phrygian dominant and
+      Lydian dominant appended, written in their parent minor's signature. Practice cap: 8
+      cards (three are the fretboard and improvisation).
+- [ ] Next candidates: connect scale positions across the neck (a path through the five
+      boxes); a visual pass on phone sizes; Practice home emphasis; improvise with a
+      backing in the style picker.
 
 ## Parked — only if real use asks for it
 

@@ -48,8 +48,8 @@ module.exports = function (ctx) {
     ok('A1: returning to the practice home hides it too', !tempoShown());
     // every drill that rides the shared scheduler must declare it, or it silently loses
     // the only tempo control it has left
-    const timed = ['timing', 'rhythm-guitar', 'changes'];
-    ok('A1: all three scheduler-driven drills declare tempo:true',
+    const timed = ['timing', 'rhythm-guitar', 'changes', 'improv', 'echo'];
+    ok('A1: all five tempo-driven drills declare tempo:true',
        timed.every(id => { const d = T.DRILLS.find(x => x.id === id); return d && d.tempo === true; }),
        T.DRILLS.filter(d => d.tempo).map(d => d.id).join(','));
     ok('A1: and no untimed drill declares it',
@@ -134,7 +134,7 @@ module.exports = function (ctx) {
        starter directly. */
     const seam = doc.getElementById('nt-drill');
     if (seam) { seam.click(); ok('A2: the reference→practice seam moves the nav with it', current().join() === 'practice');
-                T.exitDrill(); T.setMode('reference'); }
+                T.exitAllDrills(); T.setMode('reference'); }
     ok('A2: only one destination is ever current', current().length === 1);
     // roving tabindex, so the strip is one tab stop
     ok('A2: the nav is a single tab stop',

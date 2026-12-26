@@ -213,10 +213,10 @@ module.exports = function (ctx) {
        T.learnerReview(NOW + 6000).due.some(d => d.track === 'rhythm-guitar' && d.reason === 'slipping'));
     // recall still outranks performance — an overdue SRS item is a fact, a cold drill a hint
     T.resetLearner();
-    T.recordAttempt('note:A', false, NOW - 120000);
+    T.recordAttempt('fret:A2:C', false, NOW - 120000);
     const mixed = T.learnerReview(NOW);
     ok('B1: overdue recall items lead the queue', mixed.due[0] && mixed.due[0].kind === 'recall');
-    ok('B1: the old total/by/top contract still holds', mixed.total === 1 && mixed.top === 'note');
+    ok('B1: the old total/by/top contract still holds', mixed.total === 1 && mixed.top === 'fret');
     // routing goes through the registry, so a track is openable the moment it is declared
     ok('B1: every track in the queue can actually be opened',
        T.learnerReview(NOW).due.every(d => !!T.trackById(d.track)));
@@ -435,10 +435,11 @@ module.exports = function (ctx) {
     T.exitAllDrills();
 
     /* --- key and tempo stay derived, as A1 left them; step 8 moved them to the strip --- */
-    doc.getElementById('start-notes').click();
+    T.setFf({ notes: 'nat' });
+    doc.getElementById('start-fretfind').click();
     ok('B2: a drill that re-derives from nothing gets no key chip', !vis('chip-key'));
     ok('B2: ...no tempo chip', !vis('chip-tempo'));
-    ok('step 8: ...and no ▶ — naming notes has nothing to play', !vis('chip-play'));
+    ok('step 8: ...and its ▶ starts a round', vis('chip-play'));
     T.exitAllDrills();
     T.setMode('reference');
 
@@ -469,6 +470,7 @@ module.exports = function (ctx) {
     T.resetLearner();
     ok('step 12: on a fresh profile it offers a drill you have not tried',
        T.nextUp(T0).reason === 'new' && !!T.trackById(T.nextUp(T0).track));
+    ok('v2.21.0: ...and that drill is the fretboard, the app\'s foundation', T.nextUp(T0).track === 'fretfind');
 
     /* --- the card: the drill's name, why, and one press in --- */
     T.setMode('practice');
@@ -490,11 +492,11 @@ module.exports = function (ctx) {
 
     /* --- THE SEAM: "drill this" from the reference views that have a drill --- */
     const seams = [...doc.querySelectorAll('[data-seam]')];
-    ok('B3: the drill seam is offered by three views',
-       new Set(seams.map(b => b.dataset.seam)).size === 3,
+    ok('B3: the drill seam is offered by four views (Play over this opens Improvise)',
+       new Set(seams.map(b => b.dataset.seam)).size === 4,
        seams.map(b => b.dataset.seam).join(','));
-    ok('B3: ...covering exactly those three',
-       ['chords', 'scale', 'notes']
+    ok('B3: ...covering exactly those four',
+       ['chords', 'scale', 'notes', 'improv']
          .every(v => seams.some(b => b.dataset.seam === v)));
     ok('B3: every seam points at a track that exists',
        Object.keys(T.SEAM_TRACKS).every(v => !!T.trackById(T.SEAM_TRACKS[v])),
@@ -535,11 +537,11 @@ module.exports = function (ctx) {
     /* --- the badge is DERIVED, so a card cannot drift from its drill --- */
     T.setMode('practice');
     const cards = [...doc.querySelectorAll('#practice-home .drill-card[data-track]')];
-    ok('step 9: six practice cards, each with a tag slot and a last-result line',
-       cards.length === 6 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
+    ok('step 9: eight practice cards, each with a tag slot and a last-result line',
+       cards.length === 8 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
     ok('step 9: one 🎤 where the drill listens — from the registry, not the markup',
-       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'rhythm-guitar,timing'
-       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'rhythm-guitar,timing');
+       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'echo,fretfind,improv,rhythm-guitar,timing'
+       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'echo,fretfind,improv,rhythm-guitar,timing');
     ok('step 9: the three badge kinds are gone', !doc.querySelector('.dc-badge') && T.I18N.en.badge_acc === undefined && T.I18N.en.badge_coach === undefined);
 
     /* --- the narrative: a row per drill you have run --- */
@@ -586,7 +588,7 @@ module.exports = function (ctx) {
        promise a shipped feature is unbuilt; the badge carries the tier instead. --- */
     const later = /coming later|arrives later|comes later|додамо згодом|згодом додамо/;
     const promises = ['sd_hint', 'sp_hint', 'co_hint', 'drill_timing_meta', 'drill_strum_meta',
-                      'drill_comp_meta', 'drill_changes_meta', 'drill_notes_meta'];
+                      'drill_comp_meta', 'drill_changes_meta', 'ff_meta', 'iv_meta'];
     ['uk', 'en'].forEach(lg => promises.forEach(k => {
       ok('B4: ' + lg + '.' + k + ' does not promise a shipped feature is unbuilt',
          !later.test(T.I18N[lg][k]), T.I18N[lg][k]);

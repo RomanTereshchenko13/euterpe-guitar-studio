@@ -1,7 +1,7 @@
 /* ===================== TOOLBAR + PERSISTENCE ===================== */
 function buildToolbar(){
   const tun=document.getElementById('tb-tuning');
-  tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
+  tun.innerHTML=tuningOrder().map(i=>{ const tu=TUNINGS[i]; return `<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`; }).join('');
   const fr=document.getElementById('tb-frets');
   fr.innerHTML=FRET_RANGES.map((r,i)=>`<option value="${i}"${i===fretRangeIdx?' selected':''}>${r.key?t(r.key):r.label}</option>`).join('');
   const cp=document.getElementById('tb-capo');
@@ -221,7 +221,23 @@ function savedFields(){ return [
                         return out; },                    ()=>drillSeen,    v=>{ drillSeen=v; }],
   // one-minute changes: your own pair, two [root, quality] (a quality the picker offers)
   ['cmCustom',     v=>Array.isArray(v) && v.length===2 && v.every(c=>Array.isArray(c) && svInt(0, 11)(c[0])!==undefined && CM_QUALS.includes(c[1]))
-                       ? v.map(c=>[c[0], c[1]]) : undefined, ()=>cmCustom, v=>{ cmCustom=v; }]
+                       ? v.map(c=>[c[0], c[1]]) : undefined, ()=>cmCustom, v=>{ cmCustom=v; }],
+  // find the note (new in v2.21.0; absent = the defaults)
+  ['ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ ffMode=v; }],
+  ['ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
+                                                          ()=>ffStrings,    v=>{ ffStrings=v; }],
+  ['ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }],
+  ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }],
+  // improvise over the changes (new in v2.21.0)
+  ['ivOver',       svOneOf('chord','prog'),               ()=>ivOver,       v=>{ ivOver=v; }],
+  ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
+  ['ivTarget',     svOneOf('chord','third','guide'),      ()=>ivTarget,     v=>{ ivTarget=v; }],
+  ['ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }],
+  ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
+  // echo the phrase (new in v2.21.0)
+  ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
+  ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
+  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule

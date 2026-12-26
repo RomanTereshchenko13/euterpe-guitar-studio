@@ -20,18 +20,8 @@ const maskable = read('icon-maskable.svg');
 const outDir = path.join(root, 'icons');
 fs.mkdirSync(outDir, { recursive: true });
 
-const CANDIDATES = [
-  process.env.CHROME,
-  process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Microsoft/Edge/Application/msedge.exe'),
-  process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Microsoft/Edge/Application/msedge.exe'),
-  process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Google/Chrome/Application/chrome.exe'),
-  process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Google/Chrome/Application/chrome.exe'),
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge',
-].filter(Boolean);
-const browser = CANDIDATES.find(p => fs.existsSync(p));
-if (!browser) { console.error('No Edge/Chrome found (set CHROME=/path/to/chrome).'); process.exit(1); }
-const fileUrl = p => 'file:///' + p.replace(/\\/g, '/').replace(/^\//, '');
+const browser = require('./find-browser').requireBrowser();
+const fileUrl = p => 'file:///' + p.replace(/\/g, '/').replace(/^\//, '');
 
 // iOS rounds the apple-touch icon itself and paints transparent corners black,
 // so that one is the same tile drawn square (full bleed).

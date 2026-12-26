@@ -506,8 +506,8 @@ module.exports = function (ctx) {
        doc.activeElement === doc.querySelector('#practice-home .drill-card[data-track="chordq"]'));
 
     // opening a drill while another runs ends the first (one drill at a time)
-    T.startTrack('timing'); T.startTrack('note');
-    ok('step 7: a second drill ends the first', !T.getSd() && !!T.getDrill() && areas().join() === 'drill-area');
+    T.startTrack('timing'); T.startTrack('fretfind');
+    ok('step 7: a second drill ends the first', !T.getSd() && !!T.getFx() && areas().join() === 'ff-area');
     doc.getElementById('drill-ctx-quit').click();
 
     T.setLearner(L0); T.saveState();

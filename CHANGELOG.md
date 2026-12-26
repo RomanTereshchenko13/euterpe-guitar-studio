@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.1.0 — 2026-12-26
+
+- Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar, and with the mic on every note you play lights up and each chord change counts whether you landed on a chord tone, the 3rd or the guide tones.
+- Find the note on the guitar replaces Name notes: a note and a string, played into the mic or tapped, one string at a time or on all six, with a fretboard map of what you know; and Echo the phrase plays a short line in one position for you to play back.
+- New tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant); Practice starts a new player on the fretboard, and "Play over this" opens Improvise.
+
 ## v3.0.1 — 2026-12-26
 
 - On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.

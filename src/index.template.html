@@ -396,10 +396,20 @@
       <div class="ph-drills">
       <!-- the drills, one list, grouped by skill (v3) -->
       <ul class="practice-list">
-        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф</h3></li>
-        <li><button type="button" class="drill-card" id="start-notes" data-track="note">
-          <span class="dc-name" data-i18n="drill_notes">Назви ноти на грифі</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_notes_meta">Грифознавство · рахунок за точністю</span>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф та імпровізація</h3></li>
+        <li><button type="button" class="drill-card" id="start-improv" data-track="improv">
+          <span class="dc-name" data-i18n="iv_title">Імпровізація над гармонією</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="iv_meta">Гриф іде за акордами · влучай у тони акорду</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-echo" data-track="echo">
+          <span class="dc-name" data-i18n="ec_title">Повтори фразу</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ec_meta">Почуй фразу · зіграй її в позиції</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-fretfind" data-track="fretfind">
+          <span class="dc-name" data-i18n="ff_title">Знайди ноту на гітарі</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ff_meta">Нота й струна · грай у мікрофон або торкайся грифа</span>
           <span class="dc-last"></span>
         </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
@@ -530,17 +540,70 @@
       <div class="scored-panel" id="sd-score" hidden></div>
     </div>
 
-    <!-- note naming, on its own board so the reference board stays put -->
-    <div id="drill-area" hidden>
-      <div id="drill-active">
-        <p class="drill-hint" id="drill-sub" data-i18n="drill_find_sub">Познач усі такі ноти на грифі</p>
-        <div class="drill-stage-head">
-          <div class="drill-prompt" id="drill-prompt"></div>
-          <span class="drill-count" id="drill-count"></span>
-        </div>
-        <div class="scroll"><div class="board"><div class="fretboard" id="drill-board"></div></div><div class="fretnums" id="drill-nums"></div></div>
+    <!-- improvise over the changes: the neck follows the band; the mic hears where you land -->
+    <div id="iv-area" hidden>
+      <div class="drill-setup" id="iv-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="sp_over">Грати над</span><div class="group" id="iv-over"></div></div>
+        <div class="row" id="iv-progs-row"><span class="ctrl-label" data-i18n="iv_prog">Прогресія</span><div class="group" id="iv-progs"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="iv_target">Влучати в</span><div class="group" id="iv-targets"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="iv-pos"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="iv_labels">Підписи</span><div class="group" id="iv-labels"></div></div>
       </div>
-      <div class="drill-summary" id="drill-summary" hidden></div>
+      <p class="drill-hint" id="iv-hint"></p>
+      <p class="scored-status" id="iv-status" role="status" hidden></p>
+      <div class="iv-stage">
+        <div class="iv-box"><span class="iv-lab" data-i18n="co_now">Зараз</span><span class="iv-chord" id="iv-now"></span></div>
+        <div class="co-beats iv-beats" id="iv-beats"></div>
+        <div class="iv-box iv-box-next" id="iv-next-box"><span class="iv-lab" data-i18n="co_next">Далі</span><span class="iv-chord" id="iv-next"></span></div>
+      </div>
+      <div class="iv-heard" id="iv-heard" role="status"></div>
+      <div class="scroll"><div class="board"><div class="fretboard" id="iv-board"></div></div><div class="fretnums" id="iv-nums"></div></div>
+      <div class="iv-legend" id="iv-legend"></div>
+      <div class="iv-hud" id="iv-hud" hidden></div>
+    </div>
+
+    <!-- echo the phrase: hear a short line, play it back in one position -->
+    <div id="ec-area" hidden>
+      <div class="drill-setup" id="ec-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="ec_size">Нот у фразі</span><div class="group" id="ec-sizes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ec_motion">Рух</span><div class="group" id="ec-motions"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="ec-pos"></div></div>
+      </div>
+      <div id="ec-active">
+        <p class="drill-hint" id="ec-hint"></p>
+        <p class="scored-status" id="ec-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ec-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ec-count"></span>
+        </div>
+        <div class="ec-played" id="ec-played"></div>
+        <div class="ff-row"><div class="ec-feedback" id="ec-feedback" role="status"></div><button type="button" class="btn" id="ec-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ec-board"></div></div><div class="fretnums" id="ec-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ec-summary" hidden></div>
+    </div>
+
+    <!-- find the note: a note and a string, answered on the guitar (mic) or on the neck -->
+    <div id="ff-area" hidden>
+      <div class="drill-setup" id="ff-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="ff_mode">Як</span><div class="group" id="ff-modes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_strings">Струни</span><div class="group" id="ff-strings"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_notes">Ноти</span><div class="group" id="ff-notes"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="ff_limit">Час на ноту</span><div class="group" id="ff-limits"></div></div>
+        <div class="ff-map" id="ff-map"></div>
+      </div>
+      <div id="ff-active">
+        <p class="drill-hint" id="ff-hint"></p>
+        <p class="scored-status" id="ff-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ff-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ff-count"></span>
+        </div>
+        <div class="ff-clock" id="ff-clock" hidden></div>
+        <div class="ff-row"><div class="ff-feedback" id="ff-feedback" role="status"></div><button type="button" class="btn" id="ff-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ff-board"></div></div><div class="fretnums" id="ff-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ff-summary" hidden></div>
     </div>
 
     <!-- ear drills: prompt, the answer grid, feedback, Next; then #ear-summary. Replay is

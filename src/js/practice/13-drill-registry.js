@@ -20,6 +20,8 @@
        mic:()=>boolean|undefined,  // optional: does it offer a scored tier right now?
        micOn:()=>boolean|undefined,  // optional: is that tier switched on?
        onMic:fn|undefined,         // optional: the shared mic button was pressed
+       latency:false|undefined,    // optional: false = it listens for pitch, not timing, so
+                                   //   the latency calibration is not offered
        tracks:[...] }              // what this drill teaches + how its result is measured
 
    The learner model works in TRACKS, not drills: ear training is one drill with two
@@ -34,6 +36,7 @@
        unit:'pct'|'bars'|'cpm',   // perf only: what the number is, for the readout
        metric:'err',              // optional: the headline and trend are the timing error
        scored:'mic',              // optional: it listens — the card's 🎤
+       first:true,                // optional: Next up on a fresh profile (one track)
        arg:any }                  // optional: handed to the drill's begin()
 
    `scored` is declared, not derived from mic(): mic() says whether the tier can run on
@@ -236,9 +239,16 @@ function applyDrillCtx(){
     let on=false;
     if(d && typeof d.mic==='function'){ try{ on=!!d.mic(); }catch(_){ on=false; } }
     mb.hidden=!on;
+    // its face and pressed state, for every drill (a scored run repaints the same)
+    if(on){
+      const live=drillMicOn();
+      mb.innerHTML=ico('mic');
+      mb.setAttribute('aria-label', t('on_listen')); mb.title=t('on_listen');
+      mb.classList.toggle('active', live); mb.setAttribute('aria-pressed', live ? 'true' : 'false');
+    }
   }
   // the latency, in the mic flow: its button while the mic is on, its box when offered
-  applyCalBox(drillMicOn());
+  applyCalBox(drillMicOn() && !(d && d.latency===false));
   renderStrip();
 }
 /* is the running drill's scored tier switched on? */
