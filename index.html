@@ -3018,7 +3018,7 @@ function diatonicTriads(rootPc, sc){
   }
   return res;
 }
-const ICON_PATHS = {
+const ICON_PATHS                         = {
   gear:   '<path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/>',
   echo:   '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
   metronome:'<path d="M10 3h4l4 18H6z"/><path d="M12 16l5-9"/><path d="M8.5 16h7"/>',
@@ -3042,7 +3042,7 @@ const ICON_PATHS = {
   expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>'
 };
-function ico(name, cls){
+function ico(name        , cls         )         {
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || '') + '</svg>';
 }
@@ -5969,12 +5969,12 @@ const PL_MAX_DEV = 0.4;
 const PL_CLARITY = 0.85;
 const PL_MEDIAN = 3;
 const PL_REATTACK = 2;
-function pitchLocker(onLock){
-  let cand=null, run=0, held=null, quiet=0, deafUntil=0, floor=Infinity;
-  const hist=[];
+function pitchLocker(onLock                        )              {
+  let cand                = null, run=0, held                = null, quiet=0, deafUntil=0, floor=Infinity;
+  const hist          =[];
   function reset(){ cand=null; run=0; quiet=0; hist.length=0; }
   function release(){ held=null; floor=Infinity; quiet=0; }
-  function feed(midi, now, level){
+  function feed(midi                           , now         , level                )       {
     now = (typeof now==='number') ? now : Date.now();
     const lv = (typeof level==='number' && isFinite(level)) ? level : null;
     if(now < deafUntil){ cand=null; run=0; hist.length=0; return; }
@@ -5994,21 +5994,23 @@ function pitchLocker(onLock){
     if(near!==cand){ cand=near; run=1; } else run++;
     if(run===PL_LOCK_FRAMES && near!==held){ held=near; floor=(lv!==null ? lv : Infinity); onLock(near); }
   }
-  function deafen(ms, now){ now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
+  function deafen(ms        , now         )       { now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
   return { feed, deafen, reset, held:()=>held };
 }
-function pitchDetectorFor(size){
+function pitchDetectorFor(size        )                {
   const d=PitchDetector.forFloat32Array(size);
   d.minVolumeAbsolute=MT_RMS;
   return d;
 }
-function frameRms(buf){ let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
-function pitchListen(onMidi){
+function frameRms(buf                   )         { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
+;                                                                                                             
+;                                                                                                                               
+function pitchListen(onMidi                                            )                       {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   let stopped=false;
-  return micAcquire().then(got=>{
+  return micAcquire().then((got             )              => {
     if(!got.ok) return { ok:false, key:got.key };
     const band=micBand();
     const analyser=ctx.createAnalyser();
@@ -6016,7 +6018,7 @@ function pitchListen(onMidi){
     got.src.connect(analyser);          
     const detector=pitchDetectorFor(analyser.fftSize);
     const buf=new Float32Array(analyser.fftSize);
-    let raf=null;
+    let raf                = null;
     const frame=()=>{
       if(stopped) return;
       raf=requestAnimationFrame(frame);
@@ -6230,16 +6232,16 @@ const ST_PASS_PCT = 85;
 const ST_PASS_RUNS = 2;     
 const ST_MAX_MS = 45;       
 const ST_MIN_BARS = 4;      
-let stageProg = {};
-function stageRec(id){ const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
-function stageAt(id, n){ return Math.max(0, Math.min(stageRec(id).at, n-1)); }
-function stagePick(id, i){ const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
-function stageRun(id, pass, n){
+let stageProg                           = {};
+function stageRec(id        )           { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
+function stageAt(id        , n        )         { return Math.max(0, Math.min(stageRec(id).at, n-1)); }
+function stagePick(id        , i        )       { const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
+function stageRun(id        , pass         , n        )                      {
   const r=stageRec(id);
   r.at=Math.max(0, Math.min(r.at, n-1));
   if(!pass){ r.ok=0; stageProg[id]=r; return null; }
   r.ok++;
-  let out=null;
+  let out                      = null;
   if(r.ok>=ST_PASS_RUNS){
     r.top=Math.max(r.top, r.at+1);
     r.ok=0;
@@ -6248,14 +6250,15 @@ function stageRun(id, pass, n){
   stageProg[id]=r;
   return out;
 }
-function stageScoredPass(score, bars){
+function stageScoredPass(score                                        , bars        )          {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
   return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
 }
-function renderStageRow(hostId, descId, id, stages, how, onPick, fresh, matches){
+function renderStageRow(hostId        , descId        , id        , stages                    , how        ,
+                        onPick                     , fresh          , matches          )       {
   const n=stages.length, at=stageAt(id, n), r=stageRec(id);
   segButtons(hostId, stages.map((s,i)=>({ label:(i<r.top ? '✓ ' : '')+(i+1), title:s.name,
-    aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, i=>{ stagePick(id, i); onPick(i); });
+    aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, (i        )=>{ stagePick(id, i); onPick(i); });
   const d=document.getElementById(descId); if(!d) return;
   const head=t('st_n').replace('{n}', at+1).replace('{m}', n)+' · '+stages[at].name;
   const tail = matches===false ? t('st_off') : r.top>=n && at===n-1 ? t('st_all') : t(how).replace('{p}', ST_PASS_PCT).replace('{k}', ST_PASS_RUNS - r.ok);

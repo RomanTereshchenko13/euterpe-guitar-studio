@@ -20,20 +20,23 @@ const ST_PASS_RUNS = 2;     // in a row
 const ST_MAX_MS = 45;       // a scored run must also stay this close to the grid (onsetVerdict's "close")
 const ST_MIN_BARS = 4;      // and last at least this many bars
 
-let stageProg = {};
+/** Per drill: the stage it is on, qualifying runs in a row there, stages passed. */
+interface StageRec { at: number; ok: number; top: number }
 
-function stageRec(id){ const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
+let stageProg: Record<string, StageRec> = {};
+
+function stageRec(id: string): StageRec { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
 /* the stage a drill with n stages is on, clamped (a save from a build with more stages) */
-function stageAt(id, n){ return Math.max(0, Math.min(stageRec(id).at, n-1)); }
-function stagePick(id, i){ const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
+function stageAt(id: string, n: number): number { return Math.max(0, Math.min(stageRec(id).at, n-1)); }
+function stagePick(id: string, i: number): void { const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
 /* One run at the current stage. Returns 'up' when it moved the drill to the next stage,
    'top' when it passed the last one, or null. */
-function stageRun(id, pass, n){
+function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
   const r=stageRec(id);
   r.at=Math.max(0, Math.min(r.at, n-1));
   if(!pass){ r.ok=0; stageProg[id]=r; return null; }
   r.ok++;
-  let out=null;
+  let out: 'up' | 'top' | null = null;
   if(r.ok>=ST_PASS_RUNS){
     r.top=Math.max(r.top, r.at+1);
     r.ok=0;
@@ -43,7 +46,7 @@ function stageRun(id, pass, n){
   return out;
 }
 /* a scored run (13-scored.js) that counts toward a stage */
-function stageScoredPass(score, bars){
+function stageScoredPass(score: { hitRate: number; meanAbsMs: number }, bars: number): boolean {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
   return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
 }
@@ -51,10 +54,11 @@ function stageScoredPass(score, bars){
    is and what moves you on. `stages` is [{ name }…] (already localized); `how` is the
    i18n key that says what qualifies; `fresh` names a stage just opened; `matches` false
    says the drill is set up off the stage, where a run does not count toward it. */
-function renderStageRow(hostId, descId, id, stages, how, onPick, fresh, matches){
+function renderStageRow(hostId: string, descId: string, id: string, stages: { name: string }[], how: string,
+                        onPick: (i: number) => void, fresh?: boolean, matches?: boolean): void {
   const n=stages.length, at=stageAt(id, n), r=stageRec(id);
   segButtons(hostId, stages.map((s,i)=>({ label:(i<r.top ? '✓ ' : '')+(i+1), title:s.name,
-    aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, i=>{ stagePick(id, i); onPick(i); });
+    aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, (i: number)=>{ stagePick(id, i); onPick(i); });
   const d=document.getElementById(descId); if(!d) return;
   const head=t('st_n').replace('{n}', at+1).replace('{m}', n)+' · '+stages[at].name;
   const tail = matches===false ? t('st_off') : r.top>=n && at===n-1 ? t('st_all') : t(how).replace('{p}', ST_PASS_PCT).replace('{k}', ST_PASS_RUNS - r.ok);

@@ -1,10 +1,11 @@
 {
-  // Type checking only (phase 0 of the TypeScript plan): tsc reads the plain JS in
-  // src/js and reports type errors; it emits nothing and the build does not use it.
-  // Every src/js file is a classic script that shares one global scope, exactly as
-  // build.js concatenates them, so cross-file names resolve without imports.
-  // Run through `npm run typecheck` (tools/typecheck.js), which compares the result
-  // with tools/ts-baseline.json. Editors pick this file up too.
+  // Type checking only: tsc emits nothing, the build strips types itself
+  // (tools/sources.js). Every src/js module, .js or .ts, is a classic script sharing
+  // one global scope, exactly as build.js concatenates them, so cross-file names
+  // resolve without imports.
+  // This is the LOOSE pass: it checks the .js modules (checkJs) against
+  // tools/ts-baseline.json. tsconfig.strict.json is the STRICT pass for the .ts
+  // modules, which must have no errors at all. `npm run typecheck` runs both.
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -13,10 +14,12 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": [],
     "skipLibCheck": true,
-    // Loose for now: strictNullChecks and noImplicitAny come in later phases.
+    // only TypeScript that strips to plain JS: no enum, namespace, parameter properties
+    "erasableSyntaxOnly": true,
+    // Loose: the JS predates the check. New code goes into .ts, which is strict.
     "strict": false
   },
-  "include": ["src/js/**/*.js", "src/types/**/*.d.ts"],
+  "include": ["src/js/**/*.js", "src/js/**/*.ts", "src/types/**/*.d.ts"],
   // Vendored code is not ours to change; src/types/globals.d.ts declares what we use.
   "exclude": ["src/js/vendor/**"]
 }

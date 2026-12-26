@@ -210,7 +210,7 @@ const CHANGELOG_FILE = sources.jsFile('02-changelog.js');
 
 // The changelog is the single source of truth for BOTH the in-app modal and
 // CHANGELOG.md, so it's parsed once here and consumed twice below.
-const changelogSrc = fs.readFileSync(path.join(jsDir, CHANGELOG_FILE), 'utf8');
+const changelogSrc = sources.readJs(CHANGELOG_FILE);
 const arrMatch = changelogSrc.match(/=\s*(\[[\s\S]*\]);/);
 if (!arrMatch) throw new Error('could not locate CHANGELOG array in 02-changelog.js');
 const CHANGELOG = new Function('return ' + arrMatch[1])();
@@ -241,7 +241,7 @@ if (fs.existsSync(samplesDir)) {
   });
 }
 const jsRaw = jsFiles
-  .map(f => (f === CHANGELOG_FILE ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
+  .map(f => (f === CHANGELOG_FILE ? changelogJs : sources.readJs(f)))
   .join('')
   .replace("'@@SAMPLES@@'", () => JSON.stringify(samples))
   .replace("'@@BAND_SAMPLES@@'", () => JSON.stringify(bandSamples));
