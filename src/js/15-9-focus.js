@@ -16,7 +16,7 @@ function paintNeckFocus(){
 }
 /* In focus the neck shows the first twelve frets from where the range starts (fewer if
    the range is shorter), so they fit the screen without scrolling. */
-function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, r.lo + 12); }
+function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, Math.max(r.lo, 1) + 11); }
 function setNeckFocus(on){
   on = !!on;
   document.body.classList.toggle('neck-focus', on);

@@ -6843,7 +6843,7 @@ function paintNeckFocus(){
   b.setAttribute('aria-label', lab); b.title = lab;
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
-function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, r.lo + 12); }
+function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, Math.max(r.lo, 1) + 11); }
 function setNeckFocus(on){
   on = !!on;
   document.body.classList.toggle('neck-focus', on);
