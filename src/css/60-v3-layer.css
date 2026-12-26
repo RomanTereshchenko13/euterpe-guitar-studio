@@ -102,7 +102,7 @@
     .langbtn { min-height: 40px; }
   }
 
-  /* --- the icon set (04-icons.js): one stroke style, sized by the text around it --- */
+  /* --- the icon set (04-icons.ts): one stroke style, sized by the text around it --- */
   .ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; flex-shrink: 0; }
   #tb-tuner .ico, #tb-toggle .ico { font-size: 19px; }
   .sheet-x, .cl-close { font-size: 18px; line-height: 1; color: var(--text-dim); }
@@ -151,7 +151,6 @@
   .td-check { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
   .practice-next-card .next-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: center; }
   .practice-next-card .next-go .ico { font-size: 16px; }
-  .practice-next-card .next-why { margin-top: -4px; text-align: center; }
   /* --- the drill list, grouped by skill; each card an icon tile, a duration and a result --- */
   .practice-list li.pl-group { grid-column: 1 / -1; margin-top: 10px; }
   .pl-h { font-size: 15px; font-weight: 600; color: var(--text-dim); }
@@ -181,7 +180,7 @@
   .board .dot.playing { box-shadow: 0 0 0 3px #1A120A, 0 0 0 5px #fff, 0 0 18px 4px rgba(255, 255, 255, 0.45); }
   .board .dot.d-dim, .board .dot.quiz { box-shadow: none; }
   .board .dot.quiz.hit { box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5); }
-  /* --- neck focus (15-9-focus.js): only the neck and its lens --- */
+  /* --- neck focus (15-9-focus.ts): only the neck and its lens --- */
   .neck-focus-btn { margin-left: auto; width: 36px; height: 36px; border: none; border-radius: 12px; background: var(--bg-panel-2); color: var(--text); font-size: 17px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
   .neck-focus-btn:hover { background: var(--bg-raise); }
   .neck-focus-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

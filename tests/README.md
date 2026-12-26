@@ -36,6 +36,7 @@ booted page — they share its state, so an area may rely on what an earlier one
 | `reference.js` | arpeggios/CAGED/capo, transport, custom tuning, learner review, old share links |
 | `mic.js` | the tuner, onset detection, self-heard runs, scored rhythm, calibration |
 | `data.js` | note glyphs, export / import, storage persistence |
+| `band.js` | the backing band: the recordings ready for the first ▶, the arrangement (comping, bass line, fills, ending) |
 
 Each area file exports `function (ctx)` and takes `{ ok, approx, html, dom, win, T, byShort }`
 from the harness. A new block goes in the area it is about, after what it depends on.

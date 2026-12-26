@@ -13,7 +13,7 @@
    mic, and check what the tuner says.
 
    Why an HTTP server: getUserMedia needs a secure context and file:// is not
-   one (that's the same rule that makes 14-mic-tuner.js remove its own button in
+   one (that's the same rule that makes 14-mic-tuner.ts remove its own button in
    the dist copy). 127.0.0.1 IS treated as trustworthy, so we serve the built
    index.html over a throwaway localhost port.
 
@@ -33,7 +33,14 @@ const { spawn, execFileSync } = require('child_process');
 const root = path.join(__dirname, '..');
 const indexHtml = path.join(root, 'index.html');
 const outDir = path.join(__dirname, 'shots');
-const browser = require('./find-browser').requireBrowser();
+const CANDIDATES = [
+  process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Microsoft/Edge/Application/msedge.exe'),
+  process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Microsoft/Edge/Application/msedge.exe'),
+  process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'Google/Chrome/Application/chrome.exe'),
+  process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'Google/Chrome/Application/chrome.exe'),
+].filter(Boolean);
+const browser = CANDIDATES.find(p => fs.existsSync(p));
+if (!browser) { console.error('No Edge/Chrome found.'); process.exit(1); }
 if (!fs.existsSync(indexHtml)) { console.error('index.html not found — run `node build.js` first.'); process.exit(1); }
 fs.mkdirSync(outDir, { recursive: true });
 

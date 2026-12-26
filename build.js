@@ -1,6 +1,6 @@
 /* Build: assemble the shipped single-file app from editable sources.
-   Concatenates src/js/<area>/NN-*.js (in NN- order across the folders; tools/sources.js
-   is the one list) into one <script>, inlines src/css/NN-*.css into <style>,
+   Concatenates src/js/<area>/NN-*.{ts,js} (in NN- order across the folders; tools/sources.js
+   is the one list, and its readJs strips types, imports and exports) into one <script>, inlines src/css/NN-*.css into <style>,
    and writes index.html. No bundler, no transpile — pure string assembly, so
    the output stays a zero-runtime-dependency single file.
 
@@ -210,7 +210,7 @@ const CHANGELOG_FILE = sources.jsFile('02-changelog.js');
 
 // The changelog is the single source of truth for BOTH the in-app modal and
 // CHANGELOG.md, so it's parsed once here and consumed twice below.
-const changelogSrc = fs.readFileSync(path.join(jsDir, CHANGELOG_FILE), 'utf8');
+const changelogSrc = sources.readJs(CHANGELOG_FILE);
 const arrMatch = changelogSrc.match(/=\s*(\[[\s\S]*\]);/);
 if (!arrMatch) throw new Error('could not locate CHANGELOG array in 02-changelog.js');
 const CHANGELOG = new Function('return ' + arrMatch[1])();
@@ -224,7 +224,7 @@ const CHANGELOG_KEEP = 5;
 const changelogJs = 'const CHANGELOG = ' + JSON.stringify(CHANGELOG.slice(0, CHANGELOG_KEEP)) + ';\n';
 
 // Guitar samples (src/samples/gs-<midi>.mp3) go into the bundle as base64, so the app
-// stays one file that fetches nothing: 05-audio.js holds the token '@@SAMPLES@@'.
+// stays one file that fetches nothing: 05-samples.ts holds the token '@@SAMPLES@@'.
 const samplesDir = path.join(root, 'src', 'samples');
 const samples = {};
 if (fs.existsSync(samplesDir)) {
@@ -232,10 +232,19 @@ if (fs.existsSync(samplesDir)) {
     samples[f.match(/\d+/)[0]] = fs.readFileSync(path.join(samplesDir, f)).toString('base64');
   });
 }
+// The band's recordings (v3.1): src/samples/bd-*.mp3 (drums) and bs-*.mp3 (bass), keyed
+// by file name, into 05-samples.ts's token '@@BAND_SAMPLES@@'.
+const bandSamples = {};
+if (fs.existsSync(samplesDir)) {
+  fs.readdirSync(samplesDir).filter(f => /^b[ds]-[a-z0-9-]+\.mp3$/.test(f)).sort().forEach(f => {
+    bandSamples[f.slice(0, -4)] = fs.readFileSync(path.join(samplesDir, f)).toString('base64');
+  });
+}
 const jsRaw = jsFiles
-  .map(f => (f === CHANGELOG_FILE ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
+  .map(f => (f === CHANGELOG_FILE ? changelogJs : sources.readJs(f, { keepColumns: false })))
   .join('')
-  .replace("'@@SAMPLES@@'", () => JSON.stringify(samples));
+  .replace("'@@SAMPLES@@'", () => JSON.stringify(samples))
+  .replace("'@@BAND_SAMPLES@@'", () => JSON.stringify(bandSamples));
 
 // Strip comments for the bundle, but only if the result still compiles — a
 // scanner bug must degrade to "shipped the comments", never to a broken app.
@@ -320,7 +329,7 @@ fs.writeFileSync(path.join(root, 'sw.js'), swTpl
 // Versioned standalone copy for file-based sharing / archival. It travels with
 // no sidecar files, so strip the served-only <link>s (manifest + apple-touch
 // icon) that would otherwise 404 when opened directly. The favicon stays — it's
-// an inlined data URI — and 14-pwa.js self-disables on file://, so this copy is
+// an inlined data URI — and 16-pwa.ts self-disables on file://, so this copy is
 // fully self-contained.
 const distDir = path.join(root, 'dist');
 fs.mkdirSync(distDir, { recursive: true });

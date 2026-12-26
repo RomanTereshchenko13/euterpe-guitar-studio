@@ -227,7 +227,7 @@ module.exports = function (ctx) {
     T.resetLearner();
     T.recordSession('strum:common', 8, Date.now());
     T.setMode('practice');
-    const btn = win.document.querySelector('#next-up [data-track]');
+    const btn = win.document.querySelector('#next-up .next-go');
     ok('B1: with nothing due, Next up names a performance track instead of going blank',
        !!btn && T.trackById(btn.dataset.track).kind === 'perf', btn && btn.outerHTML);
     T.setMode('reference');
@@ -477,12 +477,14 @@ module.exports = function (ctx) {
     const go = doc.querySelector('#next-up .next-go');
     ok('step 12: the home leads with the Next-up card', vis('next-up') && !!go
        && doc.getElementById('ph-top-block').firstElementChild.id === 'next-up');
-    ok('step 12: ...naming the drill', go.textContent.includes(L.ear_degrees), go.textContent);
-    const why = doc.querySelector('#next-up .td-row.next .td-why');
-    ok('step 12: ...and why, once (on its plan row, not again under Start)',
-       !!why && why.textContent === L.next_due.replace('{n}', 1) && !doc.querySelector('#next-up .next-why'), why && why.textContent);
+    const head = doc.querySelector('#next-up .td-row.next');
+    ok('3.1 levels: Start is the head of the level\'s plan, the warm-up, and names it',
+       !!head && head.dataset.lv === go.dataset.lv && go.dataset.track === head.dataset.track && go.textContent.includes(L[T.trackById(head.dataset.track).label]), go.textContent);
+    const rev = doc.querySelector('#next-up .td-row[data-track="scaledeg"]');
+    ok('step 12: what is due for review has its row, and says why once',
+       !!rev && !rev.dataset.lv && rev.querySelector('.td-why').textContent.indexOf(L.next_due.replace('{n}', 1)) >= 0, rev && rev.textContent);
     ok('step 12: the progress card no longer repeats what is next', !doc.querySelector('#practice-progress .pp-review'));
-    go.click();
+    rev.click();
     ok('step 12: one press opens it through the one door', T.getCurTrack() === 'scaledeg' && !!T.activeDrill());
     T.quitDrill();
     T.resetLearner();
@@ -535,11 +537,11 @@ module.exports = function (ctx) {
     /* --- the badge is DERIVED, so a card cannot drift from its drill --- */
     T.setMode('practice');
     const cards = [...doc.querySelectorAll('#practice-home .drill-card[data-track]')];
-    ok('step 9: ten practice cards (the 3.1 set), each with a tag slot and a last-result line',
-       cards.length === 10 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
+    ok('step 9: eleven practice cards (the 3.1 set), each with a tag slot and a last-result line',
+       cards.length === 11 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
     ok('step 9: one 🎤 where the drill listens — from the registry, not the markup',
-       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,rhythm-guitar,scaledeg,timing,triads'
-       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,rhythm-guitar,scaledeg,timing,triads');
+       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,limits,rhythm-guitar,scaledeg,timing,triads'
+       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,limits,rhythm-guitar,scaledeg,timing,triads');
     ok('step 9: the three badge kinds are gone', !doc.querySelector('.dc-badge') && T.I18N.en.badge_acc === undefined && T.I18N.en.badge_coach === undefined);
 
     /* --- the narrative: a row per drill you have run --- */

@@ -1,0 +1,12 @@
+{
+  // The STRICT pass (see tsconfig.json): every module is in the program so the .ts
+  // files see the .js ones, but only the .ts modules are checked, with `strict` on.
+  // A .ts module must type-check cleanly here: there is no baseline for this pass.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "checkJs": false,
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true
+  }
+}

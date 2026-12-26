@@ -48,7 +48,7 @@ module.exports = function (ctx) {
     ok('A1: returning to the practice home hides it too', !tempoShown());
     // every drill that rides the shared scheduler must declare it, or it silently loses
     // the only tempo control it has left
-    const timed = ['timing', 'rhythm-guitar', 'fretrun', 'improv', 'echo'];
+    const timed = ['timing', 'rhythm-guitar', 'fretrun', 'improv', 'echo', 'limits'];
     ok('A1: every scheduler-driven drill declares tempo:true',
        timed.every(id => { const d = T.DRILLS.find(x => x.id === id); return d && d.tempo === true; }),
        T.DRILLS.filter(d => d.tempo).map(d => d.id).join(','));
@@ -288,7 +288,7 @@ module.exports = function (ctx) {
     /* The tools you come to USE and leave are not buried in Settings: the tuner (in the
        app header since step 11)
        (checked live — it works everywhere), and the latency, in the mic flow. That one is
-       checked in the markup only: 14-calibration.js removes it where there is no mic path,
+       checked in the markup only: 14-calibration.ts removes it where there is no mic path,
        which jsdom is, and that removal is deliberate — a control that can only ever fail
        should not be on screen. */
     ok('step 11: the tuner sits in the app header', !!doc.querySelector('header .hdr-tools #tb-tuner'));

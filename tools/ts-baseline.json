@@ -1,0 +1,5 @@
+{
+  "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
+  "total": 0,
+  "errors": {}
+}

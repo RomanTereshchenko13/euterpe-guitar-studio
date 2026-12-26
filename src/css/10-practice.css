@@ -25,7 +25,6 @@
   /* Next up and the progress card */
   .practice-progress-card, .practice-next-card { padding: 18px 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); }
   .next-go { white-space: normal; text-align: left; }
-  .next-why { color: var(--text-dim); font-size: 13px; margin-top: 10px; }
   /* Next up and progress share a row on desktop ("what now?" first), and stack below 940px */
   #ph-top-block { display: grid; gap: 14px; margin-bottom: 8px; }
   @media (min-width: 941px) {
@@ -148,19 +147,27 @@
   .iv-heard { min-height: 22px; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
   .iv-heard.target { color: var(--root); } .iv-heard.chord { color: var(--root); opacity: 0.8; }
   .iv-heard.scale { color: var(--text-dim); } .iv-heard.out { color: #e07a7a; }
-  .dot.iv-scale { background: rgba(220,200,160,0.16); color: rgba(240,235,224,0.55); box-shadow: none; width: 21px; height: 21px; font-size: 9px; }
-  .dot.iv-target { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px currentColor; color: #0e1408; }
+  #iv-board .dot.iv-scale { background: rgba(220,200,160,0.16); color: rgba(240,235,224,0.55); box-shadow: none; width: 21px; height: 21px; font-size: 9px; }
+  #iv-board .dot.iv-target { box-shadow: 0 0 0 2px #1A120A, 0 0 0 4px #f0ebe0, 0 3px 6px rgba(0,0,0,0.5); color: #0e1408; }
   .dot.iv-tone:not(.iv-target) { opacity: 0.82; }
-  .dot.iv-ghost { background: transparent; border: 2px dashed rgba(240,235,224,0.6); color: rgba(240,235,224,0.8); box-shadow: none; }
+  #iv-board .dot.iv-ghost { background: transparent; border: 2px dashed rgba(240,235,224,0.6); color: rgba(240,235,224,0.8); box-shadow: none; }
   .dot.iv-next:not(.iv-ghost) { outline: 2px dashed rgba(240,235,224,0.75); outline-offset: 2px; }
-  .dot.iv-heard-target, .dot.iv-heard-chord { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
-  .dot.iv-heard-scale { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px rgba(240,235,224,0.8); z-index: 6; }
-  .dot.iv-heard-out { animation: iv-pop 0.65s ease-out; background: #d64a4a; color: #fff; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
+  #iv-board .dot.iv-heard-target, #iv-board .dot.iv-heard-chord { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
+  #iv-board .dot.iv-heard-scale { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px rgba(240,235,224,0.8); z-index: 6; }
+  #iv-board .dot.iv-heard-out { animation: iv-pop 0.65s ease-out; background: #d64a4a; color: #fff; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
   @keyframes iv-pop { from { transform: scale(1.4); } to { transform: scale(1); } }
   .iv-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; font-size: 12.5px; color: var(--text-dim); }
   .iv-legend span { display: inline-flex; align-items: center; gap: 6px; }
   .iv-legend .dot { width: 14px; height: 14px; cursor: default; }
   .iv-legend .dot:hover { transform: none; }
+  /* the hints that fade: a hidden dot still lights up when you play it */
+  #iv-board .dot.iv-hid { opacity: 0; box-shadow: none; }
+  #iv-board .dot.iv-hid.iv-heard-target, #iv-board .dot.iv-hid.iv-heard-chord, #iv-board .dot.iv-hid.iv-heard-scale, #iv-board .dot.iv-hid.iv-heard-out { opacity: 1; }
+  .iv-phase { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--root); margin-top: 2px; }
+  .iv-phase.rest { color: var(--text-dim); }
+  .iv-legend .dot.iv-leg-chord { background: var(--root); }
+  .iv-legend .dot.iv-scale { background: rgba(220,200,160,0.16); }
+  .iv-legend .dot.iv-ghost { background: transparent; border: 2px dashed rgba(240,235,224,0.6); }
   .iv-legend .dot.iv-leg-target { background: var(--text-dim); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
   .iv-hud { margin-top: 12px; }
   .iv-note { font-size: 13px; color: var(--text-dim); margin: 8px 0 0; }
@@ -315,3 +322,26 @@
   /* timing: an accented group start */
   .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
   .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
+
+/* improvise within limits: the limit said in one line, the heard note marked in or out */
+.lm-limit { font-size: 15px; font-weight: 600; margin: 2px 0 8px; }
+.iv-heard.lm-in { color: var(--root); } .iv-heard.lm-out { color: #e07a7a; } .iv-heard.lm-rest { color: var(--text-dim); }
+#lm-board .dot.lm-heard-in { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
+#lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
+@media (prefers-reduced-motion: reduce) { #lm-board .dot.lm-heard-in, #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: none; } }
+
+/* Today's level: ‹ name and goal › over its steps; the jam row stands out a little */
+.lv-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lv-txt { flex: 1; min-width: 0; }
+.lv-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.lv-goal { font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+.lv-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.lv-go { min-width: 36px; padding: 6px 10px; font-size: 18px; }
+.lv-steps { margin: 0 0 12px; }
+.lv-steps summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim); padding: 4px 0; }
+.lv-step { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 5px 2px; cursor: pointer; }
+.lv-step.done { color: var(--text-dim); }
+.lv-mark { width: 16px; flex: none; color: var(--root); }
+.td-row.td-jam .td-name { color: var(--root); }
+.lv-note { font-weight: 600; }
+

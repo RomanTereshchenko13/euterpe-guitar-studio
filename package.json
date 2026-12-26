@@ -1,5 +1,5 @@
 {
-  "name": "guitar-studio",
+  "name": "guitar-studio",
   "private": true,
   "description": "Euterpe — guitar theory & practice app (brand: Euterpe; package slug stays guitar-studio). Authored as editable sources under src/ and assembled by build.js into a single zero-runtime-dependency index.html (the deployable artifact).",
   "scripts": {
@@ -7,12 +7,15 @@
     "test": "npm --prefix tests test",
     "pretest": "node build.js",
     "lint": "node tools/lint.js",
+    "typecheck": "node tools/typecheck.js",
     "audit": "node tools/audit.js",
     "scroll-check": "node build.js && node tools/scroll-check.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "amaro": "~2.0.1",
     "eslint": "^9.0.0",
-    "globals": "^15.0.0"
+    "globals": "^15.0.0",
+    "typescript": "~7.1.2"
   }
 }

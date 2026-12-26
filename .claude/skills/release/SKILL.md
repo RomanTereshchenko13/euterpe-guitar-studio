@@ -46,10 +46,11 @@ When unsure, prefer patch — see the project's "small changes = patch" rule.
 ```bash
 node build.js     # regenerates index.html, sw.js, CHANGELOG.md, dist/
 npm run lint      # src/js as one concatenated scope
+npm run typecheck # tsc over src/js: the .ts strict, the .js against the empty tools/ts-baseline.json
 npm test          # rebuilds (pretest) then runs the jsdom smoke suite
 ```
 
-All three must pass. If `npm test` flags an unpaired i18n key, you added a string
+All four must pass. If `npm test` flags an unpaired i18n key, you added a string
 without its EN/UK twin — fix it (see the `add-i18n-string` skill).
 
 Consider a visual pass if styles/markup changed (see the `visual-review` skill).

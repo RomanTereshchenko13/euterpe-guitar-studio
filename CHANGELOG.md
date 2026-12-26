@@ -2,11 +2,23 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.2.0 — 2026-12-26
+
+- The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn't loop.
+- Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.
+- The first ▶ after opening the app plays the recorded guitar, not the synthesized one, and strums no longer stutter.
+
 ## v3.1.0 — 2026-12-26
 
-- Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar, and with the mic on every note you play lights up and each chord change counts whether you landed on a chord tone, the 3rd or the guide tones.
-- Find the note on the guitar replaces Name notes: a note and a string, played into the mic or tapped, one string at a time or on all six, with a fretboard map of what you know; and Echo the phrase plays a short line in one position for you to play back.
-- Every drill has stages, and the next one opens after two runs in a row at 85% or better; Triads on the strings, Fretboard run and Song chords by ear are new (Chord quality and Intervals by ear are gone), Degrees on the neck starts with octaves, Scale degrees by ear can be answered on the guitar, and there are new tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant).
+- Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.
+- Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level's key, tempo and stage; ‹ › picks any level.
+- New drills: Find the note on the guitar, Improvise within limits (one note, two, three, one string), Improvise over the changes in stages, and Echo the phrase, which plays the phrase again after a miss instead of showing it; Name notes is retired.
+
+## v3.0.3 — 2026-12-26
+
+- Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.
+- Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic's three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.
+- The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path's note on time, and the panel counts the wrong ones.
 
 ## v3.0.2 — 2026-12-26
 
