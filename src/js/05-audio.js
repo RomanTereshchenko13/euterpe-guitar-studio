@@ -3,7 +3,7 @@
    damping low-pass in the loop, so trebles fade faster than basses, like real strings.
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
-let actx, master, backing, leadTarget, cue, fx, dry, bass, groove, masterOut, busReady=false;
+let actx, master, backing, leadTarget, cue, fx, dry, sampleBus, bass, groove, masterOut, busReady=false;
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */
 let masterVol=1;
@@ -14,6 +14,7 @@ function applyPartVolumes(){
   if(!busReady) return;
   const now=actx.currentTime;
   backing.gain.setTargetAtTime(guitarVol, now, 0.01);
+  sampleBus.gain.setTargetAtTime(guitarVol, now, 0.01);
   leadTarget.gain.setTargetAtTime(guitarVol, now, 0.01);
   cue.gain.setTargetAtTime(0.9*clickVol, now, 0.01);
   fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
@@ -79,6 +80,10 @@ function setupBus(){
   cue=actx.createGain();        cue.gain.value=0.9*clickVol;     cue.connect(comp);
   fx=actx.createGain();         fx.gain.value=0.9*fxVol;         fx.connect(comp);
   dry=comp;
+  //   sampleBus  — the recorded guitar: it already carries its body, so it skips the
+  //                body EQ and goes to the compressor dry, with a lighter room send.
+  sampleBus=actx.createGain(); sampleBus.gain.value=guitarVol; sampleBus.connect(comp);
+  const sampleRoom=actx.createGain(); sampleRoom.gain.value=0.09; sampleBus.connect(sampleRoom); sampleRoom.connect(rev);
   // the band goes straight to the limiter, skipping body + room: tight low end, dry drums
   bass=actx.createGain();       bass.gain.value=0.9;       bass.connect(comp);
   groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(comp);
@@ -145,7 +150,7 @@ function loadSamples(){
     try{
       const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-      const done=()=>{ if(--left===0) samplesState='ready'; };
+      const done=()=>{ if(--left===0){ samplesState='ready'; paintGuitarSource(); } };
       const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
       if(p && p.catch) p.catch(()=>{});
     }catch(e){ if(--left===0) samplesState='ready'; }
@@ -156,26 +161,29 @@ function nearestSample(midi){
   for(const k in sampleBufs){ const dd=Math.abs(midi-k); if(dd<d){ d=dd; best=+k; } }
   return d<=1.5 ? best : null;
 }
-/* one recorded note: the sample at its pitch, softer and darker on a light touch, held for
-   `dur` and then let go; the recording carries its own pick and body */
+/* one recorded note. A real string rings until something stops it, so a note rings for
+   the whole recording (about 4 s) unless the caller asks for a short one (a timing
+   grid); a lighter touch is softer and darker; and the same pitch struck again damps
+   the one still ringing, as a finger on the string would, instead of doubling it. */
+const sampleVoices={};
 function samplePluck(midi, base, when, dur, vel){
   const ctx=actx, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
   src.playbackRate.value=Math.pow(2, (midi-base)/12);
-  if(src.detune) src.detune.value=(Math.random()*6-3);
+  if(src.detune) src.detune.value=(Math.random()*4-2);
   const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;
-  lp.frequency.value=2200+7800*vel;
-  // the bus colours notes like a guitar body; a recording already has one, so take back
-  // the bus's low boost
-  const shelf=ctx.createBiquadFilter(); shelf.type='lowshelf'; shelf.frequency.value=180; shelf.gain.value=-4;
-  const g=ctx.createGain(), peak=0.62*(0.45+0.55*vel);
-  const end=when+Math.min(dur, 2.6);
+  lp.frequency.value=2600+8400*vel;
+  const g=ctx.createGain(), peak=0.7*(0.45+0.55*vel);
+  const ring = dur<0.8 ? dur : 3.9;                   // short notes stay short; the rest ring out
+  const end=when+ring;
   g.gain.setValueAtTime(peak, when);
-  g.gain.setValueAtTime(peak, end);
-  g.gain.exponentialRampToValueAtTime(0.0001, end+0.3);
+  if(ring<3.9){ g.gain.setValueAtTime(peak, end); g.gain.exponentialRampToValueAtTime(0.0001, end+0.12); }
+  const prev=sampleVoices[midi];
+  if(prev && prev.end>when){ try{ prev.g.gain.cancelScheduledValues(when); prev.g.gain.setTargetAtTime(0.0001, when, 0.025); prev.src.stop(when+0.2); }catch(e){ /* already stopped */ } }
   const pan=makePanner(panForMidi(midi));
-  src.connect(lp); lp.connect(shelf); shelf.connect(g);
-  if(pan){ g.connect(pan); pan.connect(backing); } else { g.connect(backing); }
-  src.start(when); src.stop(end+0.35);
+  src.connect(lp); lp.connect(g);
+  if(pan){ g.connect(pan); pan.connect(sampleBus); } else { g.connect(sampleBus); }
+  src.start(when); src.stop(end+0.15);
+  sampleVoices[midi]={ src, g, end:end+0.15 };
 }
 function pluck(midi, t0, dur, vel){ const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
 function pluckAt(midi, when, dur, vel){

@@ -27,12 +27,18 @@ document.getElementById('tb-tuning').onchange=function(){
 /* the three part volumes: same click-free ramp, each on its own bus */
 function partVolGet(part){ return part==='guitar' ? guitarVol : part==='click' ? clickVol : fxVol; }
 function partVolSet(part, v){ if(part==='guitar') guitarVol=v; else if(part==='click') clickVol=v; else fxVol=v; }
+/* say which guitar plays: the recordings once any decoded, else the synthesized string */
+function paintGuitarSource(){
+  const el=document.getElementById('tb-gtr-src'); if(!el) return;
+  el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : 'gtr_syn');
+}
 function paintPartVolumes(){
   ['guitar','click','fx'].forEach(part=>{
     const r=document.getElementById('tb-vol-'+part), val=document.getElementById('tb-vol-'+part+'-val');
     const pc=Math.round(partVolGet(part)*100);
     if(r) r.value=pc; if(val) val.textContent=pc+'%';
   });
+  paintGuitarSource();
 }
 document.querySelectorAll('.tb-part-vol input[type=range]').forEach(r=>{
   r.oninput=function(){ const part=this.dataset.part; partVolSet(part, (+this.value)/100);

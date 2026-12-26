@@ -1195,3 +1195,4 @@
     .sheet, .td-row, .practice-list li, .pp-stat, .drill-summary:not([hidden]) { animation: none; }
     .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: none; }
   }
+  .tb-gtr-src { flex-basis: 100%; font-size: 12px; color: var(--text-faint); margin: -2px 0 0; }

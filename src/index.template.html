@@ -206,6 +206,8 @@
               <input type="range" id="tb-vol-guitar" data-part="guitar" min="0" max="100" step="1" value="100" aria-label="Guitar">
               <span class="bpm-val" id="tb-vol-guitar-val">100%</span>
             </div>
+            <!-- which guitar is playing: the recordings once decoded, else the synthesized string -->
+            <p class="tb-gtr-src" id="tb-gtr-src" aria-live="polite"></p>
             <div class="tb-group tb-part-vol">
               <span class="tb-label" data-i18n="vol_click">Метроном</span>
               <input type="range" id="tb-vol-click" data-part="click" min="0" max="100" step="1" value="100" aria-label="Click">
