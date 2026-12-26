@@ -141,9 +141,13 @@ function rnTick(when, count){
   if(!rn) return;
   const perBar=RN_DIV*4, pos=count%perBar;
   if(pos===0 && count>0) rn.bars++;
-  woodClick(when, pos===0 ? 2 : pos%RN_DIV===0 ? 1 : 0);
+  /* Scored, the app sounds nothing on the slots it measures (on speakers the mic would
+     score its own click): the click keeps the bar's downbeat only, which is not scored,
+     and the guide notes go silent. */
+  const scored=rnScore.on();
+  if(!scored || pos===0){ woodClick(when, pos===0 ? 2 : pos%RN_DIV===0 ? 1 : 0); if(scored && rn.playing) rnScore.sounded(when); }
   if(rn.playing) rnScore.mark(when);
-  if(rn.path.length && !rnScore.on()){
+  if(rn.path.length && !scored){
     const n=rn.path[rn.idx % rn.path.length];
     pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
   }
@@ -199,6 +203,6 @@ registerDrill({ id:'fretrun', area:'rn-area', tempo:true, key:true, setup:'rn-se
                 tracks:[{ id:'fretrun', kind:'perf', sess:'fretrun', label:'rn_title',
                           better:'high', unit:'bars', metric:'err', scored:'mic' }],
                 begin:rnBegin, end:rnEnd, isActive:()=>!!rn, refreshLang:()=>{ if(rn){ rnRender(); rnScore.refreshLang(); } },
-                mic:()=>rnScore.available(), micOn:()=>rnScore.on(),
+                mic:()=>rnScore.available(), micOn:()=>rnScore.on(), micListening:()=>rnScore.listening(),
                 onMic:()=>{ if(rn && rn.playing) rnStop(); rnScore.toggle(); rnRender(); },
                 onKey:()=>{ if(!rn) return; if(rn.playing) rnStop(); rn.path=rnPath(rnStageNow()); rnRenderBoard(); rnRender(); } });

@@ -222,19 +222,29 @@ function spTick(time, count){
       }
     }
   }
-  // band: hats on every 8th (swung with the guitar), kick 1 & 3, snare on the backbeat,
-  // bass on the bar's chord
-  if(grooveOn){
-    hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
-    if(slot===0) kickHit(time, 1);
-    if(slot===4) kickHit(time, 0.9);
-    if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+  /* Scored, the band and the tempo sheet's click go quiet too: hats, kick, snare and bass
+     land on the very slots being measured, and on speakers the mic would score them. One
+     click keeps the time where nothing is scored — the downbeat under a pattern (its own
+     slot then goes unscored), beats 2–4 when the changes on the downbeat are the job. */
+  if(spScore.on()){
+    // a chord that lands mid-bar (twice a bar) is scored too, so no click on it
+    const tick = spDrill.patIdx<0 ? (beatPos && !change) : slot===0;
+    if(tick){ metroClick(time, slot===0); if(spDrill.playing) spScore.sounded(time); }
+  } else {
+    // band: hats on every 8th (swung with the guitar), kick 1 & 3, snare on the backbeat,
+    // bass on the bar's chord
+    if(grooveOn){
+      hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
+      if(slot===0) kickHit(time, 1);
+      if(slot===4) kickHit(time, 0.9);
+      if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+    }
+    if(bassOn){
+      if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
+      if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
+    }
+    if(clickOn && beatPos) metroClick(time, slot===0);             // the tempo sheet's click
   }
-  if(bassOn){
-    if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
-    if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
-  }
-  if(clickOn && beatPos) metroClick(time, slot===0);             // the tempo sheet's click
   enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(change) renderSpStage(ch, nxt); });
 }
 
@@ -319,13 +329,11 @@ registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup'
                 tracks:[{ id:'rhythm-guitar', kind:'perf', sess:'rhythm', reads:['strum','comp'], label:'drill_rhythm',
                           better:'high', unit:'bars', scored:'mic' }],
                 begin:beginStrum, end:endStrum, isActive:()=>!!spDrill, refreshLang:refreshStrumLang,
-                mic:()=>spScore.available(), micOn:()=>spScore.on(),
+                mic:()=>spScore.available(), micOn:()=>spScore.on(), micListening:()=>spScore.listening(),
                 // stop first: switching tiers mid-run would change what a score in progress measures
                 onMic:()=>{ if(spDrill&&spDrill.playing) spStop();
                             spScore.toggle();
-                            // scoring mutes the guide guitar, so with no click and no band there would be
-                            // nothing to play against — turn the click on
-                            if(spScore.on() && !clickOn && !bandActive()) clickToggle();
+                            // scoring plays its own sparse click (spTick), whatever the tempo sheet says
                             renderStrum(); },
                 // a new key re-lays a preset progression; the chord is read live
                 onKey:()=>{ if(!spDrill) return; spSet(()=>{}); } });

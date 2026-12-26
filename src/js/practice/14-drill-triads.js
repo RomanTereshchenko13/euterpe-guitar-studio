@@ -316,7 +316,7 @@ registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
                 // the last stage plays the key's progression
                 key:()=>TS_STAGES[tsStageNow()].prog===true,
                 onKey:()=>{ if(ts && ts.running && TS_STAGES[ts.stage].prog) tsStart(); },
-                mic:()=>micSupported(), micOn:()=>tsMic.on, onMic:tsMicToggle,
+                mic:()=>micSupported(), micOn:()=>tsMic.on, micListening:()=>!!tsMic.live, onMic:tsMicToggle,
                 tracks:[{ id:'triads', kind:'recall', items:'tri', sess:'triads', label:'ts_title', scored:'mic' }] });
 
 (function initTriads(){

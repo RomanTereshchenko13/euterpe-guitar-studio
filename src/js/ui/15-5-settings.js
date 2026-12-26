@@ -61,9 +61,11 @@ function applyA11y(){
   document.body.classList.toggle('fn-shapes', fnShapes);
   const p=document.getElementById('tb-cbpalette'); if(p){ p.classList.toggle('active', cbPalette); p.setAttribute('aria-pressed', cbPalette?'true':'false'); }
   const s=document.getElementById('tb-shapes');    if(s){ s.classList.toggle('active', fnShapes);  s.setAttribute('aria-pressed', fnShapes?'true':'false'); }
+  const k=document.getElementById('tb-kbd');       if(k){ k.classList.toggle('active', kbdOn);     k.setAttribute('aria-pressed', kbdOn?'true':'false'); }
 }
 { const p=document.getElementById('tb-cbpalette'); if(p) p.onclick=function(){ cbPalette=!cbPalette; applyA11y(); saveState(); };
-  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ fnShapes=!fnShapes;  applyA11y(); saveState(); }; }
+  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ fnShapes=!fnShapes;  applyA11y(); saveState(); };
+  const k=document.getElementById('tb-kbd');       if(k) k.onclick=function(){ kbdOn=!kbdOn;        applyA11y(); saveState(); }; }
 
 document.getElementById('tb-lefty').onclick=function(){ lefty=!lefty; this.classList.toggle('active',lefty); this.setAttribute('aria-pressed',lefty); renderAllBoards(); saveState(); };
 /* the tempo sheet: the clocks read beat() live, so the tempo glides without restarting;

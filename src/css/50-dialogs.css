@@ -27,6 +27,7 @@
   .kbd-overlay.open { display: flex; animation: fade 0.18s ease; }
   .kbd-modal { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 14px; max-width: 430px; width: 100%; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
   .kbd-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 11px; }
+  .kbd-note { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-dim); }
   .kbd-row { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-dim); }
   .kbd-keys { display: flex; align-items: center; gap: 4px; flex: 0 0 104px; }
   .kbd-row kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text); background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px; min-width: 22px; text-align: center; line-height: 1.2; }
@@ -107,6 +108,8 @@
 
   /* ---- scored timing readout: rendered only after a scored run ---- */
   .scored-status { font-size: 12px; line-height: 1.5; color: var(--seventh); margin-top: 10px; }
+  /* a mic that could not start: the reason and what happens now, readable at a glance */
+  .scored-status.is-err { font-size: 14px; color: var(--text); padding: 10px 12px; border: 1px solid var(--seventh); border-left-width: 4px; border-radius: 10px; background: var(--bg-panel); }
   .scored-panel { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 5px; }
   .sc-main { font-family: 'JetBrains Mono', monospace; }
   .sc-main b { font-size: 30px; color: var(--text); }

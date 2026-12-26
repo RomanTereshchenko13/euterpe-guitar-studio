@@ -242,7 +242,7 @@ registerDrill({ id:'ear', area:'ear-area',
                 onKey:()=>{ if(ear && !ear.answered && !ear.finished) renderEarPrompt(); },
                 // the guitar can answer: it listens for pitch, so latency calibration is not offered
                 latency:false,
-                mic:()=>micSupported(), micOn:()=>earMic.on, onMic:earMicToggle,
+                mic:()=>micSupported(), micOn:()=>earMic.on, micListening:()=>!!earMic.live, onMic:earMicToggle,
                 /* the track keeps its historic session id `ear-degree` */
                 tracks:[
                   { id:'scaledeg', kind:'recall', items:'sdeg', sess:'ear-degree', label:'ear_degrees', arg:'degree', scored:'mic' }

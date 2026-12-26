@@ -20,9 +20,30 @@ function applyPartVolumes(){
   fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
 }
 function audio(){
-  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); loadSamples(); }
-  if(actx && actx.state==='suspended'){ actx.resume(); }
+  if(!actx){
+    try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+    setupBus(); loadSamples();
+    audioSessionType('playback');
+    // iOS: a call or Siri leaves the context 'interrupted' — ▶ would claim to play in
+    // silence. Repaint on any change; the next touch or return to the app resumes it.
+    actx.onstatechange=()=>updateGlobalTransport();
+  }
+  audioResume();
   return actx;
+}
+/* 'suspended' (autoplay rules) and Safari's 'interrupted' both mean "resume on a gesture" */
+function audioResume(){
+  if(actx && (actx.state==='suspended' || actx.state==='interrupted')){ try{ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
+}
+/* iOS: 'playback' plays through the ring/silent switch, as a music app should;
+   'play-and-record' while the mic is open, or Safari picks it itself and moves the sound
+   to the earpiece. Absent elsewhere. */
+function audioSessionType(type){
+  try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
+}
+if(typeof document!=='undefined'){
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, audioResume, { capture:true, passive:true }));
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') audioResume(); });
 }
 /* The reverb's impulse response: a shaped small wooden room, not flat white noise
    (which fizzes): sparse early reflections over a diffuse tail that decays
@@ -275,7 +296,7 @@ function schedAdvance(){
   if(!actx) return;
   const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
   const horizon=actx.currentTime+ahead;
-  clocks.forEach(c=>{ while(c.next<horizon){ c.tick(c.next, c.count); c.count++; c.next+=Math.max(0.02, c.interval()); } });
+  clocks.forEach(c=>{ while(c.next<horizon){ clockTick(c); c.count++; c.next+=Math.max(0.02, c.interval()); } });
 }
 /* The wake-up beat. The page's own timers are throttled hard in a background tab or with
    the screen off (to once a second, later once a minute), which starves the lookahead:
@@ -305,8 +326,41 @@ function schedStop(){
   if(schedWorker && schedWorker.running){ schedWorker.postMessage(0); schedWorker.running=false; }
   if(schedTimer){ clearInterval(schedTimer); schedTimer=null; }
 }
-function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); schedStart(); schedAdvance(); }
-function removeClock(c){ clocks.delete(c); if(clocks.size===0) schedStop(); }
+/* Every clock plays through gates of its own, one per bus, so stopping it can silence what
+   it has already scheduled: a loop strum or a band bar is queued a whole bar ahead, and
+   without this "Stop" let 2–6 s of it play on. During a tick the bus names point at the
+   clock's gates (the voices connect to whatever they name), and back after. */
+function clockGates(){
+  const g=bus=>{ const n=actx.createGain(); n.gain.value=1; n.connect(bus); return n; };
+  return { backing:g(backing), leadTarget:g(leadTarget), cue:g(cue), fx:g(fx), sampleBus:g(sampleBus), bass:g(bass), groove:g(groove) };
+}
+function clockTick(c){
+  const gt=c.gates;
+  if(!gt){ c.tick(c.next, c.count); return; }
+  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
+  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
+  try{ c.tick(c.next, c.count); }
+  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; }
+}
+const GATE_FADE=0.03;   // s: fast enough to read as a stop, slow enough not to click
+function closeGates(gt, hush){
+  if(!gt) return;
+  const now=actx.currentTime, nodes=Object.values(gt);
+  if(hush) nodes.forEach(n=>{ try{
+    n.gain.cancelScheduledValues(now); n.gain.setValueAtTime(n.gain.value, now); n.gain.linearRampToValueAtTime(0, now+GATE_FADE);
+  }catch(_){} });
+  // a tail allowed to ring keeps its gates until it has; a hushed one, until the fade is done
+  setTimeout(()=>nodes.forEach(n=>{ try{ n.disconnect(); }catch(_){} }), hush ? 200 : 12000);
+}
+function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; c.gates=busReady ? clockGates() : null; clocks.add(c); schedStart(); schedAdvance(); syncWakeLock(); }
+/* keepTail: the bar already queued rings out (a progression's last bar); otherwise it is
+   silenced */
+function removeClock(c, keepTail){
+  clocks.delete(c);
+  if(c.gates){ closeGates(c.gates, !keepTail); c.gates=null; }
+  if(clocks.size===0) schedStop();
+  syncWakeLock();
+}
 
 /* visual events scheduled on the audio clock, drained by rAF (not setTimeout) */
 const visualQ=[]; let visRAF=null;

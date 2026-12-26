@@ -213,14 +213,17 @@ function updateGlobalTransport(){
    browser drops it when hidden). Silently absent where the API is (iOS < 16.4, http). */
 let _wakeLock=null, _wakeReq=false;
 function transportActive(){ return !!(loopClock || seqClock); }
+/* awake while anything keeps time — a drill's clock as much as the loop — or the mic
+   listens: both hands are on the guitar */
+function wakeWanted(){ return clocks.size>0 || micLive(); }
 function syncWakeLock(){
   if(typeof navigator==='undefined' || !navigator.wakeLock) return;
-  const want=transportActive();
+  const want=wakeWanted();
   if(want && !_wakeLock && !_wakeReq){
     _wakeReq=true;
     navigator.wakeLock.request('screen').then(wl=>{
       _wakeReq=false;
-      if(!transportActive()){ wl.release().catch(()=>{}); return; }   // stopped while the request was in flight
+      if(!wakeWanted()){ wl.release().catch(()=>{}); return; }   // stopped while the request was in flight
       _wakeLock=wl; wl.addEventListener('release', ()=>{ _wakeLock=null; });
     }).catch(()=>{ _wakeReq=false; });                                 // permission / gesture / unsupported — ignore
   } else if(!want && _wakeLock){
@@ -283,7 +286,7 @@ function seqTick(when){
   seqBar++;
   if(seqBar>=seqBarMap.length){
     if(seqLoopOn){ seqBar=0; }
-    else { removeClock(seqClock); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  // stop after the final bar rings
+    else { removeClock(seqClock, true); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  // stop after the final bar rings
   }
 }
 function seqPlay(){

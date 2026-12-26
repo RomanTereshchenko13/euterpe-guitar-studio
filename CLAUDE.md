@@ -108,4 +108,9 @@ responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (C
 - **Mic features** need a secure context; they remove their controls on `file://`/jsdom.
   `getUserMedia` is checked by `tools/mic-check.js`/`onset-check.js`, not the jsdom suite.
 - **Scoring honesty:** never score tap timing; mic tiers subtract `calOffsetSec()`, refuse
-  uncalibrated or self-heard runs (`scoredErr`), and mute the guide part being scored.
+  uncalibrated, stale-device or self-heard runs (`scoredErr`), and make no sound on a slot
+  they score (a sound they keep is reported with `sounded()`, and its slot goes unscored).
+  Only slots inside the listening window count. The pitch lock keeps a ringing note held
+  across questions; only a fresh attack (or silence) lets it lock again.
+- **Stop means silence:** clocks play through per-clock gates (`clockTick`), so
+  `removeClock()` fades what a bar already queued; `removeClock(c, true)` lets it ring.
