@@ -2914,6 +2914,34 @@ const I18N = {
 let lang       = 'uk';
 function assignLang(v             )       { lang=v; }
 function t(k                         )         { return (I18N[lang]                          )[k]; }
+;                          
+const audioOut           = {
+  supported: ()=>!!(window.AudioContext || window.webkitAudioContext),
+  createContext(){
+    try{ return new (window.AudioContext||window.webkitAudioContext )(); }catch(e){ return null; }
+  },
+  createOffline(channels, length, rate){
+    const OAC=window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if(!OAC) return null;
+    try{ return new OAC(channels, length, rate); }catch(e){ return null; }
+  },
+  session(type){
+    try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
+  },
+  route(){
+    const md=typeof navigator!=='undefined' && navigator.mediaDevices;
+    if(!md || !md.enumerateDevices) return Promise.resolve('');
+    return md.enumerateDevices().then(list=>{
+      const a=list.filter(d=>d.kind==='audioinput' || d.kind==='audiooutput');
+      if(!a.some(d=>d.label)) return '';
+      return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
+    }).catch(()=>'');
+  },
+  onRouteChange(fn){
+    if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+      navigator.mediaDevices.addEventListener('devicechange', fn);
+  },
+};
 const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const ROOTS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const FLAT_ROOTS                         = {'Eb':3,'Ab':8,'Bb':10};
@@ -3041,6 +3069,34 @@ function diatonicTriads(rootPc        , sc          )                  {
   }
   return res;
 }
+;                         
+let wakeLock                         =null, wakeReq=false, wakeOn=false;
+const display          = {
+  keepAwake(on){
+    if(typeof navigator==='undefined' || !navigator.wakeLock) return;
+    wakeOn=on;
+    if(on && !wakeLock && !wakeReq){
+      wakeReq=true;
+      navigator.wakeLock.request('screen').then(wl=>{
+        wakeReq=false;
+        if(!wakeOn){ wl.release().catch(()=>{}); return; }   
+        wakeLock=wl; wl.addEventListener('release', ()=>{ wakeLock=null; });
+      }).catch(()=>{ wakeReq=false; });                       
+    } else if(!on && wakeLock){
+      const wl=wakeLock; wakeLock=null; wl.release().catch(()=>{});
+    }
+  },
+  fullscreen(on){
+    const fsEl = document.fullscreenElement;
+    if(on && !fsEl && document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen().catch(()=>{});
+    } else if(!on && fsEl && document.exitFullscreen){
+      document.exitFullscreen().catch(()=>{});
+    }
+  },
+  isFullscreen: ()=>!!document.fullscreenElement,
+  onFullscreenChange: fn=>{ document.addEventListener('fullscreenchange', fn); },
+};
 const ICON_PATHS                         = {
   gear:   '<path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/>',
   echo:   '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
@@ -3069,6 +3125,32 @@ function ico(name        , cls         )         {
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || '') + '</svg>';
 }
+;                       
+const micIn        = {
+  supported(){
+    if(typeof window==='undefined' || typeof navigator==='undefined') return false;
+    if(!window.isSecureContext) return false;
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  },
+  open: ()=>navigator.mediaDevices.getUserMedia({
+    audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+  }),
+};
+;                       
+const store        = {
+  read: key => localStorage.getItem(key),
+  write: (key, value) => { localStorage.setItem(key, value); },
+  remove: key => { localStorage.removeItem(key); },
+  persist(){
+    try{
+      const st = (typeof navigator!=='undefined') ? navigator.storage : null;
+      if(!st || typeof st.persist!=='function') return;
+      const ask = ()=>st.persist().catch(()=>false);
+      if(typeof st.persisted==='function') st.persisted().then(p=>{ if(!p) ask(); }).catch(_=>{});
+      else ask();
+    }catch(_){}
+  },
+};
 let actx                          , master           , backing           , leadTarget           , cue           , fx           ,
     dry            , sampleBus           , bass           , groove           , masterOut           , busReady=false;
 let masterVol=1;
@@ -3088,9 +3170,10 @@ function applyPartVolumes(){
 }
 function audio()                      {
   if(!actx){
-    try{ actx = new (window.AudioContext||window.webkitAudioContext )(); }catch(e){ return null; }
+    const c = audioOut.createContext(); if(!c) return null;
+    actx = c;
     setupBus(); loadSamples(actx, false);
-    audioSessionType('playback');
+    audioOut.session('playback');
     actx.onstatechange=()=>updateGlobalTransport();
   }
   audioResume();
@@ -3098,9 +3181,6 @@ function audio()                      {
 }
 function audioResume(){
   if(actx && (actx.state==='suspended' || actx.state==='interrupted')){ try{ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
-}
-function audioSessionType(type                      )       {
-  try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
 }
 if(typeof document!=='undefined'){
   ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, audioResume, { capture:true, passive:true }));
@@ -3477,10 +3557,8 @@ function loadSamples(ctx                                     , offline         )
 }
 function samplesPrewarm()       {
   if(samplesState!=='idle' || actx || typeof window==='undefined') return;
-  const OAC=window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if(!OAC) return;
-  let oc                            =null;
-  try{ oc=new OAC(1, 1, 44100); }catch(e){ return; }
+  const oc=audioOut.createOffline(1, 1, 44100);
+  if(!oc) return;
   loadSamples(oc, true);
 }
 function samplesWhenReady(fn            , maxMs         )          {
@@ -3696,23 +3774,9 @@ function updateGlobalTransport(){
   renderPlayBtn();
   syncWakeLock();
 }
-let _wakeLock                         =null, _wakeReq=false;
 function transportActive(){ return !!(loopClock || seqClock); }
 function wakeWanted(){ return clocks.size>0 || micLive(); }
-function syncWakeLock(){
-  if(typeof navigator==='undefined' || !navigator.wakeLock) return;
-  const want=wakeWanted();
-  if(want && !_wakeLock && !_wakeReq){
-    _wakeReq=true;
-    navigator.wakeLock.request('screen').then(wl=>{
-      _wakeReq=false;
-      if(!wakeWanted()){ wl.release().catch(()=>{}); return; }   
-      _wakeLock=wl; wl.addEventListener('release', ()=>{ _wakeLock=null; });
-    }).catch(()=>{ _wakeReq=false; });                                 
-  } else if(!want && _wakeLock){
-    const wl=_wakeLock; _wakeLock=null; wl.release().catch(()=>{});
-  }
-}
+function syncWakeLock(){ display.keepAwake(wakeWanted()); }
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncWakeLock(); });
 }
@@ -5331,20 +5395,20 @@ function assignSaveBlocked(v                    )       { saveBlocked=v; }
 function saveState()       { if(saveBlocked) return;
   let progressSaved=progressFrozen;
   if(!progressFrozen){
-    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(learner)); progressSaved=true; }
+    try{ store.write(LS_PROGRESS, JSON.stringify(learner)); progressSaved=true; }
     catch(e){
       devWarn('progress could not be saved under its own key', e);
-      try{ localStorage.removeItem(LS_PROGRESS); }catch(_){  }
+      try{ store.remove(LS_PROGRESS); }catch(_){  }
     }
   }
   try{
     const s=settingsSnapshot();
     if(!progressSaved) s.learner=learner;
-    localStorage.setItem(LS_KEY, JSON.stringify(s));
-  }catch(e){ devWarn('state could not be saved (localStorage unavailable?)', e); saveFailed(); } }
+    store.write(LS_KEY, JSON.stringify(s));
+  }catch(e){ devWarn('state could not be saved (storage unavailable?)', e); saveFailed(); } }
 function loadState()          {
   let raw                =null;
-  try{ raw=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){ devWarn('saved settings could not be read; using defaults', e); }
+  try{ raw=JSON.parse(store.read(LS_KEY)||'null'); }catch(e){ devWarn('saved settings could not be read; using defaults', e); }
   if(!raw || typeof raw!=='object' || Array.isArray(raw)) raw=null;
   loadProgress(raw);
   if(!raw) return false;
@@ -5357,7 +5421,7 @@ function loadState()          {
 }
 function loadProgress(settings                )       {
   let p     =null;
-  try{ p=JSON.parse(localStorage.getItem(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
+  try{ p=JSON.parse(store.read(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
   if(!p || typeof p!=='object') p = settings ? settings.learner : null;   
   progressFrozen = !!p && typeof p==='object' && typeof p.v==='number' && p.v>LEARNER_V;
   assignLearner(normalizeLearner(p));   
@@ -5379,13 +5443,7 @@ function assignSaveFailShown(v                      )       { saveFailShown=v; }
 function progressPersist(){
   if(persistAsked) return;
   persistAsked = true;
-  try{
-    const st = (typeof navigator!=='undefined') ? navigator.storage : null;
-    if(!st || typeof st.persist!=='function') return;
-    const ask = ()=>st.persist().catch(()=>false);
-    if(typeof st.persisted==='function') st.persisted().then(p=>{ if(!p) ask(); }).catch(_=>{});
-    else ask();
-  }catch(_){}
+  store.persist();
 }
 function progressPayload(now         ) {
   now = (typeof now==='number') ? now : Date.now();
@@ -5430,7 +5488,7 @@ function progressExport()       {
 }
 function progressApply(state         )          {
   const settings=Object.assign({}, state); delete settings.learner;
-  try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
+  try{ store.write(LS_PROGRESS, JSON.stringify(state.learner)); store.write(LS_KEY, JSON.stringify(settings)); }
   catch(e){ devWarn('import could not be stored', e); return false; }
   assignSaveBlocked(true);
   return true;
@@ -5997,10 +6055,7 @@ function normalizeLearner(raw     )          {
   return out;
 }
 function micSupported()          {
-  if(typeof window==='undefined' || typeof navigator==='undefined') return false;
-  if(!window.isSecureContext) return false;
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-  return !!(window.AudioContext || window.webkitAudioContext);
+  return micIn.supported() && audioOut.supported();
 }
 ;                                                                                                                                      
 let micStream                     = null;    
@@ -6020,10 +6075,8 @@ function micAcquire()                       {
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   if(micSrc){ micUsers++; return Promise.resolve({ ok:true, src:micSrc }); }
   if(micPending) return micPending.then(r=>{ if(r.ok) micUsers++; return r; });
-  audioSessionType('play-and-record');
-  micPending = navigator.mediaDevices.getUserMedia({
-    audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
-  }).then((stream)             =>{
+  audioOut.session('play-and-record');
+  micPending = micIn.open().then((stream)             =>{
     micStream = stream;
     const src = micSrc = ctx.createMediaStreamSource(stream);
     micUsers = 1;
@@ -6032,8 +6085,8 @@ function micAcquire()                       {
     return { ok:true, src };
   }).catch((err)             =>{
     micPending = null;
-    audioSessionType('playback');
-    devWarn('mic: getUserMedia failed', err);
+    audioOut.session('playback');
+    devWarn('mic: could not be opened', err);
     return { ok:false, key:micErrKey(err) };
   });
   return micPending;
@@ -6044,7 +6097,7 @@ function micRelease()       {
   try{ if(micSrc) micSrc.disconnect(); }catch(_){}
   try{ micStream.getTracks().forEach(tr=>tr.stop()); }catch(_){}
   micSrc = null; micStream = null;
-  audioSessionType('playback');
+  audioOut.session('playback');
   syncWakeLock();
 }
 function micReleaseAll()       { micUsers = 0; micRelease(); }
@@ -6390,19 +6443,10 @@ function calVerdict(deltas                             )             {
   if(mad>CAL_MAX_MAD) return { ok:false, key:'cal_unsteady' };
   return { ok:true, ms };
 }
-function calDevices()                  {
-  const md=typeof navigator!=='undefined' && navigator.mediaDevices;
-  if(!md || !md.enumerateDevices) return Promise.resolve('');
-  return md.enumerateDevices().then(list=>{
-    const a=list.filter(d=>d.kind==='audioinput' || d.kind==='audiooutput');
-    if(!a.some(d=>d.label)) return '';
-    return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
-  }).catch(()=>'');
-}
-function calSnapDevices()       { calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+function calSnapDevices()       { audioOut.route().then(sig=>{ if(sig) calDevSig=sig; }); }
 function calDevicesChanged()                   {
   if(!calKnown || !calDevSig) return Promise.resolve(false);
-  return calDevices().then(sig=>{
+  return audioOut.route().then(sig=>{
     if(!sig || sig===calDevSig || calStale) return false;
     calStale=true;
     calOpen=true;
@@ -6532,8 +6576,7 @@ function calRefreshLang()       {
     if(r.ok) calStatus('cal_done', r.ms);
     else calStatus(r.key);
   };
-  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)
-    navigator.mediaDevices.addEventListener('devicechange', ()=>{ calDevicesChanged(); });
+  audioOut.onRouteChange(()=>{ calDevicesChanged(); });
   calRender();
 })();
 const DG_LEN = 12;                  
@@ -10525,7 +10568,7 @@ function refPlayToggle(){
 }
 function applyAudioAvailability(){
   if(typeof window==='undefined') return true;
-  const ok = !!(window.AudioContext || window.webkitAudioContext);
+  const ok = audioOut.supported();
   if(ok){ const w=document.getElementById('audio-warn'); if(w) w.remove(); return true; }
   ['g-play','tb-metro','cof-cadence'].forEach(id=>{
     const el=document.getElementById(id); if(el){ (el                     ).disabled=true; el.setAttribute('aria-disabled','true'); el.title=t('audio_off'); }
@@ -10846,17 +10889,12 @@ function setNeckFocus(on         )       {
   document.body.classList.toggle('neck-focus', on);
   assignFretCap(on ? neckFocusCap() : 0);
   requestAnimationFrame(()=>renderAllBoards());
-  const fsEl = document.fullscreenElement;
-  if(on && !fsEl && document.documentElement.requestFullscreen){
-    document.documentElement.requestFullscreen().catch(()=>{});
-  } else if(!on && fsEl && document.exitFullscreen){
-    document.exitFullscreen().catch(()=>{});
-  }
+  display.fullscreen(on);
   paintNeckFocus();
 }
 { const b = document.getElementById('neck-focus');
   if(b) b.addEventListener('click', ()=>setNeckFocus(!neckFocusOn()));
-  document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && neckFocusOn()) setNeckFocus(false); });
+  display.onFullscreenChange(()=>{ if(!display.isFullscreen() && neckFocusOn()) setNeckFocus(false); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && neckFocusOn()) setNeckFocus(false); });
   let rz                                           ;
   window.addEventListener('resize', ()=>{ if(!neckFocusOn()) return; clearTimeout(rz); rz = setTimeout(()=>renderAllBoards(), 150); });

@@ -14,6 +14,7 @@
    switched on or started with the round trip unknown, and the drill header's ⏱ (shown
    while the mic is on) brings it back to re-measure. */
 import { t } from '../core/03-i18n.ts';
+import { audioOut } from '../platform/04-audio-out.ts';
 import { actx, audio, dry } from '../audio/05-audio.ts';
 import { saveState } from '../state/12-toolbar-state.ts';
 import { activeDrill, applyDrillCtx } from './13-drill-registry.ts';
@@ -76,22 +77,12 @@ export function calVerdict(deltas: number[] | null | undefined): CalVerdict {
   if(mad>CAL_MAX_MAD) return { ok:false, key:'cal_unsteady' };
   return { ok:true, ms };
 }
-/* the audio inputs and outputs, as one string; '' before the mic was allowed (the list
-   has no labels then, and would "change" the moment it was) */
-function calDevices(): Promise<string> {
-  const md=typeof navigator!=='undefined' && navigator.mediaDevices;
-  if(!md || !md.enumerateDevices) return Promise.resolve('');
-  return md.enumerateDevices().then(list=>{
-    const a=list.filter(d=>d.kind==='audioinput' || d.kind==='audiooutput');
-    if(!a.some(d=>d.label)) return '';
-    return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
-  }).catch(()=>'');
-}
-export function calSnapDevices(): void { calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+/* note which audio inputs and outputs the latency was measured with */
+export function calSnapDevices(): void { audioOut.route().then(sig=>{ if(sig) calDevSig=sig; }); }
 /* a device change: stale if the list really differs from the one measured against */
 export function calDevicesChanged(): Promise<boolean> {
   if(!calKnown || !calDevSig) return Promise.resolve(false);
-  return calDevices().then(sig=>{
+  return audioOut.route().then(sig=>{
     if(!sig || sig===calDevSig || calStale) return false;
     calStale=true;
     calOpen=true;
@@ -253,7 +244,6 @@ export function calRefreshLang(): void {
     else calStatus(r.key);
   };
   // a headset or Bluetooth connected after measuring changes the trip
-  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)
-    navigator.mediaDevices.addEventListener('devicechange', ()=>{ calDevicesChanged(); });
+  audioOut.onRouteChange(()=>{ calDevicesChanged(); });
   calRender();
 })();

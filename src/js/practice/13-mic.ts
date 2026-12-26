@@ -12,16 +12,15 @@
 
    Slot 13, ahead of every slot-14 consumer: `let micStream` and friends aren't hoisted. */
 import { devWarn } from '../core/04-constants.ts';
-import { audio, audioSessionType } from '../audio/05-audio.ts';
+import { audioOut } from '../platform/04-audio-out.ts';
+import { micIn } from '../platform/04-mic-in.ts';
+import { audio } from '../audio/05-audio.ts';
 import { syncWakeLock } from '../audio/06-backing.ts';
 
 
 /* Can this build ask for a mic at all? Secure context + the API + Web Audio. */
 export function micSupported(): boolean {
-  if(typeof window==='undefined' || typeof navigator==='undefined') return false;
-  if(!window.isSecureContext) return false;
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
-  return !!(window.AudioContext || window.webkitAudioContext);
+  return micIn.supported() && audioOut.supported();
 }
 
 /** what micAcquire resolves to: the shared source node, or why not (an i18n key). Each
@@ -50,13 +49,8 @@ export function micAcquire(): Promise<MicAcquired> {
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   if(micSrc){ micUsers++; return Promise.resolve({ ok:true, src:micSrc }); }
   if(micPending) return micPending.then(r=>{ if(r.ok) micUsers++; return r; });
-  // Ask for the raw signal: AGC pumps the level (destroys onset dynamics), noise
-  // suppression carves out sustained tones (destroys pitch), and echo cancellation can
-  // gate the string entirely.
-  audioSessionType('play-and-record');
-  micPending = navigator.mediaDevices.getUserMedia({
-    audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
-  }).then((stream): MicAcquired=>{
+  audioOut.session('play-and-record');
+  micPending = micIn.open().then((stream): MicAcquired=>{
     micStream = stream;
     const src = micSrc = ctx.createMediaStreamSource(stream);
     micUsers = 1;
@@ -65,8 +59,8 @@ export function micAcquire(): Promise<MicAcquired> {
     return { ok:true, src };
   }).catch((err): MicAcquired=>{
     micPending = null;
-    audioSessionType('playback');
-    devWarn('mic: getUserMedia failed', err);
+    audioOut.session('playback');
+    devWarn('mic: could not be opened', err);
     return { ok:false, key:micErrKey(err) };
   });
   return micPending;
@@ -79,7 +73,7 @@ export function micRelease(): void {
   try{ if(micSrc) micSrc.disconnect(); }catch(_){}
   try{ micStream.getTracks().forEach(tr=>tr.stop()); }catch(_){}
   micSrc = null; micStream = null;
-  audioSessionType('playback');
+  audioOut.session('playback');
   syncWakeLock();
 }
 
