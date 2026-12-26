@@ -404,7 +404,7 @@
   .ocell::before { content: ''; position: absolute; top: 50%; right: 0; width: 55%; height: 1.6px; transform: translateY(-50%); background: var(--line-string); z-index: 0; }
   .nut { width: 7px; background: #d8cba8; flex-shrink: 0; height: 100%; border-radius: 1px; }
   /* fret wire: a top-lit metallic line */
-  .cell { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; border-right: 2px solid var(--line-fret); border-image: linear-gradient(180deg, rgba(255,244,212,0.55) 0%, var(--line-fret) 42%, rgba(60,46,28,0.6) 100%) 1; }
+  .cell { flex: 1; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; border-right: 2px solid var(--line-fret); border-image: linear-gradient(90deg, rgba(60,46,28,0.6), rgba(255,244,212,0.55) 45%, var(--line-fret)) 1; }
   .cell::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); background: var(--line-string); z-index: 0; }
   /* inlay, centred on the boundary above the row */
   .cell.inlay::after { content: ''; position: absolute; top: 0; left: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 38% 34%, rgba(247,233,202,0.32), rgba(214,194,154,0.13) 72%); z-index: 0; pointer-events: none; }
@@ -1071,7 +1071,7 @@
     border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 230, 190, 0.1);
   }
   .nut { width: 8px; background: linear-gradient(90deg, #C9BD9C, #F4EBD3 50%, #C9BD9C); box-shadow: 2px 0 3px rgba(0, 0, 0, 0.5); }
-  .cell { border-right-width: 3px; border-image: linear-gradient(180deg, #F1ECE2 0%, #9C968A 60%, #6E6A62 100%) 1; }
+  .cell { border-right-width: 3px; border-image: linear-gradient(90deg, #6E6A62, #F1ECE2 45%, #9C968A) 1; /* lit across the wire, so it runs unbroken from string to string */ }
   .cell::before, .ocell::before { background: linear-gradient(180deg, #8A8479, #F3EEE2 45%, #7C766B); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); }
   .cell.inlay::after { width: 10px; height: 10px; background: radial-gradient(circle at 35% 30%, rgba(255, 253, 246, 0.85), rgba(217, 210, 194, 0.6) 55%, rgba(167, 159, 142, 0.5)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
   .board .dot { box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.28), 0 3px 6px rgba(0, 0, 0, 0.5); }
