@@ -7,206 +7,213 @@
   </picture>
 </p>
 
-A guitar theory and practice app — scales, modes, chords, triads, the circle of
-fifths, and fretboard visualisation, with a recorded acoustic guitar (Karplus-Strong
-synthesis as the fallback) and a jam-along backing band. Bilingual UI (Ukrainian / English). Named after
-**Euterpe**, the Greek muse of music.
+A guitar practice app for learning the fretboard and improvising over harmony.
+It shows any chord, arpeggio or scale on the neck in any key and tuning, plays a
+backing band under what you are looking at, and listens through the microphone to
+tune you and score what you actually play. The interface is in Ukrainian and English.
+Named after **Euterpe**, the Greek muse of music.
 
-**The app is one file: [`index.html`](./index.html)** — zero runtime
-dependencies, runs entirely offline, opening it in a browser *is* running the
-app. That file is **generated** from editable sources under [`src/`](./src/) by
-a tiny pure-string [`build.js`](./build.js) (no bundler, no transpile). The split
-keeps each concern in its own small module for editing; the build reassembles
-them so the core stays a single zero-dependency file.
+**Open it:** <https://romantereshchenko13.github.io/euterpe-guitar-studio/>
+(installable as an app, works offline; see [Install](#install-pwa)).
 
-When **served over HTTPS** (e.g. GitHub Pages) it also behaves as an installable
-[PWA](#install-pwa): a web-app manifest + service worker add a home-screen/desktop
-icon, its own window, and offline caching. These are a thin, additive layer of
-sidecar files (`manifest.webmanifest`, `sw.js`, `icons/`) alongside `index.html`
-— the app itself is still the single file, and the double-clicked `file://` /
-`dist/` copy works exactly as before (the PWA layer is simply dormant there).
+The whole app is one file, [`index.html`](./index.html): no runtime dependencies,
+no server, nothing fetched at runtime apart from Google Fonts. It is generated from
+small editable sources under [`src/`](./src/) by a plain string-assembly
+[`build.js`](./build.js) (no bundler, no transpiler).
+
+## What's in it
+
+The app has three sections: **Today**, **Chords** and **Scales**. A strip above the
+neck holds the key, the chord, the tempo and one ▶ button; the tuner and Settings sit
+in the header.
+
+### Today
+
+The app opens here: a daily goal of three drills that fills a ring, your streak, a
+"Next up" card with the drill that is most due, a progress card for every drill you
+have run, and the drill list grouped by skill.
+
+### Drills
+
+| Group | Drill | What you practise | Mic |
+|---|---|---|---|
+| Fretboard | Name notes on the fretboard | find and name notes on the neck | |
+| Fretboard | Degrees & octaves | from the tonic, find the octave, 5th, 3rd and ♭7 near it | ✓ |
+| Fretboard | Triads on strings | major, minor and diminished triads, 3 inversions on 4 string sets | ✓ |
+| Fretboard | Fretboard run | the scale to the metronome, from one position to the whole neck | ✓ |
+| Rhythm and chords | Subdivision & timing | subdivisions, groups across the barline, a speed trainer | ✓ |
+| Rhythm and chords | Rhythm guitar | a strum pattern or your own rhythm over a chord or a progression | ✓ |
+| Ear | Scale degrees by ear | a cadence sets the key, then name or play the note's degree | ✓ |
+| Ear | Song chords by ear | hear a progression and name its chords by degree | |
+
+- **Stages:** Triads on strings, Fretboard run, Subdivision & timing, Rhythm guitar and
+  Song chords by ear go from an easy setup to a hard one. Two qualifying runs in a row
+  move a drill to its next stage, and any stage can be picked by hand.
+- **Review:** the notes, degrees and chords you miss come back, and the progress card
+  shows what is due.
+- **Microphone scoring** needs a secure (HTTPS) page. Timing drills subtract your
+  device's measured audio latency (Settings ▸ Tools ▸ Latency), and a run that only
+  hears the app's own sound through the speakers is refused instead of scored. Audio
+  never leaves the browser: the mic is on only while a drill or the tuner listens, and
+  nothing is recorded or sent.
+
+### Chords and Scales
+
+- **Chords:** the chosen chord's tones, triads or arpeggio on the neck; 21 chord types
+  from major to 7♯9, with movable E- and A-shape fingerings.
+- **Scales:** the key's scale on the neck, as a Scale or a Notes view. 12 scales: major,
+  Dorian, Phrygian, Lydian, Mixolydian, Aeolian (natural minor), Locrian, major and minor
+  pentatonic, minor blues, harmonic and melodic minor. Keys are spelled the way they are
+  written (C♯ major reads D♭ major).
+- **Key picker** with the circle of fifths.
+- **Play along:** ▶ plays the chord or your progression on a recorded acoustic guitar,
+  optionally with a drums-and-bass band, and a metronome can click along.
+- **Tuner:** a chromatic microphone tuner, plus *Tune by ear*, which plays each open string.
+
+### Settings
+
+Tunings (Standard, Drop D, DADGAD, Open G, or a custom note per string), a left-handed
+neck, meter (2/4, 3/4, 4/4, 6/8, 12/8), language, separate Guitar, Click and Effects
+volumes, keyboard shortcuts, and export / import of your practice history to a file.
 
 ## Run
 
-Open `index.html` in any modern browser. That's it — no server, no install.
+Open `index.html` in any modern browser; there is nothing to install. The microphone
+features and offline install need the HTTPS copy (the GitHub Pages link above); a
+double-clicked `file://` copy runs everything else.
 
 <a name="install-pwa"></a>
 ### Install (PWA)
 
-From the **hosted** (HTTPS) build, install it like an app:
+From the hosted build:
 
 - **Desktop (Chrome/Edge):** the install icon in the address bar, or menu → *Install*.
 - **Android (Chrome):** menu → *Add to Home screen* / *Install app*.
 - **iOS (Safari):** Share → *Add to Home Screen*.
 
 Installed, it opens in its own window and works with no connection. The service
-worker (`sw.js`) precaches the app shell + icons; its cache name is stamped with
-`APP_VERSION` and a hash of the build, so each change supersedes the old offline cache.
-Icon URLs carry a hash of the file (`icons/icon-512.png?v=…`), so a redrawn icon is a
-new URL and an installed app picks it up instead of keeping the cached one.
+worker (`sw.js`) precaches the app shell and icons; its cache name carries
+`APP_VERSION` and a hash of the build, so each release replaces the old offline copy.
+Icon URLs carry a hash of the file (`icons/icon-512.png?v=…`), so a redrawn icon
+reaches installed apps.
 
-Android bakes the icon and splash screen into an installed app. Chrome checks the
-manifest for changes on its own schedule (roughly once a day, and it may ask before
-swapping the icon); removing the app and installing it again shows the new icon at once.
+Android bakes the icon and splash screen into an installed app and checks the
+manifest for changes on its own schedule; removing the app and installing it again
+shows a new icon at once.
 
-> The service worker needs an HTTPS (or `localhost`) origin, so install/offline
-> only apply to the hosted copy — a double-clicked `file://` `index.html` runs
-> normally but without the PWA layer.
+## Develop
+
+Edit the sources under `src/`, never the generated files:
+
+- CSS: `src/css/NN-*.css`, in cascade order by the `NN-` prefix
+- JS: `src/js/<area>/NN-*.js`, one shared script scope loaded in `NN-` order across the
+  folders ([`tools/sources.js`](./tools/sources.js) is the one list)
+- markup: `src/index.template.html`
+- every UI string needs both a Ukrainian and an English entry in
+  `src/js/core/03-i18n.js` (lint and tests enforce it)
+
+```bash
+node build.js        # or: npm run build
+npm run lint         # src/js linted as one concatenated scope
+node tools/audit.js  # cleanup candidates: unused code, duplicate CSS, large files
+```
+
+`build.js` writes `index.html` (committed, served by GitHub Pages), `sw.js` from
+`src/sw.template.js`, `manifest.webmanifest` from `src/manifest.webmanifest`,
+`icons/icon.svg`, `CHANGELOG.md`, and a versioned copy
+`dist/guitar-studio-vX.Y.Z.html` (`dist/` is gitignored). The recorded guitar samples
+in `src/samples/` are embedded into `index.html`.
+
+One-time setup: `npm install` (ESLint), `cd tests && npm install` (jsdom), and
+`git config core.hooksPath tools/githooks` for the pre-commit hook (lint, build and
+test, generated files in sync with `src/`).
 
 ### Icons
 
-The icon is a guitar inside a Greek-key border (a nod to the muse Euterpe), drawn
-in the app's colours. Its sources live in [`src/icons/`](./src/icons/):
+The icon is a guitar inside a Greek-key border. Its sources are in
+[`src/icons/`](./src/icons/):
 
-| File | What it is for |
+| File | Used for |
 |---|---|
-| `icon.svg` | the rounded tile with the frame: the manifest's `any` icon, `icon-192/512.png`, and (drawn square, since iOS rounds it) `apple-touch-icon.png` |
-| `icon-maskable.svg` | full bleed, no frame, the guitar inside the safe circle: `icon-maskable.png` for Android, which crops it to a circle or squircle |
-| `favicon.svg` | the guitar alone, larger, for 16-32 px: `build.js` inlines it as the favicon and as the mark beside the header's wordmark |
-| `logo.svg` / `logo-on-light.svg` | the icon plus the "Euterpe · guitar studio" wordmark (Fraunces, SIL OFL, as outlines), for dark and light backgrounds |
-
-`build.js` copies `icon.svg` to `icons/icon.svg` and writes the versioned icon URLs into
-the manifest, the apple-touch link and the service worker; the raster PNGs are generated
-with **system Edge/Chrome headless** (no npm install, like `tools/shoot.js`):
+| `icon.svg` | the rounded tile: the manifest's `any` icon, `icon-192/512.png`, `apple-touch-icon.png` |
+| `icon-maskable.svg` | full bleed for Android: `icon-maskable.png` |
+| `favicon.svg` | the guitar alone, for 16–32 px; inlined as the favicon and the header mark |
+| `logo.svg` / `logo-on-light.svg` | the icon plus the "Euterpe · guitar studio" wordmark, for dark and light backgrounds |
 
 ```bash
 node tools/make-icons.js   # regenerate icons/*.png after editing src/icons/*.svg
 ```
 
-## Edit & build
-
-Edit the sources under `src/` (CSS in `src/css/NN-*.css`, JS modules in
-`src/js/<area>/NN-*.js`, markup in `src/index.template.html`), then regenerate the
-shipped file:
-
-```bash
-node build.js      # or: npm run build
-```
-
-`build.js` concatenates the modules under `src/js/` (in the order of their `NN-`
-file-name prefix across the area folders; `tools/sources.js` is the one list) into one
-`<script>`, inlines `src/css/*.css` (in file-name order) and the
-favicon, and writes `index.html` (the stable, committed entry point that GitHub
-Pages serves) plus a versioned copy `dist/guitar-studio-vX.Y.Z.html` (name taken
-automatically from `APP_VERSION`) for file-based sharing or archiving a specific
-release. It also emits the service worker `sw.js` from
-[`src/sw.template.js`](./src/sw.template.js) (stamping `APP_VERSION` into the
-cache name) and copies `src/icons/icon.svg` to the served `icons/icon.svg`. `dist/` is gitignored — it's a local, build-on-demand convenience, not
-published. The committed `index.html` must always match the sources — `npm test`
-rebuilds first (`pretest`) so CI catches a stale commit.
-
-## Deploy
-
-`index.html` is the primary artifact; the PWA adds a few static sidecars
-(`manifest.webmanifest`, `sw.js`, `icons/`). On GitHub Pages, serve the repo
-root; everything loads as static files. GitHub Pages is a natural fit: it's
-HTTPS (required for the service worker) and same-origin. All PWA paths are
-**relative**, so it works whether Pages serves from a domain root or a project
-subpath (`https://<you>.github.io/guitar-studio/`). Rebuild before committing so
-the published files reflect the latest sources.
-
 ## Test
 
-The release gate is a headless [jsdom](https://github.com/jsdom/jsdom) suite.
-`jsdom` is a **dev-only** dependency — nothing in the shipped file depends on it.
-
 ```bash
-cd tests
-npm install      # installs jsdom (dev only)
-npm test         # boots index.html headless, runs 270+ checks
+npm test   # rebuilds index.html from src/, then runs the jsdom suites
 ```
 
-Or from the repo root, `npm test` rebuilds `index.html` from `src/` first, then
-runs the suite — so the gate always tests freshly-built output.
+The suites in [`tests/`](./tests/) boot the built `index.html` headless under
+[jsdom](https://github.com/jsdom/jsdom), a dev-only dependency: `smoke.js` with its
+area checks in `tests/smoke/`, and `compat.js`, which loads real saves captured from
+past releases and checks that nothing a player saved is lost. The
+[GitHub Action](./.github/workflows/test.yml) runs `npm test` on every push and pull
+request. See [`tests/README.md`](./tests/README.md).
 
-`npm test` exits non-zero on any failure, so it works as a CI gate. The
-[GitHub Action](./.github/workflows/test.yml) runs it on every push and PR. See
-[`tests/README.md`](./tests/README.md) for what the suite covers.
+Browser checks (system Edge/Chrome headless, build first): `tools/shoot.js`
+(screenshots at any viewport size), `tools/scroll-check.js`, `tools/kbd-check.js`,
+and `tools/mic-check.js` / `tools/onset-check.js` for the real microphone pipeline.
 
 ## Versioning
 
-The single source of truth for the version is `APP_VERSION` in
-[`src/js/core/01-version.js`](./src/js/core/01-version.js) (mirrored into the built
-`<meta name="version">` tag, the header comment, and the in-app changelog — tap
-the version badge to view it). `build.js` reads it to name the `dist/` copy. The
-stable `index.html` carries no version in its name; releases are also marked with
-git tags. Release notes live once in
-[`src/js/core/02-changelog.js`](./src/js/core/02-changelog.js) (localized EN/UK, drives the
-in-app modal); `build.js` regenerates [`CHANGELOG.md`](./CHANGELOG.md) from its
-English bullets, so the two never drift:
-
-```bash
-git tag v1.11.0 && git push --tags
-```
-
-The currently shipping version is recorded at the top of
+`APP_VERSION` in [`src/js/core/01-version.js`](./src/js/core/01-version.js) is the
+only version. Release notes are written once, in English and Ukrainian, in
+[`src/js/core/02-changelog.js`](./src/js/core/02-changelog.js): the app shows the
+newest five (tap the version badge), and `build.js` regenerates
+[`CHANGELOG.md`](./CHANGELOG.md) from them plus `src/changelog-archive.md`.
+Releases are marked with git tags. The plan and the shipping version are in
 [`PLAN.md`](./PLAN.md).
 
 ## Layout
 
 ```
-guitar-studio/
-├── index.html              the app (generated, committed; stable URL, zero-dependency)
-├── manifest.webmanifest    PWA manifest (generated from src/manifest.webmanifest: icon URLs versioned)
-├── sw.js                   service worker (generated from src/sw.template.js)
-├── icons/                  served icon assets: icon.svg (copied) + generated PNGs
-├── dist/                   generated versioned copies (gitignored; built on demand)
-├── build.js                assembles index.html + sw.js + manifest.webmanifest + dist/ + CHANGELOG.md from src/
-├── CHANGELOG.md             generated from src/js/core/02-changelog.js (do not hand-edit)
-├── package.json            build + test scripts
-├── src/                    editable sources (the things you change)
+├── index.html              the app (generated, committed)
+├── manifest.webmanifest    PWA manifest (generated)
+├── sw.js                   service worker (generated)
+├── icons/                  served icons (icon.svg copied, PNGs generated)
+├── build.js                builds all of the above, CHANGELOG.md and dist/ from src/
+├── CHANGELOG.md            generated from the changelog source (do not hand-edit)
+├── PLAN.md                 the plan; shipping version at the top
+├── src/
 │   ├── index.template.html markup shell with @@STYLES@@ / @@SCRIPT@@ / @@FAVICON@@ markers
-│   ├── css/                the CSS, in cascade order: 00-base, 10-practice, 20-board,
-│   │                       30-strip-sheets-header, 40-responsive, 50-dialogs,
-│   │                       60-v3-layer (the 3.0 look over the rules before it), 70-motion
-│   ├── samples/            the recorded guitar notes (CC0) embedded by build.js
-│   ├── sw.template.js      service-worker source (@@VERSION@@ → cache name)
-│   ├── icons/icon.svg      the app icon, authored once (favicon + PNG source)
-│   └── js/                 modules by area; the NN- prefix sets the load order
+│   ├── css/                base, practice, board, strip-sheets-header, responsive,
+│   │                       dialogs, v3 layer, clarity, motion
+│   ├── samples/            recorded guitar notes (CC0), embedded by build.js
+│   ├── icons/              app icon, maskable icon, favicon, logo
+│   ├── sw.template.js      service-worker source
+│   ├── changelog-archive.md  older release notes (English)
+│   └── js/
 │       ├── vendor/         pitch detection (fft.js, pitchy), vendored as-is
 │       ├── core/           version, changelog, strings, constants, icons
-│       ├── audio/          the guitar, cues, band, metronome, scheduler
-│       ├── board/          the fretboard renderer
+│       ├── audio/          guitar, cues, band, metronome, scheduler
+│       ├── board/          fretboard renderer
 │       ├── theory/         chords, triads, scales, notes, circle, language
 │       ├── state/          settings, saved state, backup
-│       ├── practice/       drill registry, learner model, mic, scoring, the drills
+│       ├── practice/       drill registry, learner model, stages, mic, scoring, the drills
 │       └── ui/             strip, Today, panels, nav, settings, modals, shortcuts, focus, init, PWA
-├── README.md               this file
-├── PLAN.md                 the plan; current shipping version at the top
-├── .gitignore
-├── tools/
-│   ├── shoot.js            dev-only responsive screenshots (system Edge/Chrome)
-│   ├── scroll-check.js     dev-only headless scroll/sticky-header regression check
-│   ├── kbd-check.js        dev-only headless keyboard-shortcut functional check
-│   └── make-icons.js       dev-only icon PNG rasterizer (system Edge/Chrome)
-├── .github/workflows/
-│   └── test.yml            CI: runs the smoke suite on push/PR
-└── tests/                  dev-only test harness
-    ├── package.json
-    ├── package-lock.json   committed for reproducible CI
-    ├── smoke.js            the suite's harness (static checks, boot, i18n)
-    ├── smoke/              its runtime checks by area, run in order on one page
-    └── README.md           what it covers
+├── tools/                  dev-only: lint, audit, screenshots, browser checks, icons, fixtures
+├── tests/                  dev-only jsdom suites and captured saves
+└── .github/workflows/      CI: npm test on push and PR
 ```
 
 ## Architecture notes
 
-- Authored as small modules under `src/`; `build.js` concatenates them into a
-  single-file `index.html`. The core is still plain HTML/CSS/JS; the only
-  external resource it *fetches* is Google Fonts.
-- PWA layer (additive, hosted-only): `manifest.webmanifest` + a service worker
-  (`sw.js`, generated from `src/sw.template.js`) make it installable and
-  offline-first. The SW precaches the app shell + icons (cache-first, with the
-  cached `index.html` served for navigations) and runtime-caches Google Fonts.
-  Registration ([`src/js/ui/16-pwa.js`](./src/js/ui/16-pwa.js)) is guarded to a no-op
-  off HTTPS, so `file://` and the jsdom tests are unaffected.
-- Web Audio API: recorded guitar samples (embedded as base64, decoded on the first
-  sound) with Karplus-Strong synthesis as the fallback, body-resonance EQ, compressor +
-  convolution reverb, a lookahead scheduler for drift-free timing, and named buses
-  (backing / lead-target / cue / fx) plus a synthesized backing band.
-- `localStorage` persists the full working state across reloads.
-- All new UI strings need symmetric Ukrainian + English entries (enforced by the
-  test harness).
+- Plain HTML, CSS and JavaScript, concatenated by `build.js` into one script scope.
+- Web Audio: recorded guitar samples (decoded on the first sound) with Karplus-Strong
+  synthesis as the fallback, body-resonance EQ, compressor and convolution reverb, a
+  lookahead scheduler for steady timing, and a synthesized backing band.
+- Pitch detection with vendored [pitchy](https://github.com/ianprime0509/pitchy) and
+  [fft.js](https://github.com/indutny/fft.js); onset detection in an AudioWorklet.
+- `localStorage` keeps the working state and practice history; saves from older
+  releases are migrated, never dropped.
+- The PWA layer registers only on HTTPS, so `file://` and the tests are unaffected.
 
 ## Credits
 
@@ -216,4 +223,4 @@ guitar-studio/
   Fifteen notes of the medium layer, trimmed and re-encoded; details in
   [`src/samples/README.md`](./src/samples/README.md).
 - **Pitch detection:** [pitchy](https://github.com/ianprime0509/pitchy) 4.1.0 and
-  [fft.js](https://github.com/indutny/fft.js) 4.0.4, vendored in `src/js/`.
+  [fft.js](https://github.com/indutny/fft.js) 4.0.4, vendored in `src/js/vendor/`.
