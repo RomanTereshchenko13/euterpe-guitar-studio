@@ -555,6 +555,7 @@ module.exports = function (ctx) {
     ok('v3.1: the root is not its own octave', !oct.places.some(x => x.si === 5 && x.f === 5) && oct.places.length > 0);
 
     T.startDegrees();
+    ok('v3.1: the setup lists the round\'s degrees, the octave as 8 (1 is the lit root)', /8 · 5 · 3 · ♭3/.test(doc.getElementById('dg-pool').textContent), doc.getElementById('dg-pool').textContent);
     ok('v3.1: it opens on its setup, no round yet', !!T.getDg() && !T.getDg().running && !doc.getElementById('dg-setup').hidden);
     ok('v3.1: no key chip — it is relative to the root it shows', !T.chipOffered('key'));
     T.dgStart();

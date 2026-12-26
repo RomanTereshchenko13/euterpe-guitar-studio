@@ -40,7 +40,9 @@ let dg = null;
 const dgMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- pure helpers ---- */
-function dgTxt(name){ return name==='1' ? '1' : name.replace('b','♭'); }
+/* as the neck drill names a degree: the octave is 8, since 1 is the root that is lit */
+function dgTxt(name){ return name==='1' ? '8' : name.replace('b','♭'); }
+function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
 function dgMastered(name){ const it=learner.items[dgItemId(name)]; return !!it && it.streak>=EAR_MASTERED; }

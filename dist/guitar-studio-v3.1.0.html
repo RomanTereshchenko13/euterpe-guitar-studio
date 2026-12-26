@@ -5426,7 +5426,8 @@ let dgRoots = 'low';
 let dgLimit = 1;
 let dg = null;
 const dgMic = { on:false, live:null, starting:false, locker:null };
-function dgTxt(name){ return name==='1' ? '1' : name.replace('b','♭'); }
+function dgTxt(name){ return name==='1' ? '8' : name.replace('b','♭'); }
+function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
 function dgMastered(name){ const it=learner.items[dgItemId(name)]; return !!it && it.streak>=EAR_MASTERED; }
@@ -5772,7 +5773,7 @@ const EAR = {
       pluck(tonic+cur.st, 4*bt+0.75, 1.8, 1); },
     choices(){ const pool=earPool('degree');
       return [...Array(12).keys()].filter(st=>pool.includes(earDegKey(st)))
-        .map(st=>({ key:earDegKey(st), html:dgTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', dgTxt(DG_NAMES[st])) })); }
+        .map(st=>({ key:earDegKey(st), html:degTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', degTxt(DG_NAMES[st])) })); }
   },
   chordq: {
     len:8, sess:'ear-chordq', prompt:()=>t('ear_chord_prompt'),
@@ -5837,7 +5838,7 @@ function earAnswerLabel(){
   if(!ear || !ear.cur) return '';
   if(ear.type==='interval') return earIvName(ear.cur.iv);
   if(ear.type==='chordq')   return noteTxt(ROOTS[ear.cur.root])+' '+qName(QUALITIES[ear.cur.qi]);
-  if(ear.type==='degree')   return dgTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
+  if(ear.type==='degree')   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
   return '';
 }
 function renderEarPrompt(){
