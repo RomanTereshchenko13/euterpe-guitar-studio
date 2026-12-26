@@ -78,5 +78,6 @@ document.getElementById('tb-tempo').onchange=function(){ saveState(); };
 document.getElementById('tb-metro').onclick=clickToggle;
 document.getElementById('tb-bass').onclick=bassToggle;
 document.getElementById('tb-drums').onclick=drumsToggle;
+document.getElementById('tb-shuffle').onclick=shuffleToggle;
 /* the chord sheet's "more" */
 { const a=document.getElementById('ch-quals-toggle'); if(a) a.onclick=()=>{ chQualsAdv=!chQualsAdv; buildChQuals(); markScrollables(); }; }

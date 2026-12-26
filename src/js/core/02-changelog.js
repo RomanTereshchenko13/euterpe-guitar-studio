@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'3.2.0', date:'2026-12-26',
+    en:['The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn\'t loop.',
+        'Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.',
+        'The first ▶ after opening the app plays the recorded guitar, not the synthesized one, and strums no longer stutter.'],
+    uk:['Гурт грає як бекінг-трек: записані барабани й бас, бій з легшими ударами вгору, бас, що підводить до наступного акорду, різні брейки, тарілка на початку фрази й фінал, коли прогресія не повторюється.',
+        'Кнопка «Шафл» у панелі гурту свінгує восьмі, а блюз на 12 тактів вмикає її сам; гурт тримає сталий ґрув, а не розходиться навмання.',
+        'Перший ▶ після відкриття програми грає записану гітару, а не синтезовану, і бій більше не заїкається.'] },
   { v:'3.1.0', date:'2026-12-26',
     en:['Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.',
         'Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level\'s key, tempo and stage; ‹ › picks any level.',
@@ -31,12 +38,5 @@ const CHANGELOG = [
         'Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start.'],
     uk:['На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.',
         'Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.',
-        'Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати».'] },
-  { v:'3.0.0', date:'2026-12-26',
-    en:['A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.',
-        'Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.',
-        'A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes.'],
-    uk:['Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев\'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.',
-        'Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.',
-        'Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев\'яна коробочка, відповіді м\'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів.'] }
+        'Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати».'] }
 ];

@@ -22,7 +22,7 @@ function applyPartVolumes(){
 function audio(){
   if(!actx){
     try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
-    setupBus(); loadSamples();
+    setupBus(); loadSamples(actx, false);
     audioSessionType('playback');
     // iOS: a call or Siri leaves the context 'interrupted' — ▶ would claim to play in
     // silence. Repaint on any change; the next touch or return to the app resumes it.
@@ -105,13 +105,30 @@ function setupBus(){
   //                body EQ and goes to the compressor dry, with a lighter room send.
   sampleBus=actx.createGain(); sampleBus.gain.value=guitarVol; sampleBus.connect(comp);
   const sampleRoom=actx.createGain(); sampleRoom.gain.value=0.09; sampleBus.connect(sampleRoom); sampleRoom.connect(rev);
-  // the band goes straight to the limiter, skipping body + room: tight low end, dry drums
-  bass=actx.createGain();       bass.gain.value=0.9;       bass.connect(comp);
-  groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(comp);
+  // the band skips body + room and (v3.1) the guitar's compressor, where every kick
+  // ducked the guitar: bass and drums share a gentler one (slower attack keeps the snap),
+  // then the master volume and the one limiter.
+  const bandComp=actx.createDynamicsCompressor();
+  bandComp.threshold.value=-14; bandComp.knee.value=10; bandComp.ratio.value=2.5;
+  bandComp.attack.value=0.015; bandComp.release.value=0.18;
+  bandComp.connect(masterOut);
+  bass=actx.createGain();       bass.gain.value=1.1;       bass.connect(bandComp);
+  groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(bandComp);
 }
 /* stereo width by register (low strings centred, trebles wider), plus a little jitter
    so repeated notes don't stack on one spot. Mono where StereoPannerNode is missing. */
 function makePanner(p){ if(!actx.createStereoPanner) return null; const n=actx.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,p)); return n; }
+/* a shared panner per position and bus, for voices that only need a place in the stereo
+   field (the recorded guitar): one node fewer per note (v3.1). Keyed per bus node, so a
+   clock's gates get their own and Stop still silences them. */
+const _panCache=new WeakMap();
+function sharedPanner(p, out){
+  if(!actx.createStereoPanner || !out) return null;
+  let m=_panCache.get(out); if(!m){ m=new Map(); _panCache.set(out, m); }
+  const k=Math.round(Math.max(-1, Math.min(1, p))*20);
+  let n=m.get(k); if(!n){ n=makePanner(k/20); n.connect(out); m.set(k, n); }
+  return n;
+}
 function panForMidi(midi){ return Math.max(-0.35, Math.min(0.35, (midi-57)/55)) + (Math.random()*0.06-0.03); }
 /* Karplus-Strong buffer, cached per (pitch, string character); the voice envelope
    decides how long it rings. A pick-position comb on the excitation, a fractional-
@@ -153,67 +170,15 @@ function ksBuffer(freq, wound){
   }
   ksCache[key]=buf; return buf;
 }
-/* ---- recorded guitar (v3.0) ----
-   Fifteen steel-string notes (Meta Steel Guitar, CC0; src/samples/README.md), one every
-   three semitones, embedded by build.js as base64 so nothing is fetched. They decode once,
-   on the first sound; each note plays the nearest recording at its pitch (at most a
-   semitone and a half away). Until they are decoded, or where decoding is missing (tests),
-   the Karplus-Strong string below plays instead. */
-const SAMPLE_DATA = '@@SAMPLES@@';
-const sampleBufs = {};
-let samplesState = 'idle';
-function loadSamples(){
-  if(samplesState!=='idle') return;
-  if(!actx || typeof actx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ samplesState='off'; return; }
-  samplesState='loading';
-  const keys=Object.keys(SAMPLE_DATA); let left=keys.length;
-  keys.forEach(k=>{
-    try{
-      const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
-      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-      const done=()=>{ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } };
-      const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
-      if(p && p.catch) p.catch(()=>{});
-    }catch(e){ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } }
-  });
-}
-function nearestSample(midi){
-  let best=null, d=99;
-  for(const k in sampleBufs){ const dd=Math.abs(midi-k); if(dd<d){ d=dd; best=+k; } }
-  return d<=1.5 ? best : null;
-}
-/* one recorded note. A real string rings until something stops it, so a note rings for
-   the whole recording (about 4 s) unless the caller asks for a short one (a timing
-   grid); a lighter touch is softer and darker; and the same pitch struck again damps
-   the one still ringing, as a finger on the string would, instead of doubling it. */
-const sampleVoices={};
-function samplePluck(midi, base, when, dur, vel){
-  const ctx=actx, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
-  src.playbackRate.value=Math.pow(2, (midi-base)/12);
-  if(src.detune) src.detune.value=(Math.random()*4-2);
-  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;
-  lp.frequency.value=2600+8400*vel;
-  const g=ctx.createGain(), peak=0.7*(0.45+0.55*vel);
-  const ring = dur<0.8 ? dur : 3.9;                   // short notes stay short; the rest ring out
-  const end=when+ring;
-  g.gain.setValueAtTime(peak, when);
-  if(ring<3.9){ g.gain.setValueAtTime(peak, end); g.gain.exponentialRampToValueAtTime(0.0001, end+0.12); }
-  const prev=sampleVoices[midi];
-  if(prev && prev.end>when){ try{ prev.g.gain.cancelScheduledValues(when); prev.g.gain.setTargetAtTime(0.0001, when, 0.025); prev.src.stop(when+0.2); }catch(e){ /* already stopped */ } }
-  const pan=makePanner(panForMidi(midi));
-  src.connect(lp); lp.connect(g);
-  if(pan){ g.connect(pan); pan.connect(sampleBus); } else { g.connect(sampleBus); }
-  src.start(when); src.stop(end+0.15);
-  sampleVoices[midi]={ src, g, end:end+0.15 };
-}
 function pluck(midi, t0, dur, vel){ const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
-function pluckAt(midi, when, dur, vel){
+function pluckAt(midi, when, dur, vel, exact){
   const ctx=audio(); if(!ctx) return;
   dur=dur||1.5;
-  vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (0.94+Math.random()*0.12)));  // touch of humanization
+  // a touch of humanization; a comped note (`exact`) already carries the band's own
+  vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (exact ? 1 : 0.94+Math.random()*0.12)));
   const now=when;
   const sm=nearestSample(midi);
-  if(sm!=null){ samplePluck(midi, sm, now, dur, vel); return; }
+  if(sm!=null){ samplePluck(midi, sm, now, dur, vel, exact); return; }
   const freq=440*Math.pow(2,(midi-69)/12);
   const wound = freq<185 ? 1 : (freq<300 ? 0.5 : 0);     // register-based string character (wound low → plain high)
   const src=ctx.createBufferSource(); src.buffer=ksBuffer(freq, wound);
@@ -297,6 +262,35 @@ function schedAdvance(){
   const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
   const horizon=actx.currentTime+ahead;
   clocks.forEach(c=>{ while(c.next<horizon){ clockTick(c); c.count++; c.next+=Math.max(0.02, c.interval()); } });
+  clocks.forEach(c=>drainDeferred(c, horizon+DEFER_AHEAD));
+}
+/* A bar is planned at its start, but its voices are built a beat or so before they sound
+   (v3.1): building a whole bar of the band at once (a few hundred nodes) at the bar line
+   is a burst of work a phone can miss its audio deadline over. Inside a clock's tick,
+   deferVoice(time, fn) queues fn on that clock; the scheduler runs it once its time is
+   within reach, on the same gates (so Stop still silences it), or drops it on Stop. */
+const DEFER_AHEAD=0.25;
+let _tickClock=null;
+function deferVoice(time, fn){
+  const c=_tickClock;
+  if(!c || !actx || time<=actx.currentTime+LOOKAHEAD+DEFER_AHEAD){ fn(); return; }
+  (c.deferred||(c.deferred=[])).push({ time, fn });
+}
+function drainDeferred(c, upTo){
+  const q=c.deferred; if(!q || !q.length) return;
+  q.sort((a,b)=>a.time-b.time);
+  let k=0; while(k<q.length && q[k].time<=upTo) k++;
+  if(!k) return;
+  const due=q.splice(0, k);
+  withClockBuses(c, ()=>due.forEach(e=>{ try{ e.fn(); }catch(err){ devWarn('deferred voice failed', err); } }));
+}
+function withClockBuses(c, fn){
+  const gt=c.gates, wasClock=_tickClock; _tickClock=c;
+  if(!gt){ try{ fn(); }finally{ _tickClock=wasClock; } return; }
+  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
+  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
+  try{ fn(); }
+  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; _tickClock=wasClock; }
 }
 /* The wake-up beat. The page's own timers are throttled hard in a background tab or with
    the screen off (to once a second, later once a minute), which starves the lookahead:
@@ -334,14 +328,7 @@ function clockGates(){
   const g=bus=>{ const n=actx.createGain(); n.gain.value=1; n.connect(bus); return n; };
   return { backing:g(backing), leadTarget:g(leadTarget), cue:g(cue), fx:g(fx), sampleBus:g(sampleBus), bass:g(bass), groove:g(groove) };
 }
-function clockTick(c){
-  const gt=c.gates;
-  if(!gt){ c.tick(c.next, c.count); return; }
-  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
-  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
-  try{ c.tick(c.next, c.count); }
-  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; }
-}
+function clockTick(c){ withClockBuses(c, ()=>c.tick(c.next, c.count)); }
 const GATE_FADE=0.03;   // s: fast enough to read as a stop, slow enough not to click
 function closeGates(gt, hush){
   if(!gt) return;
@@ -356,6 +343,8 @@ function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; c.
 /* keepTail: the bar already queued rings out (a progression's last bar); otherwise it is
    silenced */
 function removeClock(c, keepTail){
+  c.waiting=false;          // a clock still waiting for the recordings (startWhenReady) never starts
+  if(c.deferred){ if(keepTail && actx) drainDeferred(c, Infinity); c.deferred=null; }   // a tail kept rings out whole; a stop drops what wasn't built yet
   clocks.delete(c);
   if(c.gates){ closeGates(c.gates, !keepTail); c.gates=null; }
   if(clocks.size===0) schedStop();
@@ -447,7 +436,7 @@ function playCue(kind, when){
 /* a strum sweeps low → high (down) or high → low (up), with a small inter-string delay,
    jitter and a brighter top on downstrokes — a sweep, not a stack. Each note rings for
    `dur`, or about a bar of the current meter. */
-function strumMidi(midis, when, vel, spread, dir, dur){
+function strumMidi(midis, when, vel, spread, dir, dur, exact){
   if(!midis.length) return;
   const order = dir<0 ? midis.slice().reverse() : midis.slice();
   const n=order.length, ring=dur || Math.min(barSec()+0.4,2.4);
@@ -455,6 +444,6 @@ function strumMidi(midis, when, vel, spread, dir, dur){
     const tt=when + i*spread + (Math.random()*0.005-0.0025);
     let v=vel*(0.9+Math.random()*0.14) - i*0.012;
     if(dir>=0 && i>=n-2) v+=0.05;                 // brighten the top of a downstroke
-    pluckAt(m, tt, ring, Math.max(0.4, v));
+    pluckAt(m, tt, ring, Math.max(0.2, v), exact);
   });
 }
