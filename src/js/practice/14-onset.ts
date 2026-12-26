@@ -25,7 +25,7 @@ const ON_MAX_EVENTS = 512;     // ring cap, so a long run can't grow without bou
 
 /* The worklet processor as source text: it compiles in AudioWorkletGlobalScope and
    can't see anything in this file, so everything it needs is baked in. */
-function onsetProcessorSrc(){
+function onsetProcessorSrc(): string {
   return `
 class OnsetDetector extends AudioWorkletProcessor {
   constructor(opts){
@@ -78,25 +78,29 @@ registerProcessor('euterpe-onset', OnsetDetector);
 `;
 }
 
-let onsetNode = null;      // AudioWorkletNode | ScriptProcessorNode
-let onsetSink = null;      // muted gain keeping the node pulled by the graph
-let onsetModuleUrl = null; // the Blob URL, revoked when we're done with it
-let onsetEvents = [];      // ring of detected times (audio clock, UNcorrected)
+/** { ok:true } or why not (an i18n key); each side names the other's field as absent */
+type OnsetStarted = { ok: true; key?: undefined } | { ok: false; key: string };
+type OnsetListener = (t: number, level: number) => void;
+interface OnsetOpts { refractory: number; ratio: number; floor: number; fastMs: number; slowMs: number }
+let onsetNode: AudioWorkletNode | ScriptProcessorNode | null = null;
+let onsetSink: GainNode | null = null;      // muted gain keeping the node pulled by the graph
+let onsetModuleUrl: string | null = null; // the Blob URL, revoked when we're done with it
+let onsetEvents: { t: number; level: number }[] = [];      // ring of detected times (audio clock, UNcorrected)
 let onsetOn = false;
-let onsetListeners = [];   // fn(timeSec) called live — the drills score from here
+let onsetListeners: OnsetListener[] = [];   // fn(timeSec) called live — the drills score from here
 
-function onsetSupported(){
+function onsetSupported(): boolean {
   return micSupported() && typeof AudioWorkletNode !== 'undefined';
 }
 
 /* Register a live listener; returns an unsubscribe fn. Listeners get the RAW audio-clock
    time — only the scorer knows what to correct it against. */
-function onOnset(fn){
+function onOnset(fn: OnsetListener): () => void {
   onsetListeners.push(fn);
   return ()=>{ onsetListeners = onsetListeners.filter(f=>f!==fn); };
 }
 
-function onsetPush(t, level){
+function onsetPush(t: number, level: number): void {
   onsetEvents.push({ t, level });
   if(onsetEvents.length>ON_MAX_EVENTS) onsetEvents.shift();
   onsetListeners.slice().forEach(fn=>{ try{ fn(t, level); }catch(e){ devWarn('onset listener failed', e); } });
@@ -109,8 +113,8 @@ function onsetPush(t, level){
    a drill that was still listening. Two starts while the first is still waiting on the
    permission prompt share that one start, so a double tap builds one node, not two. */
 let onsetUsers = 0;
-let onsetPending = null;
-function onsetStart(){
+let onsetPending: Promise<OnsetStarted> | null = null;
+function onsetStart(): Promise<OnsetStarted> {
   onsetUsers++;
   if(onsetOn) return Promise.resolve({ ok:true });
   if(!onsetPending) onsetPending = onsetBoot().then(r=>{ onsetPending=null; return r; });
@@ -121,13 +125,13 @@ function onsetStart(){
     return r;
   });
 }
-async function onsetBoot(){
+async function onsetBoot(): Promise<OnsetStarted> {
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const got = await micAcquire();
   if(!got.ok) return got;
   try{
-    const opts = { refractory:ON_REFRACTORY, ratio:ON_RATIO, floor:ON_FLOOR,
+    const opts: OnsetOpts = { refractory:ON_REFRACTORY, ratio:ON_RATIO, floor:ON_FLOOR,
                    fastMs:ON_FAST_MS, slowMs:ON_SLOW_MS };
     if(typeof AudioWorkletNode !== 'undefined' && ctx.audioWorklet){
       if(!onsetModuleUrl){
@@ -136,8 +140,8 @@ async function onsetBoot(){
         await ctx.audioWorklet.addModule(url);
         onsetModuleUrl = url;      // only once it loaded: a failed load is tried again next time
       }
-      onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
-      onsetNode.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
+      const wn = onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
+      wn.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
     } else {
       onsetNode = onsetFallbackNode(ctx, opts);
       if(!onsetNode){ micRelease(); return { ok:false, key:'mic_unsupported' }; }
@@ -145,10 +149,10 @@ async function onsetBoot(){
     got.src.connect(onsetNode);
     // a node with no downstream connection may never be pulled, so park it behind a
     // silent gain — never the speakers, which would be a feedback loop
-    onsetSink = ctx.createGain();
-    onsetSink.gain.value = 0;
-    onsetNode.connect(onsetSink);
-    onsetSink.connect(ctx.destination);
+    const sink = onsetSink = ctx.createGain();
+    sink.gain.value = 0;
+    onsetNode.connect(sink);
+    sink.connect(ctx.destination);
     onsetOn = true;
     onsetEvents = [];
     return { ok:true };
@@ -161,7 +165,7 @@ async function onsetBoot(){
 
 /* ScriptProcessor fallback: deprecated, but it runs off the audio graph with real block
    timestamps. Same detector maths as the worklet. */
-function onsetFallbackNode(ctx, o){
+function onsetFallbackNode(ctx: AudioContext, o: OnsetOpts): ScriptProcessorNode | null {
   if(!ctx.createScriptProcessor) return null;
   const node = ctx.createScriptProcessor(256, 1, 1);
   const aFast = 1 - Math.exp(-1/(ctx.sampleRate*o.fastMs/1000));
@@ -187,22 +191,23 @@ function onsetFallbackNode(ctx, o){
   return node;
 }
 
-function onsetStop(){
+function onsetStop(): void {
   if(onsetUsers>0) onsetUsers--;
   if(onsetUsers===0) onsetTeardown();
 }
-function onsetTeardown(){
+function onsetTeardown(): void {
   if(!onsetOn) return;
   onsetOn = false;
-  try{ if(onsetNode){ onsetNode.port ? (onsetNode.port.onmessage=null) : (onsetNode.onaudioprocess=null); onsetNode.disconnect(); } }catch(_){}
+  try{ const nd = onsetNode as (AudioWorkletNode & ScriptProcessorNode) | null;
+       if(nd){ nd.port ? (nd.port.onmessage=null) : (nd.onaudioprocess=null); nd.disconnect(); } }catch(_){}
   try{ if(onsetSink) onsetSink.disconnect(); }catch(_){}
   onsetNode = null; onsetSink = null;
   micRelease();
 }
 
-function onsetActive(){ return onsetOn; }
-function onsetRecent(){ return onsetEvents.slice(); }
-function onsetClear(){ onsetEvents = []; }
+function onsetActive(): boolean { return onsetOn; }
+function onsetRecent(): { t: number; level: number }[] { return onsetEvents.slice(); }
+function onsetClear(): void { onsetEvents = []; }
 
 /* ---- scoring helpers (pure, so the numbers are testable with no microphone) ---- */
 
@@ -210,8 +215,8 @@ function onsetClear(){ onsetEvents = []; }
    each slot claimed once — a flam around one beat is one hit plus one extra.
    Returns { hits:[{expected, actual, err}], missed:[expected…], extra:[actual…] };
    err is SIGNED: negative = early (rushing), positive = late (dragging). */
-function onsetMatch(expected, actual, tol){
-  const hits=[], missed=[], usedActual=new Set();
+function onsetMatch(expected: number[], actual: number[], tol: number): OnsetMatch {
+  const hits: OnsetHit[]=[], missed: number[]=[], usedActual=new Set<number>();
   expected.forEach(e=>{
     let bestI=-1, bestD=Infinity;
     for(let i=0;i<actual.length;i++){
@@ -232,7 +237,7 @@ function onsetMatch(expected, actual, tol){
      spreadMs  — standard deviation: evenness. 40 ms late on EVERY note is even but
                  mis-calibrated, ±40 ms at random is not; they need different advice.
      hitRate   — fraction of expected slots actually played */
-function onsetScore(match){
+function onsetScore(match: OnsetMatch): OnsetScore {
   const errs=match.hits.map(h=>h.err*1000);
   const n=errs.length;
   const total=match.hits.length+match.missed.length;
@@ -246,7 +251,7 @@ function onsetScore(match){
 
 /* The verdict bands. The setup resolves a few ms, so "tight" below ~15 ms would claim
    precision it doesn't have; ~20 ms is about where a listener hears a note as displaced. */
-function onsetVerdict(scoreObj){
+function onsetVerdict(scoreObj: OnsetScore): string {
   if(!scoreObj.n) return 'on_none';
   if(scoreObj.meanAbsMs <= 20) return 'on_tight';
   if(scoreObj.meanAbsMs <= 45) return 'on_close';
@@ -254,7 +259,7 @@ function onsetVerdict(scoreObj){
 }
 /* Rushing / dragging is a real tendency only when the bias is a sensible slice of the
    spread — otherwise it is noise with a sign. */
-function onsetFeel(scoreObj){
+function onsetFeel(scoreObj: OnsetScore): string | null {
   if(!scoreObj.n) return null;
   if(Math.abs(scoreObj.biasMs) < 12 || Math.abs(scoreObj.biasMs) < scoreObj.spreadMs*0.6) return null;
   return scoreObj.biasMs < 0 ? 'on_rushing' : 'on_dragging';
@@ -274,7 +279,7 @@ function onsetFeel(scoreObj){
 const ON_HUMAN_MS = 6;         // tightest spread a human hand plausibly sustains
 const ON_SELF_HITRATE = 0.95;  // ...while also hitting essentially every slot
 const ON_SELF_MIN_N = 8;       // ...over a run long enough to mean something
-function onsetSelfHeard(scoreObj){
+function onsetSelfHeard(scoreObj: OnsetScore | null | undefined): boolean {
   return !!scoreObj && scoreObj.n >= ON_SELF_MIN_N
     && scoreObj.hitRate >= ON_SELF_HITRATE
     && scoreObj.spreadMs < ON_HUMAN_MS;

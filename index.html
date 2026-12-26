@@ -6295,25 +6295,26 @@ const CAL_MAX_MS = 400;
 const CAL_MAX_MAD = 10;      
 let calMs = 0;               
 let calKnown = false;        
-let calRun = null;           
+let calRun                                = null;           
 let calOpen = false;         
 let calDeclined = false;     
 let calOutMs = -1;           
 let calDevSig = '';          
 let calStale = false;        
-function calOutNow(){
+function calOutNow()                {
   if(!actx) return null;
   const o=actx.outputLatency, b=actx.baseLatency;
   if(typeof o!=='number' || !isFinite(o) || o<0) return null;
   return (o + (typeof b==='number' && isFinite(b) && b>0 ? b : 0))*1000;
 }
-function calOffsetSec(){
+function calOffsetSec()         {
   let ms=calMs;
   const cur=calOutNow();
   if(calOutMs>=0 && cur!=null) ms += cur - calOutMs;
   return Math.max(0, Math.min(CAL_MAX_MS, ms))/1000;
 }
-function calVerdict(deltas){
+;                                                                                                        
+function calVerdict(deltas                             )             {
   if(!deltas || deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
   const ms=calMedian(deltas);
   if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
@@ -6321,7 +6322,7 @@ function calVerdict(deltas){
   if(mad>CAL_MAX_MAD) return { ok:false, key:'cal_unsteady' };
   return { ok:true, ms };
 }
-function calDevices(){
+function calDevices()                  {
   const md=typeof navigator!=='undefined' && navigator.mediaDevices;
   if(!md || !md.enumerateDevices) return Promise.resolve('');
   return md.enumerateDevices().then(list=>{
@@ -6330,8 +6331,8 @@ function calDevices(){
     return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
   }).catch(()=>'');
 }
-function calSnapDevices(){ calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
-function calDevicesChanged(){
+function calSnapDevices()       { calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+function calDevicesChanged()                   {
   if(!calKnown || !calDevSig) return Promise.resolve(false);
   return calDevices().then(sig=>{
     if(!sig || sig===calDevSig || calStale) return false;
@@ -6342,7 +6343,7 @@ function calDevicesChanged(){
     return true;
   });
 }
-function calClick(when){
+function calClick(when        )       {
   const ctx=audio(); if(!ctx) return;
   const o=ctx.createOscillator(), g=ctx.createGain();
   o.type='square'; o.frequency.setValueAtTime(2400, when);
@@ -6351,13 +6352,14 @@ function calClick(when){
   g.gain.exponentialRampToValueAtTime(0.0001, when+0.03);
   o.connect(g).connect(dry); o.start(when); o.stop(when+0.05);   
 }
-async function calRunTest(onProgress){
+;                                                                                                                                       
+async function calRunTest(onProgress                         )                     {
   if(calRun) return { ok:false, key:'cal_busy' };
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const started = await onsetStart();
   if(!started.ok) return started;
-  const emitted=[], heard=[];
+  const emitted          =[], heard          =[];
   const off = onOnset(t=>{ heard.push(t); });
   calRun = { cancelled:false };
   let wasCancelled = false;
@@ -6381,7 +6383,7 @@ async function calRunTest(onProgress){
     calRun = null;
   }
   if(wasCancelled) return { ok:false, key:'cal_cancelled' };
-  const deltas=[];
+  const deltas          =[];
   emitted.forEach(when=>{
     const hit = heard.find(t=> t>=when && t-when<=CAL_WINDOW);
     if(hit!=null) deltas.push((hit-when)*1000);
@@ -6391,11 +6393,11 @@ async function calRunTest(onProgress){
   calSetMs(v.ms, true);
   return { ok:true, ms:v.ms, hits:deltas.length };
 }
-function calCancel(){ if(calRun) calRun.cancelled=true; }
-function calSleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
-function calMedian(a){ const s=a.slice().sort((x,y)=>x-y); const n=s.length;
+function calCancel()       { if(calRun) calRun.cancelled=true; }
+function calSleep(ms        )                { return new Promise(r=>setTimeout(r, ms)); }
+function calMedian(a          )         { const s=a.slice().sort((x,y)=>x-y); const n=s.length;
   return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
-function calSetMs(ms, known){
+function calSetMs(ms         , known          )       {
   calMs = Math.max(0, Math.min(CAL_MAX_MS, Math.round(Number(ms)||0)));
   if(known !== undefined) calKnown = !!known;
   if(calKnown){
@@ -6405,37 +6407,37 @@ function calSetMs(ms, known){
   saveState();
   calRender();
 }
-function calMeasured(){ return calKnown && !calStale; }
-function calRender(){
+function calMeasured()          { return calKnown && !calStale; }
+function calRender()       {
   const v=document.getElementById('cal-val'); if(v) v.textContent=calMs+' '+t('on_ms');
-  const s=document.getElementById('cal-slider'); if(s && String(s.value)!==String(calMs)) s.value=calMs;
+  const s=document.getElementById('cal-slider')                           ; if(s && String(s.value)!==String(calMs)) s.value=String(calMs);
   const b=document.getElementById('drill-ctx-cal');
   if(b){ b.textContent='⏱ '+(calMeasured() ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
   const c=document.getElementById('cal-close'); if(c) c.textContent=t(calMeasured() ? 'drill_done' : 'cal_later');
 }
-function calOffer(){ if(!calMeasured() && !calDeclined) calOpen=true; }
-function calBoxToggle(){
+function calOffer()       { if(!calMeasured() && !calDeclined) calOpen=true; }
+function calBoxToggle()       {
   calOpen=!calOpen;
   if(!calOpen && !calMeasured()) calDeclined=true;
   applyDrillCtx();
 }
-function applyCalBox(micOn){
+function applyCalBox(micOn         )       {
   const box=document.getElementById('cal-box'); if(box) box.hidden=!(micOn && calOpen);
   const b=document.getElementById('drill-ctx-cal');
   if(b){ b.hidden=!micOn; b.setAttribute('aria-expanded', micOn && calOpen ? 'true' : 'false'); }
   calRender();
 }
-function calStatus(key, ms){
+function calStatus(key               , ms                )       {
   const el=document.getElementById('cal-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   if(ms!=null) el.dataset.ms=String(Math.round(ms)); else delete el.dataset.ms;
   el.textContent = key ? calStatusText(key, ms) : '';
   el.hidden = !key;
 }
-function calStatusText(key, ms){
+function calStatusText(key        , ms                           )         {
   return t(key) + (ms!=null ? ' ' + Math.round(ms) + ' ' + t('on_ms') : '');
 }
-function calRefreshLang(){
+function calRefreshLang()       {
   calRender();
   const el=document.getElementById('cal-status');
   if(el && !el.hidden && el.dataset.key)
@@ -6449,16 +6451,16 @@ function calRefreshLang(){
     ['cal-box','drill-ctx-cal'].forEach(id=>{ const el=document.getElementById(id); if(el && el.parentNode) el.parentNode.removeChild(el); });
     return;
   }
-  const run=document.getElementById('cal-run');
-  const slider=document.getElementById('cal-slider');
+  const run=document.getElementById('cal-run')                            ;
+  const slider=document.getElementById('cal-slider')                           ;
   const close=document.getElementById('cal-close'); if(close) close.onclick=calBoxToggle;
   if(slider) slider.oninput=()=>calSetMs(slider.value, true);
   if(run) run.onclick=async ()=>{
     const d=activeDrill(); if(d && d.play && typeof d.playing==='function' && d.playing()){ d.play(); applyDrillCtx(); }
-    run.disabled=true;
+    run .disabled=true;
     calStatus('cal_running');
     const r=await calRunTest();
-    run.disabled=false;
+    run .disabled=false;
     if(r.ok) calStatus('cal_done', r.ms);
     else calStatus(r.key);
   };
@@ -9535,26 +9537,26 @@ function lvPick(i){ stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i)
 const MT_FFT = 2048;
 const MT_CLARITY = 0.9, MT_RMS = 0.008;
 const MT_HZ_LO = 60, MT_HZ_HI = 1400;
-function micBand(){
+function micBand()                              {
   const low=440*Math.pow(2,(Math.min(...OPEN_MIDI)-69)/12);
   return { lo:Math.min(MT_HZ_LO, low*0.85), fft: low<70 ? MT_FFT*2 : MT_FFT };
 }
 const MT_HIST = 7;
 const MT_IN_TUNE = 5;
 const MT_HOLD = 40;
-let mt = null;          
-let mtCents = null;
-let mtNear = null;
+let mt                      = null;
+let mtCents                = null;
+let mtNear                = null;
 let mtClosing = false;
-function micMidiFromHz(hz){ return 69 + 12*Math.log2(hz/440); }
-function micCentsOff(midi){ return (midi - Math.round(midi))*100; }
-function micNearestString(midi){
+function micMidiFromHz(hz        )         { return 69 + 12*Math.log2(hz/440); }
+function micCentsOff(midi        )         { return (midi - Math.round(midi))*100; }
+function micNearestString(midi        )         {
   let best=0, bestD=Infinity;
   for(let i=0;i<OPEN_MIDI.length;i++){ const d=Math.abs(midi-OPEN_MIDI[i]); if(d<bestD){ bestD=d; best=i; } }
   return best;
 }
-function micMedian(a){ const s=a.slice().sort((x,y)=>x-y); return s[(s.length-1)>>1]; }
-function micFrame(){
+function micMedian(a          )         { const s=a.slice().sort((x,y)=>x-y); return s[(s.length-1)>>1]; }
+function micFrame()       {
   if(!mt) return;
   mt.raf = requestAnimationFrame(micFrame);
   mt.analyser.getFloatTimeDomainData(mt.buf);
@@ -9569,8 +9571,8 @@ function micFrame(){
     if(++mt.quiet > MT_HOLD){ mt.hist.length=0; micPaintIdle(); }
   }
 }
-function micEl(id){ return document.getElementById(id); }
-function micPaintIdle(){
+function micEl(id        )                     { return document.getElementById(id); }
+function micPaintIdle()       {
   mtCents=null; mtNear=null;       
   const n=micEl('mt-note'); if(n) n.textContent='—';
   const o=micEl('mt-oct');  if(o) o.textContent='';
@@ -9579,7 +9581,7 @@ function micPaintIdle(){
   const nd=micEl('mt-needle'); if(nd) nd.style.left='50%';
   const g=micEl('mt-gauge'); if(g){ g.classList.remove('in-tune'); g.removeAttribute('data-dir'); }
 }
-function micPaint(midi){
+function micPaint(midi        )       {
   const near=Math.round(midi), cents=micCentsOff(midi);
   mtCents = (mtCents==null || near!==mtNear) ? cents : mtCents + (cents-mtCents)*0.35;
   mtNear = near;
@@ -9603,13 +9605,13 @@ function micPaint(midi){
     else g.setAttribute('data-dir', shown<0 ? 'flat' : 'sharp');
   }
 }
-function micStatus(key){
+function micStatus(key               )       {
   const el=micEl('mt-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent = key ? t(key) : '';
   el.hidden = !key;
 }
-async function micStart(){
+async function micStart()                {
   if(mt) return;
   if(!micSupported()){ micStatus('mic_unsupported'); return; }
   const ctx=audio();
@@ -9633,7 +9635,7 @@ async function micStart(){
   micSyncButtons(true);
   mt.raf=requestAnimationFrame(micFrame);
 }
-function micStop(){
+function micStop()       {
   if(!mt){
     mtClosing = true;
     micSyncButtons(false);
@@ -9648,38 +9650,38 @@ function micStop(){
   micSyncButtons(false);
   micPaintIdle();
 }
-function micSyncButtons(on){
+function micSyncButtons(on         )       {
   const b=micEl('mt-toggle');
   if(b){ b.textContent = on ? t('mic_stop') : t('mic_start'); b.classList.toggle('play', !on); }
   const g=micEl('mt-gauge'); if(g) g.classList.toggle('live', on);
 }
-function micOpen(){
+function micOpen()       {
   const o=micEl('mic-overlay'); if(!o) return;
   o.hidden=false; o.classList.add('open');
   micStatus(null);
   micPaintIdle();
   micSyncButtons(!!mt);
-  const b=micSupported() ? micEl('mt-toggle') : document.querySelector('#mt-strings .tuner-str');
+  const b=micSupported() ? micEl('mt-toggle') : document.querySelector             ('#mt-strings .tuner-str');
   if(b) try{ b.focus(); }catch(_){}
 }
-function micClose(){
+function micClose()       {
   micStop();                       
   tunerStop();                     
   const o=micEl('mic-overlay'); if(!o) return;
   o.classList.remove('open'); o.hidden=true;
 }
-function buildTuner(){
+function buildTuner()       {
   const ts=micEl('mt-strings'); if(!ts) return;
   ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, nm:SNAMES[i]})).reverse()
     .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" aria-label="${o.nm}">${o.nm}</button>`).join('');
 }
-function tunerEarShow(on){
+function tunerEarShow(on         )       {
   const body=micEl('mt-ear-body'), tg=micEl('mt-ear-toggle'), always=!micSupported();
   if(body) body.hidden = !(on || always);
   if(tg){ tg.hidden=always; tg.textContent=t('tuner_ear')+(on?' ▴':' ▾'); tg.setAttribute('aria-expanded', on?'true':'false'); }
 }
-function tunerEarOpen(){ const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
-function micRefreshLang(){
+function tunerEarOpen()          { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
+function micRefreshLang()       {
   micSyncButtons(!!mt);
   if(!mt) micPaintIdle();
   const st=micEl('mt-status');
@@ -9690,7 +9692,7 @@ function micRefreshLang(){
   const open=micEl('tb-tuner'); if(open) open.onclick=micOpen;
   const close=micEl('mt-close'); if(close) close.onclick=micClose;
   const strings=micEl('mt-strings');
-  if(strings) strings.addEventListener('click', e=>{ const b=e.target.closest('[data-midi]'); if(!b) return; if(mt) micStop(); tunerTone(+b.dataset.midi); });
+  if(strings) strings.addEventListener('click', e=>{ const b=(e.target           ).closest             ('[data-midi]'); if(!b) return; if(mt) micStop(); tunerTone(+b.dataset.midi ); });
   if(!micSupported()){
     const m=micEl('mt-mic'); if(m) m.hidden=true;
   } else {
@@ -9713,7 +9715,7 @@ const ON_FLOOR = 0.004;
 const ON_FAST_MS = 3;          
 const ON_SLOW_MS = 180;        
 const ON_MAX_EVENTS = 512;     
-function onsetProcessorSrc(){
+function onsetProcessorSrc()         {
   return `
 class OnsetDetector extends AudioWorkletProcessor {
   constructor(opts){
@@ -9765,27 +9767,30 @@ class OnsetDetector extends AudioWorkletProcessor {
 registerProcessor('euterpe-onset', OnsetDetector);
 `;
 }
-let onsetNode = null;      
-let onsetSink = null;      
-let onsetModuleUrl = null; 
-let onsetEvents = [];      
+;                                                                              
+;                                                       
+;                                                                                                       
+let onsetNode                                                = null;
+let onsetSink                  = null;      
+let onsetModuleUrl                = null; 
+let onsetEvents                                 = [];      
 let onsetOn = false;
-let onsetListeners = [];   
-function onsetSupported(){
+let onsetListeners                  = [];   
+function onsetSupported()          {
   return micSupported() && typeof AudioWorkletNode !== 'undefined';
 }
-function onOnset(fn){
+function onOnset(fn               )             {
   onsetListeners.push(fn);
   return ()=>{ onsetListeners = onsetListeners.filter(f=>f!==fn); };
 }
-function onsetPush(t, level){
+function onsetPush(t        , level        )       {
   onsetEvents.push({ t, level });
   if(onsetEvents.length>ON_MAX_EVENTS) onsetEvents.shift();
   onsetListeners.slice().forEach(fn=>{ try{ fn(t, level); }catch(e){ devWarn('onset listener failed', e); } });
 }
 let onsetUsers = 0;
-let onsetPending = null;
-function onsetStart(){
+let onsetPending                               = null;
+function onsetStart()                        {
   onsetUsers++;
   if(onsetOn) return Promise.resolve({ ok:true });
   if(!onsetPending) onsetPending = onsetBoot().then(r=>{ onsetPending=null; return r; });
@@ -9795,13 +9800,13 @@ function onsetStart(){
     return r;
   });
 }
-async function onsetBoot(){
+async function onsetBoot()                        {
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const got = await micAcquire();
   if(!got.ok) return got;
   try{
-    const opts = { refractory:ON_REFRACTORY, ratio:ON_RATIO, floor:ON_FLOOR,
+    const opts            = { refractory:ON_REFRACTORY, ratio:ON_RATIO, floor:ON_FLOOR,
                    fastMs:ON_FAST_MS, slowMs:ON_SLOW_MS };
     if(typeof AudioWorkletNode !== 'undefined' && ctx.audioWorklet){
       if(!onsetModuleUrl){
@@ -9810,17 +9815,17 @@ async function onsetBoot(){
         await ctx.audioWorklet.addModule(url);
         onsetModuleUrl = url;      
       }
-      onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
-      onsetNode.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
+      const wn = onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
+      wn.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
     } else {
       onsetNode = onsetFallbackNode(ctx, opts);
       if(!onsetNode){ micRelease(); return { ok:false, key:'mic_unsupported' }; }
     }
     got.src.connect(onsetNode);
-    onsetSink = ctx.createGain();
-    onsetSink.gain.value = 0;
-    onsetNode.connect(onsetSink);
-    onsetSink.connect(ctx.destination);
+    const sink = onsetSink = ctx.createGain();
+    sink.gain.value = 0;
+    onsetNode.connect(sink);
+    sink.connect(ctx.destination);
     onsetOn = true;
     onsetEvents = [];
     return { ok:true };
@@ -9830,7 +9835,7 @@ async function onsetBoot(){
     return { ok:false, key:'mic_err' };
   }
 }
-function onsetFallbackNode(ctx, o){
+function onsetFallbackNode(ctx              , o           )                             {
   if(!ctx.createScriptProcessor) return null;
   const node = ctx.createScriptProcessor(256, 1, 1);
   const aFast = 1 - Math.exp(-1/(ctx.sampleRate*o.fastMs/1000));
@@ -9854,23 +9859,24 @@ function onsetFallbackNode(ctx, o){
   };
   return node;
 }
-function onsetStop(){
+function onsetStop()       {
   if(onsetUsers>0) onsetUsers--;
   if(onsetUsers===0) onsetTeardown();
 }
-function onsetTeardown(){
+function onsetTeardown()       {
   if(!onsetOn) return;
   onsetOn = false;
-  try{ if(onsetNode){ onsetNode.port ? (onsetNode.port.onmessage=null) : (onsetNode.onaudioprocess=null); onsetNode.disconnect(); } }catch(_){}
+  try{ const nd = onsetNode                                                   ;
+       if(nd){ nd.port ? (nd.port.onmessage=null) : (nd.onaudioprocess=null); nd.disconnect(); } }catch(_){}
   try{ if(onsetSink) onsetSink.disconnect(); }catch(_){}
   onsetNode = null; onsetSink = null;
   micRelease();
 }
-function onsetActive(){ return onsetOn; }
-function onsetRecent(){ return onsetEvents.slice(); }
-function onsetClear(){ onsetEvents = []; }
-function onsetMatch(expected, actual, tol){
-  const hits=[], missed=[], usedActual=new Set();
+function onsetActive()          { return onsetOn; }
+function onsetRecent()                                 { return onsetEvents.slice(); }
+function onsetClear()       { onsetEvents = []; }
+function onsetMatch(expected          , actual          , tol        )             {
+  const hits            =[], missed          =[], usedActual=new Set        ();
   expected.forEach(e=>{
     let bestI=-1, bestD=Infinity;
     for(let i=0;i<actual.length;i++){
@@ -9884,7 +9890,7 @@ function onsetMatch(expected, actual, tol){
   const extra=actual.filter((_,i)=>!usedActual.has(i));
   return { hits, missed, extra };
 }
-function onsetScore(match){
+function onsetScore(match            )             {
   const errs=match.hits.map(h=>h.err*1000);
   const n=errs.length;
   const total=match.hits.length+match.missed.length;
@@ -9895,13 +9901,13 @@ function onsetScore(match){
   return { n, meanAbsMs:meanAbs, biasMs:bias, spreadMs:Math.sqrt(variance),
            hitRate: total ? n/total : 0, extra:match.extra.length };
 }
-function onsetVerdict(scoreObj){
+function onsetVerdict(scoreObj            )         {
   if(!scoreObj.n) return 'on_none';
   if(scoreObj.meanAbsMs <= 20) return 'on_tight';
   if(scoreObj.meanAbsMs <= 45) return 'on_close';
   return 'on_loose';
 }
-function onsetFeel(scoreObj){
+function onsetFeel(scoreObj            )                {
   if(!scoreObj.n) return null;
   if(Math.abs(scoreObj.biasMs) < 12 || Math.abs(scoreObj.biasMs) < scoreObj.spreadMs*0.6) return null;
   return scoreObj.biasMs < 0 ? 'on_rushing' : 'on_dragging';
@@ -9909,7 +9915,7 @@ function onsetFeel(scoreObj){
 const ON_HUMAN_MS = 6;         
 const ON_SELF_HITRATE = 0.95;  
 const ON_SELF_MIN_N = 8;       
-function onsetSelfHeard(scoreObj){
+function onsetSelfHeard(scoreObj                               )          {
   return !!scoreObj && scoreObj.n >= ON_SELF_MIN_N
     && scoreObj.hitRate >= ON_SELF_HITRATE
     && scoreObj.spreadMs < ON_HUMAN_MS;
