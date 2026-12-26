@@ -1125,3 +1125,11 @@
     /* bigger answer targets for the thumb on the drill screen */
     .ear-choice { min-height: 60px; font-size: 17px; }
   }
+  @media (max-width: 640px) {
+    /* While a drill runs on a phone, the drill gets the whole screen: the app header,
+       bottom nav and footer step aside (Quit in the drill header is the way back), and
+       the drill header stays pinned so Quit, Setup and the mic never scroll away. */
+    body.drill-running header, body.drill-running .mainnav, body.drill-running footer { display: none !important; }
+    body.drill-running { padding-bottom: env(safe-area-inset-bottom); }
+    body.drill-running .drill-ctx { position: sticky; top: 0; z-index: 20; margin: 0 -14px 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px; background: var(--bg); }
+  }
