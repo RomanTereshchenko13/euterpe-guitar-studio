@@ -302,6 +302,7 @@ function swingSlot(s: number, spp: number, ratio: number): number {
   return 2*beat + (b<1 ? b*split : split+(b-1)*(2-split));
 }
 let shuffleOn=false;
+function assignShuffleOn(v: typeof shuffleOn): void { shuffleOn=v; }
 /* play one bar's plan from `when`. midis: the chord's grip, low → high. Each voice is built
    a beat or so before it sounds (deferVoice), not the whole bar at the bar line. */
 function playBandPlan(plan: BandPlan, when: number, midis: number[], count?: number): void {

@@ -35,6 +35,7 @@ const LM_STAGES: LmStage[] = [
 
 // saved
 let lmStr = 2;                  // the string of the one-string stage (board row; 2 = G)
+function assignLmStr(v: typeof lmStr): void { lmStr=v; }
 
 let lm: LmRun | null = null;
 const lmMic: DrillMic = { on:false, live:null, starting:false, locker:null };

@@ -24,7 +24,9 @@ const CAL_MAX_MS = 400;      // sanity ceiling: beyond this it isn't latency, it
 const CAL_MAX_MAD = 10;      // ms
 
 let calMs = 0;               // the stored round-trip offset, ms (persisted)
+function assignCalMs(v: typeof calMs): void { calMs=v; }
 let calKnown = false;        // ever ESTABLISHED — measured or set by hand? (persisted)
+function assignCalKnown(v: typeof calKnown): void { calKnown=v; }
 let calRun: { cancelled: boolean } | null = null;           // in-flight run
 let calOpen = false;         // the box is up: offered, or opened from the header's ⏱
 let calDeclined = false;     // "Not now", this visit: not offered again until a reload
@@ -36,8 +38,11 @@ let calDeclined = false;     // "Not now", this visit: not offered again until a
      in, Bluetooth connected), the trip is stale until it is measured again: no score is
      recorded against it, and the box asks for a new measurement. */
 let calOutMs = -1;           // ms; -1 = not reported (persisted)
+function assignCalOutMs(v: typeof calOutMs): void { calOutMs=v; }
 let calDevSig = '';          // the device list it was measured against ('' = unknown)
+function assignCalDevSig(v: typeof calDevSig): void { calDevSig=v; }
 let calStale = false;        // the devices changed since
+function assignCalStale(v: typeof calStale): void { calStale=v; }
 
 /* what the browser says the output side adds right now, in ms, or null */
 function calOutNow(): number | null {

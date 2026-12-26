@@ -23,8 +23,11 @@ const TUNINGS: Tuning[] = [
 ];
 /* the live custom tuning (high → low MIDI), persisted */
 let customTuning = [64,59,55,50,45,40];
+function assignCustomTuning(v: typeof customTuning): void { customTuning=v; }
 const TUNE_LO = 34, TUNE_HI = 69;   // editor range: Bb1 … A4 (covers every common guitar tuning)
 let tuningIdx = 0, lefty = false;
+function assignTuningIdx(v: typeof tuningIdx): void { tuningIdx=v; }
+function assignLefty(v: typeof lefty): void { lefty=v; }
 function tuningMidi(): number[] { return TUNINGS[tuningIdx].custom ? customTuning : TUNINGS[tuningIdx].midi!; }
 function applyTuning(): void {
   const m = tuningMidi();
@@ -42,11 +45,14 @@ const FRET_RANGES: FretRange[] = [
   {lo:9, hi:12, label:'9–12'},
 ];
 let fretRangeIdx = 0;
+function assignFretRangeIdx(v: typeof fretRangeIdx): void { fretRangeIdx=v; }
 /* true only while withFretsFor() paints a window the saved range can't hold */
 let fretZoomOff = false;
+function assignFretZoomOff(v: typeof fretZoomOff): void { fretZoomOff=v; }
 /* a ceiling a view sets only while it paints (the note-naming drill: frets 0–12, where
    every note already appears twice); 0 = none */
 let fretCap = 0;
+function assignFretCap(v: typeof fretCap): void { fretCap=v; }
 function fretRange(): FretRange { return FRET_RANGES[fretZoomOff ? 0 : fretRangeIdx]; }
 function FRET_LO(): number { return fretRange().lo; }
 function FRET_HI(): number { const hi=fretRange().hi; return fretCap ? Math.min(hi, fretCap) : hi; }
@@ -55,9 +61,11 @@ function withFretCap<T>(cap: number, fn: () => T): T { const was=fretCap; fretCa
 /* capo: a movable nut at fret `capo` (0 = none). It moves your hand, not the pitches,
    so the note at every fret is unchanged; the board only dims the frets behind it. */
 let capo = 0;
+function assignCapo(v: typeof capo): void { capo=v; }
 
 /* tempo (BPM) drives all playback timing + the metronome. */
 let tempo = 90;
+function assignTempo(v: typeof tempo): void { tempo=v; }
 function beat(): number { return 60/tempo; }
 
 /* time signature: beats per bar + the note value that gets the pulse (a pulse of
@@ -73,6 +81,7 @@ const METERS: Meter[] = [
   { id:'12/8', beats:12, unit:8, groups:[3,3,3,3], kick:[0,6], snare:[3,9] },
 ];
 let meterIdx = 2;                                          // default 4/4
+function assignMeterIdx(v: typeof meterIdx): void { meterIdx=v; }
 function curMeter(): Meter { return METERS[meterIdx]; }
 function barBeats(): number { return curMeter().beats; }            // pulses per bar
 function pulseSec(): number { return beat()*(4/curMeter().unit); }  // one pulse (unit-note) duration
@@ -86,17 +95,27 @@ function setMeter(i: number): void { if(Number.isInteger(i) && i>=0 && i<METERS.
    actions, and one tap away is the right distance. Settings and the ▶ drawer are
    persisted; the key, chord and tempo pickers are opened for a pick and never saved. */
 let toolbarOpen = false;
+function assignToolbarOpen(v: typeof toolbarOpen): void { toolbarOpen=v; }
 let backingOpen = false;
+function assignBackingOpen(v: typeof backingOpen): void { backingOpen=v; }
 let keySheetOpen = false, chordSheetOpen = false, tempoSheetOpen = false;
+function assignKeySheetOpen(v: typeof keySheetOpen): void { keySheetOpen=v; }
+function assignChordSheetOpen(v: typeof chordSheetOpen): void { chordSheetOpen=v; }
+function assignTempoSheetOpen(v: typeof tempoSheetOpen): void { tempoSheetOpen=v; }
 /* the chord-shape voicing cards (right rail) are collapsible + persisted, default open */
 let shapesOpen = true;
+function assignShapesOpen(v: typeof shapesOpen): void { shapesOpen=v; }
 /* accessibility: a colour-blind-safe (Okabe–Ito) palette and per-function dot shapes,
    so note roles read without relying on hue. Body classes via applyA11y(); persisted. */
 let cbPalette = false, fnShapes = false;
+function assignCbPalette(v: typeof cbPalette): void { cbPalette=v; }
+function assignFnShapes(v: typeof fnShapes): void { fnShapes=v; }
 /* single-key shortcuts (Settings → Display); off for speech input and screen readers, WCAG 2.1.4 */
 let kbdOn = true;
+function assignKbdOn(v: typeof kbdOn): void { kbdOn=v; }
 /* first-run welcome, shown only on a visit with no saved state */
 let welcomeSeen = false;
+function assignWelcomeSeen(v: typeof welcomeSeen): void { welcomeSeen=v; }
 /* the chord-reference sidebar is only shown on chord-oriented tabs */
 const ASIDE_TABS = ['harmony'];
 

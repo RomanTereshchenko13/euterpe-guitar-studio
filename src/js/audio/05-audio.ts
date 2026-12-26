@@ -19,9 +19,13 @@ interface Clock extends ClockSpec {
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */
 let masterVol=1;
+function assignMasterVol(v: typeof masterVol): void { masterVol=v; }
 /* per-part volumes (0..1), persisted: the guitar (plucks, strums, the loop), the click
    (metronome and count-in) and the effects (right / wrong answers) */
 let guitarVol=1, clickVol=1, fxVol=1;
+function assignGuitarVol(v: typeof guitarVol): void { guitarVol=v; }
+function assignClickVol(v: typeof clickVol): void { clickVol=v; }
+function assignFxVol(v: typeof fxVol): void { fxVol=v; }
 function applyPartVolumes(){
   if(!busReady) return;
   const now=actx!.currentTime;

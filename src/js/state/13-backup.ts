@@ -20,6 +20,7 @@ const BACKUP_MAX_BYTES = 5e6;   // a real file is tens of KB; anything this big 
 
 var persistAsked = false;       // navigator.storage.persist() asked this page load
 var saveFailShown = false;      // the failed-save notice is shown once per page load
+function assignSaveFailShown(v: typeof saveFailShown): void { saveFailShown=v; }
 
 /* Ask the browser to exempt our storage from eviction — after a finished session, never
    at boot, since Firefox may prompt. */
@@ -91,7 +92,7 @@ function progressApply(state: SaveRaw): boolean {
   // progress first: if the settings then fail, the old settings simply stay
   try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
   catch(e){ devWarn('import could not be stored', e); return false; }
-  saveBlocked = true;
+  assignSaveBlocked(true);
   return true;
 }
 

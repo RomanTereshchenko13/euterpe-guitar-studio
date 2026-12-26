@@ -45,9 +45,13 @@ const DG_ROOTPCS = ['key', 'any'];    // the root is the key's tonic | any of th
 
 // saved
 let dgSet = 'grow';
+function assignDgSet(v: typeof dgSet): void { dgSet=v; }
 let dgRoots = 'low';
+function assignDgRoots(v: typeof dgRoots): void { dgRoots=v; }
 let dgLimit = 1;
+function assignDgLimit(v: typeof dgLimit): void { dgLimit=v; }
 let dgRootPc = 'key';
+function assignDgRootPc(v: typeof dgRootPc): void { dgRootPc=v; }
 
 let dg: DgRound | null = null;
 const dgMic: DrillMic = { on:false, live:null, starting:false, locker:null };
@@ -260,8 +264,8 @@ function dgStatus(key: string | null, err?: boolean): void {
 
 /* ---- DOM paint ---- */
 function dgPaint(fn: () => void): void {
-  const was=fretZoomOff; fretZoomOff=true;
-  try{ return withFretCap(capo+12, fn); } finally{ fretZoomOff=was; }
+  const was=fretZoomOff; assignFretZoomOff(true);
+  try{ return withFretCap(capo+12, fn); } finally{ assignFretZoomOff(was); }
 }
 /* the neck: the root lit, the reach around it open to a tap, the rest of the neck quiet */
 function dgRenderBoard(): void {

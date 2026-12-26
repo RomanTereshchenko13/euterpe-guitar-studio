@@ -30,7 +30,7 @@ function closeKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) retu
    is a no-op when the card isn't open, so the shared Escape handler can call it. */
 function showWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o) return; o.hidden=false; o.classList.add('open');
   const f=document.getElementById('wc-go-practice'); if(f) try{ f.focus(); }catch(_){} }
-function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; welcomeSeen=true; saveState(); }
+function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; assignWelcomeSeen(true); saveState(); }
 { const g=document.getElementById('wc-got');   if(g) g.onclick=dismissWelcome;
   const c=document.getElementById('wc-close'); if(c) c.onclick=dismissWelcome;
   /* Each answer routes somewhere. Dismiss first, so the destination isn't rendered

@@ -62,12 +62,22 @@ function labClass(lab: string): string {
    (keyRoot, scIdx), never stored. */
 /* gMode is the note-name/degree display toggle, not the musical mode (that is scIdx) */
 let keyRoot=9, keyLbl='A', gMode='names';
+function assignKeyRoot(v: typeof keyRoot): void { keyRoot=v; }
+function assignKeyLbl(v: typeof keyLbl): void { keyLbl=v; }
+function assignGMode(v: typeof gMode): void { gMode=v; }
 let chRoot=9, chLbl='A';
+function assignChRoot(v: typeof chRoot): void { chRoot=v; }
+function assignChLbl(v: typeof chLbl): void { chLbl=v; }
 let chQual=1;
+function assignChQual(v: typeof chQual): void { chQual=v; }
 let chVoicing=0;   // index of the selected voicing card (open / E-barre / A-barre / computed)
+function assignChVoicing(v: typeof chVoicing): void { chVoicing=v; }
 let chShapesExpanded=false;   // collapsed by default: show the first few shapes, expand for the rest
+function assignChShapesExpanded(v: typeof chShapesExpanded): void { chShapesExpanded=v; }
 let chTriads=false;   // Chord tones shows the chord's triad shapes instead of every chord tone
+function assignChTriads(v: typeof chTriads): void { chTriads=v; }
 let arpPos=0;      // Arpeggio view: isolated practice box (0 = whole neck, 1..5)
+function assignArpPos(v: typeof arpPos): void { arpPos=v; }
 
 /* The chord the "Play over this" suggester reacts to: the chosen root + quality,
    shared by Chord tones (and its triads) and Arpeggio. */
@@ -126,6 +136,7 @@ function renderDegrees(): void {
    They reveal themselves when the active quality lives in them, so the selection is
    never hidden. chQualsAdv is UI-only (not saved). */
 let chQualsAdv=false;
+function assignChQualsAdv(v: typeof chQualsAdv): void { chQualsAdv=v; }
 function qualSeg(g: Quality['grp'], onPick: (i: number) => void, showLabel: boolean): HTMLDivElement {
   const seg=document.createElement('div'); seg.className='qual-grp';
   if(showLabel){ const lab=document.createElement('span'); lab.className='qual-grp-lab'; lab.textContent=t('qg_'+g); seg.appendChild(lab); }

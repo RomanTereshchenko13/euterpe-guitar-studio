@@ -4,12 +4,12 @@ const hadState = loadState();
 if(!hadState){
   // First visit: Ukrainian if the browser asks for it, English otherwise; the EN/UK
   // toggle takes over from the next visit on.
-  try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; lang = /^uk\b/i.test(nav) ? 'uk' : 'en'; }catch(_){ /* keep the 'uk' default */ }
+  try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; assignLang(/^uk\b/i.test(nav) ? 'uk' : 'en'); }catch(_){ /* keep the 'uk' default */ }
 }
 // On a phone the sheets are overlays over the page, so a sheet left open last time
 // would greet the next visit with the page covered: start with them shut there.
-try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ toolbarOpen=false; backingOpen=false; keySheetOpen=false; chordSheetOpen=false; tempoSheetOpen=false; } }catch(_){ /* no matchMedia: keep what was saved */ }
-ntRoot=keyLbl;   // Notes follows the shared root from the first paint
+try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ assignToolbarOpen(false); assignBackingOpen(false); assignKeySheetOpen(false); assignChordSheetOpen(false); assignTempoSheetOpen(false); } }catch(_){ /* no matchMedia: keep what was saved */ }
+assignNtRoot(keyLbl);   // Notes follows the shared root from the first paint
 applyTuning();
 applyLang();
 selectTab(currentTab);
@@ -31,7 +31,7 @@ applyA11y();   // apply restored accessibility prefs (palette / shapes) on load
     if(go){ lvPick(lvNow()+(+go.dataset.lvgo!)); renderPractice(); return; }
     const card=(e.target as Element).closest<HTMLElement>('[data-track]');
     if(card && card.dataset.lv) lvOpenRow(card.dataset.lv);
-    else if(card){ lvJamFor=null; startTrack(card.dataset.track!); }
+    else if(card){ assignLvJamFor(null); startTrack(card.dataset.track!); }
     applyDrillCtx();
   }); }
 /* the drill header's own controls. The mic goes to the running drill: each scored
@@ -66,7 +66,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // custom tuning
     TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
     getOpenMidi:()=>OPEN_MIDI.slice(), getCustomTuning:()=>customTuning.slice(),
-    setCustomTuning:(arr: any)=>{ customTuning=arr.slice(); }, setTuningIdx:(i: any)=>{ tuningIdx=i; applyTuning(); },
+    setCustomTuning:(arr: any)=>{ assignCustomTuning(arr.slice()); }, setTuningIdx:(i: any)=>{ assignTuningIdx(i); applyTuning(); },
     // learner review + activity
     learnerReview, learnerActivity, nextUp, renderNextUp,
     clearOldShareHash,
@@ -74,7 +74,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     DRILLS, activeDrill, showDrillHome, drillOpen, drillDone, drillById, renderDrillSummary, exitAllDrills, refreshDrillsLang, drillKeyChanged, applyDrillCtx,
     // one drill shell
     drillSetupToggle, drillHintToggle, drillMicToggle, drillRunStarted, setCurTrack, quitDrill,
-    getCurTrack:()=>curTrack, getDrillSeen:()=>drillSeen, setDrillSeen:(o: any)=>{ drillSeen=o||{}; },
+    getCurTrack:()=>curTrack, getDrillSeen:()=>drillSeen, setDrillSeen:(o: any)=>{ assignDrillSeen(o||{}); },
     // the practice model
     drillTracks, trackById, trackBySess, trackByItems, sessNs, startTrack, learnerTrend, learnerBest, scoredErr,
     // the seams
@@ -82,47 +82,47 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // progress narrative + card badges
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
     selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
-    getSeq:()=>seq, setSeq:(a: any)=>{ seq=a; renderSeq(); },
+    getSeq:()=>seq, setSeq:(a: any)=>{ assignSeq(a); renderSeq(); },
     // shell
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
     // learner model
     recordAttempt, itemTop, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
-    getLearner:()=>learner, resetLearner:()=>{ learner=newLearner(); }, LEARNER_V,
-    setLearner:(l: any)=>{ learner=l; }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
+    getLearner:()=>learner, resetLearner:()=>{ assignLearner(newLearner()); }, LEARNER_V,
+    setLearner:(l: any)=>{ assignLearner(l); }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
     // progress backup
     saveState, loadState, snapshotState, migrateSave, progressPayload, progressParse, progressApply, progressFileName, saveFailed,
-    BACKUP_FORMAT, getSaveBlocked:()=>saveBlocked, setSaveBlocked:(v: any)=>{ saveBlocked=!!v; },
-    resetSaveFailShown:()=>{ saveFailShown=false; },
+    BACKUP_FORMAT, getSaveBlocked:()=>saveBlocked, setSaveBlocked:(v: any)=>{ assignSaveBlocked(!!v); },
+    resetSaveFailShown:()=>{ assignSaveFailShown(false); },
     // the drills, opened and closed through the registry (drillOpen / drillDone)
     // note-naming drill
     // degrees on the neck
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
-    setDg:(o: any)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
-    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v: any)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    setDg:(o: any)=>{ if(o.set) assignDgSet(o.set); if(o.roots) assignDgRoots(o.roots); if(o.limit!=null) assignDgLimit(o.limit); },
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v: any)=>{ assignDgRootPc(v); }, dgPickRoot, DG_LIMITS,
     // levels and Today by level
     LEVELS, LV_JAM_PCT, lvNow, lvPassed, lvPick, lvPlan, lvStepDone, lvStepsDone, lvAllDone, lvStepTxt, lvKey, lvSetsDone, lvOpenRow, lvAfterJam,
     getLvJamFor:()=>lvJamFor, getIvSetup2:()=>({ stage:ivStageNow(), over:ivOver }),
     // improvise within limits
     startLimits:()=>startTrack('limits'), getLm:()=>lm, lmPlay, lmStop, lmHeard, lmAllowed, lmInside, lmRestBar, lmScore, LM_STAGES,
-    lmTickNow:(t: any,c: any)=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v: any)=>{ lmMic.on=!!v; }, setLmStr:(v: any)=>{ lmStr=v; },
+    lmTickNow:(t: any,c: any)=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v: any)=>{ lmMic.on=!!v; }, setLmStr:(v: any)=>{ assignLmStr(v); },
     // echo the phrase
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
     echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
     echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },
-    setEcho:(o: any)=>{ if(o.size!=null) echoSize=o.size; if(o.motion) echoMotion=o.motion; if(o.pos!=null) echoPos=o.pos; },
+    setEcho:(o: any)=>{ if(o.size!=null) assignEchoSize(o.size); if(o.motion) assignEchoMotion(o.motion); if(o.pos!=null) assignEchoPos(o.pos); },
     ffMapStats, ffItemState,
     // improvise over the changes
     ivPlay, ivStop, ivToggle, ivHeard, ivClassify, ivIsTarget, ivBars, getIv:()=>iv,
     ivTickNow:(t: any,c: any)=>ivTick(t,c), ivDetach:()=>{ if(iv && iv.clock){ removeClock(iv.clock); iv.clock=null; } if(iv){ iv.changes=[]; iv.bar=0; } }, setIvMic:(v: any)=>{ ivMic.on=!!v; },
     ivShowNext:()=>{ if(iv){ iv.showNext=true; ivPaintBoard(); } },
-    setIv:(o: any)=>{ if(o.over) ivOver=o.over; if(o.prog!=null) ivProg=o.prog; if(o.target) ivTarget=o.target; if(o.pos!=null) ivPos=o.pos; if(o.labels) ivLabels=o.labels; if(o.hints) ivHints=o.hints; if(o.rest!=null) ivRest=!!o.rest; if(iv) renderImprov(); },
+    setIv:(o: any)=>{ if(o.over) assignIvOver(o.over); if(o.prog!=null) assignIvProg(o.prog); if(o.target) assignIvTarget(o.target); if(o.pos!=null) assignIvPos(o.pos); if(o.labels) assignIvLabels(o.labels); if(o.hints) assignIvHints(o.hints); if(o.rest!=null) assignIvRest(!!o.rest); if(iv) renderImprov(); },
     getIvSetup:()=>({ over:ivOver, target:ivTarget, hints:ivHints, rest:ivRest, pos:ivPos }), IV_STAGES, ivStageNow, ivApplyStage, ivMatchesStage, ivNextChord, ivRestBar, ivScore, ivScalePcs,
     // find the note on the guitar (pitch lock is pure; the mic loop needs a browser)
     startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
     getFx:()=>ffx, FF_LEN, FF_LIMITS,
-    setFf:(o: any)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
+    setFf:(o: any)=>{ if(o.mode) assignFfMode(o.mode); if(o.strings) assignFfStrings(o.strings.slice()); if(o.notes) assignFfNotes(o.notes); if(o.limit!=null) assignFfLimit(o.limit); },
     getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     // ear-training drills
     startEar:(type: any)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
@@ -130,15 +130,15 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // chord-change fluency drill
     // rhythm guitar (strumming & comping as one drill)
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
-    STRUM_PATTERNS, setSpPattern:(i: any)=>spSet(()=>{ spIdx=i; }), presetBars, spBars, spSessId:()=>spSessId(),
-    setSpOver:(v: any)=>spSet(()=>{ spOver=v; }), setSpProg:(i: any)=>spSet(()=>{ spProg=i; }),
-    SP_SWINGS, setSpSwing:(i: any)=>{ spSwing=i; }, setSpAccent:(v: any)=>{ spAccent=!!v; },
-    setSpMute:(v: any)=>{ spMute=!!v; }, setSpBand:(v: any)=>{ bassOn=!!v; grooveOn=!!v; },
-    spTickNow:(t: any,c: any)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i: any)=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
+    STRUM_PATTERNS, setSpPattern:(i: any)=>spSet(()=>{ assignSpIdx(i); }), presetBars, spBars, spSessId:()=>spSessId(),
+    setSpOver:(v: any)=>spSet(()=>{ assignSpOver(v); }), setSpProg:(i: any)=>spSet(()=>{ assignSpProg(i); }),
+    SP_SWINGS, setSpSwing:(i: any)=>{ assignSpSwing(i); }, setSpAccent:(v: any)=>{ assignSpAccent(!!v); },
+    setSpMute:(v: any)=>{ assignSpMute(!!v); }, setSpBand:(v: any)=>{ assignBassOn(!!v); assignGrooveOn(!!v); },
+    spTickNow:(t: any,c: any)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i: any)=>spSet(()=>{ assignSpChange(i); }), getSpChange:()=>spChange, spApplyStage, spUnits,
     // ear levels
     earLevels, earLevel, earPool,
     // drill stages (13-stages.ts)
-    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v: any)=>{ stageProg=v; },
+    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v: any)=>{ assignStageProg(v); },
     ST_PASS_PCT, ST_PASS_RUNS,
     // song chords by ear
     startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
@@ -146,16 +146,16 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsMicFrets, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
     // fretboard run
     startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
-    setRn:(o: any)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t: any,c: any)=>rnTick(t,c),
+    setRn:(o: any)=>{ if(o.pos) assignRnPos(o.pos); if(o.str!=null) assignRnStr(o.str); }, rnTickNow:(t: any,c: any)=>rnTick(t,c),
     // subdivision & timing drill
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
-    setSdSeq:(i: any,r: any)=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
-    setSdSub:(i: any)=>{ sdSub=i; }, setSdPos:(i: any)=>{ sdPos=i; }, setSdNotes:(v: any)=>{ sdNotes=!!v; },
-    setSdGroup:(g: any)=>{ sdGroup=g; }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
+    setSdSeq:(i: any,r: any)=>{ assignSdSeq(i); if(r!=null) assignSdRamp(!!r); },
+    setSdSub:(i: any)=>{ assignSdSub(i); }, setSdPos:(i: any)=>{ assignSdPos(i); }, setSdNotes:(v: any)=>{ assignSdNotes(!!v); },
+    setSdGroup:(g: any)=>{ assignSdGroup(g); }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
     sdTickNow:(t: any,c: any)=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,
-    setFret:(i: any)=>{ fretRangeIdx=i; },
-    setCapo:(i: any)=>{ capo=i; }, getCapo:()=>capo,
+    setFret:(i: any)=>{ assignFretRangeIdx(i); },
+    setCapo:(i: any)=>{ assignCapo(i); }, getCapo:()=>capo,
     // time signature / meter
     METERS, setMeter, curMeter, barBeats, pulseSec, barSec, midPulseSec,
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
@@ -170,7 +170,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     ON_REFRACTORY, ON_RATIO, ON_FLOOR, ON_HUMAN_MS, ON_SELF_HITRATE, ON_SELF_MIN_N,
     // latency calibration
     calOffsetSec, calSetMs, calCancel, calMedian, getCalMs:()=>calMs, CAL_MAX_MS, CAL_MIN_HITS,
-    calMeasured, setCalKnown:(v: any)=>{ calKnown=!!v; }, calOffer, calBoxToggle, getCalOpen:()=>calOpen,
+    calMeasured, setCalKnown:(v: any)=>{ assignCalKnown(!!v); }, calOffer, calBoxToggle, getCalOpen:()=>calOpen,
     // the shared scored-run layer and its consumers; _set() injects a run, so scoring
     // is driven end to end with no microphone
     scoredRun, SC_TOL_MAX,
@@ -178,17 +178,17 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // scoring honesty and the fixes around it (v3.0.2)
     pitchLocker, pitchDetectorFor, frameRms, MT_RMS, PL_LOCK_FRAMES, PL_RELEASE_FRAMES, PL_REATTACK,
     scoredSlots, calVerdict, CAL_MAX_MAD, calDevicesChanged, calOutNow,
-    getCalOut:()=>calOutMs, setCalOut:(v: any)=>{ calOutMs=v; }, setCalDevSig:(v: any)=>{ calDevSig=v; }, setCalStale:(v: any)=>{ calStale=!!v; }, getCalStale:()=>calStale,
+    getCalOut:()=>calOutMs, setCalOut:(v: any)=>{ assignCalOutMs(v); }, setCalDevSig:(v: any)=>{ assignCalDevSig(v); }, setCalStale:(v: any)=>{ assignCalStale(!!v); }, getCalStale:()=>calStale,
     onsetStart, onsetStop, getOnsetUsers:()=>onsetUsers,
     addClock, removeClock, getBuses:()=>({ backing, cue, fx, sampleBus, bass, groove, leadTarget }), wakeWanted,
     lblSpells, sessCounts, learnerToday, GOAL_MIN_BARS, shortcutKey,
-    getKbdOn:()=>kbdOn, setKbdOn:(v: any)=>{ kbdOn=!!v; },
+    getKbdOn:()=>kbdOn, setKbdOn:(v: any)=>{ assignKbdOn(!!v); },
     // accessibility + onboarding
     applyA11y, showWelcome, dismissWelcome,
-    setCbPalette:(v: any)=>{ cbPalette=!!v; }, setFnShapes:(v: any)=>{ fnShapes=!!v; }, setWelcomeSeen:(v: any)=>{ welcomeSeen=!!v; },
+    setCbPalette:(v: any)=>{ assignCbPalette(!!v); }, setFnShapes:(v: any)=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v: any)=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
-    setChQual:(i: any)=>{ chQual=i; chVoicing=0; }, setChVoicing:(i: any)=>{ chVoicing=i; },
-    setTriad:(set: any,inv: any)=>{ trSet=set; trInv=inv; }, setChTriads:(v: any)=>{ chTriads=!!v; },
+    setChQual:(i: any)=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i: any)=>{ assignChVoicing(i); },
+    setTriad:(set: any,inv: any)=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v: any)=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,
     initAudio:()=>audio(),
     // the band's arrangement and the recordings' readiness (v3.1)

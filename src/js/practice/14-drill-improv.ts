@@ -35,12 +35,19 @@ const IV_OVERS = ['stage', 'chord', 'prog'];
 
 // saved
 let ivOver = 'stage';           // 'stage' (the stage's harmony) | 'chord' (the strip's chord) | 'prog'
+function assignIvOver(v: typeof ivOver): void { ivOver=v; }
 let ivProg = 0;                 // a SEQ_PRESETS index (default ii–V–I), or -1 = the ▶ drawer's
+function assignIvProg(v: typeof ivProg): void { ivProg=v; }
 let ivTarget = 'chord';
+function assignIvTarget(v: typeof ivTarget): void { ivTarget=v; }
 let ivPos = 1;                  // 0 = the whole neck, 1..5 = a scale position of the key
+function assignIvPos(v: typeof ivPos): void { ivPos=v; }
 let ivLabels = 'deg';           // 'deg' (against the chord) | 'names'
+function assignIvLabels(v: typeof ivLabels): void { ivLabels=v; }
 let ivHints = 'all';            // what the neck shows: 'all' · 'target' (only the targets) · 'none'
+function assignIvHints(v: typeof ivHints): void { ivHints=v; }
 let ivRest = false;             // play two bars, rest two
+function assignIvRest(v: typeof ivRest): void { ivRest=v; }
 
 /** what a heard note is against the chord */
 type IvKind = 'target' | 'chord' | 'scale' | 'out';

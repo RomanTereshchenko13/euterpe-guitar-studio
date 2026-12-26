@@ -153,6 +153,7 @@ function lvStageCount(s: LvStep): number {
 
 /* ---- opening a step or the jam, set up as the level asks ---- */
 let lvJamFor: number | null = null;            // the level whose jam is open (null: improvise freely)
+function assignLvJamFor(v: typeof lvJamFor): void { lvJamFor=v; }
 function lvApplyKey(i: number): void {
   const k=lvKey(i);
   if(keyRoot!==k.pc || scIdx!==k.sc) setKey(k.pc, k.lbl, k.sc);
@@ -163,9 +164,9 @@ function lvOpenStep(i: number, s: LvStep): void {
   lvJamFor=null;
   lvApplyKey(i);
   if(s.stage!=null) lvPickStage(lvStageId(s), lvStageCount(s), s.stage);
-  if(s.track==='fretfind'){ ffMode=s.set!.mode!; ffNotes=s.set!.notes!; if(s.set!.strings) ffStrings=s.set!.strings.slice(); }
-  if(s.track==='echo'){ echoSize=s.set!.size!; echoMotion=s.set!.motion!; }
-  if(s.track==='degfind') dgSet='grow';
+  if(s.track==='fretfind'){ assignFfMode(s.set!.mode!); assignFfNotes(s.set!.notes!); if(s.set!.strings) assignFfStrings(s.set!.strings.slice()); }
+  if(s.track==='echo'){ assignEchoSize(s.set!.size!); assignEchoMotion(s.set!.motion!); }
+  if(s.track==='degfind') assignDgSet('grow');
   saveState();
   startTrack(s.track);
   if(s.track==='timing' && sd){ sdApplyStage(); renderTiming(); }

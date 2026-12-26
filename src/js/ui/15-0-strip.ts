@@ -15,8 +15,8 @@ function sheetIsOpen(k: string): boolean {
        : k==='play' ? backingOpen : k==='settings' ? toolbarOpen : false;
 }
 function setSheetFlag(k: string, on: boolean): void {
-  if(k==='key') keySheetOpen=on; else if(k==='chord') chordSheetOpen=on; else if(k==='tempo') tempoSheetOpen=on;
-  else if(k==='play') backingOpen=on; else if(k==='settings') toolbarOpen=on;
+  if(k==='key') assignKeySheetOpen(on); else if(k==='chord') assignChordSheetOpen(on); else if(k==='tempo') assignTempoSheetOpen(on);
+  else if(k==='play') assignBackingOpen(on); else if(k==='settings') assignToolbarOpen(on);
 }
 /* Is this chip on screen? A sheet whose chip is not stays shut but keeps its flag, so
    the drawer is back where it was when Practice hands the strip back. */
@@ -96,7 +96,7 @@ function renderPlaySheet(){
 }
 /* what ▶ plays; switching while it sounds switches what is sounding */
 function setPlaySrc(v: string): void {
-  playSrc = v==='prog' ? 'prog' : 'chord';
+  assignPlaySrc(v==='prog' ? 'prog' : 'chord');
   if(loopClock || seqClock){ stopLoop(); seqStop(); refPlayToggle(); }
   renderPlaySheet(); renderPlayBtn(); saveState();
 }
@@ -183,7 +183,7 @@ function placeStrip(){
   });
   const fams=document.getElementById('sc-fams');
   if(fams) fams.addEventListener('click', e=>{ const b=(e.target as Element).closest<HTMLElement>('[data-sc]'); if(b) setScale(+b.dataset.sc!); });
-  wire('sc-fams-toggle', ()=>{ scFamsAdv=!scFamsAdv; buildScFams(); markScrollables(); });
+  wire('sc-fams-toggle', ()=>{ assignScFamsAdv(!scFamsAdv); buildScFams(); markScrollables(); });
   // a phone's key sheet folds the circle (CSS shows this toggle only there); UI-only
   wire('cof-toggle', ()=>{
     const kl=document.querySelector('#sheet-key .key-layout'), b=document.getElementById('cof-toggle'); if(!kl || !b) return;

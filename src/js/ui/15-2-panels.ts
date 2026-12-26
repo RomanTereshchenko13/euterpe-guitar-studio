@@ -6,9 +6,9 @@ document.getElementById('seq-clear')!.onclick=seqClear;
 document.getElementById('seq-loopbtn')!.onclick=seqLoopToggle;
 document.getElementById('seq-presets')!.addEventListener('click',e=>{ const b=(e.target as Element).closest<HTMLElement>('[data-p]'); if(b) applyPreset(SEQ_PRESETS[+b.dataset.p!]); });
 document.getElementById('seq-strip')!.addEventListener('click',e=>{
-  const x=(e.target as Element).closest<HTMLElement>('[data-x]'); if(x){ seq.splice(+x.dataset.x!,1); seqStepIdx=-1; if(!seq.length) seqStop(); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
+  const x=(e.target as Element).closest<HTMLElement>('[data-x]'); if(x){ seq.splice(+x.dataset.x!,1); assignSeqStepIdx(-1); if(!seq.length) seqStop(); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
   const bb=(e.target as Element).closest<HTMLElement>('[data-bars]'); if(bb){ const i=+bb.dataset.bars!, cur=seq[i].bars; seq[i].bars = cur>=4?1:(cur===1?2:4); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
-  const chip=(e.target as Element).closest<HTMLElement>('.seq-chip'); if(chip){ const st=seq[+chip.dataset.i!]; if(st){ chVoicing=0; setChord(st.pc, st.lbl, st.qi); saveState(); } }
+  const chip=(e.target as Element).closest<HTMLElement>('.seq-chip'); if(chip){ const st=seq[+chip.dataset.i!]; if(st){ assignChVoicing(0); setChord(st.pc, st.lbl, st.qi); saveState(); } }
 });
 renderSeq(); setSeqTransport();
 // the shared board: a dot click sounds that string, Enter/Space plays the focused one
@@ -29,15 +29,15 @@ document.getElementById('ch-diagram')!.addEventListener('click',e=>{
   const dot=(e.target as Element).closest<HTMLElement>('.cd-dot');
   if(dot && dot.dataset.midi!=null){ e.stopPropagation(); pluck(parseInt(dot.dataset.midi!)); return; }
   const card=(e.target as Element).closest<HTMLElement>('.chordbox'); if(!card || card.dataset.v==null) return;
-  chVoicing=+card.dataset.v!;
-  _boardStagger=false; renderChords(); _boardStagger=true;
+  assignChVoicing(+card.dataset.v!);
+  assignBoardStagger(false); renderChords(); assignBoardStagger(true);
   currentChordVoicing().midis.forEach((m,i)=>pluck(m, i*0.03));
   const sel=document.querySelector<HTMLElement>('#ch-diagram .chordbox.sel'); if(sel) sel.focus({preventScroll:true});   // the click rebuilt the cards
   saveState();
 });
 
 document.getElementById('cd-more')!.addEventListener('click',()=>{
-  chShapesExpanded=!chShapesExpanded; renderChordDiagram();
+  assignChShapesExpanded(!chShapesExpanded); renderChordDiagram();
 });
 
 /* triad cards: a dot click sounds that string (set/inversion buttons select) */
@@ -47,7 +47,7 @@ document.getElementById('tr-diagram')!.addEventListener('click',e=>{
 });
 
 /* the strip's chord over the scale; the chord itself is picked in the chord sheet */
-document.getElementById('sc-chord')!.onclick=()=>{ scShowChord=!scShowChord; renderScales(); };
+document.getElementById('sc-chord')!.onclick=()=>{ assignScShowChord(!scShowChord); renderScales(); };
 
 /* a circle node (the key sheet) picks the key: major → Ionian, minor → Aeolian */
 function selectCircleNode(g: HTMLElement): void {
@@ -65,14 +65,14 @@ document.getElementById('cof-svg')!.addEventListener('keydown',e=>{
 document.getElementById('h-degrees')!.addEventListener('click', e=>{
   const b=(e.target as Element).closest<HTMLElement>('[data-deg]'); if(!b) return;
   const d=keyDegrees()[+b.dataset.deg!]; if(!d) return;
-  chVoicing=0; chShapesExpanded=false; setChord(d.rootPc, d.lbl, d.qi); saveState();
+  assignChVoicing(0); assignChShapesExpanded(false); setChord(d.rootPc, d.lbl, d.qi); saveState();
 });
 
 /* Notes: one "Naturals only" toggle; the highlighted note follows the shared root. */
 function applyNtFilter(){ const b=document.getElementById('nt-nat'); if(b){ const on=ntFilter==='nat'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); } }
-document.getElementById('nt-nat')!.onclick=function(){ ntFilter = ntFilter==='nat'?'all':'nat'; applyNtFilter(); renderNotes(); saveState(); };
+document.getElementById('nt-nat')!.onclick=function(){ assignNtFilter(ntFilter==='nat'?'all':'nat'); applyNtFilter(); renderNotes(); saveState(); };
 applyNtFilter();
 
 document.getElementById('aside-toggle')!.onclick=function(){ const b=document.getElementById('aside-body')!; const hidden=b.style.display==='none'; b.style.display=hidden?'block':'none'; (this as HTMLElement).textContent=hidden?'−':'+'; (this as HTMLElement).setAttribute('aria-expanded', String(hidden)); };
 const _shapesTg=document.getElementById('shapes-toggle');
-if(_shapesTg) _shapesTg.onclick=function(){ shapesOpen=!shapesOpen; applyShapesPanel(); saveState(); };
+if(_shapesTg) _shapesTg.onclick=function(){ assignShapesOpen(!shapesOpen); applyShapesPanel(); saveState(); };

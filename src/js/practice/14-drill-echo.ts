@@ -26,8 +26,11 @@ const ECHO_REVEAL_AFTER = 3;    // wrong tries before the whole phrase is shown
 
 // saved
 let echoSize = 0;               // index into ECHO_SIZES
+function assignEchoSize(v: typeof echoSize): void { echoSize=v; }
 let echoMotion = 'step';
+function assignEchoMotion(v: typeof echoMotion): void { echoMotion=v; }
 let echoPos = 1;                // a scale position of the key, 1..5
+function assignEchoPos(v: typeof echoPos): void { echoPos=v; }
 
 /** how much of the phrase the neck shows after a try */
 type EchoHint = 'all' | 'first' | 'none';

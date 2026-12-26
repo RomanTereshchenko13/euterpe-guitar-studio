@@ -210,6 +210,7 @@ let drillSetupOpen = true, drillHintOpen = false;
 /* Tracks the player has run at least once (persisted). The hint opens only on a
    first meeting: it is the only instruction a first-timer has. */
 let drillSeen: Record<string, number> = {};
+function assignDrillSeen(v: typeof drillSeen): void { drillSeen=v; }
 
 // every drill's start(): the setup opens, the hint opens only if this track is new
 function drillShellEnter(): void {

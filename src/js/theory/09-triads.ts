@@ -17,6 +17,8 @@ const STRING_SETS=[
 ];
 const ROT=[[0,1,2],[1,2,0],[2,0,1]];
 let trSet=0, trInv=1;
+function assignTrSet(v: typeof trSet): void { trSet=v; }
+function assignTrInv(v: typeof trInv): void { trInv=v; }
 // the TRIADS index of the chosen chord's triad, or -1 when it has none
 function chTriadIdx(): number {
   const iv=QUALITIES[chQual].iv;

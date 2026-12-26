@@ -38,6 +38,7 @@ interface NextUp { track: string; reason: DueEntry['reason'] | 'any'; n: number 
 function newLearner(): Learner { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
 // loadState() replaces this with the normalized saved model at boot
 let learner = newLearner();
+function assignLearner(v: typeof learner): void { learner=v; }
 
 // fetch-or-create the per-item record for a stable id
 function learnerItem(id: string): LItem {
