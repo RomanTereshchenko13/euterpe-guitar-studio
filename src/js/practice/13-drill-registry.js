@@ -33,7 +33,7 @@
        sess:'notes',              // the session drill-id namespace ("timing:8ths")
        reads:['strum',…],         // optional: older namespaces this track carries on
        better:'high'|'low',       // perf only: which direction is improvement
-       unit:'pct'|'bars'|'cpm',   // perf only: what the number is, for the readout
+       unit:'pct'|'bars',         // perf only: what the number is, for the readout
        metric:'err',              // optional: the headline and trend are the timing error
        scored:'mic',              // optional: it listens — the card's 🎤
        first:true,                // optional: Next up on a fresh profile (one track)

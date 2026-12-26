@@ -95,10 +95,10 @@ module.exports = function (ctx) {
        && L.sessions[0].score === 40);
     // the point of per-id retention: a flood of one drill can't erase another's history
     T.resetLearner();
-    T.recordSession('changes:C-G', 44, NOW);
+    T.recordSession('rhythm:chord:common', 44, NOW);
     for (let i = 0; i < 200; i++) T.recordSession('notes', i, NOW + 1 + i);
     ok('3b: a busy drill no longer evicts a quiet one',
-       T.getLearner().sessions.some(s => s.drill === 'changes:C-G'));
+       T.getLearner().sessions.some(s => s.drill === 'rhythm:chord:common'));
     ok('3b: ...and the global ceiling still holds', T.getLearner().sessions.length <= T.SESS_MAX);
 
     // aggregate stats
@@ -190,7 +190,7 @@ module.exports = function (ctx) {
     // and the lookups the model actually uses
     ok('B1: sessNs splits "ns:variant" and leaves a bare id alone',
        T.sessNs('timing:8ths') === 'timing' && T.sessNs('ear-interval') === 'ear-interval');
-    ok('B1: trackBySess resolves a written session id', T.trackBySess(T.sessNs('changes:C-G')).id === 'changes');
+    ok('B1: trackBySess resolves a written session id', T.trackBySess(T.sessNs('rhythm:chord:common')).id === 'rhythm-guitar');
 
     /* --- the review queue covers the app, instead of four hardcoded strings --- */
     T.resetLearner();
@@ -198,7 +198,7 @@ module.exports = function (ctx) {
     ok('B1: a never-practised performance track is in the queue',
        rev.due.some(d => d.track === 'timing' && d.reason === 'new'));
     ok('B1: ...and so is every other one',
-       ['timing', 'rhythm-guitar', 'changes']
+       ['timing', 'rhythm-guitar', 'echo', 'improv']
          .every(id => rev.due.some(d => d.track === id)));
     // a fresh run takes it out of the queue; going cold puts it back
     T.recordSession('timing:8ths', 12, NOW);
@@ -233,19 +233,19 @@ module.exports = function (ctx) {
 
     /* --- the trend: the ring buffer read as the time series it always was --- */
     T.resetLearner();
-    [20, 22, 26, 30].forEach((v, i) => T.recordSession('changes:C-G', v, NOW + i * DAY));
-    const up = T.learnerTrend('changes:C-G', NOW + 3 * DAY);
+    [20, 22, 26, 30].forEach((v, i) => T.recordSession('rhythm:chord:common', v, NOW + i * DAY));
+    const up = T.learnerTrend('rhythm:chord:common', NOW + 3 * DAY);
     ok('B1: trend counts the runs', up.n === 4);
     ok('B1: trend reads the latest', up.last === 30);
     ok('B1: trend reads the direction of travel', up.dir === 'up', up.dir);
-    ok('B1: trend knows the unit from the registry', up.unit === 'cpm');
+    ok('B1: trend knows the unit from the registry', up.unit === 'bars');
     ok('B1: trend knows how cold the track is', Math.round(up.staleDays) === 0);
     T.resetLearner();
-    [30, 28, 21, 20].forEach((v, i) => T.recordSession('changes:C-G', v, NOW + i * DAY));
-    ok('B1: a declining track reads as down', T.learnerTrend('changes:C-G', NOW).dir === 'down');
+    [30, 28, 21, 20].forEach((v, i) => T.recordSession('rhythm:chord:common', v, NOW + i * DAY));
+    ok('B1: a declining track reads as down', T.learnerTrend('rhythm:chord:common', NOW).dir === 'down');
     T.resetLearner();
-    [30, 30, 31, 30].forEach((v, i) => T.recordSession('changes:C-G', v, NOW + i * DAY));
-    ok('B1: noise is not a trend', T.learnerTrend('changes:C-G', NOW).dir === 'flat');
+    [30, 30, 31, 30].forEach((v, i) => T.recordSession('rhythm:chord:common', v, NOW + i * DAY));
+    ok('B1: noise is not a trend', T.learnerTrend('rhythm:chord:common', NOW).dir === 'flat');
     // a whole namespace, not just one exact id — "how is my comping going", all progressions
     T.resetLearner();
     T.recordSession('comp:I-V-vi-IV', 8, NOW);
@@ -254,15 +254,14 @@ module.exports = function (ctx) {
 
     /* --- the personal best is STORED, because it must outlive its history --- */
     T.resetLearner();
-    T.recordSession('changes:C-G', 55, NOW);
-    T.recordSession('changes:C-G', 41, NOW + 1000);
-    ok('B1: the best is kept, not the latest', T.learnerBest('changes:C-G').score === 55);
+    T.recordSession('rhythm:chord:common', 55, NOW);
+    T.recordSession('rhythm:chord:common', 41, NOW + 1000);
+    ok('B1: the best is kept, not the latest', T.learnerBest('rhythm:chord:common').score === 55);
     // ...which is the bug the old derive-by-scanning had: flood it out and it survives
-    for (let i = 0; i < T.SESS_PER_ID + 5; i++) T.recordSession('changes:C-G', 10, NOW + 2000 + i);
+    for (let i = 0; i < T.SESS_PER_ID + 5; i++) T.recordSession('rhythm:chord:common', 10, NOW + 2000 + i);
     ok('B1: the best survives its own runs rolling off the buffer',
-       T.learnerBest('changes:C-G').score === 55
-       && !T.getLearner().sessions.some(s => s.drill === 'changes:C-G' && s.score === 55));
-    ok('B1: ...and the drill reads the same number', T.cmPairBest(3) === 55);   // pair 3 = C–G
+       T.learnerBest('rhythm:chord:common').score === 55
+       && !T.getLearner().sessions.some(s => s.drill === 'rhythm:chord:common' && s.score === 55));
 
     /* --- the scored tiers' timing error is kept, not shown once and discarded --- */
     T.resetLearner();
@@ -390,11 +389,11 @@ module.exports = function (ctx) {
        first-timer, for whom that paragraph is the only instruction on the screen. So the
        reveal is per track, and it happens exactly once. */
     T.setDrillSeen({});
-    doc.getElementById('start-changes').click();
+    doc.getElementById('start-degfind').click();
     ok('B2: a drill you have never run opens with its hint showing', bodyHas('drill-help-open'));
-    ok('B2: ...and is remembered as met', !!T.getDrillSeen().changes);
+    ok('B2: ...and is remembered as met', !!T.getDrillSeen().degfind);
     T.exitAllDrills();
-    doc.getElementById('start-changes').click();
+    doc.getElementById('start-degfind').click();
     ok('B2: the second time, the hint is folded behind the ?', !bodyHas('drill-help-open'));
     T.drillHintToggle();
     ok('B2: ...and the ? brings it back', bodyHas('drill-help-open'));
@@ -537,11 +536,11 @@ module.exports = function (ctx) {
     /* --- the badge is DERIVED, so a card cannot drift from its drill --- */
     T.setMode('practice');
     const cards = [...doc.querySelectorAll('#practice-home .drill-card[data-track]')];
-    ok('step 9: eight practice cards, each with a tag slot and a last-result line',
-       cards.length === 8 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
+    ok('step 9: nine practice cards, each with a tag slot and a last-result line',
+       cards.length === 9 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
     ok('step 9: one 🎤 where the drill listens — from the registry, not the markup',
-       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'echo,fretfind,improv,rhythm-guitar,timing'
-       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'echo,fretfind,improv,rhythm-guitar,timing');
+       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'degfind,echo,fretfind,improv,rhythm-guitar,timing'
+       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'degfind,echo,fretfind,improv,rhythm-guitar,timing');
     ok('step 9: the three badge kinds are gone', !doc.querySelector('.dc-badge') && T.I18N.en.badge_acc === undefined && T.I18N.en.badge_coach === undefined);
 
     /* --- the narrative: a row per drill you have run --- */

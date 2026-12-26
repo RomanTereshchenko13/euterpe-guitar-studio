@@ -242,7 +242,6 @@ function trendScore(tn){
   const v=Math.round(tn.last);
   if(tn.unit==='pct') return v+'%';
   if(tn.unit==='bars') return v+' '+t('unit_bars');
-  if(tn.unit==='cpm') return v+t('unit_cpm');
   if(tn.unit==='ms') return '±'+v+' '+t('on_ms');
   return String(v);
 }

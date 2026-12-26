@@ -14,11 +14,24 @@ const SUBDIVS = [
   { id:'sixteenth', div:4, en:'Sixteenths',    uk:'Шістнадцятки' },
 ];
 function sdSubName(s){ return lang==='en'?s.en:s.uk; }
+/* What the walk plays: the scale straight, or one of the sequences every teacher gives
+   to turn a scale into lines — in 3rds, groups of 3, groups of 4 — up, then back down. */
+const SD_SEQS = [
+  { id:'line',   en:'Straight',     uk:'Підряд' },
+  { id:'thirds', en:'In 3rds',      uk:'Терціями' },
+  { id:'threes', en:'Groups of 3',  uk:'Групи по 3' },
+  { id:'fours',  en:'Groups of 4',  uk:'Групи по 4' },
+];
+/* the speed trainer: the tempo climbs this much every SD_RAMP_BARS bars, to SD_RAMP_MAX,
+   and goes back where it started when the run stops */
+const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
 const SD_BEATS = 4;   // the grid is always one 4/4 bar — it does not follow the time signature
 
 let sdSub = 1;        // index into SUBDIVS (default eighths)
 let sdPos = 1;        // neck box (1–5, boxWindow) the scale is walked inside
 let sdNotes = true;   // walk a scale note per tick (off = pure metronome grid)
+let sdSeq = 0;        // index into SD_SEQS
+let sdRamp = false;   // the speed trainer
 let sd = null;
 let sdLit = null;     // the currently-lit board dot (so we can clear it next tick)
 // sd = { playing, clock, count, bars, div, path, pathIdx }
@@ -40,7 +53,26 @@ function sdPath(){
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){ const midi=OPEN_MIDI[si]+f; if(scPcs.has(midi%12)) pool.push({si, f, midi}); }
   pool.sort((a,b)=>a.midi-b.midi);
   if(pool.length<2) return pool;
-  return pool.concat(pool.slice(1,-1).reverse());   // up then down (no repeated turnaround)
+  return sdSequence(pool.length, SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line').map(i=>pool[i]);
+}
+/* the walk as indices into the box's n notes (lowest first): up, then the mirror image
+   down, the turnaround not played twice */
+function sdSequence(n, id){
+  if(n<2) return [...Array(n).keys()];
+  const up=[], down=[];
+  if(id==='thirds' && n>=3){
+    for(let i=0; i+2<n; i++) up.push(i, i+2);
+    for(let i=n-1; i-2>=0; i--) down.push(i, i-2);
+  } else if((id==='threes' && n>=3) || (id==='fours' && n>=4)){
+    const g=id==='threes' ? 3 : 4;
+    for(let i=0; i+g<=n; i++) for(let k=0; k<g; k++) up.push(i+k);
+    for(let i=n-1; i-g+1>=0; i--) for(let k=0; k<g; k++) down.push(i-k);
+  } else {
+    const line=[...Array(n).keys()];
+    return line.concat(line.slice(1,-1).reverse());
+  }
+  // as the method books write them: the top turns the pattern around, so it sounds twice
+  return up.concat(down);
 }
 
 /* a 3-level click on the cue bus: bar downbeat (2) > beat (1) > subdivision (0) */
@@ -65,7 +97,7 @@ function sdPlay(){
   stopLoop();   // don't fight the reference loop / progression
   seqStop();
   drillRunStarted();                             // fold the setup — the run owns the screen
-  sd.playing=true; sd.count=0; sd.bars=0; sd.pathIdx=0;
+  sd.playing=true; sd.count=0; sd.bars=0; sd.pathIdx=0; sd.tempo0=tempo; sd.top=tempo; sd.topShown=0;
   sd.div=SUBDIVS[sdSub].div; sd.path=sdPath();
   sdScore.begin();                               // before the clock: a tick must not
   sd.clock={ interval:()=>beat()/sd.div, tick:(time,count)=>sdTick(time,count) };
@@ -77,6 +109,8 @@ function sdStop(){
   if(sd.clock){ removeClock(sd.clock); sd.clock=null; }
   clearVisualQ();
   sd.playing=false;
+  // the speed trainer hands the tempo back; the top it reached stays on screen
+  if(sd.tempo0 && tempo!==sd.tempo0){ sd.topShown=sd.top; setTempo(sd.tempo0); }
   if(sdLit){ sdLit.classList.remove('on'); sdLit=null; }
   document.querySelectorAll('#sd-grid .sd-cell.on').forEach(c=>c.classList.remove('on'));
   const sc=sdScore.end();
@@ -99,7 +133,13 @@ function sdRestart(){
 function sdTick(when, count){
   if(!sd) return;
   const div=sd.div, perBar=div*SD_BEATS, pos=count%perBar, sub=pos%div;
-  if(pos===0 && count>0) sd.bars++;
+  if(pos===0 && count>0){
+    sd.bars++;
+    if(sdRamp && sd.playing && sd.bars%SD_RAMP_BARS===0 && tempo<SD_RAMP_MAX){
+      setTempo(Math.min(SD_RAMP_MAX, tempo+SD_RAMP_STEP)); sd.top=tempo;
+      enqueueVisual(when, ()=>{ if(sd) renderSdTitle(); });
+    }
+  }
   const level = pos===0 ? 2 : sub===0 ? 1 : 0;                 // bar downbeat > beat > subdivision
   sdClick(when, level);
   // remember where the grid WAS on the audio clock: scoring compares against these
@@ -118,13 +158,24 @@ function renderTiming(){
   if(!sd) return;
   segButtons('sd-subs', SUBDIVS.map(s=>({label:sdSubName(s)})), sdSub, i=>{ sdSub=i; renderSdGrid(); sdRestart(); renderTiming(); });
   segButtons('sd-pos', ['1','2','3','4','5'].map(label=>({label})), sdPos-1, i=>{ sdPos=i+1; sdRenderBoard(); sdRestart(); });
-  const tt=document.getElementById('sd-title'); if(tt) tt.textContent=noteTxt(keyLbl)+' · '+sName(SCALES[scIdx]);
+  segButtons('sd-seqs', SD_SEQS.map(q=>({label:lang==='en'?q.en:q.uk})), sdSeq, i=>{ sdSeq=i; saveState(); sdRestart(); renderTiming(); });
+  renderSdTitle();
   const nb=document.getElementById('sd-notes'); if(nb){ nb.textContent=t('sd_notes'); nb.classList.toggle('active', sdNotes); nb.setAttribute('aria-pressed', sdNotes?'true':'false'); }
+  const rb=document.getElementById('sd-ramp'); if(rb){ rb.textContent=t('sd_ramp').replace('{n}', SD_RAMP_STEP).replace('{b}', SD_RAMP_BARS); rb.classList.toggle('active', sdRamp); rb.setAttribute('aria-pressed', sdRamp?'true':'false'); }
   renderSdGrid();
   // with the mic off this is a coach that cannot hear you, and the hint says so
   const hint=document.getElementById('sd-hint'); if(hint) hint.textContent=t(sdScore.on()?'sd_hint_scored':'sd_hint');
   sdScore.render();
   applyDrillCtx();     // the mic's visibility and the strip's ▶ are the shell's
+}
+/* the stage's title: the key and scale, and the speed trainer's tempo while it climbs
+   (or the top it reached, after the run) */
+function renderSdTitle(){
+  const tt=document.getElementById('sd-title'); if(!tt) return;
+  let s=noteTxt(keyLbl)+' · '+sName(SCALES[scIdx]);
+  if(sd && sd.playing && sdRamp) s+=' · '+t('sd_ramp_now').replace('{a}', sd.tempo0).replace('{b}', tempo);
+  else if(sd && !sd.playing && sd.topShown) s+=' · '+t('sd_ramp_top').replace('{b}', sd.topShown);
+  tt.textContent=s;
 }
 /* one grid row of SD_BEATS·div cells; downbeat and beats read stronger, with the beat
    number under each beat cell */
@@ -191,4 +242,5 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
   const area=document.getElementById('sd-area'); if(!area) return;
   const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('sd-notes',  ()=>{ sdNotes=!sdNotes; if(!sdNotes && sdLit){ sdLit.classList.remove('on'); sdLit=null; } renderTiming(); });
+  wire('sd-ramp',   ()=>{ sdRamp=!sdRamp; saveState(); renderTiming(); });
 })();

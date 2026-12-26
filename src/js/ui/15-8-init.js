@@ -107,14 +107,15 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getFx:()=>ffx, FF_LEN, FF_LIMITS, pitchLocker, PL_LOCK_FRAMES, PL_RELEASE_FRAMES,
     setFf:(o)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
     getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
+    // degrees on the neck
+    startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
+    getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
+    setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit }),
     // ear-training drills
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
     earChoices:()=>(ear?ear.cfg.choices():[]), INTERVALS, EAR_QUAL_IDX,
     // chord-change fluency drill
-    startChanges:()=>drillOpen(drillById('changes')), cmBegin, cmTap, cmUntap, finishChanges, exitChanges:()=>drillDone(drillById('changes')), getCm:()=>cmDrill,
-    CM_PAIRS, CM_DURS, CM_QUALS, cmPairId, cmPairBest, cmPairName,
-    getCmCustom:()=>cmCustom.map(c=>c.slice()), setCmCustom:(p)=>{ cmCustom=p.map(c=>c.slice()); },
-    setCmPair:(i)=>{ cmPairIdx=i; if(cmDrill) cmDrill.pairIdx=i; }, setCmDur:(i)=>{ cmDurIdx=i; if(cmDrill) cmDrill.dur=CM_DURS[i]; },
     // rhythm guitar (strumming & comping as one drill)
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
     STRUM_PATTERNS, setSpPattern:(i)=>spSet(()=>{ spIdx=i; }), presetBars, spBars, spSessId:()=>spSessId(),
@@ -125,7 +126,8 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // ear levels
     EAR_LEVELS, earLevel, earPool,
     // subdivision & timing drill
-    startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath,
+    startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
+    setSdSeq:(i,r)=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
     setSdSub:(i)=>{ sdSub=i; }, setSdPos:(i)=>{ sdPos=i; }, setSdNotes:(v)=>{ sdNotes=!!v; },
     sdTickNow:(t,c)=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,

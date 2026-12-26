@@ -88,7 +88,6 @@
   .drill-prompt { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; display: flex; align-items: center; gap: 12px; }
   .drill-target { font-family: 'JetBrains Mono', monospace; font-size: 30px; font-weight: 700; color: var(--accent); }
   /* action bar: the drill's primary verb */
-  .drill-bar { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px auto 0; max-width: 620px; }
   /* blank tappable quiz dots; a hit reveals the note in green, a wrong tap flashes red */
   .dot.quiz { background: rgba(220,200,160,0.14); border: 1px solid rgba(220,200,160,0.28); box-shadow: none; color: var(--text); }
   .dot.quiz:hover { background: rgba(220,200,160,0.26); }
@@ -163,6 +162,14 @@
   .ff-feedback.bad { color: #e07a7a; }
   .ff-feedback.warn { color: var(--third); }
   @media (prefers-reduced-motion: reduce) { .ff-clock i { animation: none; } }
+  /* degrees on the neck: the root lit, the hand's reach open, the rest of the neck quiet;
+     a find shows the degree's whole shape in reach */
+  #dg-board .dot.quiz:not(.dg-reach) { visibility: hidden; }
+  .dot.dg-root { background: var(--root); border: 1px solid var(--root); color: #0e1408; font-weight: 700; box-shadow: 0 0 0 3px rgba(107,165,58,0.28); }
+  .dot.quiz.dg-reach { background: rgba(220,200,160,0.20); }
+  .dot.quiz.shape { background: transparent; border: 2px solid var(--third); color: var(--third); font-weight: 700; }
+  .dot.quiz.shape.hit { background: var(--third); border-color: var(--third); color: #1a1205; }
+  .dg-pool { font-size: 13px; color: var(--text-dim); margin: 2px 0 0; }
   .drill-summary { margin-top: 6px; }
   .drill-done-title { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 500; margin-bottom: 14px; }
   .drill-actions { display: flex; gap: 10px; margin-top: 18px; }
@@ -171,11 +178,10 @@
 
   /* ---- ear-training drills ---- */
   .ear-prompt { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; }
-  .drill-bar .btn.play { font-size: 14px; padding: 9px 22px; }
   /* answer grid — big targets in the thumb zone */
   .ear-choices { display: grid; gap: 10px; max-width: 620px; margin: 0 auto; }
   .ear-choices.ear-interval { grid-template-columns: repeat(4, 1fr); }
-  .ear-choices.ear-chordq { grid-template-columns: repeat(4, 1fr); }
+  .ear-choices.ear-chordq, .ear-choices.ear-degree { grid-template-columns: repeat(4, 1fr); }
   .ear-choice { font-size: 15px; font-weight: 600; padding: 16px 8px; min-height: 52px; display: flex; align-items: center; justify-content: center; }
   .ear-choice:disabled { cursor: default; opacity: 0.85; }
   .ear-choice.correct { background: var(--root); border-color: var(--root); color: #0e1408; opacity: 1; font-weight: 700; }
@@ -188,31 +194,8 @@
 
   /* ---- practice home: drills grouped by pillar ---- */
 
-  /* ---- chord-change fluency / one-minute changes ---- */
-  /* one-minute changes: your own pair */
-  .cm-custom { gap: 6px; }
-  .cm-custom .cm-swap { font-size: 16px; margin: 0 4px; }
-  .cm-best-line { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-dim); margin: 12px 0; min-height: 18px; }
-  #cm-setup .drill-actions { margin-top: 10px; }
-  #cm-setup-note { max-width: 620px; }
-  .cm-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-  .cm-timer { font-family: 'JetBrains Mono', monospace; font-size: 34px; font-weight: 700; color: var(--text); }
-  .cm-chords { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
-  .cm-chord { text-align: center; }
+  /* a chord's name over its grip (Rhythm guitar's NOW / NEXT) */
   .cm-chordname { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; margin-bottom: 6px; }
-  .cm-chord svg { display: block; }
-  .cm-swap { color: var(--text-dim); font-size: 22px; }
-  /* the big thumb-zone tally: tap on each clean change */
-  .cm-tally { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    width: 100%; max-width: 620px; margin: 18px auto 0; padding: 26px 16px; min-height: 124px;
-    background: var(--bg-panel-2); border: 2px solid var(--root); border-radius: var(--radius);
-    color: var(--text); cursor: pointer; font-family: inherit; transition: background 0.12s, transform 0.1s; }
-  .cm-tally:hover { background: rgba(107,165,58,0.14); }
-  .cm-tally:active { transform: scale(0.99); }
-  .cm-count-val { font-family: 'JetBrains Mono', monospace; font-size: 54px; font-weight: 700; line-height: 1; color: var(--root); }
-  .cm-count-lab { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); }
-  .cm-tally.bump .cm-count-val { animation: cmBump 0.18s ease; }
-  @keyframes cmBump { 0% { transform: scale(1); } 40% { transform: scale(1.16); } 100% { transform: scale(1); } }
 
   /* ---- strumming-pattern trainer ---- */
   .sp-name { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; margin: 6px 0; }

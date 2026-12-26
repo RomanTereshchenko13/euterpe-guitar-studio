@@ -6,7 +6,12 @@
    A multiple-choice answer, never a timing window, so it is scored on accuracy. Each
    prompt is a learner item (interval:P5 / chordq:m7), so due items come back first.
 
-   Both start narrow and widen with mastery (EAR_LEVELS): the pool — and the answer grid —
+     • degree — functional ear training: the key's cadence sets the tonic, then one note;
+       name its scale degree. Hearing a note as "the 3rd of this key" is what playing by
+       ear and improvising rest on, which an interval between two random notes doesn't
+       teach (the approach of functional ear trainers).
+
+   All start narrow and widen with mastery (EAR_LEVELS): the pool — and the answer grid —
    is every level up to the first one not yet mastered, and mastering an item means
    answering it right twice in a row. Intervals add direction as they widen: ascending
    from the start, descending from level 2, played together (harmonic) from level 3. */
@@ -40,15 +45,27 @@ const EAR_LEVELS = {
   interval: [['M3','P5','P8'], ['m3','P4'], ['M2','M6','m7'], ['m2','m6','M7','TT']].map(l=>l.map(n=>'interval:'+n)),
   chordq:   [[0,1], [10,12], [6,7,8], [9]].map(l=>l.map(earQualKey)),   // maj m · dim aug · 7 maj7 m7 · m7♭5
 };
+/* Scale degrees by ear: the levels follow the key's own scale — its 1 3 5, then 2 4,
+   then 6 7, then the five notes outside it — so in A minor the first level is 1 ♭3 5.
+   An item is the degree's distance from the tonic ("sdeg:b3"), the same ear fact in
+   every key. A 5- or 6-note scale is heard against its family's seven. */
+function earDegScale(){ const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
+function earDegKey(st){ return 'sdeg:'+DG_NAMES[st]; }
+function earDegLevels(){
+  const sc=earDegScale(), out=[[sc[0],sc[2],sc[4]], [sc[1],sc[3]], [sc[5],sc[6]], [...Array(12).keys()].filter(x=>!sc.includes(x))];
+  return out.map(l=>l.map(earDegKey));
+}
+function earLevels(type){ return type==='degree' ? earDegLevels() : EAR_LEVELS[type]; }
 const EAR_MASTERED = 2;      // right this many times in a row
 function earMastered(key){ const it=learner.items[key]; return !!it && it.streak>=EAR_MASTERED; }
 /* 0-based: the first level with an item not yet mastered (the last when all are) */
 function earLevel(type){
-  const lv=EAR_LEVELS[type]; let k=0;
+  const lv=earLevels(type); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
   return k;
 }
-function earPool(type){ return [].concat(...EAR_LEVELS[type].slice(0, earLevel(type)+1)); }
+function earPool(type){ return [].concat(...earLevels(type).slice(0, earLevel(type)+1)); }
+function earKeyName(){ return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
 /* the ways an interval can be played, by the level they arrive at */
 const EAR_DIRS = [{ id:'up', from:0 }, { id:'down', from:1 }, { id:'harm', from:2 }];
 
@@ -69,6 +86,23 @@ const EAR = {
       else { pluck(lo, 0, 1.5); pluck(hi, 0.6, 1.5); } },                                       // melodic, ascending
     choices(){ const pool=earPool('interval');
       return INTERVALS.filter(iv=>pool.includes('interval:'+iv.name)).map(iv=>({ key:'interval:'+iv.name, html:iv.name, label:earIvName(iv) })); }
+  },
+  degree: {
+    len:10, sess:'ear-degree',
+    prompt:()=>t('ear_deg_prompt').replace('{k}', earKeyName()),
+    pool:()=>earPool('degree'),
+    make(key){ return { key, st:DG_NAMES.indexOf(key.slice(5)) }; },
+    /* the cadence on real grips, then the note. Read from the key at play time, so a key
+       picked mid-round is heard at once; the tonic sits in the guitar's middle (E3–D♯4). */
+    play(cur){
+      const ctx=audio(); if(!ctx) return;
+      const bt=0.48, cad=keyCadence(), now=ctx.currentTime+0.02;
+      gripsFor(cad.map(c=>({ pc:mod(keyRoot+c.off,12), qi:c.qi }))).forEach((m,i)=>strumMidi(m, now+i*bt, i===3?0.8:0.7, 0.018, +1, i===3?1.2:bt*1.3));
+      let tonic=48+keyRoot; if(tonic<52) tonic+=12;
+      pluck(tonic+cur.st, 4*bt+0.75, 1.8, 1); },
+    choices(){ const pool=earPool('degree');
+      return [...Array(12).keys()].filter(st=>pool.includes(earDegKey(st)))
+        .map(st=>({ key:earDegKey(st), html:dgTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', dgTxt(DG_NAMES[st])) })); }
   },
   chordq: {
     len:8, sess:'ear-chordq', prompt:()=>t('ear_chord_prompt'),
@@ -144,6 +178,7 @@ function earAnswerLabel(){
   if(!ear || !ear.cur) return '';
   if(ear.type==='interval') return earIvName(ear.cur.iv);
   if(ear.type==='chordq')   return noteTxt(ROOTS[ear.cur.root])+' '+qName(QUALITIES[ear.cur.qi]);
+  if(ear.type==='degree')   return dgTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
   return '';
 }
 
@@ -151,7 +186,7 @@ function earAnswerLabel(){
 function renderEarPrompt(){
   const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear.cfg.prompt(ear.cur);
   // the count, and the level the pool has widened to
-  const lv=EAR_LEVELS[ear.type];
+  const lv=earLevels(ear.type);
   const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel(ear.type)+1).replace('{m}', lv.length)+' · '+Math.min(ear.done+1, ear.total)+' / '+ear.total;
   // the first-run instruction, folded behind ? for a regular
   const h=document.getElementById('ear-hint'); if(h) h.textContent=t('ear_hint');
@@ -194,6 +229,9 @@ function earReview(){
   if(!ear || !ear.missed.length) return [];
   if(ear.type==='interval') return [{ label:t('view_chords'),
     open:()=>{ openReference('harmony','chords'); setGMode('deg'); } }];
+  // a missed degree is read on the key's scale, shown as degrees
+  if(ear.type==='degree') return [{ label:earKeyName(),
+    open:()=>{ openReference('scales','scale'); setGMode('deg'); } }];
   const qis=[...new Set(ear.missed.map(c=>c.qi))];
   return qis.map(qi=>({ label:noteTxt(keyLbl)+(QUALITIES[qi].short||''),
     open:()=>{ chVoicing=0; chTriads=false; setChord(keyRoot, keyLbl, qi); openReference('harmony','chords'); } }));
@@ -206,8 +244,12 @@ registerDrill({ id:'ear', area:'ear-area',
                 begin:beginEar, end:endEar, isActive:()=>!!ear, refreshLang:refreshEarLang,
                 // the strip's ▶ hears the prompt again — not a toggle
                 play:earReplay, playKey:()=>'ear_replay',
-                /* two tracks, two SRS queues; session ids keep their historic `ear-` prefix */
+                // scale degrees are heard in the key: the strip offers it, and a new key is heard at the next replay
+                key:()=>!!ear && ear.type==='degree',
+                onKey:()=>{ if(ear && ear.type==='degree' && !ear.answered) renderEarPrompt(); },
+                /* three tracks, three SRS queues; session ids keep their historic `ear-` prefix */
                 tracks:[
+                  { id:'scaledeg', kind:'recall', items:'sdeg',     sess:'ear-degree',   label:'ear_degrees',   arg:'degree' },
                   { id:'interval', kind:'recall', items:'interval', sess:'ear-interval', label:'ear_intervals', arg:'interval' },
                   { id:'chordq',   kind:'recall', items:'chordq',   sess:'ear-chordq',   label:'ear_chords',    arg:'chordq' }
                 ] });
