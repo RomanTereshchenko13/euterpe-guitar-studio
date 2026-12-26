@@ -131,6 +131,19 @@ module.exports = function (ctx) {
     ok('B2: a big fill rolls snare into toms over the last two beats, louder as it goes',
        fillAt.length >= 4 && fillAt.every(d => d.s >= 4) && fillAt[fillAt.length - 1].vel > big.drums.filter(d => d.kind === 'snare' && d.s >= 4)[0].vel);
     ok('B2: ...with no hats under it', !big.drums.some(d => d.kind === 'hat' && d.s >= 4));
+    // fills: several of each length, never the same twice running, the big ones busier
+    ok('B7: at least four fills of each length', T.FILLS.small.length >= 4 && T.FILLS.big.length >= 4);
+    const picks = { small: [], big: [] };
+    for (let i = 0; i < 40; i++) { picks.small.push(T.pickFill('small')); picks.big.push(T.pickFill('big')); }
+    ok('B7: a fill never repeats the one before it', ['small', 'big'].every(z => picks[z].every((k, i) => i === 0 || k !== picks[z][i - 1])), picks.small.join(''));
+    ok('B7: ...and every one of them comes up', ['small', 'big'].every(z => new Set(picks[z]).size === T.FILLS[z].length));
+    const fillHits = f => f.filter(x => x[1] !== 'kick').length, avg = z => T.FILLS[z].reduce((a, f) => a + fillHits(f), 0) / T.FILLS[z].length;
+    ok('B7: a big fill is busier than a small one', avg('big') > avg('small'), avg('big') + ' vs ' + avg('small'));
+    ok('B7: every fill stays inside its region', T.FILLS.small.every(f => f.every(x => x[0] >= 0 && x[0] < 2)) && T.FILLS.big.every(f => f.every(x => x[0] >= 0 && x[0] < 4)));
+    const fv = k => plan({ count: 7, fill: 'big', fillVariant: k }).drums.filter(d => d.s >= 4).map(d => d.kind + '@' + d.s).join();
+    ok('B7: different fills play differently', new Set(T.FILLS.big.map((_, k) => fv(k))).size === T.FILLS.big.length);
+    T.METERS.forEach(m => T.FILLS.big.forEach((_, k) => { const p = T.bandBarPlan({ meter: m, count: 7, pc: 0, qi: 0, nextPc: 5, fill: 'big', fillVariant: k, crash: false, ending: false, comp: true, drums: true, bass: true });
+      if (!p.drums.every(d => d.s < p.slots)) ok('B7: ' + m.id + ' big fill ' + k + ' fits the bar', false); }));
     ok('B2: the guitar holds the turnaround\'s last strum for the fill', big.comp[big.comp.length - 1].hold === true);
     ok('B2: the 4th bar opens the hat on its last "and"', plan({ count: 2 }).drums.some(d => d.kind === 'ohat') === false
        && T.bandBarPlan({ meter: m44, count: 3, pc: 0, qi: 0, nextPc: 5, fill: 'none', crash: false, ending: false, comp: true, drums: true, bass: true }).drums.some(d => d.kind === 'ohat' && d.s === 7));
@@ -205,7 +218,7 @@ module.exports = function (ctx) {
     const was = [T.state().bassOn, T.state().grooveOn];
     if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
     const pl = T.scheduleBar({ midis: [40, 45, 50, 55, 59, 64], pc: 4, qi: 1, nextPc: 9, count: 7, progBars: 4, progBar: 3, comp: true }, 1);
-    ok('B2: scheduleBar plays the plan it built (a big fill into the repeat)', pl.drums.some(d => d.kind.startsWith('tom')) && pl.bass.length > 2);
+    ok('B2: scheduleBar plays the plan it built (a big fill into the repeat)', pl.drums.filter(d => d.s >= 4).length >= 4 && !pl.drums.some(d => d.kind === 'hat' && d.s >= 4) && pl.bass.length > 2);
     if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
 
     // voices are built a beat ahead, not the whole bar at the bar line; Stop drops the rest

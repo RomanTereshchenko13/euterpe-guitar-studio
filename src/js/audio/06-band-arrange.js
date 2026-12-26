@@ -162,16 +162,41 @@ function bandBarPlan(o){
     // a ghost note on the snare before a backbeat, every other bar
     if(variant===1) snares.forEach(sl=>{ const g=sl-0.5; if(g>0 && (!region || g<fillFrom)) plan.drums.push({ s:g, kind:'ghost', vel:0.2 }); });
     if(region){
-      // a fill: sixteenths over the region, snare into toms, growing louder, a kick under its start
-      const steps=region*2, voices = o.fill==='big' ? ['snare','snare','tom0','tom0','tom1','tom1','tom2','tom2'] : ['snare','tom0','tom1','tom2'];
-      for(let k=0;k<steps;k++){
-        const v=voices[Math.floor(k*voices.length/steps)];
-        plan.drums.push({ s:fillFrom+k/2, kind:v, vel:(0.55+0.4*k/Math.max(1,steps-1))*dyn });
-      }
-      plan.drums.push({ s:fillFrom, kind:'kick', vel:0.85 });
+      const lib=FILLS[o.fill], f=lib[Math.max(0, Math.min(lib.length-1, o.fillVariant|0))], scale=region/(o.fill==='big' ? 4 : 2);
+      f.forEach(([at, kind, v])=>plan.drums.push({ s:fillFrom+at*scale, kind, vel:v*dyn }));
     }
   }
   return plan;
+}
+/* ---- fills ----
+   Several of each length, so a turnaround isn't the same every time (v3.1): written over
+   the fill's region in eighth-note slots (2 for a small fill, the bar's last beat in x/4;
+   4 for a big one, its last two beats), scaled to the region the meter gives. A big fill
+   is busier than a small one. pickFill() never plays the same one twice running. */
+const FILLS={
+  small: [
+    [[0,'kick',0.85],[0,'snare',0.6],[0.5,'snare',0.7],[1,'tom0',0.8],[1.5,'tom2',0.9]],          // snare into toms
+    [[0,'kick',0.8],[0,'snare',0.55],[0.5,'snare',0.65],[1,'snare',0.78],[1.5,'snare',0.92]],      // a snare build
+    [[0,'kick',0.9],[0,'snare',0.95],[1,'kick',0.85],[1,'snare',0.95]],                            // two hits, room between
+    [[0,'kick',0.85],[0.5,'snare',0.75],[1,'tom0',0.8],[1.5,'tom2',0.9]],                          // off the beat, then down
+    [[0,'kick',0.8],[0,'tom0',0.75],[0.5,'tom1',0.8],[1,'tom2',0.85],[1.5,'kick',0.85],[1.5,'tom2',0.9]],   // toms only
+  ],
+  big: [
+    [[0,'kick',0.85],[0,'snare',0.55],[0.5,'snare',0.6],[1,'tom0',0.65],[1.5,'tom0',0.7],[2,'tom1',0.75],[2.5,'tom1',0.8],[3,'tom2',0.88],[3.5,'tom2',0.95]],
+    [[0,'kick',0.8],[0,'snare',0.5],[0.5,'snare',0.55],[1,'snare',0.6],[1.5,'snare',0.67],[2,'snare',0.74],[2.5,'snare',0.81],[3,'snare',0.88],[3.5,'snare',0.95]],
+    [[0,'kick',0.9],[0,'snare',0.85],[1.5,'snare',0.8],[2,'tom0',0.8],[2.5,'tom0',0.82],[3,'kick',0.85],[3,'tom2',0.9],[3.5,'tom2',0.95]],   // syncopated
+    [[0,'kick',0.85],[0,'snare',0.6],[2/3,'snare',0.66],[4/3,'snare',0.72],[2,'tom0',0.78],[8/3,'tom1',0.85],[10/3,'tom2',0.92]],          // triplets
+    [[0,'kick',0.95],[0,'snare',0.95],[1,'kick',0.9],[2,'kick',0.95],[2,'snare',0.98],[3,'tom2',0.85],[3.5,'snare',0.9]],                // hits, a breath, then in
+  ],
+};
+const _lastFill={};
+function pickFill(size){
+  const n=(FILLS[size]||[]).length; if(n<2) return 0;
+  let k=Math.floor(Math.random()*(n-1));
+  if(k>=(_lastFill[size]??-1)) k++;          // any but the last one
+  if(k>=n) k=0;
+  _lastFill[size]=k;
+  return k;
 }
 /* which fill and crash a bar gets: count = bars since ▶; progBars/progBar place it in a
    progression (null for the single-chord loop) */
@@ -289,7 +314,8 @@ function playBandPlan(plan, when, midis, count){
 function scheduleBar(o, when, force){
   const form=barForm(o.count, o.progBars||0, o.progBar||0);
   const plan=bandBarPlan({ meter:curMeter(), count:o.count, pc:o.pc, qi:o.qi, nextPc:o.nextPc,
-    fill:form.fill, crash:form.crash, ending:!!o.ending, comp:!!o.comp, drums:force||grooveOn, bass:force||bassOn });
+    fill:form.fill, fillVariant:form.fill==='none' ? 0 : pickFill(form.fill),
+    crash:form.crash, ending:!!o.ending, comp:!!o.comp, drums:force||grooveOn, bass:force||bassOn });
   playBandPlan(plan, when, o.midis, o.count);
   return plan;
 }

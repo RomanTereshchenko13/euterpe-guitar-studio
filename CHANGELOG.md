@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.2.0 — 2026-12-26
+
+- The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn't loop.
+- Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.
+- The first ▶ after opening the app plays the recorded guitar, not the synthesized one, and strums no longer stutter.
+
 ## v3.1.0 — 2026-12-26
 
 - Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.

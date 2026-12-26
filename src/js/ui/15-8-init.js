@@ -191,7 +191,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     chTriadIdx, triadsOn,
     initAudio:()=>audio(),
     // the band's arrangement and the recordings' readiness (v3.1)
-    bandBarPlan, barForm, scheduleBar, compNotes, measureOnset, swingSlot, swingRatio, grooveAt, GROOVE, shuffleToggle, getShuffle:()=>shuffleOn, deferVoice, noiseAt, COMP_PATTERNS, BASS_LINES, samplesPrewarm, samplesWhenReady,
+    bandBarPlan, barForm, scheduleBar, FILLS, pickFill, compNotes, measureOnset, swingSlot, swingRatio, grooveAt, GROOVE, shuffleToggle, getShuffle:()=>shuffleOn, deferVoice, noiseAt, COMP_PATTERNS, BASS_LINES, samplesPrewarm, samplesWhenReady,
     getSamplesState:()=>samplesState, getSampleBufs:()=>sampleBufs, getBandBufs:()=>bandBufs,
     bandSampleCount:()=>Object.keys(BAND_SAMPLE_DATA||{}).length, drumPick, drumSample, bassSample, DRUM_LAYERS, getClockCount:()=>clocks.size,
     getSeqClock:()=>seqClock, getLoopClock:()=>loopClock,
