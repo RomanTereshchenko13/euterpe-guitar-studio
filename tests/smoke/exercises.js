@@ -145,21 +145,41 @@ module.exports = function (ctx) {
     const s2 = [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3]][c.set], g2 = T.tsShapes(c)[0];
     T.tsTap(s2[0], g2.frets[0]); T.tsTap(s2[1], g2.frets[1]); T.tsTap(s2[2], g2.frets[2] + 1);
     ok('triads: a wrong shape is wrong, and the right one is shown on the neck', T.getTs().lastOk === false && doc.querySelectorAll('#ts-board .dg-reveal').length === 3);
-    // the mic: three notes low to high, in the asked order
+    // the mic: three notes low to high, the pitches of a shape on the named strings
+    const SETS = [[2, 1, 0], [3, 2, 1], [4, 3, 2], [5, 4, 3]];
+    const pitchesOf = (p, frets) => SETS[p.set].map((si, i) => OM[si] + frets[i]);
+    const L = T.I18N[T.state().lang];
     T.tsNext(); c = T.getTs().cur;
-    const ord = T.tsOrder(c), base = 52;
-    let m0 = base + mod(ord[0] - base, 12), m1 = m0 + mod(ord[1] - m0, 12), m2 = m1 + mod(ord[2] - m1, 12);
-    if (m1 === m0) m1 += 12; if (m2 === m1) m2 += 12;
-    T.tsHeard(m0); T.tsHeard(m1);
+    const right = pitchesOf(c, T.tsShapes(c)[0].frets);
+    ok('3.0.3 triads: heard pitches become the frets of the named strings', T.tsMicFrets(c, right).join() === T.tsShapes(c)[0].frets.join());
+    T.tsHeard(right[0]); T.tsHeard(right[1]);
     ok('triads: the mic waits for three notes', !T.getTs().answered);
-    T.tsHeard(m2);
+    ok('3.0.3 triads: ...and names the notes it has heard so far', doc.getElementById('ts-feedback').textContent.indexOf('2/3') >= 0
+       && doc.getElementById('ts-feedback').textContent.indexOf(T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][mod(right[1], 12)])) >= 0,
+       doc.getElementById('ts-feedback').textContent);
+    T.tsHeard(right[2]);
     ok('triads: three notes in the asked order answer it', T.getTs().answered && T.getTs().lastOk === true);
+    ok('3.0.3 triads: the answer says what the mic heard', doc.getElementById('ts-feedback').textContent.indexOf(L.ear_heard.replace('{x}', '')) > 0);
     T.tsNext(); c = T.getTs().cur;
-    const o2 = T.tsOrder(Object.assign({}, c, { inv: (c.inv + 1) % 3 }));
-    let n0 = base + mod(o2[0] - base, 12), n1 = n0 + mod(o2[1] - n0, 12), n2 = n1 + mod(o2[2] - n1, 12);
-    if (n1 === n0) n1 += 12; if (n2 === n1) n2 += 12;
-    T.tsHeard(n0); T.tsHeard(n1); T.tsHeard(n2);
+    const other = Object.assign({}, c, { inv: (c.inv + 1) % 3 }), wrongInv = pitchesOf(c, T.tsShapes(other)[0].frets);
+    wrongInv.forEach(m => T.tsHeard(m));
     ok('triads: ...and the wrong inversion is wrong', T.getTs().answered && T.getTs().lastOk === false);
+    // what the mic now checks as a tap does: the notes must lie on the named strings, in one hand
+    T.tsNext(); c = T.getTs().cur;
+    const shLow = T.tsShapes(c).find(x => x.frets[0] < 12);
+    if (shLow) {
+      const low = pitchesOf(c, shLow.frets);
+      [low[0] - 12, low[1], low[2]].forEach(m => T.tsHeard(m));
+      ok('3.0.3 triads: the right notes an octave below the named strings are wrong, and it says why',
+         T.getTs().lastOk === false && doc.getElementById('ts-feedback').textContent.indexOf(L.ts_wrong_strings.split('{s}')[0]) === 0,
+         doc.getElementById('ts-feedback').textContent);
+    } else { T.tsSkip(); ok('3.0.3 triads: (no shape low enough on this neck)', true); }
+    T.tsNext(); c = T.getTs().cur;
+    const shTop = T.tsShapes(c).find(x => x.frets[2] + 12 <= T.getCapo() + 15) || T.tsShapes(c)[0], wide = pitchesOf(c, shTop.frets);
+    if (shTop.frets[2] + 12 <= T.getCapo() + 15) {
+      [wide[0], wide[1], wide[2] + 12].forEach(m => T.tsHeard(m));
+      ok('3.0.3 triads: a top note an octave up spreads the shape past one hand, so it is wrong', T.getTs().lastOk === false);
+    } else ok('3.0.3 triads: (no room for the octave-up shape)', true);
     let guard = 0;
     while (T.getTs().running && guard++ < 40) { T.tsNext(); const k = T.getTs().cur; if (k) T.tsSkip(); }
     ok('triads: a round records its stage, and ends on the summary', T.getLearner().sessions.some(x => x.drill === 'triads:maj-top') && !doc.getElementById('ts-summary').hidden);
@@ -186,6 +206,22 @@ module.exports = function (ctx) {
     T.quitDrill();
     T.setMode('reference');
     T.resetLearner(); T.setStageProg(prog0);
+  })();
+
+  /* ---- 3.0.3: the note check a scored run makes when the drill asks for notes ---- */
+  (function noteCheck() {
+    const hit = (e, a) => ({ expected: e, actual: a, err: a - e });
+    const m = { hits: [hit(1, 1.01), hit(1.25, 1.24), hit(1.5, 1.52), hit(1.75, 1.75)], missed: [2], extra: [] };
+    const want = new Map([[1, 60], [1.25, 62], [1.5, 64], [1.75, 65], [2, 67]]);
+    const r = T.scoredNoteCheck(m, want, [{ t: 1.12, midi: 60 }, { t: 1.36, midi: 63 }, { t: 1.6, midi: 52 }]);
+    ok('3.0.3 notes: the asked note is a hit, an octave off too (the detector\'s slip on a low string)',
+       r.hits.map(h => h.expected).join() === '1,1.5', JSON.stringify(r));
+    ok('3.0.3 notes: a wrong note on time is a miss; an attack with no pitch heard is unverified, so a miss',
+       r.wrong === 1 && r.unheard === 1 && r.missed.slice().sort().join() === '1.25,1.75,2');
+    const late = T.scoredNoteCheck({ hits: [hit(1, 1)], missed: [], extra: [] }, new Map([[1, 60]]), [{ t: 1.6, midi: 60 }]);
+    ok('3.0.3 notes: a pitch heard long after the attack belongs to no slot', late.hits.length === 0 && late.unheard === 1);
+    const free = T.scoredNoteCheck({ hits: [hit(1, 1)], missed: [], extra: [] }, new Map(), []);
+    ok('3.0.3 notes: a slot that asks for no note is not checked', free.hits.length === 1 && free.wrong === 0);
   })();
 
   /* ---- Fretboard run ---- */
@@ -230,8 +266,24 @@ module.exports = function (ctx) {
     T.setCalKnown(true); T.calSetMs(0);
     T.rnScore.setOn(true);
     const hr = humanRun(40, 10);
+    // the notes the path asks for, and the pitch the listener locked for each pluck (~0.1 s after it)
+    const pathMidi = T.rnPath(0).map(n => n.midi);
+    const want = hr.grid.map((g, i) => pathMidi[i % pathMidi.length]);
+    const pitchesFor = (notes) => hr.heard.map(h => { const i = hr.grid.findIndex(g => Math.abs(g - h) < 0.1); return { t: h + 0.1, midi: notes(i) }; });
+    const rightPitches = pitchesFor(i => want[i]);
+    // a run on time but with every note a semitone off: timing alone would call it perfect
+    T.rnPlay(); T.getRn().bars = 5; T.rnScore._set(hr.grid, hr.heard, { want, pitches: pitchesFor(i => want[i] + 1) }); T.rnStop();
+    const wrongSc = T.rnScore.score();
+    ok('3.0.3 run: a wrong note on time is not a hit', wrongSc.n === 0 && wrongSc.wrong === hr.heard.length && T.stageRec('fretrun').ok === 0, JSON.stringify(wrongSc));
+    ok('3.0.3 run: ...and the panel says the notes were wrong', !doc.getElementById('rn-score').hidden
+       && doc.getElementById('rn-score').textContent.indexOf(T.I18N[T.state().lang].on_wrong_all) >= 0);
+    // a few wrong notes in a good run: those slots are missed, the rest still count
+    T.rnPlay(); T.getRn().bars = 5; T.rnScore._set(hr.grid, hr.heard, { want, pitches: pitchesFor(i => i % 4 === 0 ? want[i] + 2 : want[i]) }); T.rnStop();
+    const someSc = T.rnScore.score();
+    ok('3.0.3 run: wrong notes are counted as misses and shown, the right ones still score', someSc.wrong > 0 && someSc.n === hr.heard.length - someSc.wrong
+       && doc.getElementById('rn-score').textContent.indexOf(T.I18N[T.state().lang].on_wrong_notes) >= 0, JSON.stringify(someSc));
     for (let k = 0; k < 2; k++) {
-      T.rnPlay(); T.getRn().bars = 5; T.rnScore._set(hr.grid, hr.heard); T.rnStop();
+      T.rnPlay(); T.getRn().bars = 5; T.rnScore._set(hr.grid, hr.heard, { want, pitches: rightPitches }); T.rnStop();
     }
     ok('run: two good mic runs in a row open the next stage', T.stageAt('fretrun', 5) === 1 && T.getRn().stage === 1
        && doc.getElementById('rn-stage-desc').textContent.indexOf(T.I18N[T.state().lang].st_new) >= 0, JSON.stringify(T.stageRec('fretrun')));

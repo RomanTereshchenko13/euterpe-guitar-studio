@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'3.0.3', date:'2026-12-26',
+    en:['Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.',
+        'Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic\'s three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.',
+        'The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path\'s note on time, and the panel counts the wrong ones.'],
+    uk:['«Ступені й октави» та «Ступені на слух» тримають досягнутий рівень: одна помилка повертає цей ступінь на повторення, а не звужує раунд знову.',
+        '«Ступені на слух» кажуть, яку ноту зіграла гітара, навіть якщо її немає серед кнопок, а «Тризвуки на струнах» перевіряють три ноти з мікрофона так само, як дотик: потрібне обернення, на названих струнах, в одній позиції руки, і показують, що почули.',
+        '«Пробіжка грифом» чує ноти, а не лише удар: долю зараховано, тільки коли вчасно зіграно ноту зі шляху, а панель рахує неправильні.'] },
   { v:'3.0.2', date:'2026-12-26',
     en:['The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.',
         'Switching the mic on asks for it right away and says "Listening" only once it is really on; if it can\'t start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.',
@@ -31,12 +38,5 @@ const CHANGELOG = [
         'The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D.'],
     uk:['Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.',
         'Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п\'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.',
-        'Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D.'] },
-  { v:'2.19.0', date:'2026-10-13',
-    en:['The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.',
-        'One metronome: "Click with ▶" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a "Next up" card in place of timed sessions.',
-        'The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck.'],
-    uk:['Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.',
-        'Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.',
-        'Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф.'] }
+        'Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D.'] }
 ];

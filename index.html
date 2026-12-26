@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!-- Euterpe (Guitar Studio) — generated single-file build (do not edit; edit src/ and run build.js).
-     Version: 3.0.2  (source of truth: APP_VERSION in src/js/01-version.js;
+     Version: 3.0.3  (source of truth: APP_VERSION in src/js/01-version.js;
      build.js fills this in). Release notes live in src/js/02-changelog.js (drives
      the in-app "What's new" modal and CHANGELOG.md). -->
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="version" content="3.0.2">
+<meta name="version" content="3.0.3">
 <meta name="description" content="Euterpe — a guitar studio for music theory and practice: scales, modes, chords, the fretboard, the circle of fifths, and a jam-along backing band. Works offline.">
 <meta name="theme-color" content="#16140f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1321,7 +1321,7 @@
         </button></li>
         <li><button type="button" class="drill-card" id="start-fretrun" data-track="fretrun">
           <span class="dc-name" data-i18n="rn_title">Пробіжка грифом</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="rn_meta">Гама під метроном · від однієї позиції до всього грифа</span>
+          <span class="dc-meta" data-i18n="rn_meta">Ноти гами шляхом по грифу · мікрофон перевіряє кожну</span>
           <span class="dc-last"></span>
         </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
@@ -2215,8 +2215,8 @@ function ceilPow2(v) {
 }
 return PitchDetector;
 })();
-const APP_VERSION = '3.0.2';
-const CHANGELOG = [{"v":"3.0.2","date":"2026-12-26","en":["The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.","Switching the mic on asks for it right away and says \"Listening\" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.","Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off."],"uk":["Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.","Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.","«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути."]},{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]},{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]},{"v":"2.19.0","date":"2026-10-13","en":["The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.","One metronome: \"Click with ▶\" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a \"Next up\" card in place of timed sessions.","The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck."],"uk":["Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.","Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.","Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф."]}];
+const APP_VERSION = '3.0.3';
+const CHANGELOG = [{"v":"3.0.3","date":"2026-12-26","en":["Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.","Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic's three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.","The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path's note on time, and the panel counts the wrong ones."],"uk":["«Ступені й октави» та «Ступені на слух» тримають досягнутий рівень: одна помилка повертає цей ступінь на повторення, а не звужує раунд знову.","«Ступені на слух» кажуть, яку ноту зіграла гітара, навіть якщо її немає серед кнопок, а «Тризвуки на струнах» перевіряють три ноти з мікрофона так само, як дотик: потрібне обернення, на названих струнах, в одній позиції руки, і показують, що почули.","«Пробіжка грифом» чує ноти, а не лише удар: долю зараховано, тільки коли вчасно зіграно ноту зі шляху, а панель рахує неправильні."]},{"v":"3.0.2","date":"2026-12-26","en":["The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.","Switching the mic on asks for it right away and says \"Listening\" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.","Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off."],"uk":["Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.","Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.","«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути."]},{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]},{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]}];
 const I18N = {
   uk: {
     brand:'Euterpe', brand_desc:'гітарна студія',
@@ -2225,7 +2225,7 @@ const I18N = {
     ear_degrees:'Ступені на слух', ear_degrees_meta:'Каденція задає тоніку · назви або зіграй ступінь ноти',
     ear_deg_prompt:'Який це ступінь у {k}?', ear_deg_n:'ступінь {d}',
     ear_level:'Рівень {n}/{m}',
-    ear_replay:'Ще раз', ear_next:'Далі', ear_right:'Правильно!', ear_wrong:'Не зовсім', ear_got:'Правильно',
+    ear_replay:'Ще раз', ear_next:'Далі', ear_right:'Правильно!', ear_wrong:'Не зовсім', ear_heard:'Почуто {x}', ear_answer_was:'правильно: {x}', ear_got:'Правильно',
     drill_notes:'Назви ноти на грифі', drill_notes_meta:'Грифознавство · рахунок за точністю',
     drill_quit:'Вийти', drill_mic:'Мікрофон', drill_mic_on:'Слухаю', drill_help:'Як грати', drill_find_pre:'Знайди всі', drill_find_sub:'Познач усі такі ноти на грифі',
     dg_title:'Ступені й октави', dg_meta:'Від тоніки на грифі · октава, 5-та, 3-тя, ♭7 поруч',
@@ -2256,15 +2256,15 @@ const I18N = {
     ts_inv_0:'основне положення', ts_inv_1:'перше обернення (секстакорд)', ts_inv_2:'друге обернення (квартсекстакорд)',
     ts_q_maj:'мажор', ts_q_m:'мінор', ts_q_dim:'зменшений', ts_on_set:'струни {s}', ts_any_inv:'будь-яке обернення', ts_nearest:'найближче обернення',
     ts_ready:'Натисни ▶ — і грай названий тризвук', ts_right:'Так — ось ця форма', ts_wrong:'Не та форма — ось правильна поруч',
-    ts_wrong_far:'Акорд правильний, але рука стрибнула далеко — ось найближче обернення', ts_heard:'Почуто нот: {n}/3', ts_played:'Зіграно правильно',
+    ts_wrong_far:'Акорд правильний, але рука стрибнула далеко — ось найближче обернення', ts_heard:'Почуто {n}/3{x}', ts_wrong_strings:'Ноти правильні, але так вони не лягають на струни {s}', ts_played:'Зіграно правильно',
     ts_hint:'Торкнися по одному ладу на кожній із трьох названих струн. Обернення каже, що звучить унизу: в основному положенні — основний тон, у першому оберненні — терція, у другому — квінта. Увімкни мікрофон угорі, щоб грати на гітарі.',
-    ts_hint_mic:'Зіграй три ноти тризвуку по черзі знизу вгору. Мікрофон чує ноти й обернення, але не струни: тримайся названих струн сам.',
+    ts_hint_mic:'Зіграй три ноти тризвуку по черзі знизу вгору, на названих струнах. Мікрофон чує точну висоту, тож перевіряє ноти, обернення й те, чи форма лягає на ці струни в одній позиції.',
     ts_hint_prog:'Акорди тональності по черзі на одних і тих самих струнах. Перший — у будь-якому оберненні, далі — те, що найближче: рука зсувається не більше ніж на 3 лади.',
-    rn_title:'Пробіжка грифом', rn_meta:'Гама під метроном · від однієї позиції до всього грифа',
+    rn_title:'Пробіжка грифом', rn_meta:'Ноти гами шляхом по грифу · мікрофон перевіряє кожну',
     rn_st_box:'Одна позиція', rn_st_two:'Дві сусідні позиції', rn_st_neck:'По діагоналі через гриф', rn_st_one:'Одна струна', rn_st_pair:'Дві струни',
     rn_string:'Струна', rn_notes:'нот у колі: {n}',
     rn_hint:'Грай підсвічену ноту на кожну вісімку, разом із клацанням: угору шляхом, потім униз. Увімкни мікрофон угорі — і застосунок слухатиме й зараховуватиме етапи.',
-    rn_hint_scored:'Грай сам: ноти-підказки вимкнено, щоб оцінювався ти, а клацання лишається тільки на «раз». У навушниках точніше.',
+    rn_hint_scored:'Грай сам: ноти-підказки вимкнено, щоб оцінювався ти, а клацання лишається тільки на «раз». Зараховується лише вчасна і правильна нота. У навушниках точніше.',
     sd_st_q:'Чвертки', sd_st_8:'Вісімки', sd_st_3:'Тріолі', sd_st_16:'Шістнадцятки', sd_st_g3:'Групи по 3 через тактову риску', sd_st_g5:'Групи по 5 через тактову риску',
     sd_accent:'Акценти', sd_group_beat:'На долю', sd_group_3:'Кожна 3-тя нота', sd_group_5:'Кожна 5-та нота',
     sd_notes_on:'Застосунок грає гаму', sd_notes_off:'Лише клацання',
@@ -2362,7 +2362,7 @@ const I18N = {
     co_hint_scored:'Заходь на кожну зміну акорду вчасно: оцінюється саме перша доля, ритм між змінами твій. Гурт мовчить, клацають долі 2–4, щоб чути, коли прийде «раз».',
     on_needcal:'Затримку ще не виміряно, тож наскільки ти влучаєш у долю — поки невідомо (без неї будь-хто «відстає» на розмір буфера). Рівність нижче чесна вже зараз. Виміряй затримку над вправою (⏱).',
     on_ms_off:'мс відхилення',
-    on_tight:'Чітко', on_close:'Майже', on_loose:'Гуляє', on_none:'Нічого не почув',
+    on_tight:'Чітко', on_close:'Майже', on_loose:'Гуляє', on_none:'Нічого не почув', on_wrong_notes:'Не ті ноти', on_wrong_all:'Вчасно, але жодна нота не з шляху',
     on_rushing:'спішиш', on_dragging:'відстаєш',
     on_evenness:'Рівність', on_played:'Зіграно', on_changes:'Зміни вчасно', on_ms:'мс',
     on_selfheard:'Схоже, мікрофон чув сам застосунок, а не тебе: так рівно людина не грає. Увімкни навушники — або прибери гучність — і спробуй ще раз.',
@@ -2423,7 +2423,7 @@ const I18N = {
     ear_degrees:'Scale degrees by ear', ear_degrees_meta:'A cadence sets the key · name or play the note\'s degree',
     ear_deg_prompt:'Which degree in {k}?', ear_deg_n:'degree {d}',
     ear_level:'Level {n}/{m}',
-    ear_replay:'Replay', ear_next:'Next', ear_right:'Correct!', ear_wrong:'Not quite', ear_got:'Correct',
+    ear_replay:'Replay', ear_next:'Next', ear_right:'Correct!', ear_wrong:'Not quite', ear_heard:'Heard {x}', ear_answer_was:'it was {x}', ear_got:'Correct',
     drill_notes:'Name notes on the fretboard', drill_notes_meta:'Fretboard knowledge · scored on accuracy',
     drill_quit:'Quit', drill_mic:'Mic', drill_mic_on:'Listening', drill_help:'How to play', drill_find_pre:'Find every', drill_find_sub:'Tap every one of them on the neck',
     dg_title:'Degrees & octaves', dg_meta:'From the tonic on the neck · the octave, 5th, 3rd, ♭7 near it',
@@ -2454,15 +2454,15 @@ const I18N = {
     ts_inv_0:'root position', ts_inv_1:'first inversion', ts_inv_2:'second inversion',
     ts_q_maj:'major', ts_q_m:'minor', ts_q_dim:'diminished', ts_on_set:'strings {s}', ts_any_inv:'any inversion', ts_nearest:'the nearest inversion',
     ts_ready:'Press ▶ and play the named triad', ts_right:'Yes — that is the shape', ts_wrong:'Not that shape — here is the right one nearby',
-    ts_wrong_far:'The right chord, but the hand jumped — here is the nearest inversion', ts_heard:'Notes heard: {n}/3', ts_played:'Played right',
+    ts_wrong_far:'The right chord, but the hand jumped — here is the nearest inversion', ts_heard:'Heard {n}/3{x}', ts_wrong_strings:'The right notes, but they don\'t lie on strings {s} like that', ts_played:'Played right',
     ts_hint:'Tap one fret on each of the three named strings. The inversion says what sounds at the bottom: the root in root position, the 3rd in the first inversion, the 5th in the second. Turn on the mic above to play it on the guitar.',
-    ts_hint_mic:'Play the triad\'s three notes one by one, low to high. The mic hears the notes and the inversion, not the strings: keep to the named strings yourself.',
+    ts_hint_mic:'Play the triad\'s three notes one by one, low to high, on the named strings. The mic hears the exact pitch, so it checks the notes, the inversion and that the shape lies on those strings in one position.',
     ts_hint_prog:'The key\'s chords in turn on the same strings. The first in any inversion, then each in the one nearest it: the hand moves 3 frets at most.',
-    rn_title:'Fretboard run', rn_meta:'The scale to the metronome · from one position to the whole neck',
+    rn_title:'Fretboard run', rn_meta:'The scale\'s notes along a path on the neck · the mic checks each one',
     rn_st_box:'One position', rn_st_two:'Two neighbouring positions', rn_st_neck:'Diagonally across the neck', rn_st_one:'One string', rn_st_pair:'Two strings',
     rn_string:'String', rn_notes:'notes a lap: {n}',
     rn_hint:'Play the lit note on every 8th, with the click: up the path, then back down. Turn on the mic above and the app listens and counts your stages.',
-    rn_hint_scored:'Play it yourself: the guide notes are off so it scores you, and the click stays on beat 1 only. Headphones are more accurate.',
+    rn_hint_scored:'Play it yourself: the guide notes are off so it scores you, and the click stays on beat 1 only. Only the right note on time counts. Headphones are more accurate.',
     sd_st_q:'Quarter notes', sd_st_8:'Eighth notes', sd_st_3:'Triplets', sd_st_16:'Sixteenths', sd_st_g3:'Groups of 3 across the barline', sd_st_g5:'Groups of 5 across the barline',
     sd_accent:'Accents', sd_group_beat:'On the beat', sd_group_3:'Every 3rd note', sd_group_5:'Every 5th note',
     sd_notes_on:'The app plays the scale', sd_notes_off:'Click only',
@@ -2560,7 +2560,7 @@ const I18N = {
     co_hint_scored:'Land each chord change in time: the downbeat is what is scored, your rhythm in between is your own. The band is silent and beats 2–4 click, so you hear the "one" coming.',
     on_needcal:'Latency has not been measured, so how close you land on the beat is still unknown (without it everyone reads as dragging by the buffer size). The evenness below is honest already. Measure the latency above the drill (⏱).',
     on_ms_off:'ms off',
-    on_tight:'Tight', on_close:'Close', on_loose:'Loose', on_none:'Heard nothing',
+    on_tight:'Tight', on_close:'Close', on_loose:'Loose', on_none:'Heard nothing', on_wrong_notes:'Wrong notes', on_wrong_all:'On time, but none of the notes were on the path',
     on_rushing:'rushing', on_dragging:'dragging',
     on_evenness:'Evenness', on_played:'Played', on_changes:'Changes landed', on_ms:'ms',
     on_selfheard:'That reading looks like the mic hearing the app rather than you — nobody plays that evenly. Switch to headphones (or turn the volume down) and run it again.',
@@ -4897,6 +4897,7 @@ function recordAttempt(id, correct, now){
   it.seen++;
   if(correct){
     it.correct++; it.streak++;
+    it.top = Math.max(it.top || 0, it.streak);
     it.ease = Math.min(SRS_EASE_MAX, it.ease + 0.1);
     it.due = now + srsInterval(it.streak, it.ease);
   } else {
@@ -4906,6 +4907,7 @@ function recordAttempt(id, correct, now){
   }
   return it;
 }
+function itemTop(id){ const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
 function dueItems(now, prefix){
   now = (typeof now==='number') ? now : Date.now();
   return Object.keys(learner.items)
@@ -5144,6 +5146,7 @@ function normalizeLearner(raw){
         ease:    lClampNum(it.ease, SRS_EASE_MIN, SRS_EASE_MAX, SRS_EASE_START),
         due:     Math.max(0, lInt(it.due, 0))
       };
+      if(it.top!==undefined){ const top=Math.max(0, lInt(it.top, 0)); if(top) out.items[id].top=top; }
     }
   }
   if(Array.isArray(raw.sessions)){
@@ -5310,8 +5313,29 @@ function scoredErr(score){
 function scoredSlots(grid, sounds, from, to, tol){
   return grid.filter(g => g >= from && g <= to && !sounds.some(x => Math.abs(x - g) < tol));
 }
+const SC_PITCH_LAG = 0.4;     
+const SC_PITCH_EARLY = 0.015; 
+function scoredNoteCheck(match, wantAt, pitches){
+  const hits = match.hits.slice().sort((a,b) => a.actual - b.actual);
+  const got = hits.map(() => []);
+  (pitches || []).forEach(p => {
+    let k = -1;
+    for(let i = 0; i < hits.length; i++){ if(hits[i].actual <= p.t + SC_PITCH_EARLY) k = i; else break; }
+    if(k >= 0 && p.t - hits[k].actual <= SC_PITCH_LAG) got[k].push(p.midi);
+  });
+  const out = { hits:[], missed:match.missed.slice(), extra:match.extra.slice(), wrong:0, unheard:0 };
+  hits.forEach((h, i) => {
+    const want = wantAt.get(h.expected);
+    if(want == null || got[i].some(m => m === want || Math.abs(m - want) === 12)){ out.hits.push(h); return; }
+    out.missed.push(h.expected);
+    if(got[i].length) out.wrong++; else out.unheard++;
+  });
+  out.hits.sort((a,b) => a.expected - b.expected);
+  return out;
+}
 function scoredRun(cfg){
   const st = { on:false, ready:false, asking:false, live:false, grid:[], heard:[], sounds:[],
+               want:[], pitches:[], pitchLive:null, pitchAsking:false,
                off:null, held:false, from:Infinity, to:Infinity, pinned:false, score:null };
   function available(){ return onsetSupported(); }
   function now(){ return actx ? actx.currentTime : 0; }
@@ -5340,13 +5364,26 @@ function scoredRun(cfg){
         return;
       }
       st.held = true; st.ready = true;
+      if(cfg.pitch) openPitch();
       if(!calDevSig) calSnapDevices();     
       if(st.live && !isFinite(st.from)) st.from = now();   
       status(calMeasured() ? null : 'on_needcal');
       if(cfg.onChange) cfg.onChange();
     });
   }
+  function openPitch(){
+    if(st.pitchLive || st.pitchAsking) return;
+    st.pitchAsking = true;
+    const locker = pitchLocker(midi => { if(st.live && st.pitches.length < SC_MAX_MARKS) st.pitches.push({ t:now(), midi }); });
+    pitchListen((m, lv) => locker.feed(m, undefined, lv)).then(r => {
+      st.pitchAsking = false;
+      if(!r.ok) return;               
+      if(!st.held){ r.stop(); return; }
+      st.pitchLive = r;
+    });
+  }
   function close(){
+    if(st.pitchLive){ st.pitchLive.stop(); st.pitchLive = null; }
     if(st.off){ st.off(); st.off = null; }
     if(st.held){ st.held = false; onsetStop(); }
     st.ready = false;
@@ -5358,14 +5395,29 @@ function scoredRun(cfg){
     const grid = scoredSlots(st.grid, st.sounds, st.from - offSec, st.to - offSec - tol, tol);
     if(!grid.length) return null;
     const actual = st.heard.map(x => x - offSec);
-    return onsetScore(onsetMatch(grid, actual, tol));
+    let match = onsetMatch(grid, actual, tol);
+    if(cfg.pitch && st.want.some(m => m != null)){
+      const wantAt = new Map();
+      st.grid.forEach((g, i) => { if(st.want[i] != null) wantAt.set(g, st.want[i]); });
+      match = scoredNoteCheck(match, wantAt, st.pitches.map(p => ({ t:p.t - offSec, midi:p.midi })));
+    }
+    const score = onsetScore(match);
+    if(match.wrong != null){ score.wrong = match.wrong; score.unheard = match.unheard; }
+    return score;
+  }
+  function notesRow(s){
+    return s.wrong ? `<div class="sc-row"><span>${t('on_wrong_notes')}</span><b>${s.wrong}</b></div>` : '';
   }
   function countKeyNow(){ const k = typeof cfg.countKey==='function' ? cfg.countKey() : cfg.countKey; return k || 'on_played'; }
   function renderPanel(){
     const box = document.getElementById(cfg.scoreId); if(!box) return;
     const s = st.score;
-    if(!s || !s.n){ box.hidden = true; return; }
+    if(!s || (!s.n && !s.wrong)){ box.hidden = true; return; }
     box.hidden = false;
+    if(!s.n){
+      box.innerHTML = `<div class="sc-verdict sc-warn">${t('on_wrong_all')}</div>` + notesRow(s);
+      return;
+    }
     if(onsetSelfHeard(s)){
       box.innerHTML = `<div class="sc-verdict sc-warn">${t('on_selfheard')}</div>`;
       return;
@@ -5376,6 +5428,7 @@ function scoredRun(cfg){
         `<div class="sc-verdict">${t('on_evenness')}</div>`,
         `<div class="sc-row"><span>${t(countKeyNow())}</span>` +
           `<b>${s.n}/${Math.round(s.n / Math.max(s.hitRate, 0.0001))}</b></div>`,
+        notesRow(s),
         `<div class="sc-verdict sc-warn">${t('on_needcal')}</div>`,
       ].join('');
       return;
@@ -5387,6 +5440,7 @@ function scoredRun(cfg){
       `<div class="sc-row"><span>${t('on_evenness')}</span><b>±${Math.round(s.spreadMs)} ${t('on_ms')}</b></div>`,
       `<div class="sc-row"><span>${t(countKeyNow())}</span>` +
         `<b>${s.n}/${Math.round(s.n / Math.max(s.hitRate, 0.0001))}</b></div>`,
+      notesRow(s),
     ].join('');
   }
   return {
@@ -5400,11 +5454,14 @@ function scoredRun(cfg){
     },
     setOn(v){ st.on = !!v; },
     begin(){
-      st.grid = []; st.heard = []; st.sounds = []; st.score = null; st.live = true;
+      st.grid = []; st.heard = []; st.sounds = []; st.want = []; st.pitches = []; st.score = null; st.live = true;
       st.from = st.ready ? now() : Infinity; st.to = Infinity; st.pinned = false;
       if(st.on){ if(!calMeasured()) calOffer(); if(!st.held) open(); }
     },
-    mark(when){ if(st.on && st.live && st.grid.length < SC_MAX_MARKS) st.grid.push(when); },
+    mark(when, midi){
+      if(!st.on || !st.live || st.grid.length >= SC_MAX_MARKS) return;
+      st.grid.push(when); st.want.push(midi == null ? null : midi);
+    },
     sounded(when){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
     end(){ st.live = false; if(!st.pinned) st.to = now(); st.score = compute(); return st.score; },
     release(){ st.live = false; st.on = false; close(); },
@@ -5426,6 +5483,8 @@ function scoredRun(cfg){
     },
     _set(grid, heard, win){
       st.grid = grid.slice(); st.heard = heard.slice();
+      st.want = (win && win.want) ? win.want.slice() : [];
+      st.pitches = (win && win.pitches) ? win.pitches.slice() : [];
       st.sounds = (win && win.sounds) ? win.sounds.slice() : [];
       st.from = (win && win.from!=null) ? win.from : -Infinity;
       st.to = (win && win.to!=null) ? win.to : Infinity;
@@ -5671,7 +5730,7 @@ function dgTxt(name){ return name==='1' ? t('dg_octave') : name.replace('b','♭
 function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
-function dgMastered(name){ const it=learner.items[dgItemId(name)]; return !!it && it.streak>=EAR_MASTERED; }
+function dgMastered(name){ return itemTop(dgItemId(name))>=EAR_MASTERED; }
 function dgLevel(){ let k=0; while(k<DG_LEVELS.length-1 && DG_LEVELS[k].every(dgMastered)) k++; return k; }
 function dgPool(){
   if(dgSet==='chord') return DG_CHORD.slice();
@@ -5969,7 +6028,7 @@ function earDegLevels(){
 }
 function earLevels(){ return earDegLevels(); }
 const EAR_MASTERED = 2;      
-function earMastered(key){ const it=learner.items[key]; return !!it && it.streak>=EAR_MASTERED; }
+function earMastered(key){ return itemTop(key)>=EAR_MASTERED; }
 function earLevel(){
   const lv=earLevels(); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
@@ -6035,9 +6094,10 @@ function earReplay(){
   audio(); ear.cfg.play(ear.cur);
   if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
 }
-function earAnswer(key){
+function earAnswer(key, midi){
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
+  ear.heard=(typeof midi==='number' && isFinite(midi)) ? midi : null;
   const correct = key===ear.cur.key;
   recordAttempt(ear.cur.key, correct);
   ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur); }
@@ -6056,9 +6116,13 @@ function earAnswerLabel(){
   if(!ear || !ear.cur) return '';
   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
 }
+function earHeardLabel(midi){
+  const pc=mod(midi,12);
+  return noteTxt(NOTES[pc])+' ('+degTxt(DG_NAMES[mod(pc-keyRoot,12)])+')';
+}
 function earHeard(midi){
   if(!ear || ear.finished || ear.answered || !ear.cur) return;
-  earAnswer(earDegKey(mod(midi-keyRoot,12)));
+  earAnswer(earDegKey(mod(midi-keyRoot,12)), midi);
 }
 function renderEarPrompt(){
   const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear.cfg.prompt(ear.cur);
@@ -6086,7 +6150,13 @@ function renderEarAnswered(chosenKey, correct){
     if(b.dataset.key===chosenKey && !correct) b.classList.add('wrong');
   });
   const fb=document.getElementById('ear-feedback');
-  if(fb){ fb.textContent = correct ? t('ear_right') : (t('ear_wrong')+' · '+earAnswerLabel()); fb.className='ear-feedback '+(correct?'good':'bad'); }
+  if(fb){
+    const heard=ear.heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear.heard)) : null;
+    fb.textContent = correct ? (t('ear_right')+(heard ? ' · '+heard : ''))
+                   : heard ? heard+' · '+t('ear_answer_was').replace('{x}', earAnswerLabel())
+                   : (t('ear_wrong')+' · '+earAnswerLabel());
+    fb.className='ear-feedback '+(correct?'good':'bad');
+  }
   const nx=document.getElementById('ear-next');
   if(nx){ nx.hidden=false; nx.innerHTML = ear.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
 }
@@ -6170,6 +6240,7 @@ let rnLit = null;
 const rnScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
   tol:()=>beat()/RN_DIV/2,
+  pitch:true,                   
   onChange:()=>{ if(rn) rnRender(); },
 });
 function rnStageNow(){ return stageAt('fretrun', RN_STAGES.length); }
@@ -6275,15 +6346,10 @@ function rnTick(when, count){
   if(pos===0 && count>0) rn.bars++;
   const scored=rnScore.on();
   if(!scored || pos===0){ woodClick(when, pos===0 ? 2 : pos%RN_DIV===0 ? 1 : 0); if(scored && rn.playing) rnScore.sounded(when); }
-  if(rn.playing) rnScore.mark(when);
-  if(rn.path.length && !scored){
-    const n=rn.path[rn.idx % rn.path.length];
-    pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
-  }
-  if(rn.path.length){
-    const n=rn.path[rn.idx % rn.path.length];
-    enqueueVisual(when, ()=>rnLight(n.si, n.f));
-  }
+  const n=rn.path.length ? rn.path[rn.idx % rn.path.length] : null;
+  if(rn.playing) rnScore.mark(when, n ? n.midi : null);
+  if(n && !scored) pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
+  if(n) enqueueVisual(when, ()=>rnLight(n.si, n.f));
   rn.idx++;
 }
 function rnWin(){
@@ -7262,27 +7328,41 @@ function tsTap(si, f){
   if(strs.every(s=>ts.picks[s]!=null)) tsJudge(strs.map(s=>ts.picks[s]));
   else tsRenderBoard();
 }
+function tsMicFrets(p, midis){
+  const strs=tsSetStrings(p.set);
+  const frets=midis.map((m,i)=>m-OPEN_MIDI[strs[i]]);
+  return frets.every(f=>f>=capo && f<=capo+TS_TOP_FRET) ? frets : null;
+}
+function tsPcsOk(p, midis){
+  const pcs=midis.map(m=>mod(m,12));
+  for(let k=0; k<3; k++){
+    if(p.inv>=0 && k!==p.inv) continue;
+    if(tsOrder(Object.assign({}, p, { inv:k })).every((x,i)=>x===pcs[i])) return true;
+  }
+  return false;
+}
 function tsHeard(midi){
   if(!ts || !ts.cur || ts.answered) return;
   const h=tsMic.heard;
   if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   
   h.push(midi);
   if(h.length<3){ tsRender(); return; }
-  const p=ts.cur, pcs=h.map(m=>mod(m,12));
-  let inv=-1;
-  for(let k=0; k<3; k++){ const want=tsOrder(Object.assign({}, p, { inv:k })); if(want.every((x,i)=>x===pcs[i])) inv=k; }
-  const ok=inv>=0 && (p.inv<0 || inv===p.inv) && (h[2]-h[0])<=19;
-  tsResolve(ok, null);
+  const p=ts.cur, heard=h.slice(), frets=tsMicFrets(p, heard);
+  if(frets){ tsResolve(tsShapeOk(p, frets), frets, { heard }); return; }
+  tsResolve(false, null, { heard, offSet:tsPcsOk(p, heard) });
 }
-function tsJudge(frets){
-  const p=ts.cur, inv=tsShapeInv(p, frets);
+function tsShapeOk(p, frets){
+  const inv=tsShapeInv(p, frets);
   let ok=inv>=0 && (p.inv<0 || inv===p.inv);
   if(ok && p.prog && !p.first && !tsNearOk(frets)) ok=false;
-  tsResolve(ok, frets);
+  return ok;
 }
-function tsResolve(ok, frets){
+function tsJudge(frets){ tsResolve(tsShapeOk(ts.cur, frets), frets); }
+function tsResolve(ok, frets, mic){
   const p=ts.cur;
   ts.answered=true; ts.done++;
+  ts.micAns=mic || null;
+  ts.far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
   if(ok) ts.right++; else ts.missed[p.prog ? p.roman : tsItemId(p)]=p;
   recordAttempt(p.prog ? 'tri:prog' : tsItemId(p), ok);
   if(tsMic.locker) tsMic.locker.deafen(TS_DEAF_MS);
@@ -7338,6 +7418,7 @@ function tsStatus(key){
   el.textContent=key ? t(key) : '';
   el.hidden=!key;
 }
+function tsNotesTxt(midis){ return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
 function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
 function tsPromptText(p){
   const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
@@ -7384,8 +7465,12 @@ function tsRender(){
   const fb=document.getElementById('ts-feedback');
   if(fb){
     if(ts.cur && ts.answered){ fb.className='dg-feedback '+(ts.lastOk ? 'good' : 'bad');
-      fb.textContent=ts.lastOk ? t('ts_right') : (ts.cur.prog && !ts.cur.first && ts.shown ? t('ts_wrong_far') : t('ts_wrong')); }
-    else if(ts.cur && tsMic.on){ fb.className='dg-feedback'; fb.textContent=t('ts_heard').replace('{n}', tsMic.heard.length); }
+      const m=ts.micAns;
+      const verdict=ts.lastOk ? t('ts_right') : m && m.offSet ? t('ts_wrong_strings').replace('{s}', STRING_SETS[ts.cur.set].label)
+        : ts.far ? t('ts_wrong_far') : t('ts_wrong');
+      fb.textContent=verdict+(m ? ' · '+t('ear_heard').replace('{x}', tsNotesTxt(m.heard)) : ''); }
+    else if(ts.cur && (tsMic.on || tsMic.heard.length)){ fb.className='dg-feedback';
+      fb.textContent=t('ts_heard').replace('{n}', tsMic.heard.length).replace('{x}', tsMic.heard.length ? ': '+tsNotesTxt(tsMic.heard) : ''); }
     else { fb.className='dg-feedback'; fb.textContent=''; }
   }
   const skip=document.getElementById('ts-skip'); if(skip){ skip.hidden=!(ts.cur && !ts.answered); skip.textContent=t('dg_skip'); }
@@ -7976,7 +8061,7 @@ function renderPractice(){
   paintDrillCards();
 }
 const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
-                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'metronome', improv:'note', echo:'echo' };
+                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'grid', improv:'note', echo:'echo' };
 const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
 function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
@@ -8488,7 +8573,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getSeq:()=>seq, setSeq:(a)=>{ seq=a; renderSeq(); },
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
-    recordAttempt, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
+    recordAttempt, itemTop, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
     getLearner:()=>learner, resetLearner:()=>{ learner=newLearner(); }, LEARNER_V,
     setLearner:(l)=>{ learner=l; }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
     saveState, loadState, snapshotState, migrateSave, progressPayload, progressParse, progressApply, progressFileName, saveFailed,
@@ -8511,7 +8596,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v)=>{ stageProg=v; },
     ST_PASS_PCT, ST_PASS_RUNS,
     startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
-    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
+    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsMicFrets, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
     startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
     setRn:(o)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t,c)=>rnTick(t,c),
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
@@ -8528,7 +8613,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
-    onsetSupported, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
+    onsetSupported, scoredNoteCheck, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
     onOnset, onsetActive, onsetRecent, onsetClear, onsetProcessorSrc,
     ON_REFRACTORY, ON_RATIO, ON_FLOOR, ON_HUMAN_MS, ON_SELF_HITRATE, ON_SELF_MIN_N,
     calOffsetSec, calSetMs, calCancel, calMedian, getCalMs:()=>calMs, CAL_MAX_MS, CAL_MIN_HITS,

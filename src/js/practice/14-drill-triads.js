@@ -12,8 +12,13 @@
 
    A tap answer is a shape: one fret per string of the set, the three pitch classes in
    the asked order low to high, inside a span the hand can hold (TS_SPAN). The mic hears
-   pitches, not strings: it checks the notes and the inversion (their order low to
-   high), any octave. Each (quality, inversion) is a learner item ("tri:m-1"). */
+   exact pitches, not strings, so it asks the same of them: the lowest note heard must sit
+   on the set's lowest string, the next on the middle one, the top on the highest, each
+   on the neck the drill uses, and the three frets that gives are judged as a tapped shape
+   would be (notes, inversion, span, and in a progression the nearest inversion). A shape
+   with the same pitches on other strings is the same voicing and counts; the same notes
+   an octave off, or spread wider than a hand, do not. Each (quality, inversion) is a
+   learner item ("tri:m-1"). */
 
 const TS_LEN = 8;               // prompts in a round
 const TS_SPAN = 4;              // frets: a shape wider than this is not one hand position
@@ -161,28 +166,52 @@ function tsTap(si, f){
   if(strs.every(s=>ts.picks[s]!=null)) tsJudge(strs.map(s=>ts.picks[s]));
   else tsRenderBoard();
 }
-/* the mic: three notes low to high; their pitch classes in order are the inversion */
+/* Three heard pitches, low to high, as frets on the set's strings (low, mid, high): the
+   only place each pitch has on its string. null when one of them is off that string's
+   part of the neck — the notes cannot be this shape on these strings. */
+function tsMicFrets(p, midis){
+  const strs=tsSetStrings(p.set);
+  const frets=midis.map((m,i)=>m-OPEN_MIDI[strs[i]]);
+  return frets.every(f=>f>=capo && f<=capo+TS_TOP_FRET) ? frets : null;
+}
+/* the right notes in the asked order (any octave), the old, pitch-class-only test: here
+   it only names why a heard triad that is no shape on the set was wrong */
+function tsPcsOk(p, midis){
+  const pcs=midis.map(m=>mod(m,12));
+  for(let k=0; k<3; k++){
+    if(p.inv>=0 && k!==p.inv) continue;
+    if(tsOrder(Object.assign({}, p, { inv:k })).every((x,i)=>x===pcs[i])) return true;
+  }
+  return false;
+}
+/* the mic: three notes low to high, judged as the shape they make on the set */
 function tsHeard(midi){
   if(!ts || !ts.cur || ts.answered) return;
   const h=tsMic.heard;
   if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   // starting again from the bottom
   h.push(midi);
   if(h.length<3){ tsRender(); return; }
-  const p=ts.cur, pcs=h.map(m=>mod(m,12));
-  let inv=-1;
-  for(let k=0; k<3; k++){ const want=tsOrder(Object.assign({}, p, { inv:k })); if(want.every((x,i)=>x===pcs[i])) inv=k; }
-  const ok=inv>=0 && (p.inv<0 || inv===p.inv) && (h[2]-h[0])<=19;
-  tsResolve(ok, null);
+  const p=ts.cur, heard=h.slice(), frets=tsMicFrets(p, heard);
+  if(frets){ tsResolve(tsShapeOk(p, frets), frets, { heard }); return; }
+  tsResolve(false, null, { heard, offSet:tsPcsOk(p, heard) });
 }
-function tsJudge(frets){
-  const p=ts.cur, inv=tsShapeInv(p, frets);
+/* a shape on the set: the asked triad, in the asked inversion (any, first in a
+   progression), and after the first chord of a progression, near the last one */
+function tsShapeOk(p, frets){
+  const inv=tsShapeInv(p, frets);
   let ok=inv>=0 && (p.inv<0 || inv===p.inv);
   if(ok && p.prog && !p.first && !tsNearOk(frets)) ok=false;
-  tsResolve(ok, frets);
+  return ok;
 }
-function tsResolve(ok, frets){
+function tsJudge(frets){ tsResolve(tsShapeOk(ts.cur, frets), frets); }
+/* `mic` is { heard:[midi…], offSet } when the guitar answered: what was heard is shown,
+   and offSet says the notes were right but would not lie on the named strings */
+function tsResolve(ok, frets, mic){
   const p=ts.cur;
   ts.answered=true; ts.done++;
+  ts.micAns=mic || null;
+  // the right chord, played far from the last one: a progression's nearest-inversion miss
+  ts.far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
   if(ok) ts.right++; else ts.missed[p.prog ? p.roman : tsItemId(p)]=p;
   recordAttempt(p.prog ? 'tri:prog' : tsItemId(p), ok);
   if(tsMic.locker) tsMic.locker.deafen(TS_DEAF_MS);
@@ -243,6 +272,8 @@ function tsStatus(key){
 }
 
 /* ---- DOM paint ---- */
+/* heard notes, low to high, with their octave so a wrong register reads as one ("C4 E4 G4") */
+function tsNotesTxt(midis){ return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
 function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
 function tsPromptText(p){
   const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
@@ -289,8 +320,12 @@ function tsRender(){
   const fb=document.getElementById('ts-feedback');
   if(fb){
     if(ts.cur && ts.answered){ fb.className='dg-feedback '+(ts.lastOk ? 'good' : 'bad');
-      fb.textContent=ts.lastOk ? t('ts_right') : (ts.cur.prog && !ts.cur.first && ts.shown ? t('ts_wrong_far') : t('ts_wrong')); }
-    else if(ts.cur && tsMic.on){ fb.className='dg-feedback'; fb.textContent=t('ts_heard').replace('{n}', tsMic.heard.length); }
+      const m=ts.micAns;
+      const verdict=ts.lastOk ? t('ts_right') : m && m.offSet ? t('ts_wrong_strings').replace('{s}', STRING_SETS[ts.cur.set].label)
+        : ts.far ? t('ts_wrong_far') : t('ts_wrong');
+      fb.textContent=verdict+(m ? ' · '+t('ear_heard').replace('{x}', tsNotesTxt(m.heard)) : ''); }
+    else if(ts.cur && (tsMic.on || tsMic.heard.length)){ fb.className='dg-feedback';
+      fb.textContent=t('ts_heard').replace('{n}', tsMic.heard.length).replace('{x}', tsMic.heard.length ? ': '+tsNotesTxt(tsMic.heard) : ''); }
     else { fb.className='dg-feedback'; fb.textContent=''; }
   }
   const skip=document.getElementById('ts-skip'); if(skip){ skip.hidden=!(ts.cur && !ts.answered); skip.textContent=t('dg_skip'); }

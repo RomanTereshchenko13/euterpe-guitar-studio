@@ -15,7 +15,8 @@
    Each degree is a learner item ("deg:b7"). The ladder starts with the octave alone —
    the two octave shapes are the frame every other degree is found from — then the 5th
    and the two 3rds, and widens like the ear drills once each is found cleanly twice in a
-   row; "chord tones" and "all twelve" skip the ladder. The root starts on the key's
+   row. A level reached is kept: a later miss sends that degree back for review, but does
+   not narrow the round again; "chord tones" and "all twelve" skip the ladder. The root starts on the key's
    tonic, so the degrees are the key's; "any root" moves it round all twelve. */
 
 const DG_LEN = 12;                  // prompts in a round
@@ -50,7 +51,9 @@ function dgTxt(name){ return name==='1' ? t('dg_octave') : name.replace('b','♭
 function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
-function dgMastered(name){ const it=learner.items[dgItemId(name)]; return !!it && it.streak>=EAR_MASTERED; }
+/* mastered once found clean twice in a row, ever: a later miss brings the degree back
+   for review, but the level you reached stays (itemTop) */
+function dgMastered(name){ return itemTop(dgItemId(name))>=EAR_MASTERED; }
 function dgLevel(){ let k=0; while(k<DG_LEVELS.length-1 && DG_LEVELS[k].every(dgMastered)) k++; return k; }
 /* the degrees a round deals */
 function dgPool(){
