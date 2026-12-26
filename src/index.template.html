@@ -201,6 +201,23 @@
               <input type="range" id="tb-vol" min="0" max="100" step="1" value="100" aria-label="Volume">
               <span class="bpm-val" id="tb-vol-val">100%</span>
             </div>
+            <div class="tb-group tb-part-vol">
+              <span class="tb-label" data-i18n="vol_guitar">Гітара</span>
+              <input type="range" id="tb-vol-guitar" data-part="guitar" min="0" max="100" step="1" value="100" aria-label="Guitar">
+              <span class="bpm-val" id="tb-vol-guitar-val">100%</span>
+            </div>
+            <!-- which guitar is playing: the recordings once decoded, else the synthesized string -->
+            <p class="tb-gtr-src" id="tb-gtr-src" aria-live="polite"></p>
+            <div class="tb-group tb-part-vol">
+              <span class="tb-label" data-i18n="vol_click">Метроном</span>
+              <input type="range" id="tb-vol-click" data-part="click" min="0" max="100" step="1" value="100" aria-label="Click">
+              <span class="bpm-val" id="tb-vol-click-val">100%</span>
+            </div>
+            <div class="tb-group tb-part-vol">
+              <span class="tb-label" data-i18n="vol_fx">Ефекти</span>
+              <input type="range" id="tb-vol-fx" data-part="fx" min="0" max="100" step="1" value="100" aria-label="Effects">
+              <span class="bpm-val" id="tb-vol-fx-val">100%</span>
+            </div>
           </div>
         </div>
         <div class="tb-cluster">

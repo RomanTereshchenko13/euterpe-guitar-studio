@@ -4,9 +4,9 @@ _Generated from `src/js/02-changelog.js` and `src/changelog-archive.md` by `buil
 
 ## v3.0.0 — 2026-12-26
 
-- A new look: calmer dark colours, rounded buttons without outlines, line icons in place of emoji, and a wooden neck with frets, inlays and notes that sit on the strings.
-- Today opens the app: a daily goal of three drills, your streak and a three-drill plan with one Start button; the drill list is grouped into Fretboard, Rhythm and chords, and Ear, with how long each takes.
-- The neck can fill the whole screen (the corner button, Esc to leave), the drill screen is quieter, and a right or wrong answer also buzzes on phones that support it.
+- A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.
+- Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.
+- A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes.
 
 ## v2.20.0 — 2026-12-25
 

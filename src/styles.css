@@ -1147,3 +1147,52 @@
     body.drill-running { padding-bottom: env(safe-area-inset-bottom); }
     body.drill-running .drill-ctx { position: sticky; top: 0; z-index: 20; margin: 0 -14px 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px; background: var(--bg); }
   }
+
+  /* ---- v3.1 motion: quick and small, and none of it under reduced motion ---- */
+  /* the goal ring fills from empty each time Today is painted */
+  .td-fill:not(.zero) { animation: td-grow 0.8s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes td-grow { from { stroke-dasharray: 0 188.5; } }
+  /* the day's goal reached: a ring of coloured dots bursts from the ring */
+  .td-head { position: relative; }
+  .td-burst { position: absolute; left: 36px; top: 36px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+  .td-burst span { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; opacity: 0; animation: td-pop 0.9s cubic-bezier(.15,.7,.3,1) forwards; }
+  @keyframes td-pop { 0% { opacity: 1; transform: translate(0,0) scale(0.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+  .td-win .td-ring { animation: pop 0.45s ease; }
+  /* a press you can feel: buttons and cards give a little under the finger */
+  .btn, .drill-card, .td-row, .chip, .navbtn, .neck-focus-btn { transition: transform 0.12s ease, background 0.15s, box-shadow 0.15s; }
+  .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: scale(0.97); }
+  /* a drill opens with the same short rise as the panels */
+  body.drill-running #drill-ctx ~ * { animation: fade 0.25s ease; }
+  /* switching sections: a quick cross-fade with a small rise (view transitions) */
+  ::view-transition-old(root) { animation: 0.16s ease both vt-out; }
+  ::view-transition-new(root) { animation: 0.22s cubic-bezier(.2,.8,.2,1) both vt-in; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+  /* the chosen tab's icon gives a small hop */
+  .navbtn.active .nav-ico svg { animation: nav-hop 0.36s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes nav-hop { 0% { transform: scale(0.8); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  /* dialogs grow in over a fading backdrop; sheets rise */
+  .cl-overlay:not([hidden]), .kbd-overlay:not([hidden]) { animation: fade-only 0.2s ease; }
+  .cl-overlay:not([hidden]) .cl-modal, .kbd-overlay:not([hidden]) .kbd-modal { animation: modal-in 0.26s cubic-bezier(.2,.8,.2,1); }
+  @keyframes fade-only { from { opacity: 0; } }
+  @keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+  .sheet { animation: sheet-up 0.24s cubic-bezier(.2,.8,.2,1); }
+  @keyframes sheet-up { from { opacity: 0; transform: translateY(14px); } }
+  /* lists arrive one row after another */
+  .td-row, .practice-list li, .pp-stat { animation: row-in 0.32s cubic-bezier(.2,.8,.2,1) both; }
+  .td-row:nth-child(2), .practice-list li:nth-child(2), .pp-stat:nth-child(2) { animation-delay: 40ms; }
+  .td-row:nth-child(3), .practice-list li:nth-child(3), .pp-stat:nth-child(3) { animation-delay: 80ms; }
+  .practice-list li:nth-child(4), .pp-stat:nth-child(4) { animation-delay: 120ms; }
+  .practice-list li:nth-child(5) { animation-delay: 160ms; }
+  .practice-list li:nth-child(6) { animation-delay: 200ms; }
+  .practice-list li:nth-child(7) { animation-delay: 240ms; }
+  .practice-list li:nth-child(n+8) { animation-delay: 280ms; }
+  @keyframes row-in { from { opacity: 0; transform: translateY(8px); } }
+  .drill-summary:not([hidden]) { animation: modal-in 0.3s cubic-bezier(.2,.8,.2,1); }
+  @media (prefers-reduced-motion: reduce) {
+    .td-fill:not(.zero), .td-win .td-ring, body.drill-running #drill-ctx ~ *,
+    .navbtn.active .nav-ico svg, .cl-overlay:not([hidden]), .kbd-overlay:not([hidden]), .cl-overlay:not([hidden]) .cl-modal, .kbd-overlay:not([hidden]) .kbd-modal,
+    .sheet, .td-row, .practice-list li, .pp-stat, .drill-summary:not([hidden]) { animation: none; }
+    .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: none; }
+  }
+  .tb-gtr-src { flex-basis: 100%; font-size: 12px; color: var(--text-faint); margin: -2px 0 0; }

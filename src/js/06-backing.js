@@ -11,7 +11,7 @@ let playSrc='chord';
    bass never clashes */
 function fifthInterval(qi){ const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
 
-/* short white-noise buffer, cached, for the hi-hat */
+/* short white-noise buffer, cached: the hi-hat, the pick, the wood click, the knock */
 let _noiseBuf=null;
 function noiseBuf(){ if(_noiseBuf) return _noiseBuf;
   const n=Math.floor(actx.sampleRate*0.1), b=actx.createBuffer(1,n,actx.sampleRate), d=b.getChannelData(0);
@@ -121,15 +121,7 @@ function bandActive(){ return bassOn || grooveOn; }
    honours — the reference loop and progression schedule it bar by bar beside the band,
    and a drill with a tempo ticks it on its own clock. Persisted. */
 let clickOn=false;
-function metroClick(when, accent){
-  const ctx=audio(); if(!ctx) return;
-  const o=ctx.createOscillator(), g=ctx.createGain();
-  o.type='square'; o.frequency.setValueAtTime(accent?1760:1100, when);
-  g.gain.setValueAtTime(0.0001, when);
-  g.gain.exponentialRampToValueAtTime(accent?0.32:0.2, when+0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
-  o.connect(g).connect(cue); o.start(when); o.stop(when+0.06);
-}
+function metroClick(when, accent){ woodClick(when, accent ? 2 : 1); }
 /* one bar of clicks from `when`, accented on the meter's group starts */
 function scheduleClick(when){
   const p=pulseSec(), starts=meterGroupStarts();

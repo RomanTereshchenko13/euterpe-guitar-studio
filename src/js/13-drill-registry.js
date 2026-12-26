@@ -135,6 +135,20 @@ function renderDrillSummary(hostId, activeId, o){
   wireDrillReview(el, review);
   const ag=el.querySelector('[data-sum="again"]'); ag.textContent=t('drill_again'); ag.onclick=o.again;
   const dn=el.querySelector('[data-sum="done"]');  dn.textContent=t('drill_done');  dn.onclick=()=>drillDone();
+  el.querySelectorAll('.pp-val').forEach(countUp);
+}
+/* a result counts up to its value, so the summary lands like a score; only with motion,
+   so the text is final at once under reduced motion and in tests */
+function countUp(el){
+  if(!motionOK()) return;
+  const txt=el.textContent, m=txt.match(/-?\d+(\.\d+)?/); if(!m) return;
+  const to=parseFloat(m[0]), dec=m[1] ? m[1].length-1 : 0, t0=performance.now(), D=650;
+  const step=now=>{
+    const k=Math.min(1, (now-t0)/D), e=1-Math.pow(1-k, 3);
+    el.textContent=txt.replace(m[0], (to*e).toFixed(dec));
+    if(k<1) requestAnimationFrame(step); else el.textContent=txt;
+  };
+  requestAnimationFrame(step);
 }
 
 /* The shared key picker changed the context key: tell the running drill to re-derive

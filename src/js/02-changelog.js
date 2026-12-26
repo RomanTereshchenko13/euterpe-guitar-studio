@@ -5,12 +5,12 @@
    there (the release skill says how). */
 const CHANGELOG = [
   { v:'3.0.0', date:'2026-12-26',
-    en:['A new look: calmer dark colours, rounded buttons without outlines, line icons in place of emoji, and a wooden neck with frets, inlays and notes that sit on the strings.',
-        'Today opens the app: a daily goal of three drills, your streak and a three-drill plan with one Start button; the drill list is grouped into Fretboard, Rhythm and chords, and Ear, with how long each takes.',
-        'The neck can fill the whole screen (the corner button, Esc to leave), the drill screen is quieter, and a right or wrong answer also buzzes on phones that support it.'],
-    uk:['Новий вигляд: спокійніші темні кольори, заокруглені кнопки без рамок, лінійні іконки замість емодзі та дерев\'яний гриф із ладами, маркерами й нотами, що лежать на струнах.',
-        'Програма відкривається на «Сьогодні»: денна ціль у три вправи, серія днів і план із трьох вправ з однією кнопкою «Почати»; список вправ поділено на «Гриф», «Ритм і акорди» та «Слух», з тривалістю кожної.',
-        'Гриф розгортається на весь екран (кнопка в куті, Esc — вийти), екран вправи став спокійнішим, а правильна чи хибна відповідь ще й вібрує на телефонах, які це вміють.'] },
+    en:['A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.',
+        'Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.',
+        'A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes.'],
+    uk:['Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев\'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.',
+        'Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.',
+        'Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев\'яна коробочка, відповіді м\'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів.'] },
   { v:'2.20.0', date:'2026-12-25',
     en:['Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian\'s raised fourth is ♯4.',
         'Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.',

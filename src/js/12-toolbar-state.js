@@ -13,6 +13,7 @@ function buildToolbar(){
   document.getElementById('tb-bpm').textContent=tempo+' BPM';
   const vol=document.getElementById('tb-vol'); if(vol) vol.value=Math.round(masterVol*100);
   const vv=document.getElementById('tb-vol-val'); if(vv) vv.textContent=Math.round(masterVol*100)+'%';
+  paintPartVolumes();
   buildTuner();
   const lb=document.getElementById('tb-lefty'); lb.classList.toggle('active', lefty); lb.setAttribute('aria-pressed', lefty);
   applyA11y();   // keep the accessibility toggles in sync after a rebuild (language switch)
@@ -165,6 +166,9 @@ function savedFields(){ return [
   ['tempo',        svNum(40, 200),                        ()=>tempo,        v=>{ tempo=v; }],
   ['meterIdx',     svIdx(METERS),                         ()=>meterIdx,     v=>{ meterIdx=v; }],
   ['masterVol',    svNum(0, 1),                           ()=>masterVol,    v=>{ masterVol=v; }],
+  ['guitarVol',    svNum(0, 1),                           ()=>guitarVol,    v=>{ guitarVol=v; }],
+  ['clickVol',     svNum(0, 1),                           ()=>clickVol,     v=>{ clickVol=v; }],
+  ['fxVol',        svNum(0, 1),                           ()=>fxVol,        v=>{ fxVol=v; }],
   ['lefty',        svBool,                                ()=>lefty,        v=>{ lefty=v; }],
   // the Settings sheet and the ▶ drawer (the Backing panel it replaced keeps its name)
   ['toolbarOpen',  svBool,                                ()=>toolbarOpen,  v=>{ toolbarOpen=v; }],
