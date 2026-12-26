@@ -82,7 +82,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
     // learner model
-    recordAttempt, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
+    recordAttempt, itemTop, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
     getLearner:()=>learner, resetLearner:()=>{ learner=newLearner(); }, LEARNER_V,
     setLearner:(l)=>{ learner=l; }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
     // progress backup
@@ -116,7 +116,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // song chords by ear
     startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
     // triads on strings
-    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
+    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsMicFrets, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
     // fretboard run
     startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
     setRn:(o)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t,c)=>rnTick(t,c),
@@ -138,7 +138,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     // shared mic layer + onset detection; capture needs a browser (tools/onset-check.js)
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
-    onsetSupported, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
+    onsetSupported, scoredNoteCheck, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
     onOnset, onsetActive, onsetRecent, onsetClear, onsetProcessorSrc,
     ON_REFRACTORY, ON_RATIO, ON_FLOOR, ON_HUMAN_MS, ON_SELF_HITRATE, ON_SELF_MIN_N,
     // latency calibration

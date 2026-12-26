@@ -261,6 +261,15 @@ module.exports = function (ctx) {
     ok('3.1 set: ...then the 5th and both 3rds, once the octave is found clean twice running', T.dgLevel() === 1 && T.dgPool().join() === '1,5,3,b3');
     T.DG_LEVELS[1].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
     ok('v3.1: ...and widen again', T.dgLevel() === 2 && T.dgPool().length === 7);
+    // 3.0.3: one miss sends a degree back for review, but does not take the level away
+    T.recordAttempt(T.dgItemId('3'), false);
+    ok('3.0.3: a miss on a mastered degree keeps the level (it is counted on the best streak)',
+       T.dgLevel() === 2 && T.dgPool().length === 7 && T.getLearner().items['deg:3'].streak === 0 && T.itemTop('deg:3') === 2);
+    ok('3.0.3: ...and the missed degree is due again for review', T.getLearner().items['deg:3'].due <= Date.now() + 60000);
+    const nl = T.normalizeLearner({ v: 2, items: { 'deg:5': { seen: 3, correct: 2, streak: 0, ease: 2.3, due: 0, top: 2 },
+                                                   'deg:1': { seen: 1, correct: 1, streak: 1, ease: 2.6, due: 0 } }, sessions: [], best: {} });
+    ok('3.0.3: the best streak is saved and restored; an older item has none and reads as its streak',
+       nl.items['deg:5'].top === 2 && !('top' in nl.items['deg:1']), JSON.stringify(nl.items));
     ok('3.1 set: the time per note goes down to 2 s, playing speed', T.DG_LIMITS.join() === '5,3,2');
     T.setDg({ set: 'chord' });
     ok('v3.1: "chord tones" skips the ladder', T.dgPool().join() === '1,b3,3,5,b7,7');
@@ -329,6 +338,8 @@ module.exports = function (ctx) {
     ok('v3.1: ...and in a major key on 1 3 5', T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5');
     ['sdeg:1', 'sdeg:3', 'sdeg:5'].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
     ok('v3.1: ...then 2 and 4', T.earLevel('degree') === 1 && T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5,sdeg:2,sdeg:4');
+    T.recordAttempt('sdeg:5', false);
+    ok('3.0.3: degrees by ear keep their level after one miss', T.earLevel('degree') === 1 && T.earPool('degree').length === 5);
     ok('v3.1: a track of its own, an SRS queue of its own', T.trackById('scaledeg') && T.trackById('scaledeg').kind === 'recall' && T.trackById('scaledeg').drill.id === 'ear');
     doc.getElementById('start-scaledeg').click();
     ok('v3.1: the card opens the ear drill on degrees', T.getEar() && T.getEar().type === 'degree' && T.getEar().total === 10);
@@ -516,6 +527,24 @@ module.exports = function (ctx) {
     const cur2 = T.getEar().cur;
     T.earHeard(60 + ((cur2.st + 1) % 12));
     ok('v3.1: ...and a wrong note is a wrong answer', T.getEar().answered && T.getEar().totalWrong === 1);
+    const L = T.I18N[T.state().lang], nn = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const fb2 = doc.getElementById('ear-feedback').textContent;
+    ok('3.0.3: a wrong note on the guitar says which note it heard, and what it should have been',
+       fb2.indexOf(L.ear_heard.replace('{x}', T.noteTxt(nn[(cur2.st + 1) % 12]))) === 0 && fb2.indexOf(L.ear_answer_was.replace('{x}', '')) > 0, fb2);
+    T.earNext();
+    const cur3 = T.getEar().cur, outside = [1, 3, 6, 8, 10].find(st => st !== cur3.st && !T.earChoices().some(o => o.key === 'sdeg:' + T.DG_NAMES[st]));
+    T.earHeard(48 + outside);
+    const fb3 = doc.getElementById('ear-feedback').textContent;
+    ok('3.0.3: ...even a note that is not one of the buttons is named, with its degree',
+       T.getEar().answered && fb3.indexOf(T.noteTxt(nn[outside])) >= 0 && fb3.indexOf(T.DG_NAMES[outside].replace('b', '♭')) >= 0, fb3);
+    T.earNext();
+    const cur4 = T.getEar().cur;
+    T.earHeard(60 + cur4.st);
+    ok('3.0.3: ...and a right one says what it heard too', doc.getElementById('ear-feedback').textContent.indexOf(L.ear_right + ' · ' + L.ear_heard.replace('{x}', T.noteTxt(nn[cur4.st]))) === 0,
+       doc.getElementById('ear-feedback').textContent);
+    T.earNext();
+    doc.getElementById('ear-choices').querySelector('.ear-choice').click();
+    ok('3.0.3: a button answer says nothing about the mic', doc.getElementById('ear-feedback').textContent.indexOf(L.ear_heard.replace('{x}', '')) < 0);
     ok('v3.1: the mic stays deaf for the whole prompt (cadence, then the note ringing)', T.earPromptSec() >= 4 * 0.48 + 0.75 + 1.8);
     ok('v3.1: the scale-degrees card listens (🎤), the drill offers the mic', T.trackById('scaledeg').scored === 'mic' && T.DRILLS.find(d => d.id === 'ear').mic() === T.micSupported());
     T.setKey(9, 'A', 5);   // A natural minor (Aeolian)

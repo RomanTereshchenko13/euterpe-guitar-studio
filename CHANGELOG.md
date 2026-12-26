@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.0.3 — 2026-12-26
+
+- Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.
+- Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic's three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.
+- The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path's note on time, and the panel counts the wrong ones.
+
 ## v3.0.2 — 2026-12-26
 
 - The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.

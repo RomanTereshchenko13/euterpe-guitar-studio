@@ -42,12 +42,17 @@ function srsInterval(streak, ease){
 
 // Record one attempt. A hit grows ease and pushes `due` out by the interval; a miss
 // zeroes the streak, lowers ease and re-queues the item within the minute.
+// `top` is the longest streak the item ever had (optional: an item saved before 3.0.3
+// has none, and reads as its current streak). The review queue still runs on `streak`;
+// a drill's level reads `top`, so one miss sends the item back for review without
+// taking a level away (itemTop).
 function recordAttempt(id, correct, now){
   now = (typeof now==='number') ? now : Date.now();
   const it = learnerItem(id);
   it.seen++;
   if(correct){
     it.correct++; it.streak++;
+    it.top = Math.max(it.top || 0, it.streak);
     it.ease = Math.min(SRS_EASE_MAX, it.ease + 0.1);
     it.due = now + srsInterval(it.streak, it.ease);
   } else {
@@ -57,6 +62,9 @@ function recordAttempt(id, correct, now){
   }
   return it;
 }
+
+/* the longest streak an item ever had: what a drill's level is counted on */
+function itemTop(id){ const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
 
 // ids due now (optionally by id prefix), most overdue first
 function dueItems(now, prefix){
@@ -369,6 +377,8 @@ function normalizeLearner(raw){
         ease:    lClampNum(it.ease, SRS_EASE_MIN, SRS_EASE_MAX, SRS_EASE_START),
         due:     Math.max(0, lInt(it.due, 0))
       };
+      // optional since 3.0.3 (the best streak a level is counted on); absent on older items
+      if(it.top!==undefined){ const top=Math.max(0, lInt(it.top, 0)); if(top) out.items[id].top=top; }
     }
   }
   if(Array.isArray(raw.sessions)){

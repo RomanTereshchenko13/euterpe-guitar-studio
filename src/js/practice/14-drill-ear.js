@@ -9,7 +9,8 @@
    A multiple-choice answer, never a timing window, so it is scored on accuracy. Each
    prompt is a learner item ("sdeg:b3"), so due items come back first. The pool starts
    narrow and widens with mastery (earDegLevels): every level up to the first one not yet
-   mastered, mastering an item meaning answering it right twice in a row.
+   mastered, mastering an item meaning answering it right twice in a row. One miss later
+   does not take the level away: the item comes back for review, the pool stays wide.
 
    Intervals by ear and Chord quality by ear lived here until 3.1: the intervals drill
    was retired (it built the least for the neck and improvising), and chord quality grew
@@ -28,7 +29,9 @@ function earDegLevels(){
 }
 function earLevels(){ return earDegLevels(); }
 const EAR_MASTERED = 2;      // right this many times in a row
-function earMastered(key){ const it=learner.items[key]; return !!it && it.streak>=EAR_MASTERED; }
+/* mastered once answered right twice in a row, ever: a later miss brings it back for
+   review (its streak), but the level you reached stays (itemTop) */
+function earMastered(key){ return itemTop(key)>=EAR_MASTERED; }
 /* 0-based: the first level with an item not yet mastered (the last when all are) */
 function earLevel(){
   const lv=earLevels(); let k=0;
@@ -112,10 +115,12 @@ function earReplay(){
   if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
 }
 
-// one guess: score it, record it, reveal the answer + Next; the last Next finishes
-function earAnswer(key){
+// one guess: score it, record it, reveal the answer + Next; the last Next finishes.
+// `midi` is the note the mic heard, when the guitar answered: it is shown either way.
+function earAnswer(key, midi){
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
+  ear.heard=(typeof midi==='number' && isFinite(midi)) ? midi : null;
   const correct = key===ear.cur.key;
   recordAttempt(ear.cur.key, correct);
   ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur); }
@@ -136,10 +141,17 @@ function earAnswerLabel(){
   if(!ear || !ear.cur) return '';
   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
 }
+/* what the mic heard, as a note and its degree in the key ("F (4)"): said even when the
+   degree is not among the round's buttons, so a wrong answer on the guitar is never a
+   mystery */
+function earHeardLabel(midi){
+  const pc=mod(midi,12);
+  return noteTxt(NOTES[pc])+' ('+degTxt(DG_NAMES[mod(pc-keyRoot,12)])+')';
+}
 /* a note played on the guitar: its degree in the key, any octave, is the answer */
 function earHeard(midi){
   if(!ear || ear.finished || ear.answered || !ear.cur) return;
-  earAnswer(earDegKey(mod(midi-keyRoot,12)));
+  earAnswer(earDegKey(mod(midi-keyRoot,12)), midi);
 }
 
 /* ---- DOM paint ---- */
@@ -171,7 +183,13 @@ function renderEarAnswered(chosenKey, correct){
     if(b.dataset.key===chosenKey && !correct) b.classList.add('wrong');
   });
   const fb=document.getElementById('ear-feedback');
-  if(fb){ fb.textContent = correct ? t('ear_right') : (t('ear_wrong')+' · '+earAnswerLabel()); fb.className='ear-feedback '+(correct?'good':'bad'); }
+  if(fb){
+    const heard=ear.heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear.heard)) : null;
+    fb.textContent = correct ? (t('ear_right')+(heard ? ' · '+heard : ''))
+                   : heard ? heard+' · '+t('ear_answer_was').replace('{x}', earAnswerLabel())
+                   : (t('ear_wrong')+' · '+earAnswerLabel());
+    fb.className='ear-feedback '+(correct?'good':'bad');
+  }
   const nx=document.getElementById('ear-next');
   if(nx){ nx.hidden=false; nx.innerHTML = ear.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
 }
