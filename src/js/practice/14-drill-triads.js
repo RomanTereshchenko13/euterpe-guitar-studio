@@ -293,7 +293,7 @@ function tsRenderBoard(){
       const d=document.createElement('div');
       const on=shownStrs.includes(si);
       d.className='dot quiz'+(on ? ' ts-on' : ' ts-off');
-      d.dataset.si=si; d.dataset.f=f; d.tabIndex=on ? 0 : -1; d.setAttribute('role','button');
+      d.dataset.si=String(si); d.dataset.f=String(f); d.tabIndex=on ? 0 : -1; d.setAttribute('role','button');
       d.setAttribute('aria-label', dgStringLabel(si)+', '+t('dg_fret_n').replace('{n}', f));
       if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
       if(p && ts.answered && ts.shown){

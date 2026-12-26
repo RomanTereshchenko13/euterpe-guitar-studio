@@ -35,22 +35,24 @@ function progressPersist(){
   }catch(_){}
 }
 
-function progressPayload(now){
+function progressPayload(now?: number) {
   now = (typeof now==='number') ? now : Date.now();
   return { app:BACKUP_APP, kind:BACKUP_KIND, format:BACKUP_FORMAT, version:APP_VERSION,
            exported:new Date(now).toISOString(), state:snapshotState() };
 }
-function progressFileName(now){
+function progressFileName(now?: number): string {
   const d = new Date((typeof now==='number') ? now : Date.now());
-  const p = n=>(n<10?'0':'')+n;
+  const p = (n: number)=>(n<10?'0':'')+n;
   return 'euterpe-progress-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
 }
 
 /* Parse and validate a backup file's text. Pure: returns {ok:true, state, exported}
    or {ok:false, err:<i18n key>}, and touches neither storage nor the live model. */
-function progressParse(text){
+type BackupParse = { ok: true; state: SaveRaw; exported: number | null; err?: undefined }
+                 | { ok: false; err: I18nKey; state?: undefined; exported?: undefined };
+function progressParse(text: unknown): BackupParse {
   if(typeof text!=='string' || text.length > BACKUP_MAX_BYTES) return { ok:false, err:'bk_err_notours' };
-  let raw;
+  let raw: any;
   try{ raw = JSON.parse(text); }catch(_){ return { ok:false, err:'bk_err_parse' }; }
   if(!raw || typeof raw!=='object' || raw.app!==BACKUP_APP || raw.kind!==BACKUP_KIND ||
      !raw.state || typeof raw.state!=='object' || Array.isArray(raw.state))
@@ -61,14 +63,14 @@ function progressParse(text){
   if(raw.format > BACKUP_FORMAT) return { ok:false, err:'bk_err_newer' };
   const rl = raw.state.learner;
   if(rl && typeof rl==='object' && typeof rl.v==='number' && rl.v > LEARNER_V) return { ok:false, err:'bk_err_newer' };
-  const known = snapshotState(), state = {};
+  const known = snapshotState(), state: SaveRaw = {};
   Object.keys(known).forEach(k=>{ if(Object.prototype.hasOwnProperty.call(raw.state, k)) state[k] = raw.state[k]; });
   state.learner = normalizeLearner(rl);
   const ex = Date.parse(raw.exported);
   return { ok:true, state, exported: isFinite(ex) ? ex : null };
 }
 
-function progressExport(){
+function progressExport(): void {
   const now = Date.now();
   const name = progressFileName(now);
   try{
@@ -84,7 +86,7 @@ function progressExport(){
 
 /* Write an already-validated state and reload into it. Returns false (and changes
    nothing) if storage refuses the write. */
-function progressApply(state){
+function progressApply(state: SaveRaw): boolean {
   const settings=Object.assign({}, state); delete settings.learner;
   // progress first: if the settings then fail, the old settings simply stay
   try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
@@ -93,7 +95,7 @@ function progressApply(state){
   return true;
 }
 
-function progressImportText(text){
+function progressImportText(text: string): void {
   const r = progressParse(text);
   if(!r.ok){ backupStatus(t(r.err)); return; }
   const loc = lang==='en' ? 'en-GB' : 'uk-UA';
@@ -105,7 +107,7 @@ function progressImportText(text){
   location.reload();
 }
 
-function backupStatus(msg){
+function backupStatus(msg: string): void {
   const el = document.getElementById('bk-status');
   if(!el) return;
   el.textContent = msg; el.hidden = !msg;
@@ -123,12 +125,12 @@ function saveFailed(){
     '<button class="toast-act" id="app-toast-act">' + t('bk_export') + '</button>' +
     '<button class="toast-x" id="app-toast-x" aria-label="' + t('pwa_dismiss') + '">' + ico('close') + '</button>';
   toast.hidden = false;
-  document.getElementById('app-toast-act').onclick = function(){ toast.hidden = true; progressExport(); };
-  document.getElementById('app-toast-x').onclick = function(){ toast.hidden = true; };
+  document.getElementById('app-toast-act')!.onclick = function(){ toast.hidden = true; progressExport(); };
+  document.getElementById('app-toast-x')!.onclick = function(){ toast.hidden = true; };
 }
 
 { const ex = document.getElementById('bk-export'), im = document.getElementById('bk-import'),
-        f = document.getElementById('bk-file');
+        f = document.getElementById('bk-file') as HTMLInputElement | null;
   if(ex) ex.onclick = progressExport;
   if(im && f){
     im.onclick = ()=>{ f.value = ''; f.click(); };

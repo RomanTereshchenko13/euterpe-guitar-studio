@@ -418,7 +418,7 @@ function chordBoxSVG(v: Voicing, funcMap: Record<number, string>): string {
   const frets=v.frets;                      // low6 .. high1
   const {svg, x, y, gh, baseFret, rows, padTop}=fretGrid(frets, 6, {W:120,H:140,padX:16,padTop:26,padBot:18,span:4,posDX:9});
   let s=svg;
-  const fing=chordFingers(frets) as Record<number, number>;
+  const fing=chordFingers(frets);
   frets.forEach((fr: number | null, li: number)=>{
     const sx=x(li);                          // low E at left
     const stringPc=mod(STD_LOW6[li],12);

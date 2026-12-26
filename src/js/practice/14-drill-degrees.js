@@ -270,7 +270,7 @@ function dgRenderBoard(){
         return d;
       }
       d.className='dot quiz'+(inReach?' dg-reach':'');
-      d.dataset.si=si; d.dataset.f=f; d.tabIndex=inReach ? 0 : -1; d.setAttribute('role','button');
+      d.dataset.si=String(si); d.dataset.f=String(f); d.tabIndex=inReach ? 0 : -1; d.setAttribute('role','button');
       d.setAttribute('aria-label', dgStringLabel(si)+', '+t('dg_fret_n').replace('{n}', f));
       return d;
     });

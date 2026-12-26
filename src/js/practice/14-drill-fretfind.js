@@ -304,7 +304,7 @@ function ffRenderBoard(){
     renderBoard(el, (pc,si,f)=>{
       if(f<ffLo() && !(f===0 && capo===0)) return null;
       const d=document.createElement('div'); d.className='dot quiz';
-      d.dataset.si=si; d.dataset.f=f; d.tabIndex=-1; d.setAttribute('role','button');
+      d.dataset.si=String(si); d.dataset.f=String(f); d.tabIndex=-1; d.setAttribute('role','button');
       d.setAttribute('aria-label', ffStringLabel(si)+', '+t('ff_fret_n').replace('{n}', f));
       return d;
     });
