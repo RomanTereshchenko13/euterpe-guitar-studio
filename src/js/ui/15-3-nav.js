@@ -90,6 +90,9 @@ function applyNav(){
    (Chrome, Edge, Safari 18+); elsewhere, under reduced motion and in tests it switches
    at once. A short tick on phones that vibrate. */
 function navWithMotion(panel){
+  // the player moved on: a picker or Settings left open from the last section shuts
+  // (a restored save still opens with its sheet up — that path is navTo, not this)
+  closePopSheets();
   const go=()=>navTo(panel);
   if(typeof navigator!=='undefined' && navigator.vibrate){ try{ navigator.vibrate(6); }catch(e){ /* not allowed */ } }
   if(motionOK() && typeof document.startViewTransition==='function'){ try{ document.startViewTransition(go); return; }catch(e){ /* fall through */ } }
