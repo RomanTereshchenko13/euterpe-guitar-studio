@@ -151,7 +151,6 @@
   .td-check { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
   .practice-next-card .next-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: center; }
   .practice-next-card .next-go .ico { font-size: 16px; }
-  .practice-next-card .next-why { margin-top: -4px; text-align: center; }
   /* --- the drill list, grouped by skill; each card an icon tile, a duration and a result --- */
   .practice-list li.pl-group { grid-column: 1 / -1; margin-top: 10px; }
   .pl-h { font-size: 15px; font-weight: 600; color: var(--text-dim); }

@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.1.0 — 2026-12-26
+
+- Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.
+- Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level's key, tempo and stage; ‹ › picks any level.
+- New drills: Find the note on the guitar, Improvise within limits (one note, two, three, one string), Improvise over the changes in stages, and Echo the phrase, which plays the phrase again after a miss instead of showing it; Name notes is retired.
+
 ## v3.0.3 — 2026-12-26
 
 - Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.
