@@ -1,6 +1,6 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 118,
+  "total": 116,
   "errors": {
     "src/js/audio/06-backing.js | TS2339 | Property 'offsetWidth' does not exist on type 'Element'.": 1,
     "src/js/board/07-render-shared.js | TS2339 | Property '_held' does not exist on type 'Element'.": 2,
@@ -39,8 +39,6 @@
     "src/js/state/12-toolbar-state.js | TS2538 | Type '(v: any, s: any) => string' cannot be used as an index type.": 1,
     "src/js/state/13-backup.js | TS2339 | Property 'files' does not exist on type 'HTMLElement'.": 2,
     "src/js/state/13-backup.js | TS2339 | Property 'value' does not exist on type 'HTMLElement'.": 1,
-    "src/js/theory/08-chords.js | TS2345 | Argument of type 'boolean' is not assignable to parameter of type 'string'.": 1,
-    "src/js/theory/11-notes-circle-lang.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,
     "src/js/ui/15-0-strip.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
     "src/js/ui/15-1-context.js | TS2339 | Property '_done' does not exist on type '() => void'.": 2,
     "src/js/ui/15-1-context.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,
