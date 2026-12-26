@@ -14,7 +14,9 @@
    (13-stages.js) advance only on a scored run the scoring trusts, two in a row
    (stageScoredPass); without the mic the drill cannot hear you, so you move on yourself. */
 
-const RN_STAGES = [
+/** a run, while the drill is open */
+interface RnRun { playing: boolean; clock: ClockSpec | null; path: NeckNote[]; idx: number; ticks: number; bars: number; stage: number; fresh: boolean }
+const RN_STAGES: { id: string }[] = [
   { id:'box' }, { id:'two' }, { id:'neck' }, { id:'one' }, { id:'pair' },
 ];
 const RN_DIV = 2;               // notes per beat: 8ths
@@ -22,9 +24,8 @@ const RN_TOP_FRET = 15;
 
 let rnPos = 1;                  // the position (box 1–5) the first two stages start in
 let rnStr = 3;                  // the string (board row, 0 = 1st) the one- and two-string stages run on
-let rn = null;
-// rn = { playing, clock, path:[{si,f,midi}], idx, ticks, bars, stage, fresh }
-let rnLit = null;
+let rn: RnRun | null = null;
+let rnLit: HTMLElement | null = null;
 
 const rnScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
@@ -33,13 +34,13 @@ const rnScore = scoredRun({
   onChange:()=>{ if(rn) rnRender(); },
 });
 
-function rnStageNow(){ return stageAt('fretrun', RN_STAGES.length); }
-function rnStageName(st){ return t('rn_st_'+st.id); }
-function rnScalePcs(){ const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
-function rnInScale(si, f, pcs){ return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
+function rnStageNow(): number { return stageAt('fretrun', RN_STAGES.length); }
+function rnStageName(st: { id: string }): string { return t('rn_st_'+st.id); }
+function rnScalePcs(): Set<number> { const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
+function rnInScale(si: number, f: number, pcs: Set<number>): boolean { return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
 /* the scale inside one box, lowest first */
-function rnBoxUp(pos){
-  const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out=[];
+function rnBoxUp(pos: number): NeckNote[] {
+  const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out: NeckNote[]=[];
   for(let si=5; si>=0; si--) for(let f=win[0]; f<=win[1]; f++){
     if(f<0 || !rnInScale(si, f, pcs)) continue;
     const midi=OPEN_MIDI[si]+f;
@@ -50,8 +51,8 @@ function rnBoxUp(pos){
 }
 /* k notes a string, from the lowest scale note on the 6th string at or above `from`:
    the next string starts on the next scale note, so the line climbs the neck */
-function rnDiagonal(k, from){
-  const pcs=rnScalePcs(), out=[];
+function rnDiagonal(k: number, from: number): NeckNote[] {
+  const pcs=rnScalePcs(), out: NeckNote[]=[];
   let si=5, f=from;
   while(f<=RN_TOP_FRET && !rnInScale(si, f, pcs)) f++;
   let midi=OPEN_MIDI[si]+f;
@@ -68,14 +69,14 @@ function rnDiagonal(k, from){
   return out;
 }
 /* along one string: every scale note from the nut (or capo) to RN_TOP_FRET */
-function rnString(si){
-  const pcs=rnScalePcs(), out=[];
+function rnString(si: number): NeckNote[] {
+  const pcs=rnScalePcs(), out: NeckNote[]=[];
   for(let f=capo; f<=RN_TOP_FRET; f++) if(rnInScale(si, f, pcs)) out.push({ si, f, midi:OPEN_MIDI[si]+f });
   return out;
 }
 /* along two strings: two notes on the lower, two on the upper, climbing */
-function rnPair(hi){
-  const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out=[];
+function rnPair(hi: number): NeckNote[] {
+  const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out: NeckNote[]=[];
   let midi=OPEN_MIDI[lo]+capo, onLow=true, n=0;
   while(out.length<40){
     while(!pcs.has(mod(midi,12))) midi++;
@@ -89,9 +90,9 @@ function rnPair(hi){
   }
   return out;
 }
-function rnUpDown(up){ return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
+function rnUpDown(up: NeckNote[]): NeckNote[] { return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
 /* the stage's whole lap, as played */
-function rnPath(stageIdx){
+function rnPath(stageIdx: number): NeckNote[] {
   const id=RN_STAGES[stageIdx].id, k=SCALES[scIdx].iv.length>=7 ? 3 : 2;
   if(id==='box') return rnUpDown(rnBoxUp(rnPos));
   if(id==='two'){
@@ -107,15 +108,15 @@ function rnPath(stageIdx){
 }
 
 /* ---- lifecycle ---- */
-function rnBegin(){
+function rnBegin(): void {
   rn={ playing:false, clock:null, path:rnPath(rnStageNow()), idx:0, ticks:0, bars:0, stage:rnStageNow(), fresh:false };
   rnScore.clearScore();
   rnRenderBoard();
   rnRender();
 }
-function rnEnd(){ rnStop(); rnScore.release(); rn=null; rnLit=null; }
-function rnToggle(){ if(rn && rn.playing) rnStop(); else rnPlay(); }
-function rnPlay(){
+function rnEnd(): void { rnStop(); rnScore.release(); rn=null; rnLit=null; }
+function rnToggle(): void { if(rn && rn.playing) rnStop(); else rnPlay(); }
+function rnPlay(): void {
   if(!rn || rn.playing) return;
   audio(); stopLoop(); seqStop();
   drillRunStarted();
@@ -126,7 +127,7 @@ function rnPlay(){
   addClock(rn.clock);
   rnRender();
 }
-function rnStop(){
+function rnStop(): void {
   if(!rn || !rn.playing) return;
   if(rn.clock){ removeClock(rn.clock); rn.clock=null; }
   clearVisualQ();
@@ -141,7 +142,7 @@ function rnStop(){
   }
   rnRender();
 }
-function rnTick(when, count){
+function rnTick(when: number, count: number): void {
   if(!rn) return;
   const perBar=RN_DIV*4, pos=count%perBar;
   if(pos===0 && count>0) rn.bars++;
@@ -158,28 +159,28 @@ function rnTick(when, count){
 }
 
 /* ---- DOM paint ---- */
-function rnWin(){
+function rnWin(): number[] {
   if(!rn || !rn.path.length) return [capo, capo+4];
   const fs=rn.path.map(n=>n.f); return [Math.min(...fs), Math.max(...fs)];
 }
-function rnRenderBoard(){
+function rnRenderBoard(): void {
   const el=document.getElementById('rn-board'); if(!el) return;
-  const onPath={};
+  const onPath: Record<string, 1>={};
   (rn ? rn.path : []).forEach(n=>{ onPath[n.si+'_'+n.f]=1; });
   withFretsFor(rnWin(), ()=>{
     renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'+(onPath[si+'_'+f] ? ' pal' : ''); d.dataset.si=String(si); d.dataset.f=String(f); return d; });
-    renderNums(document.getElementById('rn-nums'));
+    renderNums(document.getElementById('rn-nums')!);
     revealFrets(el, rnWin());
   });
   rnLit=null;
 }
-function rnLight(si, f){
+function rnLight(si: number, f: number): void {
   if(rnLit) rnLit.classList.remove('on');
-  const d=document.querySelector('#rn-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
+  const d=document.querySelector<HTMLElement>('#rn-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
   if(d){ d.classList.add('on'); rippleDot(d); }
   rnLit=d||null;
 }
-function rnRender(){
+function rnRender(): void {
   if(!rn) return;
   const pick=()=>{ if(!rn) return; if(rn.playing) rnStop(); rn.fresh=false; rn.stage=rnStageNow(); rn.path=rnPath(rn.stage); rnRenderBoard(); rnRender(); };
   renderStageRow('rn-stages', 'rn-stage-desc', 'fretrun', RN_STAGES.map(s=>({ name:rnStageName(s) })), 'st_how_scored', pick, rn.fresh);

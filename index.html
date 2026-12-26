@@ -4122,6 +4122,7 @@ function cellW()         {
   return Math.max(CELL_MIN, Math.min(CELL_MAX, fit));
 }
 function boardWidth()         { return leftFixed() + (FRET_HI()-FRET_LO()+1)*cellW(); }
+;                                                         
 ;                                                                                   
 ;                                
 function renderBoard(boardEl             , cellFn        )       {
@@ -6273,9 +6274,9 @@ function stageRun(id        , pass         , n        )                      {
   stageProg[id]=r;
   return out;
 }
-function stageScoredPass(score            , bars        )          {
+function stageScoredPass(score                   , bars        )          {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
-  return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
+  return score .hitRate*100>=ST_PASS_PCT && score .meanAbsMs<=ST_MAX_MS;
 }
 function renderStageRow(hostId        , descId        , id        , stages                    , how        ,
                         onPick                     , fresh          , matches          )       {
@@ -7608,27 +7609,28 @@ registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
   const sk=document.getElementById('ff-skip'); if(sk) sk.onclick=ffSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ffMic.on) ffMicStop(); });
 })();
-const RN_STAGES = [
+;                                                                                                                                                       
+const RN_STAGES                   = [
   { id:'box' }, { id:'two' }, { id:'neck' }, { id:'one' }, { id:'pair' },
 ];
 const RN_DIV = 2;               
 const RN_TOP_FRET = 15;
 let rnPos = 1;                  
 let rnStr = 3;                  
-let rn = null;
-let rnLit = null;
+let rn               = null;
+let rnLit                     = null;
 const rnScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
   tol:()=>beat()/RN_DIV/2,
   pitch:true,                   
   onChange:()=>{ if(rn) rnRender(); },
 });
-function rnStageNow(){ return stageAt('fretrun', RN_STAGES.length); }
-function rnStageName(st){ return t('rn_st_'+st.id); }
-function rnScalePcs(){ const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
-function rnInScale(si, f, pcs){ return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
-function rnBoxUp(pos){
-  const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out=[];
+function rnStageNow()         { return stageAt('fretrun', RN_STAGES.length); }
+function rnStageName(st                )         { return t('rn_st_'+st.id); }
+function rnScalePcs()              { const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
+function rnInScale(si        , f        , pcs             )          { return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
+function rnBoxUp(pos        )             {
+  const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out            =[];
   for(let si=5; si>=0; si--) for(let f=win[0]; f<=win[1]; f++){
     if(f<0 || !rnInScale(si, f, pcs)) continue;
     const midi=OPEN_MIDI[si]+f;
@@ -7637,8 +7639,8 @@ function rnBoxUp(pos){
   }
   return out;
 }
-function rnDiagonal(k, from){
-  const pcs=rnScalePcs(), out=[];
+function rnDiagonal(k        , from        )             {
+  const pcs=rnScalePcs(), out            =[];
   let si=5, f=from;
   while(f<=RN_TOP_FRET && !rnInScale(si, f, pcs)) f++;
   let midi=OPEN_MIDI[si]+f;
@@ -7653,13 +7655,13 @@ function rnDiagonal(k, from){
   }
   return out;
 }
-function rnString(si){
-  const pcs=rnScalePcs(), out=[];
+function rnString(si        )             {
+  const pcs=rnScalePcs(), out            =[];
   for(let f=capo; f<=RN_TOP_FRET; f++) if(rnInScale(si, f, pcs)) out.push({ si, f, midi:OPEN_MIDI[si]+f });
   return out;
 }
-function rnPair(hi){
-  const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out=[];
+function rnPair(hi        )             {
+  const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out            =[];
   let midi=OPEN_MIDI[lo]+capo, onLow=true, n=0;
   while(out.length<40){
     while(!pcs.has(mod(midi,12))) midi++;
@@ -7672,8 +7674,8 @@ function rnPair(hi){
   }
   return out;
 }
-function rnUpDown(up){ return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
-function rnPath(stageIdx){
+function rnUpDown(up            )             { return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
+function rnPath(stageIdx        )             {
   const id=RN_STAGES[stageIdx].id, k=SCALES[scIdx].iv.length>=7 ? 3 : 2;
   if(id==='box') return rnUpDown(rnBoxUp(rnPos));
   if(id==='two'){
@@ -7686,15 +7688,15 @@ function rnPath(stageIdx){
   if(id==='one') return rnUpDown(rnString(rnStr));
   return rnUpDown(rnPair(Math.min(rnStr, 4)));
 }
-function rnBegin(){
+function rnBegin()       {
   rn={ playing:false, clock:null, path:rnPath(rnStageNow()), idx:0, ticks:0, bars:0, stage:rnStageNow(), fresh:false };
   rnScore.clearScore();
   rnRenderBoard();
   rnRender();
 }
-function rnEnd(){ rnStop(); rnScore.release(); rn=null; rnLit=null; }
-function rnToggle(){ if(rn && rn.playing) rnStop(); else rnPlay(); }
-function rnPlay(){
+function rnEnd()       { rnStop(); rnScore.release(); rn=null; rnLit=null; }
+function rnToggle()       { if(rn && rn.playing) rnStop(); else rnPlay(); }
+function rnPlay()       {
   if(!rn || rn.playing) return;
   audio(); stopLoop(); seqStop();
   drillRunStarted();
@@ -7705,7 +7707,7 @@ function rnPlay(){
   addClock(rn.clock);
   rnRender();
 }
-function rnStop(){
+function rnStop()       {
   if(!rn || !rn.playing) return;
   if(rn.clock){ removeClock(rn.clock); rn.clock=null; }
   clearVisualQ();
@@ -7720,7 +7722,7 @@ function rnStop(){
   }
   rnRender();
 }
-function rnTick(when, count){
+function rnTick(when        , count        )       {
   if(!rn) return;
   const perBar=RN_DIV*4, pos=count%perBar;
   if(pos===0 && count>0) rn.bars++;
@@ -7732,28 +7734,28 @@ function rnTick(when, count){
   if(n) enqueueVisual(when, ()=>rnLight(n.si, n.f));
   rn.idx++;
 }
-function rnWin(){
+function rnWin()           {
   if(!rn || !rn.path.length) return [capo, capo+4];
   const fs=rn.path.map(n=>n.f); return [Math.min(...fs), Math.max(...fs)];
 }
-function rnRenderBoard(){
+function rnRenderBoard()       {
   const el=document.getElementById('rn-board'); if(!el) return;
-  const onPath={};
+  const onPath                   ={};
   (rn ? rn.path : []).forEach(n=>{ onPath[n.si+'_'+n.f]=1; });
   withFretsFor(rnWin(), ()=>{
     renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'+(onPath[si+'_'+f] ? ' pal' : ''); d.dataset.si=String(si); d.dataset.f=String(f); return d; });
-    renderNums(document.getElementById('rn-nums'));
+    renderNums(document.getElementById('rn-nums') );
     revealFrets(el, rnWin());
   });
   rnLit=null;
 }
-function rnLight(si, f){
+function rnLight(si        , f        )       {
   if(rnLit) rnLit.classList.remove('on');
-  const d=document.querySelector('#rn-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
+  const d=document.querySelector             ('#rn-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
   if(d){ d.classList.add('on'); rippleDot(d); }
   rnLit=d||null;
 }
-function rnRender(){
+function rnRender()       {
   if(!rn) return;
   const pick=()=>{ if(!rn) return; if(rn.playing) rnStop(); rn.fresh=false; rn.stage=rnStageNow(); rn.path=rnPath(rn.stage); rnRenderBoard(); rnRender(); };
   renderStageRow('rn-stages', 'rn-stage-desc', 'fretrun', RN_STAGES.map(s=>({ name:rnStageName(s) })), 'st_how_scored', pick, rn.fresh);
@@ -8130,50 +8132,51 @@ registerDrill({ id:'improv', area:'iv-area', tempo:true, setup:'iv-setup',
 const LM_STAGE_BARS = 8;        
 const LM_FLASH_MS = 650;
 const LM_STR_SPAN = 15;         
-const LM_STAGES = [
+const LM_STAGES            = [
   { id:'one',    degs:[0],       rest:true },
   { id:'two',    degs:[0,7],     rest:true },
   { id:'three',  degs:[0,'3',7], rest:false },
   { id:'string', degs:'penta',   rest:false, string:true },
 ];
 let lmStr = 2;                  
-let lm = null;
-const lmMic = { on:false, live:null, starting:false, locker:null };
-function lmStageNow(){ return stageAt('limits', LM_STAGES.length); }
-function lmStage(){ return LM_STAGES[lmStageNow()]; }
-function lmStageName(st){ return t('lm_st_'+st.id); }
-function lmChord(){
+let lm               = null;
+const lmMic           = { on:false, live:null, starting:false, locker:null };
+function lmStageNow()         { return stageAt('limits', LM_STAGES.length); }
+function lmStage()          { return LM_STAGES[lmStageNow()]; }
+function lmStageName(st         )         { return t('lm_st_'+st.id); }
+function lmChord()                                          {
   const maj=isMajorFamily(scIdx);
   return { pc:keyRoot, qi:maj ? 0 : 1, lbl:keyLbl };
 }
-function lmAllowed(){
+function lmAllowed()                         {
   const st=lmStage(), maj=isMajorFamily(scIdx);
   const steps = st.degs==='penta' ? (maj ? [0,2,4,7,9] : [0,3,5,7,10]) : st.degs.map(d=>d==='3' ? (maj ? 4 : 3) : d);
-  const out={};
+  const out                        ={};
   steps.forEach(x=>{ out[mod(keyRoot+x,12)]=degTxt(DG_NAMES[x]); });
   return out;
 }
-function lmInside(midi){
+function lmInside(midi        )          {
   const pc=mod(midi,12);
   if(!(pc in lmAllowed())) return false;
   if(lmStage().string){ const o=OPEN_MIDI[lmStr]; return midi>=o && midi<=o+LM_STR_SPAN; }
   return true;
 }
-function lmRestBar(n){ return lmStage().rest && Math.floor(n/2)%2===1; }
-function lmScore(){
-  const plays=lm.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
-  const inPct = lm.notes ? Math.round(lm.inN/lm.notes*100) : 0;
+function lmRestBar(n        )          { return lmStage().rest && Math.floor(n/2)%2===1; }
+function lmScore()          {
+  const run=lm ;
+  const plays=run.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
+  const inPct = run.notes ? Math.round(run.inN/run.notes*100) : 0;
   const keepPct = plays.length ? Math.round(played/plays.length*100) : 0;
-  return { plays:plays.length, played, notes:lm.notes, inN:lm.inN, inPct, keepPct, restNoise:lm.restNoise,
+  return { plays:plays.length, played, notes:run.notes, inN:run.inN, inPct, keepPct, restNoise:run.restNoise,
            pct: Math.min(inPct, keepPct) };
 }
-function beginLimits(){
+function beginLimits()       {
   lm={ playing:false, clock:null, pulse:-1, barN:0, bars:[], notes:0, inN:0, restNoise:0, lastRun:null, fresh:false, grips:null };
   renderLimits();
 }
-function endLimits(){ lmStop(); lmMicStop(); lm=null; }
-function lmToggle(){ if(lm && lm.playing) lmStop(); else lmPlay(); }
-function lmPlay(){
+function endLimits()       { lmStop(); lmMicStop(); lm=null; }
+function lmToggle()       { if(lm && lm.playing) lmStop(); else lmPlay(); }
+function lmPlay()       {
   if(!lm || lm.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -8183,7 +8186,7 @@ function lmPlay(){
   addClock(lm.clock);
   renderLimits();
 }
-function lmStop(){
+function lmStop()       {
   if(!lm || !lm.playing) return;
   if(lm.clock){ removeClock(lm.clock); lm.clock=null; }
   clearVisualQ();
@@ -8201,8 +8204,8 @@ function lmStop(){
   lm.barN=0;
   renderLimits();
 }
-function lmMidis(){ if(!lm.grips) lm.grips=gripsFor([lmChord()]); return lm.grips[0] || []; }
-function lmTick(time, count){
+function lmMidis()           { const run=lm ; if(!run.grips) run.grips=gripsFor([lmChord()]); return run.grips[0] || []; }
+function lmTick(time        , count        )       {
   if(!lm) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0) lm.barN++;
@@ -8212,9 +8215,9 @@ function lmTick(time, count){
   ivBand(time, pulse, n, lmChord(), lmMidis, lmMic.on);
   enqueueVisual(time, ()=>{ if(lm) lmPaintPhase(pulse, rest); });
 }
-function lmBarAt(tt){ let b=null; for(const x of lm.bars){ if(x.t<=tt) b=x; else break; } return b; }
-function lmMicToggle(){ if(lmMic.on) lmMicStop(); else lmMicStart(); if(lm) renderLimits(); }
-function lmMicStart(){
+function lmBarAt(tt        )               { let b              =null; for(const x of lm .bars){ if(x.t<=tt) b=x; else break; } return b; }
+function lmMicToggle()       { if(lmMic.on) lmMicStop(); else lmMicStart(); if(lm) renderLimits(); }
+function lmMicStart()       {
   if(lmMic.on || lmMic.starting) return;
   lmMic.on=true; lmMic.starting=true;
   lmStatus('mic_asking');
@@ -8227,23 +8230,23 @@ function lmMicStart(){
     lmMic.live=r; lmStatus(null); renderLimits();
   });
 }
-function lmMicStop(){
+function lmMicStop()       {
   lmMic.on=false; lmMic.starting=false; lmMic.locker=null;
   if(lmMic.live){ lmMic.live.stop(); lmMic.live=null; }
   lmStatus(null);
 }
-function lmStatus(key){
+function lmStatus(key               )       {
   const el=document.getElementById('lm-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : ''; el.hidden=!key;
 }
-function lmHeard(midi, at){
+function lmHeard(midi        , at         )                {
   if(!lm) return null;
   if(midi < Math.min(...OPEN_MIDI)) return null;           
   const ctx=audio();
   const tt=(typeof at==='number') ? at : (ctx ? ctx.currentTime : 0) - IV_LOCK_LAT - (calMeasured() ? calOffsetSec() : 0);
   const inside=lmInside(midi);
-  let kind = inside ? 'in' : 'out';
+  let kind         = inside ? 'in' : 'out';
   if(lm.playing){
     const b=lmBarAt(tt);
     if(b && b.rest){ lm.restNoise++; kind='rest'; }
@@ -8256,7 +8259,7 @@ function lmHeard(midi, at){
   lmPaintHud();
   return kind;
 }
-function lmPaintBoard(){
+function lmPaintBoard()       {
   const el=document.getElementById('lm-board'); if(!el || !lm) return;
   const allowed=lmAllowed(), st=lmStage();
   withFretsFor(null, ()=>{
@@ -8268,13 +8271,13 @@ function lmPaintBoard(){
       d.dataset.si=String(si); d.dataset.f=String(f);
       return d;
     });
-    renderNums(document.getElementById('lm-nums'));
+    renderNums(document.getElementById('lm-nums') );
   });
 }
-const LM_KIND_CLS = { in:['lm-heard-in','lm-in'], out:['lm-heard-out','lm-out'], rest:['lm-heard-rest','lm-rest'] };
-function lmFlash(midi, kind){
+const LM_KIND_CLS                                   = { in:['lm-heard-in','lm-in'], out:['lm-heard-out','lm-out'], rest:['lm-heard-rest','lm-rest'] };
+function lmFlash(midi        , kind        )       {
   const [dotCls, txtCls]=LM_KIND_CLS[kind];
-  document.querySelectorAll('#lm-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+  document.querySelectorAll             ('#lm-board .dot[data-midi="'+midi+'"]').forEach(d=>{
     d.classList.remove('lm-heard-in','lm-heard-out','lm-heard-rest');
     void d.offsetWidth;
     d.classList.add(dotCls);
@@ -8283,23 +8286,23 @@ function lmFlash(midi, kind){
   const fb=document.getElementById('lm-heard');
   if(fb){ fb.className='iv-heard '+txtCls; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('lm_kind_'+kind); }
 }
-function lmPaintPhase(pulse, rest){
+function lmPaintPhase(pulse        , rest         )       {
   const ph=document.getElementById('lm-phase');
   if(ph){ ph.hidden=!lmStage().rest; ph.textContent=t(rest ? 'iv_rest_bar' : 'iv_play_bar'); ph.classList.toggle('rest', !!rest); }
   const bt=document.getElementById('lm-beats');
   if(bt){
     const n=barBeats();
     if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
-    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+    bt.querySelectorAll             ('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k  ===pulse));
   }
 }
-function lmPaintHud(){
+function lmPaintHud()       {
   const el=document.getElementById('lm-hud'); if(!el || !lm) return;
   const sc = lm.playing ? lmScore() : lm.lastRun;
   const show = lmMic.on && (lm.playing || !!lm.lastRun);
   el.hidden=!show;
   if(!show || !sc){ if(show) el.innerHTML=''; return; }
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v                 ,l        )=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   el.innerHTML='<div class="pp-stats">'+
     stat(sc.inPct+'%', t('lm_in_pct'))+
     stat(sc.played+' / '+sc.plays, t('lm_bars_played'))+
@@ -8307,7 +8310,7 @@ function lmPaintHud(){
     stat(sc.notes, t('iv_notes'))+'</div>'+
     (!lm.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
 }
-function renderLimits(){
+function renderLimits()       {
   if(!lm) return;
   renderStageRow('lm-stages', 'lm-stage-desc', 'limits', LM_STAGES.map(s=>({ name:lmStageName(s) })), 'st_how_scored',
     ()=>{ if(lm){ lm.fresh=false; lm.grips=null; renderLimits(); } }, lm.fresh);
@@ -8813,13 +8816,14 @@ registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
   if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg); });
   const nx=document.getElementById('sch-next'); if(nx) nx.onclick=()=>{ if(sch && sch.answered) schNext(); };
 })();
-const SUBDIVS = [
+;                                                                   
+const SUBDIVS           = [
   { id:'quarter',   div:1, en:'Quarter notes', uk:'Чвертки' },
   { id:'eighth',    div:2, en:'Eighth notes',  uk:'Вісімки' },
   { id:'triplet',   div:3, en:'Triplets',      uk:'Тріолі' },
   { id:'sixteenth', div:4, en:'Sixteenths',    uk:'Шістнадцятки' },
 ];
-function sdSubName(s){ return lang==='en'?s.en:s.uk; }
+function sdSubName(s        )         { return lang==='en'?s.en:s.uk; }
 const SD_SEQS = [
   { id:'line',   en:'Straight',     uk:'Підряд' },
   { id:'thirds', en:'In 3rds',      uk:'Терціями' },
@@ -8829,7 +8833,7 @@ const SD_SEQS = [
 const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
 const SD_BEATS = 4;   
 const SD_GROUPS = [0, 3, 5];
-const SD_STAGES = [
+const SD_STAGES                                               = [
   { id:'q',  sub:0, group:0 }, { id:'8', sub:1, group:0 }, { id:'3', sub:2, group:0 },
   { id:'16', sub:3, group:0 }, { id:'g3', sub:3, group:3 }, { id:'g5', sub:3, group:5 },
 ];
@@ -8839,26 +8843,26 @@ let sdNotes = true;
 let sdSeq = 0;        
 let sdRamp = false;   
 let sdGroup = 0;      
-let sd = null;
-let sdLit = null;     
+let sd               = null;
+let sdLit                     = null;     
 const sdScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'sd-status', scoreId:'sd-score', countKey:'on_played',
   tol:()=>beat()/(sd?sd.div:2)/2,
   onChange:()=>{ if(sd) renderTiming(); },
 });
-function sdWin(){ return boxWindow(sdPos)||[0,4]; }
-function sdPath(){
+function sdWin()                   { return boxWindow(sdPos)||[0,4]; }
+function sdPath()             {
   const s=SCALES[scIdx], win=sdWin(), lo=win[0], hi=win[1];
-  const scPcs=new Set(s.iv.map(iv=>mod(keyRoot+iv,12))), pool=[];
+  const scPcs=new Set(s.iv.map(iv=>mod(keyRoot+iv,12))), pool            =[];
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){ const midi=OPEN_MIDI[si]+f; if(scPcs.has(midi%12)) pool.push({si, f, midi}); }
   pool.sort((a,b)=>a.midi-b.midi);
   if(pool.length<2) return pool;
   const seq = sdGroup===3 ? 'threes' : sdGroup===5 ? 'fives' : (SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line');
   return sdSequence(pool.length, seq).map(i=>pool[i]);
 }
-function sdSequence(n, id){
+function sdSequence(n        , id        )           {
   if(n<2) return [...Array(n).keys()];
-  const up=[], down=[];
+  const up          =[], down          =[];
   if(id==='thirds' && n>=3){
     for(let i=0; i+2<n; i++) up.push(i, i+2);
     for(let i=n-1; i-2>=0; i--) down.push(i, i-2);
@@ -8872,21 +8876,21 @@ function sdSequence(n, id){
   }
   return up.concat(down);
 }
-function sdClick(when, level){ woodClick(when, level); }
-function beginTiming(){
+function sdClick(when        , level           )       { woodClick(when, level); }
+function beginTiming()       {
   sd={ playing:false, clock:null, count:0, bars:0, div:SUBDIVS[sdSub].div, path:[], pathIdx:0, fresh:false };
   sdScore.clearScore();
   sdApplyStage();          
   sdRenderBoard();
   renderTiming();
 }
-function endTiming(){
+function endTiming()       {
   sdStop();
   sdScore.release();     
   sd=null; sdLit=null;
 }
-function sdToggle(){ if(sd && sd.playing) sdStop(); else sdPlay(); }
-function sdPlay(){
+function sdToggle()       { if(sd && sd.playing) sdStop(); else sdPlay(); }
+function sdPlay()       {
   if(!sd || sd.playing) return;
   audio();
   stopLoop();   
@@ -8895,11 +8899,11 @@ function sdPlay(){
   sd.playing=true; sd.count=0; sd.bars=0; sd.pathIdx=0; sd.tempo0=tempo; sd.top=tempo; sd.topShown=0;
   sd.div=SUBDIVS[sdSub].div; sd.path=sdPath();
   sdScore.begin();                               
-  sd.clock={ interval:()=>beat()/sd.div, tick:(time,count)=>sdTick(time,count) };
+  sd.clock={ interval:()=>beat()/sd .div, tick:(time,count)=>sdTick(time,count) };
   addClock(sd.clock);       
   renderTiming();
 }
-function sdStop(){
+function sdStop()       {
   if(!sd || !sd.playing) return;
   if(sd.clock){ removeClock(sd.clock); sd.clock=null; }
   clearVisualQ();
@@ -8918,15 +8922,15 @@ function sdStop(){
   }
   renderTiming();
 }
-function sdRestart(){
+function sdRestart()       {
   if(!sd || !sd.playing) return;
   if(sd.clock) removeClock(sd.clock);
   clearVisualQ();
   sd.div=SUBDIVS[sdSub].div; sd.path=sdPath(); sd.pathIdx=0;
-  sd.clock={ interval:()=>beat()/sd.div, tick:(time,count)=>sdTick(time,count) };
+  sd.clock={ interval:()=>beat()/sd .div, tick:(time,count)=>sdTick(time,count) };
   addClock(sd.clock);
 }
-function sdTick(when, count){
+function sdTick(when        , count        )       {
   if(!sd) return;
   const div=sd.div, perBar=div*SD_BEATS, pos=count%perBar, sub=pos%div;
   if(pos===0 && count>0){
@@ -8948,14 +8952,14 @@ function sdTick(when, count){
   }
   enqueueVisual(when, ()=>sdHighlightCell(pos, acc));
 }
-function sdStageNow(){ return stageAt('timing', SD_STAGES.length); }
-function sdApplyStage(){
+function sdStageNow()         { return stageAt('timing', SD_STAGES.length); }
+function sdApplyStage()       {
   const st=SD_STAGES[sdStageNow()];
   sdSub=st.sub; sdGroup=st.group;
   if(sd && sd.playing) sdRestart();
 }
-function sdStageName(st){ return t('sd_st_'+st.id); }
-function renderTiming(){
+function sdStageName(st                )         { return t('sd_st_'+st.id); }
+function renderTiming()       {
   if(!sd) return;
   renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
     ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh,
@@ -8975,14 +8979,14 @@ function renderTiming(){
   sdScore.render();
   applyDrillCtx();     
 }
-function renderSdTitle(){
+function renderSdTitle()       {
   const tt=document.getElementById('sd-title'); if(!tt) return;
   let s=noteTxt(keyLbl)+' · '+sName(SCALES[scIdx]);
-  if(sd && sd.playing && sdRamp) s+=' · '+t('sd_ramp_now').replace('{a}', sd.tempo0).replace('{b}', tempo);
+  if(sd && sd.playing && sdRamp) s+=' · '+t('sd_ramp_now').replace('{a}', sd.tempo0 ).replace('{b}', tempo);
   else if(sd && !sd.playing && sd.topShown) s+=' · '+t('sd_ramp_top').replace('{b}', sd.topShown);
   tt.textContent=s;
 }
-function renderSdGrid(){
+function renderSdGrid()       {
   const g=document.getElementById('sd-grid'); if(!g) return;
   const div=SUBDIVS[sdSub].div, n=SD_BEATS*div, cur=(sd&&sd.playing)?-2:-1, cells=[];
   for(let pos=0; pos<n; pos++){
@@ -8993,34 +8997,34 @@ function renderSdGrid(){
   g.style.gridTemplateColumns='repeat('+n+', 1fr)';
   g.innerHTML=cells.join('');
 }
-function sdHighlightCell(pos, acc){
-  document.querySelectorAll('#sd-grid .sd-cell').forEach(c=>{ const on=+c.dataset.pos===pos; c.classList.toggle('on', on); c.classList.toggle('acc', on && !!acc); });
+function sdHighlightCell(pos        , acc         )       {
+  document.querySelectorAll             ('#sd-grid .sd-cell').forEach(c=>{ const on=+c.dataset.pos  ===pos; c.classList.toggle('on', on); c.classList.toggle('acc', on && !!acc); });
 }
-function sdRenderBoard(){
+function sdRenderBoard()       {
   const el=document.getElementById('sd-board'); if(!el) return;
   withFretsFor(sdWin(), ()=>{
     renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'; d.dataset.si=String(si); d.dataset.f=String(f); return d; });
-    renderNums(document.getElementById('sd-nums'));
+    renderNums(document.getElementById('sd-nums') );
     revealFrets(el, sdWin());
   });
   sdLit=null;
   sdPaintScale();
 }
-function sdPaintScale(){
+function sdPaintScale()       {
   const s=SCALES[scIdx], win=sdWin(), lo=win[0], hi=win[1];
   const scPcs=new Set(s.iv.map(iv=>mod(keyRoot+iv,12)));
-  document.querySelectorAll('#sd-board .sd-dot').forEach(d=>{
-    const si=+d.dataset.si, f=+d.dataset.f, inBox=f>=lo&&f<=hi&&scPcs.has((OPEN_MIDI[si]+f)%12);
+  document.querySelectorAll             ('#sd-board .sd-dot').forEach(d=>{
+    const si=+d.dataset.si , f=+d.dataset.f , inBox=f>=lo&&f<=hi&&scPcs.has((OPEN_MIDI[si]+f)%12);
     d.classList.toggle('pal', inBox);
   });
 }
-function sdLightNote(si, f){
+function sdLightNote(si        , f        )       {
   if(sdLit) sdLit.classList.remove('on');
-  const d=document.querySelector('#sd-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
+  const d=document.querySelector             ('#sd-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
   if(d){ d.classList.add('on'); rippleDot(d); }
   sdLit=d||null;
 }
-function refreshTimingLang(){
+function refreshTimingLang()       {
   if(!sd) return;
   renderTiming();
   sdScore.refreshLang();
@@ -9035,7 +9039,7 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
                 onKey:()=>{ if(!sd) return; sdRenderBoard(); sdRestart(); renderTiming(); } });
 (function initTiming(){
   const area=document.getElementById('sd-area'); if(!area) return;
-  const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  const wire=(id        ,fn            )=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('sd-notes',  ()=>{ sdNotes=!sdNotes; if(!sdNotes && sdLit){ sdLit.classList.remove('on'); sdLit=null; } renderTiming(); });
   wire('sd-ramp',   ()=>{ sdRamp=!sdRamp; saveState(); renderTiming(); });
 })();

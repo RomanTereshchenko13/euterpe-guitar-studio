@@ -46,9 +46,9 @@ function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
   return out;
 }
 /* a scored run (13-scored.js) that counts toward a stage */
-function stageScoredPass(score: OnsetScore, bars: number): boolean {
+function stageScoredPass(score: OnsetScore | null, bars: number): boolean {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
-  return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
+  return score!.hitRate*100>=ST_PASS_PCT && score!.meanAbsMs<=ST_MAX_MS;
 }
 /* A stage row: numbered buttons (a passed stage carries ✓), and under it what the stage
    is and what moves you on. `stages` is [{ name }…] (already localized); `how` is the
