@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'3.0.0', date:'2026-12-26',
+    en:['A new look: calmer dark colours, rounded buttons without outlines, line icons in place of emoji, and a wooden neck with frets, inlays and notes that sit on the strings.',
+        'Today opens the app: a daily goal of three drills, your streak and a three-drill plan with one Start button; the drill list is grouped into Fretboard, Rhythm and chords, and Ear, with how long each takes.',
+        'The neck can fill the whole screen (the corner button, Esc to leave), the drill screen is quieter, and a right or wrong answer also buzzes on phones that support it.'],
+    uk:['Новий вигляд: спокійніші темні кольори, заокруглені кнопки без рамок, лінійні іконки замість емодзі та дерев\'яний гриф із ладами, маркерами й нотами, що лежать на струнах.',
+        'Програма відкривається на «Сьогодні»: денна ціль у три вправи, серія днів і план із трьох вправ з однією кнопкою «Почати»; список вправ поділено на «Гриф», «Ритм і акорди» та «Слух», з тривалістю кожної.',
+        'Гриф розгортається на весь екран (кнопка в куті, Esc — вийти), екран вправи став спокійнішим, а правильна чи хибна відповідь ще й вібрує на телефонах, які це вміють.'] },
   { v:'2.20.0', date:'2026-12-25',
     en:['Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian\'s raised fourth is ♯4.',
         'Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.',
@@ -31,12 +38,5 @@ const CHANGELOG = [
         'Triads are now a switch on Chord tones that shows the triad inside the chosen chord; the Identify view and share links were removed, and an old share link still opens the app.'],
     uk:['Менше вправ, але кращих: «Ритм на слух», «Тони акорду в прогресії» та «Запитання-відповідь» прибрано — тони акорду під гурт тепер в «Арпеджіо» з кнопкою «Джем над цим», а твою історію з них збережено.',
         'Один тюнер: «Налаштування ▸ Інструменти ▸ Тюнер» слухає через мікрофон, а «Налаштувати на слух» у тій самій панелі грає кожну відкриту струну, коли мікрофона немає.',
-        'Тризвуки тепер — перемикач у «Тонах акорду», що показує тризвук обраного акорду; вид «Розпізнати» і посилання «Поділитися» прибрано, а старе посилання все одно відкриває застосунок.'] },
-  { v:'2.16.0', date:'2026-10-08',
-    en:['Settings ▸ Progress can export your practice history and preferences to a file on your device and import it back, on a new phone or after clearing the browser.',
-        'After your first finished session Euterpe asks the browser to keep its storage, so Safari and others do not clear your history after a week away.',
-        'If the browser cannot save at all (private mode, storage full), you are told once, with a button to export what you have.'],
-    uk:['«Налаштування ▸ Прогрес» експортує історію практики й налаштування у файл на твоєму пристрої та імпортує його назад — на новому телефоні чи після очищення браузера.',
-        'Після першого завершеного заняття Euterpe просить браузер зберігати її дані, щоб Safari та інші не стерли твою історію після тижня без відвідувань.',
-        'Якщо браузер узагалі не може зберігати (приватний режим, забракло місця), ти дізнаєшся про це один раз — з кнопкою, щоб експортувати те, що є.'] }
+        'Тризвуки тепер — перемикач у «Тонах акорду», що показує тризвук обраного акорду; вид «Розпізнати» і посилання «Поділитися» прибрано, а старе посилання все одно відкриває застосунок.'] }
 ];

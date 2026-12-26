@@ -2,6 +2,12 @@
 
 _Generated from `src/js/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.0.0 — 2026-12-26
+
+- A new look: calmer dark colours, rounded buttons without outlines, line icons in place of emoji, and a wooden neck with frets, inlays and notes that sit on the strings.
+- Today opens the app: a daily goal of three drills, your streak and a three-drill plan with one Start button; the drill list is grouped into Fretboard, Rhythm and chords, and Ear, with how long each takes.
+- The neck can fill the whole screen (the corner button, Esc to leave), the drill screen is quieter, and a right or wrong answer also buzzes on phones that support it.
+
 ## v2.20.0 — 2026-12-25
 
 - Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.

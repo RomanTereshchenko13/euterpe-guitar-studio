@@ -1,3 +1,9 @@
+## v2.16.0 — 2026-10-08
+
+- Settings ▸ Progress can export your practice history and preferences to a file on your device and import it back, on a new phone or after clearing the browser.
+- After your first finished session Euterpe asks the browser to keep its storage, so Safari and others do not clear your history after a week away.
+- If the browser cannot save at all (private mode, storage full), you are told once, with a button to export what you have.
+
 ## v2.15.0 — 2026-08-03
 
 - Practice sessions: say how long you have and Euterpe lines up what is due, runs the clock, moves between drills and sums up at the end.
