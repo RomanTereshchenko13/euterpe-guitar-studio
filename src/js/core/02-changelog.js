@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 const CHANGELOG = [
+  { v:'3.1.0', date:'2026-12-26',
+    en:['Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.',
+        'Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level\'s key, tempo and stage; ‹ › picks any level.',
+        'New drills: Find the note on the guitar, Improvise within limits (one note, two, three, one string), Improvise over the changes in stages, and Echo the phrase, which plays the phrase again after a miss instead of showing it; Name notes is retired.'],
+    uk:['Вісім рівнів ведуть від одного акорду до ii–V–I у всіх тональностях: у кожного є мета, тональність і темп, кроки з вправ і джем під гурт, який відкриває наступний рівень, коли двічі поспіль влучаєш у 75% змін.',
+        '«Сьогодні» йде за твоїм рівнем: розминка, повторення того, що чекає, два непройдені кроки з різних груп і джем, і кожен відкривається в тональності, темпі й етапі рівня; ‹ › обирає будь-який рівень.',
+        'Нові вправи: «Знайди ноту на гітарі», «Імпровізація з обмеженням» (одна нота, дві, три, одна струна), «Імпровізація над гармонією» з етапами і «Повтори фразу», яка після промаху грає фразу ще раз, а не показує її; «Назви ноти на грифі» прибрано.'] },
   { v:'3.0.3', date:'2026-12-26',
     en:['Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.',
         'Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic\'s three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.',
@@ -31,12 +38,5 @@ const CHANGELOG = [
         'A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes.'],
     uk:['Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев\'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.',
         'Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.',
-        'Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев\'яна коробочка, відповіді м\'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів.'] },
-  { v:'2.20.0', date:'2026-12-25',
-    en:['Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian\'s raised fourth is ♯4.',
-        'Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.',
-        'The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D.'],
-    uk:['Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.',
-        'Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п\'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.',
-        'Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D.'] }
+        'Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев\'яна коробочка, відповіді м\'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів.'] }
 ];
