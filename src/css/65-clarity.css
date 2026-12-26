@@ -11,13 +11,13 @@
   /* --- the drill header: a word beside each icon where the row has room --- */
   .drill-ctx .btn-txt { font-size: 14px; font-weight: 600; }
   .drill-ctx > .btn:has(.btn-txt) { gap: 8px; padding: 0 14px; }
-  .drill-ctx > .drill-help { width: auto; min-width: 28px; padding: 0 10px; gap: 6px; border-radius: 999px; font-family: var(--ui); }
+  .drill-ctx > .drill-help { width: auto; min-width: 28px; height: 40px; padding: 0 14px; gap: 6px; border-radius: 999px; font-family: var(--ui); }
   .drill-help-q { font-family: var(--mono); font-weight: 700; }
   .drill-ctx > .drill-help .btn-txt { font-size: 13px; }
   @media (max-width: 700px) {
     .drill-ctx .btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .drill-ctx > .btn:has(.btn-txt) { padding: 0 10px; gap: 0; }
-    .drill-ctx > .drill-help { width: 28px; padding: 0; }
+    .drill-ctx > .drill-help { width: 28px; height: 28px; padding: 0; }
   }
 
   /* --- a drill's ▶ is its main action: keep its word ("Start", "Play") on a phone too,
