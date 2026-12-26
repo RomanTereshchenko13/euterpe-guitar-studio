@@ -26,14 +26,48 @@ function renderPractice(){
 }
 /* Next up: the drill the review queue puts first, and why — one press away. Its button
    carries data-track, so the home's one listener opens it like a card. */
+/* The Today card (v3, in the Next-up card's place): the daily goal as a ring, the run of
+   days, today's plan, and one Start into the head of the plan. The plan and the goal are
+   derived from stored sessions (learnerToday / todayPlan), so nothing new is saved. */
+const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'rhythm', changes:'chords', 'rhythm-guitar':'rhythm',
+                      interval:'ear', chordq:'ear', improv:'note', echo:'note' };
+// roughly how long one run takes, for the cards
+const TRACK_MINUTES = { note:3, fretfind:4, timing:5, changes:2, 'rhythm-guitar':5, interval:2, chordq:2, improv:6, echo:4 };
+function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
+function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
-  const why = nx.reason==='due' ? t('next_due').replace('{n}', nx.n) : t('next_'+nx.reason);
-  host.innerHTML='<div class="pp-title">'+t('prog_next')+'</div>'+
-    '<button type="button" class="btn play next-go" data-track="'+tr.id+'">'+t(tr.label)+' →</button>'+
-    '<p class="next-why">'+why+'</p>';
+  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const td=learnerToday(), plan=todayPlan();
+  const left=Math.max(0, td.goal-td.done), frac=Math.min(1, td.done/td.goal);
+  const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
+  const ring='<div class="td-ring" role="img" aria-label="'+esc(t('td_ring').replace('{d}', Math.min(td.done, td.goal)).replace('{g}', td.goal))+'">'+
+    '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
+    '<circle cx="36" cy="36" r="30" class="td-fill" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
+    '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
+  // the head of the plan that is not done yet; with all done, the head of the queue
+  const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
+  const htr=trackById(head.track) || tr;
+  const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
+  host.innerHTML=
+    '<div class="td-head">'+ring+
+      '<div class="td-goal"><div class="td-lab">'+esc(t('td_goal').replace('{n}', td.goal))+'</div>'+
+      '<div class="td-big">'+esc(left===0 ? t('td_reached') : left===1 ? t('td_left_1') : t('td_left_n').replace('{n}', left))+'</div></div>'+
+      (td.streak ? '<span class="td-streak">'+ico('flame')+'<span>'+esc(t('td_streak').replace('{n}', td.streak))+'</span></span>' : '')+
+    '</div>'+
+    '<div class="pp-title td-plan-h">'+esc(t('td_plan'))+'</div>'+
+    '<div class="td-plan">'+plan.map(p=>{
+      const ptr=trackById(p.track);
+      return '<button type="button" class="td-row'+(p.done?' done':'')+(p.track===htr.id?' next':'')+'" data-track="'+esc(p.track)+'">'+
+        '<span class="td-ico">'+trackIcon(p.track)+'</span>'+
+        '<span class="td-txt"><span class="td-name">'+esc(t(ptr.label))+'</span><span class="td-why">'+esc(planWhy(p))+'</span></span>'+
+        (p.done ? '<span class="td-check">'+ico('check')+'</span>' : '')+
+      '</button>';
+    }).join('')+'</div>'+
+    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
+    '<p class="next-why">'+esc(why)+'</p>';
 }
 /* Each card says, from the model and never from markup: whether the drill listens (one
    🎤), whether it is due (a dot — overdue items, gone cold, or slipping; not merely
@@ -43,7 +77,9 @@ function paintDrillCards(){
   document.querySelectorAll('#practice-home .drill-card[data-track]').forEach(card=>{
     const tr=trackById(card.dataset.track);
     const tags=card.querySelector('.dc-tags'), last=card.querySelector('.dc-last');
+    if(tr && !card.querySelector('.dc-ico')) card.insertAdjacentHTML('afterbegin', '<span class="dc-ico" aria-hidden="true">'+trackIcon(tr.id)+'</span>');
     if(tags) tags.innerHTML = !tr ? '' :
+      (TRACK_MINUTES[tr.id] ? '<span class="dc-dur">'+ico('clock')+t('td_min').replace('{n}', TRACK_MINUTES[tr.id])+'</span>' : '')+
       (trackMic(tr) ? '<span class="dc-mic" title="'+t('badge_mic')+'" role="img" aria-label="'+t('badge_mic')+'">'+ico('mic')+'</span>' : '')+
       (due.has(tr.id) ? '<span class="dc-due" title="'+t('prog_due')+'" role="img" aria-label="'+t('prog_due')+'"></span>' : '');
     if(!last) return;

@@ -112,6 +112,11 @@ const I18N = {
     tun_custom:'Власний стрій',
       prog_active:'Активних днів', prog_due:'До повтору',
       // the Next-up card: its title, and why that drill
+      // the Today card (v3): the daily goal, the run of days, the plan
+      td_goal:'Ціль дня · {n} вправи', td_left_1:'Ще 1 вправа', td_left_n:'Ще {n} вправи', td_reached:'Ціль дня виконано',
+      td_streak:'{n} дн. поспіль', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
+      td_ring:'{d} з {g}', td_all:'Усі вправи',
+      pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
       prog_next:'Наступне', next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
     // progress backup (13-backup.js)
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
@@ -261,6 +266,10 @@ const I18N = {
     a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots',
     tun_custom:'Custom tuning',
       prog_active:'Active days', prog_due:'Due to review',
+      td_goal:'Daily goal · {n} drills', td_left_1:'1 drill to go', td_left_n:'{n} drills to go', td_reached:'Daily goal reached',
+      td_streak:'{n}-day streak', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
+      td_ring:'{d} of {g}', td_all:'All drills',
+      pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
       prog_next:'Practise next', next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
     // progress backup (13-backup.js)
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',

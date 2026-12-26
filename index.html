@@ -806,6 +806,40 @@
     .nav-txt { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   }
+  .practice-next-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+  .td-head { display: flex; align-items: center; gap: 16px; }
+  .td-ring { position: relative; width: 72px; height: 72px; flex: none; }
+  .td-ring svg { display: block; }
+  .td-track { fill: none; stroke: var(--bg-raise); stroke-width: 8; }
+  .td-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray 0.5s ease; }
+  .td-ring-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 15px; font-weight: 700; }
+  .td-goal { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .td-lab { font-size: 13px; color: var(--text-dim); }
+  .td-big { font-size: 20px; font-weight: 600; }
+  .td-streak { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 7px 12px; border-radius: 999px; background: var(--bg-raise); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .td-streak .ico { color: #F0A64A; font-size: 15px; }
+  .td-plan-h { margin: 4px 0 -2px; font-size: 16px; }
+  .td-plan { display: flex; flex-direction: column; gap: 8px; }
+  .td-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: none; border-radius: 14px; background: var(--bg-panel-2); color: var(--text); font-family: var(--ui); text-align: left; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+  .td-row:hover { background: var(--bg-raise); }
+  .td-row:active { transform: scale(0.99); }
+  .td-row.next { background: var(--bg-raise); box-shadow: var(--shadow-1); }
+  .td-ico, .dc-ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(52, 194, 176, 0.13); color: #5FD8C8; }
+  .td-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+  .td-name { font-size: 15px; font-weight: 600; }
+  .td-why { font-size: 13px; color: var(--text-dim); }
+  .td-row.done .td-name { color: var(--text-dim); text-decoration: line-through; }
+  .td-check { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  .practice-next-card .next-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: center; }
+  .practice-next-card .next-go .ico { font-size: 16px; }
+  .practice-next-card .next-why { margin-top: -4px; text-align: center; }
+  .practice-list li.pl-group { grid-column: 1 / -1; margin-top: 10px; }
+  .pl-h { font-size: 15px; font-weight: 600; color: var(--text-dim); }
+  .drill-card { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 16px; }
+  .drill-card .dc-ico { grid-row: 1 / span 3; align-self: start; }
+  .drill-card .dc-meta, .drill-card .dc-last { grid-column: 2 / -1; }
+  .dc-dur { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
+  .dc-dur .ico { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -1088,11 +1122,13 @@
       </div>
       <div class="ph-drills">
       <ul class="practice-list">
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф</h3></li>
         <li><button type="button" class="drill-card" id="start-notes" data-track="note">
           <span class="dc-name" data-i18n="drill_notes">Назви ноти на грифі</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="drill_notes_meta">Грифознавство · рахунок за точністю</span>
           <span class="dc-last"></span>
         </button></li>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="drill_timing_meta">Вісімки · тріолі · шістнадцятки · коуч</span>
@@ -1108,6 +1144,7 @@
           <span class="dc-meta" data-i18n="drill_rhythm_meta">Малюнок або свій ритм · над акордом чи прогресією</span>
           <span class="dc-last"></span>
         </button></li>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_ear">Слух</h3></li>
         <li><button type="button" class="drill-card" id="start-interval" data-track="interval">
           <span class="dc-name" data-i18n="ear_intervals">Інтервали на слух</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="ear_intervals_meta">Почуй дві ноти · назви інтервал</span>
@@ -2044,6 +2081,10 @@ const I18N = {
     a11y_palette:'Палітра для дальтоніків', a11y_shapes:'Форми на нотах',
     tun_custom:'Власний стрій',
       prog_active:'Активних днів', prog_due:'До повтору',
+      td_goal:'Ціль дня · {n} вправи', td_left_1:'Ще 1 вправа', td_left_n:'Ще {n} вправи', td_reached:'Ціль дня виконано',
+      td_streak:'{n} дн. поспіль', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
+      td_ring:'{d} з {g}', td_all:'Усі вправи',
+      pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
       prog_next:'Наступне', next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
     bk_exported:'Збережено:', bk_err_export:'Не вдалося створити файл.',
@@ -2191,6 +2232,10 @@ const I18N = {
     a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots',
     tun_custom:'Custom tuning',
       prog_active:'Active days', prog_due:'Due to review',
+      td_goal:'Daily goal · {n} drills', td_left_1:'1 drill to go', td_left_n:'{n} drills to go', td_reached:'Daily goal reached',
+      td_streak:'{n}-day streak', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
+      td_ring:'{d} of {g}', td_all:'All drills',
+      pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
       prog_next:'Practise next', next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
     bk_exported:'Saved:', bk_err_export:'Could not create the file.',
@@ -4472,6 +4517,34 @@ function learnerActivity(now, win){
   learner.sessions.forEach(s=>{ if(s.t>=cutoff) days[Math.floor(s.t/DAY_MS)]=1; });
   return { days: Object.keys(days).length, window: win };
 }
+const DAILY_GOAL = 3;          
+const PLAN_LEN = 3;            
+function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function trackRunOn(tr, day){
+  if(!tr || !tr.sess) return false;
+  const fam=sessFamily(tr.sess);
+  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)));
+}
+function learnerToday(now){
+  now=(typeof now==='number')?now:Date.now();
+  const today=localDay(now), days=new Set(learner.sessions.map(s=>localDay(s.t)));
+  const done=learner.sessions.filter(s=>localDay(s.t)===today).length;
+  let streak=0;
+  for(let i=days.has(today)?0:1; i<400; i++){
+    if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
+  }
+  return { done, goal:DAILY_GOAL, streak };
+}
+function todayPlan(now){
+  now=(typeof now==='number')?now:Date.now();
+  const today=localDay(now), out=[], seen=new Set();
+  const push=(id, reason, n)=>{ const tr=trackById(id); if(!tr || seen.has(tr.id) || out.length>=PLAN_LEN) return;
+    seen.add(tr.id); out.push({ track:tr.id, reason, n:n||0, done:trackRunOn(tr, today) }); };
+  const nx=nextUp(now); if(nx) push(nx.track, nx.reason, nx.n);
+  (learnerReview(now).due||[]).forEach(d=>push(d.track, d.reason, d.n));
+  drillTracks().forEach(tr=>{ if(!trackRunOn(tr, today)) push(tr.id, 'any', 0); });
+  return out;
+}
 function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
 function lNum(v, def){ return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
 function lClampNum(v, lo, hi, def){ return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
@@ -6184,21 +6257,52 @@ function renderPractice(){
   renderProgressInto('practice-progress');
   paintDrillCards();
 }
+const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'rhythm', changes:'chords', 'rhythm-guitar':'rhythm',
+                      interval:'ear', chordq:'ear', improv:'note', echo:'note' };
+const TRACK_MINUTES = { note:3, fretfind:4, timing:5, changes:2, 'rhythm-guitar':5, interval:2, chordq:2, improv:6, echo:4 };
+function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
+function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
-  const why = nx.reason==='due' ? t('next_due').replace('{n}', nx.n) : t('next_'+nx.reason);
-  host.innerHTML='<div class="pp-title">'+t('prog_next')+'</div>'+
-    '<button type="button" class="btn play next-go" data-track="'+tr.id+'">'+t(tr.label)+' →</button>'+
-    '<p class="next-why">'+why+'</p>';
+  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const td=learnerToday(), plan=todayPlan();
+  const left=Math.max(0, td.goal-td.done), frac=Math.min(1, td.done/td.goal);
+  const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
+  const ring='<div class="td-ring" role="img" aria-label="'+esc(t('td_ring').replace('{d}', Math.min(td.done, td.goal)).replace('{g}', td.goal))+'">'+
+    '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
+    '<circle cx="36" cy="36" r="30" class="td-fill" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
+    '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
+  const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
+  const htr=trackById(head.track) || tr;
+  const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
+  host.innerHTML=
+    '<div class="td-head">'+ring+
+      '<div class="td-goal"><div class="td-lab">'+esc(t('td_goal').replace('{n}', td.goal))+'</div>'+
+      '<div class="td-big">'+esc(left===0 ? t('td_reached') : left===1 ? t('td_left_1') : t('td_left_n').replace('{n}', left))+'</div></div>'+
+      (td.streak ? '<span class="td-streak">'+ico('flame')+'<span>'+esc(t('td_streak').replace('{n}', td.streak))+'</span></span>' : '')+
+    '</div>'+
+    '<div class="pp-title td-plan-h">'+esc(t('td_plan'))+'</div>'+
+    '<div class="td-plan">'+plan.map(p=>{
+      const ptr=trackById(p.track);
+      return '<button type="button" class="td-row'+(p.done?' done':'')+(p.track===htr.id?' next':'')+'" data-track="'+esc(p.track)+'">'+
+        '<span class="td-ico">'+trackIcon(p.track)+'</span>'+
+        '<span class="td-txt"><span class="td-name">'+esc(t(ptr.label))+'</span><span class="td-why">'+esc(planWhy(p))+'</span></span>'+
+        (p.done ? '<span class="td-check">'+ico('check')+'</span>' : '')+
+      '</button>';
+    }).join('')+'</div>'+
+    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
+    '<p class="next-why">'+esc(why)+'</p>';
 }
 function paintDrillCards(){
   const due=new Set((learnerReview().due||[]).filter(d=>d.reason!=='new').map(d=>d.track));
   document.querySelectorAll('#practice-home .drill-card[data-track]').forEach(card=>{
     const tr=trackById(card.dataset.track);
     const tags=card.querySelector('.dc-tags'), last=card.querySelector('.dc-last');
+    if(tr && !card.querySelector('.dc-ico')) card.insertAdjacentHTML('afterbegin', '<span class="dc-ico" aria-hidden="true">'+trackIcon(tr.id)+'</span>');
     if(tags) tags.innerHTML = !tr ? '' :
+      (TRACK_MINUTES[tr.id] ? '<span class="dc-dur">'+ico('clock')+t('td_min').replace('{n}', TRACK_MINUTES[tr.id])+'</span>' : '')+
       (trackMic(tr) ? '<span class="dc-mic" title="'+t('badge_mic')+'" role="img" aria-label="'+t('badge_mic')+'">'+ico('mic')+'</span>' : '')+
       (due.has(tr.id) ? '<span class="dc-due" title="'+t('prog_due')+'" role="img" aria-label="'+t('prog_due')+'"></span>' : '');
     if(!last) return;

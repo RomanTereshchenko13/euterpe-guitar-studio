@@ -1024,3 +1024,40 @@
     .nav-txt { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   }
+
+  /* --- Today (v3): the goal ring, the run of days, the plan and one Start --- */
+  .practice-next-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+  .td-head { display: flex; align-items: center; gap: 16px; }
+  .td-ring { position: relative; width: 72px; height: 72px; flex: none; }
+  .td-ring svg { display: block; }
+  .td-track { fill: none; stroke: var(--bg-raise); stroke-width: 8; }
+  .td-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray 0.5s ease; }
+  .td-ring-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 15px; font-weight: 700; }
+  .td-goal { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .td-lab { font-size: 13px; color: var(--text-dim); }
+  .td-big { font-size: 20px; font-weight: 600; }
+  .td-streak { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 7px 12px; border-radius: 999px; background: var(--bg-raise); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .td-streak .ico { color: #F0A64A; font-size: 15px; }
+  .td-plan-h { margin: 4px 0 -2px; font-size: 16px; }
+  .td-plan { display: flex; flex-direction: column; gap: 8px; }
+  .td-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: none; border-radius: 14px; background: var(--bg-panel-2); color: var(--text); font-family: var(--ui); text-align: left; cursor: pointer; transition: background 0.15s, transform 0.1s; }
+  .td-row:hover { background: var(--bg-raise); }
+  .td-row:active { transform: scale(0.99); }
+  .td-row.next { background: var(--bg-raise); box-shadow: var(--shadow-1); }
+  .td-ico, .dc-ico { width: 40px; height: 40px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; background: rgba(52, 194, 176, 0.13); color: #5FD8C8; }
+  .td-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+  .td-name { font-size: 15px; font-weight: 600; }
+  .td-why { font-size: 13px; color: var(--text-dim); }
+  .td-row.done .td-name { color: var(--text-dim); text-decoration: line-through; }
+  .td-check { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+  .practice-next-card .next-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: center; }
+  .practice-next-card .next-go .ico { font-size: 16px; }
+  .practice-next-card .next-why { margin-top: -4px; text-align: center; }
+  /* --- the drill list, grouped by skill; each card an icon tile, a duration and a result --- */
+  .practice-list li.pl-group { grid-column: 1 / -1; margin-top: 10px; }
+  .pl-h { font-size: 15px; font-weight: 600; color: var(--text-dim); }
+  .drill-card { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 16px; }
+  .drill-card .dc-ico { grid-row: 1 / span 3; align-self: start; }
+  .drill-card .dc-meta, .drill-card .dc-last { grid-column: 2 / -1; }
+  .dc-dur { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
+  .dc-dur .ico { font-size: 13px; }
