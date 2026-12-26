@@ -326,6 +326,7 @@ function playCue(kind, when){
   const ctx=audio(); if(!ctx) return; when=when||ctx.currentTime;
   if(kind==='correct'){ malletNote(when, 1046.5, 0.22, 0.32); malletNote(when+0.09, 1318.5, 0.22, 0.42); }  // C6 → E6, rising
   else if(kind==='wrong'){ mutedKnock(when); }
+  else if(kind==='goal'){ [1046.5, 1318.5, 1568, 2093].forEach((f,i)=>malletNote(when+i*0.09, f, 0.2, 0.5)); }  // C E G C: the day's goal
   else { woodClick(when, 2); }                                                                              // count-in tick
 }
 

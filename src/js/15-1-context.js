@@ -68,6 +68,29 @@ function renderNextUp(){
     }).join('')+'</div>'+
     '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
     '<p class="next-why">'+esc(why)+'</p>';
+  // the moment the day's goal is reached in this visit: a short chime and a burst of
+  // colour on the card (renderNextUp remembers the last count it painted)
+  const prev=renderNextUp._done;
+  renderNextUp._done=td.done;
+  if(prev!=null && prev<td.goal && td.done>=td.goal) celebrateGoal(host);
+}
+function celebrateGoal(host){
+  playCue('goal');
+  if(!motionOK()) return;
+  const card=host.querySelector('.td-head') || host;
+  const colors=['var(--root)','var(--third)','var(--fifth)','var(--accent)','var(--seventh)'];
+  const burst=document.createElement('div'); burst.className='td-burst'; burst.setAttribute('aria-hidden','true');
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span'), a=(i/14)*Math.PI*2, r=46+Math.random()*26;
+    s.style.setProperty('--dx', (Math.cos(a)*r).toFixed(0)+'px');
+    s.style.setProperty('--dy', (Math.sin(a)*r).toFixed(0)+'px');
+    s.style.background=colors[i%colors.length];
+    s.style.animationDelay=(Math.random()*80).toFixed(0)+'ms';
+    burst.appendChild(s);
+  }
+  card.appendChild(burst);
+  host.classList.add('td-win');
+  setTimeout(()=>{ burst.remove(); host.classList.remove('td-win'); }, 1200);
 }
 /* Each card says, from the model and never from markup: whether the drill listens (one
    🎤), whether it is due (a dot — overdue items, gone cold, or slipping; not merely

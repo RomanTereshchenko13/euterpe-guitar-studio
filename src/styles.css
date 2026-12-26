@@ -1147,3 +1147,23 @@
     body.drill-running { padding-bottom: env(safe-area-inset-bottom); }
     body.drill-running .drill-ctx { position: sticky; top: 0; z-index: 20; margin: 0 -14px 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px; background: var(--bg); }
   }
+
+  /* ---- v3.1 motion: quick and small, and none of it under reduced motion ---- */
+  /* the goal ring fills from empty each time Today is painted */
+  .td-fill:not(.zero) { animation: td-grow 0.8s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes td-grow { from { stroke-dasharray: 0 188.5; } }
+  /* the day's goal reached: a ring of coloured dots bursts from the ring */
+  .td-head { position: relative; }
+  .td-burst { position: absolute; left: 36px; top: 36px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+  .td-burst span { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; opacity: 0; animation: td-pop 0.9s cubic-bezier(.15,.7,.3,1) forwards; }
+  @keyframes td-pop { 0% { opacity: 1; transform: translate(0,0) scale(0.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
+  .td-win .td-ring { animation: pop 0.45s ease; }
+  /* a press you can feel: buttons and cards give a little under the finger */
+  .btn, .drill-card, .td-row, .chip, .navbtn, .neck-focus-btn { transition: transform 0.12s ease, background 0.15s, box-shadow 0.15s; }
+  .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: scale(0.97); }
+  /* a drill opens with the same short rise as the panels */
+  body.drill-running #drill-ctx ~ * { animation: fade 0.25s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .td-fill:not(.zero), .td-win .td-ring, body.drill-running #drill-ctx ~ * { animation: none; }
+    .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: none; }
+  }
