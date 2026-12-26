@@ -202,12 +202,13 @@ if (T) {
   ['ch-board','tr-board','sc-board','nt-board'].forEach(id =>
     ok('1b: old per-tab board gone: ' + id, !win.document.getElementById(id)));
   // 1b's single shared reference board (#board) is still exactly one; the Practice
-  // drills add their own boards — note-naming (#drill-board), subdivision/timing
-  // (#sd-board) and degrees on the neck (#dg-board) — so four fretboards total.
+  // drills add their own boards — find the note (#ff-board), subdivision/timing
+  // (#sd-board), degrees on the neck (#dg-board), improvise (#iv-board) and echo
+  // (#ec-board) — so six fretboards total.
   ok('1b: one shared reference board (#board)',
      win.document.querySelectorAll('#board.fretboard').length === 1);
-  ok('3c: drill has its own board, four fretboards total',
-     win.document.querySelectorAll('.fretboard').length === 4 && !!win.document.getElementById('drill-board') && !!win.document.getElementById('dg-board'),
+  ok('3c: drills have their own boards, six fretboards total',
+     win.document.querySelectorAll('.fretboard').length === 6 && !!win.document.getElementById('ff-board') && !!win.document.getElementById('iv-board') && !!win.document.getElementById('dg-board'),
      win.document.querySelectorAll('.fretboard').length + ' found');
   // A2: the tab strip became the one nav; step 8 folded the circle into the key sheet
   ok('step 8: two reference subjects (Notes and the circle folded away)',
@@ -228,9 +229,9 @@ if (T) {
    'view_scale','view_notes','suggest_title','suggest_scales',
    'shape_triads','shape_no_triad',
    'view_arp','arp_p','arp_hint','arp_word','tb_capo','capo_off','caged_desc',
-   'mode_practice','practice_h','drill_notes','drill_notes_meta',
-   'drill_quit','drill_find_pre','drill_find_sub','drill_complete','drill_score','drill_clean',
-   'drill_misses','drill_time','drill_again','drill_done','seam_drill',
+   'mode_practice','practice_h','ff_title','ff_meta','iv_title','iv_meta',
+   'drill_quit','drill_complete','drill_score',
+   'drill_time','drill_again','drill_done','seam_drill',
    'next_due','next_new','next_stale','next_slipping','next_any',
    'badge_mic','unit_bars','drill_rhythm','drill_rhythm_meta','sp_over','sp_free','sp_yours',
    'ear_level','ear_dir_down','ear_dir_harm','prog_unscored',

@@ -10,7 +10,7 @@ function motionOK(){
    the neck doesn't re-fade on every bar. */
 let _boardStagger=true;
 function renderNums(el){
-  const lo=FRET_LO(), hi=FRET_HI(), showOpen=lo<=1;
+  const lo=FRET_LO(), hi=FRET_HI();
   let html='';
   for(let f=lo; f<=hi; f++){ html+=`<div class="fretnum ${DOTS.includes(f)?'mark':''}">${f}</div>`; }
   el.innerHTML=html;

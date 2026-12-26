@@ -204,7 +204,8 @@ function renderSuggester(){
     `<div class="sug-chord">${noteTxt(ch.rootLbl)}${ch.short}</div>`+
     `<div class="sug-row"><span class="ctrl-label">${t('suggest_arp')}</span> ${arp}</div>`+
     `<div class="sug-row"><span class="ctrl-label">${t('suggest_scales')}</span></div>`+
-    `<div class="group sug-scales">${chips}</div>`;
+    `<div class="group sug-scales">${chips}</div>`+
+    `<button type="button" class="btn dia sug-improv" data-seam="improv">${t('sug_improv')}</button>`;
 }
 
 /* ---- Open / barre chord diagrams (standard-tuning reference) ----

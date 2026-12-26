@@ -19,7 +19,13 @@ const TUNINGS = [
   {id:'dadgad',   en:'DADGAD',                 uk:'DADGAD',                    midi:[62,57,55,50,45,38]},
   {id:'openg',    en:'Open G (D G D G B d)',   uk:'Open G (D G D G B d)',      midi:[62,59,55,50,43,38]},
   {id:'custom',   en:'Custom',                 uk:'Власний',                   custom:true},
+  // added after Custom, so a saved index keeps its meaning; the picker lists Custom last
+  {id:'ebstd',    en:'E♭ standard (half step down)', uk:'E♭ стандарт (на пів тону нижче)', midi:[63,58,54,49,44,39]},
+  {id:'dstd',     en:'D standard (whole step down)', uk:'D стандарт (на тон нижче)',      midi:[62,57,53,48,43,38]},
+  {id:'dropc',    en:'Drop C (C G C F A d)',   uk:'Drop C (C G C F A d)',      midi:[62,57,53,48,43,36]},
 ];
+/* the order the tuning picker lists them in: Custom last */
+function tuningOrder(){ return TUNINGS.map((_,i)=>i).sort((a,b)=>(TUNINGS[a].custom?1:0)-(TUNINGS[b].custom?1:0)); }
 /* the live custom tuning (high → low MIDI), persisted */
 let customTuning = [64,59,55,50,45,40];
 const TUNE_LO = 34, TUNE_HI = 69;   // editor range: Bb1 … A4 (covers every common guitar tuning)

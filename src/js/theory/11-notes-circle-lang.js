@@ -98,10 +98,14 @@ function renderCofInfo(){
   // the major the key is written in: a mode's parent, spelled from the key's own letters
   // (C Dorian → B♭, C♯ Dorian → B); any other scale (pentatonic, blues, harmonic or
   // melodic minor) its family's major or relative major
-  const sigLbl = off!==undefined ? parentMajorLbl()
+  // a mode of harmonic or melodic minor is written in its parent minor's signature
+  const par=SCALES[scIdx].parent;
+  const sigLbl = par ? noteAscii(spellNote(keyLbl, mod(keyRoot+par.sigOff,12), par.sigDeg))
+    : off!==undefined ? parentMajorLbl()
     : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
   const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12)).sig;
-  const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
+  const rel = par ? `${t('samenotes')} ${spellNote(keyLbl, mod(keyRoot+par.off,12), par.deg)} ${sKeyName(SCALES[par.si])} ${t('mode_tail')}`
+    : mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
     : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
     : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
   // the neighbours on the circle: its IV and V, on the key's own ring, spelled in the key
