@@ -19,6 +19,11 @@ Architecture write-up: `README.md`.
   and solving a genuinely hard problem. Today: `00-vendor-fft.js` (fft.js 4.0.4) +
   `00-vendor-pitchy.js` (pitchy 4.1.0). Don't edit them; an upgrade re-applies the IIFE
   wrapper (an unwrapped `'use strict'` would turn the whole app strict).
+- **Types are checked, not shipped.** `tsconfig.json` has TypeScript check the plain JS in `src/js`
+  (one shared global scope, vendor excluded); `src/types/*.d.ts` declares browser APIs lib.dom
+  lacks and the vendored libraries' surface. `tools/ts-baseline.json` lists the errors that
+  predate the check: never add to it, lower it when you fix one. This is the first step of a
+  gradual move to TypeScript; the build does not depend on it yet.
 - **Every UI string in both `uk` and `en`** (`03-i18n.js`; lint + tests enforce it).
 - **Saved data is never lost.** A change to saved data or session ids ships an additive
   migration, tested against old saves: `tests/compat.js` boots real saves captured from
@@ -34,13 +39,14 @@ Architecture write-up: `README.md`.
 ```bash
 node build.js      # regenerate everything from src/
 npm run lint       # src/js linted as ONE concatenated scope + hygiene checks
+npm run typecheck  # tsc over src/js (tsconfig.json, checkJs); fails on errors not in tools/ts-baseline.json
 node tools/audit.js  # cleanup candidates: unused declarations, CSS selectors written twice, large files
 npm test           # rebuilds, then the jsdom suites: tests/smoke.js (+ smoke/*.js by area) + tests/compat.js (old saves)
 ```
 
-One-time: `npm install` (root, ESLint), `cd tests && npm install` (jsdom),
-`git config core.hooksPath tools/githooks` (pre-commit: lint → build+test → generated files
-in sync with `src/`).
+One-time: `npm install` (root, ESLint + TypeScript), `cd tests && npm install` (jsdom),
+`git config core.hooksPath tools/githooks` (pre-commit: lint → typecheck → build+test → generated
+files in sync with `src/`). CI runs the same gates (`.github/workflows/test.yml`, Node from `.nvmrc`).
 
 Browser tools (system Edge/Chrome, headless; build first):
 `tools/shoot.js` (screenshots + overflow probe; tokens: `tabs`, `practice`, `settings`,
