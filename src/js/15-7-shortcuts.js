@@ -25,9 +25,9 @@ document.addEventListener('keydown',e=>{
   }
   if(k==='?'){ e.preventDefault(); openKbd(); return; }
   // the number keys are the nav, in nav order
-  if(k==='1'){ navTo('harmony'); return; }
-  if(k==='2'){ navTo('scales'); return; }
-  if(k==='3'){ navTo('practice'); return; }
+  if(k==='1'){ navTo('practice'); return; }
+  if(k==='2'){ navTo('harmony'); return; }
+  if(k==='3'){ navTo('scales'); return; }
   if(k==='['){ transposeKey(-1); return; }
   if(k===']'){ transposeKey(1); return; }
   const lk = k.length===1 ? k.toLowerCase() : '';

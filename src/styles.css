@@ -1003,3 +1003,24 @@
     .board-lens .btn { min-height: 38px; }
     .langbtn { min-height: 40px; }
   }
+
+  /* --- the icon set (04-icons.js): one stroke style, sized by the text around it --- */
+  .ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; flex-shrink: 0; }
+  #tb-tuner .ico, #tb-toggle .ico { font-size: 19px; }
+  .sheet-x, .cl-close { font-size: 18px; line-height: 1; color: var(--text-dim); }
+  .sheet-x:hover, .cl-close:hover { color: var(--text); }
+  .drill-quit { font-size: 18px; }
+  #drill-ctx-mic { font-size: 18px; }
+  .dc-mic { font-size: 17px; color: var(--text-dim); }
+  .chip .chev { font-size: 14px; display: inline-flex; }
+  .toast .toast-x { font-size: 15px; display: inline-flex; align-items: center; border-color: transparent; background: var(--bg-panel-2); border-radius: 999px; }
+  /* the nav carries an icon beside its word; on a phone the icon sits above it */
+  .navbtn { display: inline-flex; align-items: center; gap: 8px; }
+  .nav-ico { font-size: 18px; }
+  @media (max-width: 940px) {
+    .navbtn { flex-direction: column; justify-content: center; gap: 3px; padding: 8px 4px 10px; font-size: 12px; }
+    .nav-ico { font-size: 22px; width: 56px; height: 30px; padding: 4px 0; box-sizing: border-box; border-radius: 999px; transition: background 0.15s; }
+    .navbtn.active .nav-ico { background: rgba(52, 194, 176, 0.16); }
+    .nav-txt { overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  }

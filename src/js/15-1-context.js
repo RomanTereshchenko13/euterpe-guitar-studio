@@ -44,7 +44,7 @@ function paintDrillCards(){
     const tr=trackById(card.dataset.track);
     const tags=card.querySelector('.dc-tags'), last=card.querySelector('.dc-last');
     if(tags) tags.innerHTML = !tr ? '' :
-      (trackMic(tr) ? '<span class="dc-mic" title="'+t('badge_mic')+'" role="img" aria-label="'+t('badge_mic')+'">🎤</span>' : '')+
+      (trackMic(tr) ? '<span class="dc-mic" title="'+t('badge_mic')+'" role="img" aria-label="'+t('badge_mic')+'">'+ico('mic')+'</span>' : '')+
       (due.has(tr.id) ? '<span class="dc-due" title="'+t('prog_due')+'" role="img" aria-label="'+t('prog_due')+'"></span>' : '');
     if(!last) return;
     const tn = tr && tr.sess ? learnerTrend(tr.sess) : null;

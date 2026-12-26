@@ -133,7 +133,7 @@ function scoredRun(cfg){
     render(){
       const mb = document.getElementById(cfg.micId);
       if(mb){
-        mb.textContent = '🎤';
+        mb.innerHTML = ico('mic');
         mb.setAttribute('aria-label', t('on_listen')); mb.title = t('on_listen');
         mb.classList.toggle('active', st.on);
         mb.setAttribute('aria-pressed', st.on ? 'true' : 'false');
