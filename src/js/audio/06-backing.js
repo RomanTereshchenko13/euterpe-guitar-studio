@@ -1,8 +1,11 @@
 /* ===================== BACKING BAND =====================
-   Turns the loop / sequencer into a jam-along bed: bass on root + fifth, a humanized
-   guitar comp with a softer push mid-bar, and an optional groove (kick, snare, hats).
-   Everything is scheduled per bar from loopStrum / seqStrumStep, so it shares the bar
-   start and the chord and can't drift. */
+   Turns the loop / sequencer into a jam-along bed: a strummed guitar comp, a bass line
+   and an optional groove (kick, snare, hats, crash, toms). Everything is scheduled per bar
+   from loopStrum / seqStrumStep, so it shares the bar start and the chord and can't drift.
+   v3.1 plays it as a band rather than a machine: the bar's parts come from bandBarPlan()
+   (a pure plan: strum pattern, bass line, drum pattern, a fill every 4th and 8th bar, a
+   crash into each phrase, an ending) and are played with small timing and velocity
+   offsets, the snare a hair behind the beat as drummers lay it. */
 let bassOn=false, grooveOn=false;
 /* what the strip's ▶ plays in Reference: the chord on a loop, or the progression */
 let playSrc='chord';
@@ -36,6 +39,17 @@ function bassNote(when, midi, dur, vel){
   g.gain.exponentialRampToValueAtTime(0.0001, when+dur+0.12);
   tri.connect(lp); sub.connect(subG); subG.connect(lp); lp.connect(g); g.connect(bass);
   tri.start(when); tri.stop(when+dur+0.2); sub.start(when); sub.stop(when+dur+0.2);
+  // v3.1: the finger on the string: a few ms of low thump ahead of the note, and the
+  // string a few cents sharp at the attack, settling (a plucked string does both)
+  tri.detune.setValueAtTime(tri.detune.value+9*vel, when);
+  tri.detune.setTargetAtTime(tri.detune.value, when+0.004, 0.03);
+  const th=ctx.createBufferSource(); th.buffer=noiseBuf();
+  const thl=ctx.createBiquadFilter(); thl.type='lowpass'; thl.frequency.value=900;
+  const thg=ctx.createGain();
+  thg.gain.setValueAtTime(0.0001, when);
+  thg.gain.exponentialRampToValueAtTime(0.12*vel, when+0.002);
+  thg.gain.exponentialRampToValueAtTime(0.0001, when+0.025);
+  th.connect(thl); thl.connect(thg); thg.connect(bass); th.start(when, Math.random()*0.05); th.stop(when+0.04);
 }
 /* kick: a sine dropping in pitch with a fast decay, plus a short high-passed noise
    click so the attack reads on small speakers */
@@ -86,6 +100,7 @@ function hatHit(when, vel){
   const src=ctx.createBufferSource(); src.buffer=noiseBuf();
   const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7200;
   const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=10000; bp.Q.value=1.1;   // metallic edge, less pure white
+  chokeOpenHat(when);
   const g=ctx.createGain();
   g.gain.setValueAtTime(0.0001, when);
   g.gain.exponentialRampToValueAtTime(0.22*vel, when+0.002);
@@ -93,26 +108,6 @@ function hatHit(when, vel){
   const pan=makePanner(0.18);   // hats sit slightly off-centre (kick/snare/bass stay centred, as in a real mix)
   src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
   src.start(when); src.stop(when+0.08);
-}
-
-/* One bar of the band (bass + groove) for a chord at bar start `when`. The loop and
-   the sequencer follow the user's bass/drums toggles; a drill passes `force` to
-   always lay the bed — comping needs something to play over — without flipping them. */
-function scheduleBand(pc, qi, when, force){
-  const b=beat(), p=pulseSec(), m=curMeter(), fifth=fifthInterval(qi), bassRoot=36+pc, bOn=force||bassOn, gOn=force||grooveOn;
-  if(bOn){
-    bassNote(when,                                     bassRoot,       p*1.9, 0.95);  // root on beat 1
-    bassNote(when+midPulseSec()+(Math.random()*0.012-0.006), bassRoot+fifth, p*1.7, 0.8);  // fifth mid-bar (beat 3 in 4/4)
-  }
-  if(gOn){
-    const half=b/2, nEighths=Math.max(1, Math.round(barSec()/half));                 // 8th-note hats across the bar
-    for(let k=0;k<nEighths;k++){
-      const tt=when + k*half + (Math.random()*0.010-0.005);
-      hatHit(tt, k===0 ? 1 : (k%2===0 ? 0.7 : 0.5));                                  // accent the downbeat
-    }
-    m.kick.forEach(pi=>kickHit(when+pi*p, pi===0 ? 1 : 0.9));                         // kick pattern per meter (1&3 in 4/4)
-    m.snare.forEach(pi=>snareHit(when+pi*p, 0.9));                                    // backbeat per meter (2&4 in 4/4)
-  }
 }
 function bandActive(){ return bassOn || grooveOn; }
 
@@ -155,7 +150,7 @@ function drumsToggle(){ grooveOn=!grooveOn; setBandLabels(); setBackingToggle();
    loopMode (chord vs triad) is captured at start, but the voicing is read live, so a
    change of root, quality, card or triad shape mid-loop follows along. */
 let loopClock=null, loopMode='chord';
-function loopStrum(when){
+function loopStrum(when, count){
   const ctx=audio(); if(!ctx) return;
   const bs=barSec();
   let midis, pcs, boardId='board', pc, qi;
@@ -166,9 +161,8 @@ function loopStrum(when){
     const v=currentChordVoicing();
     midis=v.midis; pcs=v.pcs; pc=chRoot; qi=chQual;
   }
-  strumMidi(midis, when, 0.9, 0.026, +1);                 // humanized downstrum
-  if(bandActive()) strumMidi(midis, when+midPulseSec(), 0.55, 0.02, +1);   // softer push mid-bar (beat 3 in 4/4)
-  scheduleBand(pc, qi, when);                             // bass + groove bed (no-op if both off)
+  // alone, one strum a bar to hear the voicing; with the band, a comping pattern
+  scheduleBar({ midis, pc, qi, nextPc:pc, count, comp:bandActive() }, when);
   if(clickOn) scheduleClick(when);
   enqueueBeats(when);                                     // transport beat pulse
   enqueueVisual(when, ()=>{ const b=document.getElementById(boardId); if(b) pcs.forEach(p=>setDotPlaying(b, p, true)); updateGlobalTransport(); });
@@ -180,9 +174,18 @@ function loopToggle(){
   seqStop();
   loopMode = isBoardMode('triads') ? 'triad' : 'chord';
   audio();
-  loopClock={ interval:()=>barSec(), tick:(time)=>loopStrum(time) };
-  addClock(loopClock);
+  loopClock={ interval:()=>barSec(), tick:(time, count)=>loopStrum(time, count||0) };
+  startWhenReady(loopClock);
   updateGlobalTransport();
+}
+/* Start a transport clock once the recorded guitar can play it: the first ▶ after load
+   would otherwise be queued on the synthesized string (v3.1). ▶ reads as playing at once;
+   a Stop while it waits cancels it. Rarely more than a moment: the recordings decode
+   ahead of time (samplesPrewarm). */
+const SAMPLE_WAIT_MS=2500;
+function startWhenReady(c){
+  c.waiting=true;
+  samplesWhenReady(()=>{ if(!c.waiting) return; c.waiting=false; addClock(c); updateGlobalTransport(); }, SAMPLE_WAIT_MS);
 }
 function stopLoop(){ if(!loopClock) return; removeClock(loopClock); loopClock=null; clearVisualQ(); stopLoopVisual(); updateGlobalTransport(); }
 
@@ -263,12 +266,15 @@ function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!
 function applyPreset(p){ const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
-function seqStrumStep(i, when){
+function seqStrumStep(i, when, bar){
   const st=seq[i]; if(!st) return;
   const midis=seqGrips[i] || gripsFor([st])[0], bs=barSec();
-  strumMidi(midis, when, 0.9, 0.028, +1);                 // humanized downbeat strum, on the step's grip
-  if(bandActive()) strumMidi(midis, when+midPulseSec(), 0.55, 0.022, +1);   // softer push mid-bar (beat 3 in 4/4)
-  scheduleBand(st.pc, st.qi, when);                       // bass + groove follow the step's chord
+  bar=bar||{ count:0, at:0, ending:false };
+  // the next bar's chord, so the bass can walk into it; the progression comps as a
+  // backing track always, its last bar (no loop) ends on one held strum and a hit
+  const nextAt=bar.at+1, nxt = nextAt<seqBarMap.length ? seq[seqBarMap[nextAt]] : (seqLoopOn ? seq[seqBarMap[0]] : null);
+  scheduleBar({ midis, pc:st.pc, qi:st.qi, nextPc:nxt ? nxt.pc : null, count:bar.count,
+                progBars:seqBarMap.length, progBar:bar.at, ending:bar.ending, comp:true }, when);
   if(clickOn) scheduleClick(when);
   enqueueBeats(when);                                     // transport beat pulse
   const pcs=[...new Set(midis.map(m=>mod(m,12)))];
@@ -280,9 +286,10 @@ function seqStrumStep(i, when){
   });
   enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById('board'); pcs.forEach(pc=>setDotPlaying(b, pc, false)); });
 }
-function seqTick(when){
+function seqTick(when, count){
   if(!seqBarMap.length){ seqStop(); return; }
-  seqStrumStep(seqBarMap[seqBar], when);
+  const last = !seqLoopOn && seqBar===seqBarMap.length-1;
+  seqStrumStep(seqBarMap[seqBar], when, { count:count||0, at:seqBar, ending:last && seqBarMap.length>1 });
   seqBar++;
   if(seqBar>=seqBarMap.length){
     if(seqLoopOn){ seqBar=0; }
@@ -295,8 +302,8 @@ function seqPlay(){
   stopLoop(); audio();
   seqSaved={pc:chRoot, lbl:chLbl, qi:chQual};
   seqBuildMap(); seqBar=0; seqStepIdx=-1;
-  seqClock={ interval:()=>barSec(), tick:(time)=>seqTick(time) };
-  addClock(seqClock);
+  seqClock={ interval:()=>barSec(), tick:(time, count)=>seqTick(time, count) };
+  startWhenReady(seqClock);
   setSeqTransport();
 }
 function seqStop(){

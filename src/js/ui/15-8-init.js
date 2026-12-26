@@ -164,6 +164,10 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setTriad:(set,inv)=>{ trSet=set; trInv=inv; }, setChTriads:(v)=>{ chTriads=!!v; },
     chTriadIdx, triadsOn,
     initAudio:()=>audio(),
+    // the band's arrangement and the recordings' readiness (v3.1)
+    bandBarPlan, barForm, scheduleBar, COMP_PATTERNS, BASS_LINES, samplesPrewarm, samplesWhenReady,
+    getSamplesState:()=>samplesState, getSampleBufs:()=>sampleBufs, getClockCount:()=>clocks.size,
+    getSeqClock:()=>seqClock, getLoopClock:()=>loopClock,
     setCtxNow:(t)=>{ if(actx) actx.currentTime=t; },
     setGMode, revealFrets,
     state:()=>({ keyRoot, keyLbl, chRoot, chLbl, scIdx, scView, chQual, chVoicing, chTriads, currentTab, currentMode, hView, gMode, ntRoot,

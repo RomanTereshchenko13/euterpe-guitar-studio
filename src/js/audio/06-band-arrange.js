@@ -1,0 +1,214 @@
+/* ===================== THE BAND'S ARRANGEMENT (v3.1) =====================
+   What the backing band plays bar by bar, so ▶ sounds like a backing track rather than
+   a machine: the drum voices a band needs beyond kick, snare and hat (open hat, crash,
+   toms), the arrangement as data (bandBarPlan, barForm) and the player (playBandPlan,
+   scheduleBar) that loopStrum / seqStrumStep in 06-backing call once a bar. */
+/* open hi-hat: the same metal, left to ring ~0.3 s; the next closed hat chokes it */
+let _openHat=null;
+function openHatHit(when, vel){
+  const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
+  const src=ctx.createBufferSource(); src.buffer=noiseBuf(); src.loop=true;
+  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=6800;
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=9000; bp.Q.value=0.9;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.2*vel, when+0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.32);
+  const pan=makePanner(0.18);
+  src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
+  src.start(when); src.stop(when+0.36);
+  _openHat={ g, end:when+0.36 };
+}
+function chokeOpenHat(when){
+  const o=_openHat; if(!o || o.end<=when) return; _openHat=null;
+  try{ o.g.gain.cancelScheduledValues(when); o.g.gain.setTargetAtTime(0.0001, when, 0.012); }catch(e){ /* gone */ }
+}
+/* crash: a long, bright wash of noise to mark the top of a phrase */
+function crashHit(when, vel){
+  const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
+  const src=ctx.createBufferSource(); src.buffer=noiseBuf(); src.loop=true;
+  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=4200;
+  const pk=ctx.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=7500; pk.Q.value=0.8; pk.gain.value=5;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.24*vel, when+0.004);
+  g.gain.exponentialRampToValueAtTime(0.07*vel, when+0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+1.8);
+  const pan=makePanner(-0.3);
+  src.connect(hp).connect(pk).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
+  src.start(when); src.stop(when+1.85);
+}
+/* tom: a sine falling in pitch with a little skin noise; pitch 0 = high, 1 = mid, 2 = floor */
+function tomHit(when, pitch, vel){
+  const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
+  const f=[220, 165, 115][pitch]||165;
+  const o=ctx.createOscillator(); o.type='sine';
+  o.frequency.setValueAtTime(f*1.35, when); o.frequency.exponentialRampToValueAtTime(f, when+0.05);
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.55*vel, when+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.32);
+  const pan=makePanner([0.22, 0, -0.22][pitch]||0);
+  o.connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
+  o.start(when); o.stop(when+0.35);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf();
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f*6; bp.Q.value=1;
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.exponentialRampToValueAtTime(0.12*vel, when+0.002);
+  ng.gain.exponentialRampToValueAtTime(0.0001, when+0.04);
+  n.connect(bp).connect(ng).connect(groove); n.start(when, Math.random()*0.04); n.stop(when+0.05);
+}
+
+/* ---- the arrangement: what each part plays in one bar ----
+   The bar is a grid of eighth notes (slots): 2 per beat in x/4, 1 per pulse in x/8.
+   Patterns are written per meter in slots; a slot may be fractional (a sixteenth in a
+   fill). Which variant plays follows the bar's place in the phrase (count), so a phrase
+   of 4 bars breathes: a plain bar, a busier one, a plain one, then a turnaround with a
+   small fill; every 8th bar (and the last bar before a progression of 4+ bars repeats)
+   gets the big fill, and the bar after it a crash. Roles in a bass line: R root, 5 the
+   chord's own fifth, 8 the octave, 3 the chord's third (its fifth where it has none),
+   A an approach note a semitone from the next chord's root. */
+const COMP_PATTERNS={
+  '2/4':  [ [[0,1,0.9],[1,-1,0.42],[2,1,0.7],[3,-1,0.45]], [[0,1,0.9],[2,1,0.66],[3,-1,0.45]], [[0,1,0.9],[2,1,0.82,1]] ],
+  '3/4':  [ [[0,1,0.9],[2,1,0.64],[3,-1,0.42],[4,1,0.64],[5,-1,0.45]], [[0,1,0.9],[2,1,0.6],[4,1,0.62]], [[0,1,0.9],[2,1,0.66],[4,1,0.82,1]] ],
+  '4/4':  [ [[0,1,0.9],[2,1,0.68],[3,-1,0.48],[5,-1,0.5],[6,1,0.7],[7,-1,0.45]],
+            [[0,1,0.92],[3,-1,0.5],[4,1,0.76],[5,-1,0.44],[7,-1,0.46]],
+            [[0,1,0.9],[2,1,0.66],[3,-1,0.48],[4,1,0.86,1]] ],
+  '6/8':  [ [[0,1,0.9],[2,-1,0.42],[3,1,0.7],[5,-1,0.45]], [[0,1,0.9],[3,1,0.7],[4,-1,0.42],[5,-1,0.44]], [[0,1,0.9],[3,1,0.84,1]] ],
+  '12/8': [ [[0,1,0.9],[2,-1,0.42],[3,1,0.68],[5,-1,0.44],[6,1,0.78],[8,-1,0.42],[9,1,0.68],[11,-1,0.45]],
+            [[0,1,0.9],[3,1,0.66],[4,-1,0.4],[5,-1,0.42],[6,1,0.76],[9,1,0.66],[10,-1,0.4],[11,-1,0.44]],
+            [[0,1,0.9],[2,-1,0.42],[3,1,0.68],[5,-1,0.44],[6,1,0.76],[9,1,0.86,1]] ],
+};
+const BASS_LINES={
+  '2/4':  [ [[0,'R',2],[2,'5',1],[3,'A',1]], [[0,'R',3],[3,'A',1]], [[0,'R',2],[2,'5',2]] ],
+  '3/4':  [ [[0,'R',2],[2,'5',2],[4,'R',1],[5,'A',1]], [[0,'R',3],[3,'5',2],[5,'A',1]], [[0,'R',2],[2,'8',2],[4,'5',2]] ],
+  '4/4':  [ [[0,'R',3],[3,'R',1],[4,'5',2],[6,'R',1],[7,'A',1]],
+            [[0,'R',2],[2,'8',2],[4,'5',2],[6,'3',1],[7,'A',1]],
+            [[0,'R',4],[4,'5',3],[7,'A',1]] ],
+  '6/8':  [ [[0,'R',2],[2,'R',1],[3,'5',2],[5,'A',1]], [[0,'R',3],[3,'5',2],[5,'A',1]], [[0,'R',3],[3,'5',3]] ],
+  '12/8': [ [[0,'R',3],[3,'5',2],[5,'R',1],[6,'8',3],[9,'5',2],[11,'A',1]],
+            [[0,'R',2],[2,'R',1],[3,'5',3],[6,'R',2],[8,'R',1],[9,'3',2],[11,'A',1]],
+            [[0,'R',3],[3,'5',3],[6,'R',3],[9,'5',2],[11,'A',1]] ],
+};
+/* extra kicks a bar may add to the meter's own, by variant (never on the backbeat) */
+const KICK_EXTRA={ '2/4':[[],[3],[]], '3/4':[[],[5],[3]], '4/4':[[],[5],[3,7]], '6/8':[[],[5],[2]], '12/8':[[],[5,11],[8]] };
+function slotsPerPulse(m){ return m.unit===4 ? 2 : 1; }
+/* everything the band plays in one bar, as data (slots, roles, velocities). o:
+   { meter, count (bars since ▶), pc, qi, nextPc, fill:'none'|'small'|'big', crash, ending,
+     comp (strum a pattern; otherwise one strum), drums, bass } */
+function bandBarPlan(o){
+  const m=o.meter, id=COMP_PATTERNS[m.id] ? m.id : '4/4', spp=slotsPerPulse(m), n=m.beats*spp;
+  const inPhrase=o.count%4, turn=o.fill!=='none', ending=!!o.ending;
+  const variant = turn ? 2 : (inPhrase===1 ? 1 : 0);
+  // the phrase breathes: a touch softer in its middle, leaning into its last bar
+  const dyn=[1, 0.93, 0.97, 1.03][inPhrase] * (o.count%8>=4 ? 1.03 : 1);
+  const plan={ slots:n, comp:[], bass:[], drums:[] };
+  // ---- guitar ----
+  const pat = ending ? [[0,1,0.95,1]] : (o.comp ? COMP_PATTERNS[id][variant] : [[0,1,0.9,1]]);
+  if(COMP_PATTERNS[m.id] || !o.comp) pat.forEach((h,i)=>{
+    const next = h[3] ? n : (i+1<pat.length ? pat[i+1][0] : n);
+    plan.comp.push({ s:h[0], dir:h[1], vel:h[2]*dyn, len:next-h[0], hold:!!h[3], top:h[1]<0 });
+  }); else {   // a meter with no pattern: a down on each group start
+    meterGroupStarts().forEach(pi=>plan.comp.push({ s:pi*spp, dir:1, vel:(pi?0.7:0.9)*dyn, len:0, hold:false, top:false }));
+    plan.comp.forEach((c,i,a)=>{ c.len=(i+1<a.length ? a[i+1].s : n)-c.s; });
+  }
+  // ---- bass ----
+  if(o.bass){
+    const q=QUALITIES[o.qi], k3=q.deg.indexOf(3), root=36+o.pc, fifth=fifthInterval(o.qi);
+    const third = k3>=0 ? q.iv[k3] : fifth;
+    const line = ending ? [[0,'R',n]] : (BASS_LINES[id][variant] || BASS_LINES['4/4'][0]);
+    line.forEach(([sl,role,len],i)=>{
+      let midi=root;
+      if(role==='5') midi=root+fifth;
+      else if(role==='8') midi=root+12;
+      else if(role==='3') midi=root+third;
+      else if(role==='A'){
+        if(o.nextPc==null || o.nextPc===o.pc) midi=root+(i%2 ? fifth : 12);     // the same chord again: the fifth or the octave
+        else {
+          let tgt=36+o.nextPc; if(Math.abs(tgt-root)>6) tgt += tgt>root ? -12 : 12;   // the next root, nearest to this one
+          const below=(o.count%2===0);
+          midi = below ? tgt-1 : tgt+1;
+          if(midi<31 || midi>52) midi = below ? tgt+1 : tgt-1;
+        }
+      }
+      if(sl<n) plan.bass.push({ s:sl, len:Math.min(len, n-sl), midi, vel:(sl===0 ? 0.95 : role==='A' ? 0.72 : 0.8)*dyn, role });
+    });
+  }
+  // ---- drums ----
+  if(o.drums){
+    const kicks=new Set(m.kick.map(p=>p*spp)), snares=new Set(m.snare.map(p=>p*spp));
+    if(!ending) (KICK_EXTRA[id]||[[]])[variant].forEach(sl=>{ if(sl<n && !snares.has(sl)) kicks.add(sl); });
+    const region = o.fill==='big' ? (spp===2 ? 4 : 3) : o.fill==='small' ? 2 : 0;   // slots at the bar's end
+    const fillFrom = n-region;
+    if(ending){
+      plan.drums.push({ s:0, kind:'crash', vel:0.95 }, { s:0, kind:'kick', vel:1 });
+      return plan;
+    }
+    if(o.crash) plan.drums.push({ s:0, kind:'crash', vel:0.85*dyn });
+    for(let sl=0; sl<n; sl++){
+      if(region && sl>=fillFrom) break;
+      const onBeat = sl%spp===0;
+      if(!(o.crash && sl===0)){
+        const openIt = !region && sl===n-1 && inPhrase===3 && !onBeat;
+        plan.drums.push({ s:sl, kind:openIt ? 'ohat' : 'hat', vel:(sl===0 ? 0.95 : onBeat ? 0.72 : 0.46)*dyn });
+      }
+      if(kicks.has(sl)) plan.drums.push({ s:sl, kind:'kick', vel:(sl===0 ? 1 : onBeat ? 0.88 : 0.74)*dyn });
+      if(snares.has(sl)) plan.drums.push({ s:sl, kind:'snare', vel:(inPhrase===3 ? 0.95 : 0.88)*dyn });
+    }
+    // a ghost note on the snare before a backbeat, every other bar
+    if(variant===1) snares.forEach(sl=>{ const g=sl-0.5; if(g>0 && (!region || g<fillFrom)) plan.drums.push({ s:g, kind:'ghost', vel:0.2 }); });
+    if(region){
+      // a fill: sixteenths over the region, snare into toms, growing louder, a kick under its start
+      const steps=region*2, voices = o.fill==='big' ? ['snare','snare','tom0','tom0','tom1','tom1','tom2','tom2'] : ['snare','tom0','tom1','tom2'];
+      for(let k=0;k<steps;k++){
+        const v=voices[Math.floor(k*voices.length/steps)];
+        plan.drums.push({ s:fillFrom+k/2, kind:v, vel:(0.55+0.4*k/Math.max(1,steps-1))*dyn });
+      }
+      plan.drums.push({ s:fillFrom, kind:'kick', vel:0.85 });
+    }
+  }
+  return plan;
+}
+/* which fill and crash a bar gets: count = bars since ▶; progBars/progBar place it in a
+   progression (null for the single-chord loop) */
+function barForm(count, progBars, progBar){
+  const lastOfProg = progBars>=4 && progBar===progBars-1;
+  const fill = ((count+1)%8===0 || lastOfProg) ? 'big' : ((count+1)%4===0 ? 'small' : 'none');
+  const crash = count===0 || count%8===0 || (progBars>=4 && progBar===0);
+  return { fill, crash };
+}
+/* play one bar's plan from `when`. midis: the chord's grip, low → high. Timing and
+   velocity get small human offsets; the snare sits a hair behind the beat. */
+const DRUM_LATE={ snare:0.006, ghost:0.004, hat:-0.002, ohat:-0.002, kick:0, crash:0, tom0:0.002, tom1:0.002, tom2:0.002 };
+function playBandPlan(plan, when, midis){
+  const slot=barSec()/plan.slots, jit=ms=>(Math.random()*2-1)*ms/1000, hv=()=>0.92+Math.random()*0.16;
+  plan.comp.forEach(c=>{
+    if(!midis.length) return;
+    const strings = c.top ? midis.slice(-Math.min(4, midis.length)) : midis;          // an upstrum catches the top strings
+    const ring = c.hold ? barSec()-c.s*slot+0.6 : c.len*slot+0.06;
+    const spread = c.top ? 0.011 : 0.018+0.012*c.vel;                                   // a harder down sweeps wider
+    strumMidi(strings, when+c.s*slot+jit(6), 0.9*c.vel*hv(), spread, c.dir, ring, true);   // 0.9: a pattern sounds more strums than one a bar; keep the old loudness
+  });
+  plan.bass.forEach(b=>bassNote(when+b.s*slot+0.004+jit(4), b.midi, Math.max(slot*0.6, b.len*slot*0.92), b.vel*hv()));
+  plan.drums.forEach(d=>{
+    const t=when+d.s*slot+(DRUM_LATE[d.kind]||0)+jit(d.kind==='hat' ? 3 : 4), v=Math.min(1, d.vel*hv());
+    if(d.kind==='kick') kickHit(t, v);
+    else if(d.kind==='snare') snareHit(t, v);
+    else if(d.kind==='ghost') snareHit(t, v);
+    else if(d.kind==='hat') hatHit(t, v);
+    else if(d.kind==='ohat') openHatHit(t, v);
+    else if(d.kind==='crash') crashHit(t, v);
+    else if(d.kind.startsWith('tom')) tomHit(t, +d.kind.slice(3), v);
+  });
+}
+/* One bar under ▶ for a chord: the guitar's strums, and the bass and drums when they are
+   on (`force` lays the bed whatever the toggles say). o: { midis, pc, qi, nextPc, count,
+   progBars, progBar, ending, comp } */
+function scheduleBar(o, when, force){
+  const form=barForm(o.count, o.progBars||0, o.progBar||0);
+  const plan=bandBarPlan({ meter:curMeter(), count:o.count, pc:o.pc, qi:o.qi, nextPc:o.nextPc,
+    fill:form.fill, crash:form.crash, ending:!!o.ending, comp:!!o.comp, drums:force||grooveOn, bass:force||bassOn });
+  playBandPlan(plan, when, o.midis);
+  return plan;
+}

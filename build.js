@@ -224,7 +224,7 @@ const CHANGELOG_KEEP = 5;
 const changelogJs = 'const CHANGELOG = ' + JSON.stringify(CHANGELOG.slice(0, CHANGELOG_KEEP)) + ';\n';
 
 // Guitar samples (src/samples/gs-<midi>.mp3) go into the bundle as base64, so the app
-// stays one file that fetches nothing: 05-audio.js holds the token '@@SAMPLES@@'.
+// stays one file that fetches nothing: 05-samples.js holds the token '@@SAMPLES@@'.
 const samplesDir = path.join(root, 'src', 'samples');
 const samples = {};
 if (fs.existsSync(samplesDir)) {

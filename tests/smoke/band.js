@@ -1,0 +1,145 @@
+/* Euterpe smoke suite — the backing band (v3.1): the recorded guitar is ready for the
+   first ▶, and the band plays an arrangement (comping, a bass line that walks into the
+   next chord, fills, crashes, an ending) rather than one strum and a fixed beat.
+   The arrangement is pure data (bandBarPlan), checked here on the shared page; the
+   recordings' readiness boots a page of its own with a decoder the test resolves by hand. */
+'use strict';
+module.exports = function (ctx) {
+  const { ok, html, T } = ctx;
+  const { JSDOM } = require('jsdom');
+  const { buildAudioStub } = require('../boot.js');
+  const mod = (n, m) => ((n % m) + m) % m;
+
+  /* ---- B1: the first ▶ plays the recordings, not the synthesized string ---- */
+  (function firstPlay() {
+    const pending = [];
+    let offlineMade = 0;
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.test/',
+      beforeParse(window) {
+        window.__GS_ALLOW_TEST__ = true;
+        const AC = buildAudioStub();
+        window.AudioContext = AC; window.webkitAudioContext = AC; window.__AC = AC;
+        // decoding happens off the audio output, and finishes when the test says so
+        window.OfflineAudioContext = function () {
+          offlineMade++;
+          return { decodeAudioData(buf, okCb) { pending.push(okCb); } };
+        };
+        window.console.warn = () => {};
+        try { window.localStorage.clear(); } catch (e) {}
+      }
+    });
+    const w = dom.window, P = w.__GS_TEST__;
+    if (!P) { ok('B1: a second page boots for the samples check', false); return; }
+    P.samplesPrewarm();
+    ok('B1: the recordings start decoding before any sound, in an offline context',
+       P.getSamplesState() === 'loading' && offlineMade === 1 && pending.length >= 10, P.getSamplesState() + ' ' + pending.length);
+    ok('B1: ...without opening the audio output', !P.getBuses().sampleBus);
+    P.initAudio();
+    ok('B1: the live context does not decode them a second time', pending.length === 15 && P.getSamplesState() === 'loading');
+
+    P.applyPreset(P.SEQ_PRESETS[1]);
+    P.seqPlay();
+    ok('B1: ▶ while they decode reads as playing at once', P.state().seq === true);
+    ok('B1: ...but schedules nothing on the synth yet', P.getClockCount() === 0 && P.getSeqClock().waiting === true);
+    P.seqPlay();                                        // Stop while it waits
+    ok('B1: Stop while it waits cancels the start', P.state().seq === false && P.getClockCount() === 0);
+
+    const fakeBufs = [];
+    pending.forEach(cb => { const b = { duration: 4, sampleRate: 44100, fake: true }; fakeBufs.push(b); cb(b); });
+    ok('B1: decoded, the recordings are ready', P.getSamplesState() === 'ready' && Object.keys(P.getSampleBufs()).length === 15);
+    ok('B1: ...and the cancelled ▶ did not start on its own', P.getClockCount() === 0 && P.state().seq === false);
+
+    const ac = w.__AC.__ctx, made = [], real = ac.createBufferSource;
+    ac.createBufferSource = function () { const n = real.apply(this, arguments); made.push(n); return n; };
+    ac.currentTime = 0;
+    P.seqPlay();
+    ok('B1: ▶ once they are ready starts at once', P.state().seq === true && P.getClockCount() === 1);
+    for (let tms = 0; tms <= 2000; tms += 25) { ac.currentTime = tms / 1000; P.schedAdvance(); }
+    const withBuf = made.filter(n => n.buffer && n.buffer.fake);
+    ok('B1: the first bar is played on the recordings', withBuf.length >= 6, String(withBuf.length));
+    P.seqPlay();
+    ac.createBufferSource = real;
+
+    // where they can't be decoded at all, ▶ doesn't wait
+    let ran = false;
+    P.samplesWhenReady(() => { ran = true; });
+    ok('B1: nothing loading: a waiter runs at once', ran === true);
+    w.close();
+  })();
+
+  /* ---- B2: the arrangement ---- */
+  (function arrangement() {
+    const m44 = T.METERS.find(m => m.id === '4/4');
+    const plan = o => T.bandBarPlan(Object.assign({ meter: m44, count: 0, pc: 2, qi: 8, nextPc: 7, fill: 'none',
+      crash: false, ending: false, comp: true, drums: true, bass: true }, o));
+
+    const p0 = plan({});
+    ok('B2: the guitar comps a pattern, downs and ups, not one strum a bar',
+       p0.comp.length >= 4 && p0.comp.some(c => c.dir < 0) && p0.comp[0].s === 0 && p0.comp[0].dir > 0, JSON.stringify(p0.comp));
+    ok('B2: an upstrum is lighter than the downbeat', p0.comp.filter(c => c.dir < 0).every(c => c.vel < p0.comp[0].vel));
+    ok('B2: each strum rings until the next one', p0.comp.every((c, i, a) => i + 1 >= a.length || c.s + c.len === a[i + 1].s));
+    ok('B2: alone, the loop strums once a bar to hear the voicing', plan({ comp: false }).comp.length === 1);
+
+    const root = 36 + 2;
+    ok('B2: the bass starts on the root on beat 1', p0.bass[0].s === 0 && p0.bass[0].midi === root);
+    const app = p0.bass.filter(b => b.role === 'A');
+    ok('B2: ...and walks a semitone into the next chord\'s root',
+       app.length === 1 && [1, 11].includes(mod(app[0].midi - 7, 12)) && app[0].s === 7, JSON.stringify(app));
+    ok('B2: the fifth is the chord\'s own (♭5 in m7♭5)', plan({ qi: T.QUALITIES.findIndex(q => q.short === 'm7♭5') }).bass.some(b => b.role === '5' && b.midi === root + 6));
+    const same = plan({ nextPc: 2 }).bass.filter(b => b.role === 'A');
+    ok('B2: over the same chord the pickup is a chord tone, not a passing note',
+       same.every(b => [0, 7].includes(mod(b.midi - root, 12))), JSON.stringify(same));
+
+    const kinds = p => p.drums.map(d => d.kind);
+    ok('B2: the groove is hats, kick and a backbeat snare', ['hat', 'kick', 'snare'].every(k => kinds(p0).includes(k)));
+    ok('B2: the backbeat lands on 2 and 4', p0.drums.filter(d => d.kind === 'snare').map(d => d.s).join() === '2,6');
+    ok('B2: hats lean on the beat, lighter on the "and"',
+       p0.drums.filter(d => d.kind === 'hat' && d.s % 2 === 0 && d.s > 0).every(h => h.vel > Math.max(...p0.drums.filter(d => d.kind === 'hat' && d.s % 2).map(x => x.vel))));
+    ok('B2: the busier bar adds a kick and a ghost note', (() => { const p1 = plan({ count: 1 });
+      return p1.drums.filter(d => d.kind === 'kick').length > p0.drums.filter(d => d.kind === 'kick').length && kinds(p1).includes('ghost'); })());
+    ok('B2: bars differ across a phrase', JSON.stringify(plan({ count: 0 }).bass) !== JSON.stringify(plan({ count: 1 }).bass));
+
+    ok('B2: the 4th bar gets a small fill, the 8th a big one', T.barForm(3, 0, 0).fill === 'small' && T.barForm(7, 0, 0).fill === 'big' && T.barForm(1, 0, 0).fill === 'none');
+    ok('B2: a progression of 4+ bars fills into its repeat, and crashes on its top',
+       T.barForm(2, 6, 5).fill === 'big' && T.barForm(6, 6, 0).crash === true);
+    ok('B2: the first bar and every 8th crash', T.barForm(0, 0, 0).crash && T.barForm(8, 0, 0).crash && !T.barForm(5, 0, 0).crash);
+    const big = plan({ count: 7, fill: 'big' }), fillAt = big.drums.filter(d => d.kind.startsWith('tom'));
+    ok('B2: a big fill rolls snare into toms over the last two beats, louder as it goes',
+       fillAt.length >= 4 && fillAt.every(d => d.s >= 4) && fillAt[fillAt.length - 1].vel > big.drums.filter(d => d.kind === 'snare' && d.s >= 4)[0].vel);
+    ok('B2: ...with no hats under it', !big.drums.some(d => d.kind === 'hat' && d.s >= 4));
+    ok('B2: the guitar holds the turnaround\'s last strum for the fill', big.comp[big.comp.length - 1].hold === true);
+    ok('B2: the 4th bar opens the hat on its last "and"', plan({ count: 2 }).drums.some(d => d.kind === 'ohat') === false
+       && T.bandBarPlan({ meter: m44, count: 3, pc: 0, qi: 0, nextPc: 5, fill: 'none', crash: false, ending: false, comp: true, drums: true, bass: true }).drums.some(d => d.kind === 'ohat' && d.s === 7));
+    const crashed = plan({ crash: true });
+    ok('B2: a crash replaces the downbeat hat', kinds(crashed).includes('crash') && !crashed.drums.some(d => d.kind === 'hat' && d.s === 0));
+
+    const end = plan({ ending: true, count: 5 });
+    ok('B2: the ending is one held strum, the root, a crash and a kick',
+       end.comp.length === 1 && end.comp[0].hold && end.bass.length === 1 && end.bass[0].midi === root
+       && kinds(end).sort().join() === 'crash,kick');
+    ok('B2: the band\'s toggles still decide: drums off, no drums; bass off, no bass',
+       plan({ drums: false }).drums.length === 0 && plan({ bass: false }).bass.length === 0);
+
+    // every meter: on the grid, in range, and light enough for a phone
+    T.METERS.forEach(m => {
+      [0, 1, 3, 7].forEach(count => {
+        const f = T.barForm(count, 0, 0);
+        const p = T.bandBarPlan({ meter: m, count, pc: 9, qi: 1, nextPc: 4, fill: f.fill, crash: f.crash, ending: false, comp: true, drums: true, bass: true });
+        const n = p.slots, all = [].concat(p.comp, p.bass, p.drums);
+        ok('B2: ' + m.id + ' bar ' + (count + 1) + ': every part on the bar\'s grid', n > 0 && all.every(e => e.s >= 0 && e.s < n), JSON.stringify(all.filter(e => e.s >= n)));
+        ok('B2: ' + m.id + ' bar ' + (count + 1) + ': the bass stays in a bass register', p.bass.length > 0 && p.bass.every(b => b.midi >= 28 && b.midi <= 60));
+        const voices = p.comp.reduce((a, c) => a + (c.top ? 4 : 6), 0) + p.drums.length * 2 + p.bass.length * 3;
+        ok('B2: ' + m.id + ' bar ' + (count + 1) + ': a bar stays within a phone\'s budget of voices', voices <= 120, String(voices));
+      });
+    });
+
+    // played for real on the stub: a progression bar with the band makes sound on every bus
+    T.initAudio();
+    const was = [T.state().bassOn, T.state().grooveOn];
+    if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
+    const pl = T.scheduleBar({ midis: [40, 45, 50, 55, 59, 64], pc: 4, qi: 1, nextPc: 9, count: 7, progBars: 4, progBar: 3, comp: true }, 1);
+    ok('B2: scheduleBar plays the plan it built (a big fill into the repeat)', pl.drums.some(d => d.kind.startsWith('tom')) && pl.bass.length > 2);
+    if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
+  })();
+};

@@ -62,7 +62,7 @@ all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `boa
 | `00-vendor-*` | pitch detection (vendored) |
 | `01-version` · `02-changelog` · `03-i18n` | version, release notes, strings |
 | `04-constants` | music tables, tuning, meter model, `noteTxt` (♭/♯ for display) |
-| `05-audio` · `06-backing` | synth engine; band, metronome, sequencer, transport |
+| `05-audio` · `05-samples` · `06-backing` · `06-band-arrange` | synth engine; recorded guitar (decoded ahead, `samplesWhenReady`); band, metronome, sequencer, transport; the band's arrangement (`bandBarPlan`: comping, bass line, fills, ending) |
 | `07-render-shared` | fretboard renderer, legends, root buttons |
 | `08-chords` · `09-triads` · `10-scales` · `11-notes-circle-lang` | reference views, circle, `applyLang` |
 | `12-toolbar-state` | settings; `savedFields()` (every saved field, one row each), `migrateSave`, save/load; progress under its own key; old share-link cleanup |

@@ -67,7 +67,9 @@ have run, and the drill list grouped by skill.
   written (C♯ major reads D♭ major).
 - **Key picker** with the circle of fifths.
 - **Play along:** ▶ plays the chord or your progression on a recorded acoustic guitar,
-  optionally with a drums-and-bass band, and a metronome can click along.
+  optionally with a drums-and-bass band, and a metronome can click along. The progression
+  is comped like a backing track: strum patterns, a bass line that walks into the next
+  chord, fills, a crash into each phrase and an ending.
 - **Tuner:** a chromatic microphone tuner, plus *Tune by ear*, which plays each open string.
 
 ### Settings
@@ -206,7 +208,7 @@ Releases are marked with git tags. The plan and the shipping version are in
 ## Architecture notes
 
 - Plain HTML, CSS and JavaScript, concatenated by `build.js` into one script scope.
-- Web Audio: recorded guitar samples (decoded on the first sound) with Karplus-Strong
+- Web Audio: recorded guitar samples (decoded ahead of time in an OfflineAudioContext) with Karplus-Strong
   synthesis as the fallback, body-resonance EQ, compressor and convolution reverb, a
   lookahead scheduler for steady timing, and a synthesized backing band.
 - Pitch detection with vendored [pitchy](https://github.com/ianprime0509/pitchy) and
