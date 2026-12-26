@@ -36,6 +36,7 @@
        unit:'pct'|'bars',         // perf only: what the number is, for the readout
        metric:'err',              // optional: the headline and trend are the timing error
        scored:'mic',              // optional: it listens — the card's 🎤
+       first:true,                // optional: Next up on a fresh profile (one track)
        arg:any }                  // optional: handed to the drill's begin()
 
    `scored` is declared, not derived from mic(): mic() says whether the tier can run on

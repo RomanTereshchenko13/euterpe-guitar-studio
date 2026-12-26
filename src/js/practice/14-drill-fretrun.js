@@ -6,8 +6,11 @@
    one string; along two strings. Knowing a scale in five separate boxes is how players
    get stuck in a box when they solo; this drill is the joining-up.
 
-   The lit dot is the note to play now; the rest of the path stays dim. With the mic on,
-   a scored run (13-scored.js): every 8th is a slot you are expected to play. Stages
+   A fretboard drill, not a speed one: what it checks is that you play the scale's notes
+   along the path. The lit dot is the note to play now; the rest of the path stays dim.
+   With the mic on, a scored run (13-scored.js): every 8th is a slot you are expected to
+   play, and the run listens for pitch too, so a slot counts only when its note is the one
+   on the path (scoredNoteCheck): a wrong note on time is a miss, not a hit. Stages
    (13-stages.js) advance only on a scored run the scoring trusts, two in a row
    (stageScoredPass); without the mic the drill cannot hear you, so you move on yourself. */
 
@@ -26,6 +29,7 @@ let rnLit = null;
 const rnScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
   tol:()=>beat()/RN_DIV/2,
+  pitch:true,                   // each slot asks for the path's note
   onChange:()=>{ if(rn) rnRender(); },
 });
 
@@ -146,15 +150,10 @@ function rnTick(when, count){
      and the guide notes go silent. */
   const scored=rnScore.on();
   if(!scored || pos===0){ woodClick(when, pos===0 ? 2 : pos%RN_DIV===0 ? 1 : 0); if(scored && rn.playing) rnScore.sounded(when); }
-  if(rn.playing) rnScore.mark(when);
-  if(rn.path.length && !scored){
-    const n=rn.path[rn.idx % rn.path.length];
-    pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
-  }
-  if(rn.path.length){
-    const n=rn.path[rn.idx % rn.path.length];
-    enqueueVisual(when, ()=>rnLight(n.si, n.f));
-  }
+  const n=rn.path.length ? rn.path[rn.idx % rn.path.length] : null;
+  if(rn.playing) rnScore.mark(when, n ? n.midi : null);
+  if(n && !scored) pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
+  if(n) enqueueVisual(when, ()=>rnLight(n.si, n.f));
   rn.idx++;
 }
 

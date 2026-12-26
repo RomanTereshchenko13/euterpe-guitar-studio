@@ -42,12 +42,17 @@ function srsInterval(streak, ease){
 
 // Record one attempt. A hit grows ease and pushes `due` out by the interval; a miss
 // zeroes the streak, lowers ease and re-queues the item within the minute.
+// `top` is the longest streak the item ever had (optional: an item saved before 3.0.3
+// has none, and reads as its current streak). The review queue still runs on `streak`;
+// a drill's level reads `top`, so one miss sends the item back for review without
+// taking a level away (itemTop).
 function recordAttempt(id, correct, now){
   now = (typeof now==='number') ? now : Date.now();
   const it = learnerItem(id);
   it.seen++;
   if(correct){
     it.correct++; it.streak++;
+    it.top = Math.max(it.top || 0, it.streak);
     it.ease = Math.min(SRS_EASE_MAX, it.ease + 0.1);
     it.due = now + srsInterval(it.streak, it.ease);
   } else {
@@ -57,6 +62,9 @@ function recordAttempt(id, correct, now){
   }
   return it;
 }
+
+/* the longest streak an item ever had: what a drill's level is counted on */
+function itemTop(id){ const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
 
 // ids due now (optionally by id prefix), most overdue first
 function dueItems(now, prefix){
@@ -211,6 +219,12 @@ function learnerReview(now){
 /* What to practise next: the head of the review queue (overdue recall first, then an
    untried, cold or slipping performance track); with nothing due, the first drill. */
 function nextUp(now){
+  /* a fresh profile starts where the app's foundation is: the track that says it comes
+     first (the fretboard), not whichever untried drill registered first */
+  if(!learner.sessions.length && !Object.keys(learner.items).length){
+    const first=drillTracks().find(tr=>tr.first);
+    if(first) return { track:first.id, reason:'new', n:0 };
+  }
   const d=(learnerReview(now).due||[]).find(x=>trackById(x.track));
   if(d) return { track:d.track, reason:d.reason, n:d.n };
   const tr=drillTracks()[0];
@@ -303,7 +317,6 @@ function learnerActivity(now, win){
    All derived from the sessions already stored, so nothing new is saved. Days are the
    player's LOCAL calendar days, so midnight is theirs and not UTC's. */
 const DAILY_GOAL = 3;          // drills a day
-const PLAN_LEN = 3;            // rows in today's plan
 /* A run counted in bars goes toward the day's goal and the run of days only from this
    many bars (~16 s at 120 BPM): opening a drill, pressing ▶ and leaving after a few bars
    is not a practised drill. It is still kept in the history, as what it was. */
@@ -332,17 +345,6 @@ function learnerToday(now){
   }
   return { done, goal:DAILY_GOAL, streak };
 }
-// today's plan: the review queue first, then the drills not yet run today
-function todayPlan(now){
-  now=(typeof now==='number')?now:Date.now();
-  const today=localDay(now), out=[], seen=new Set();
-  const push=(id, reason, n)=>{ const tr=trackById(id); if(!tr || seen.has(tr.id) || out.length>=PLAN_LEN) return;
-    seen.add(tr.id); out.push({ track:tr.id, reason, n:n||0, done:trackRunOn(tr, today) }); };
-  const nx=nextUp(now); if(nx) push(nx.track, nx.reason, nx.n);
-  (learnerReview(now).due||[]).forEach(d=>push(d.track, d.reason, d.n));
-  drillTracks().forEach(tr=>{ if(!trackRunOn(tr, today)) push(tr.id, 'any', 0); });
-  return out;
-}
 
 // ---- bounds-checked restore ----
 function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
@@ -369,6 +371,8 @@ function normalizeLearner(raw){
         ease:    lClampNum(it.ease, SRS_EASE_MIN, SRS_EASE_MAX, SRS_EASE_START),
         due:     Math.max(0, lInt(it.due, 0))
       };
+      // optional since 3.0.3 (the best streak a level is counted on); absent on older items
+      if(it.top!==undefined){ const top=Math.max(0, lInt(it.top, 0)); if(top) out.items[id].top=top; }
     }
   }
   if(Array.isArray(raw.sessions)){

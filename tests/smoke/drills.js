@@ -6,52 +6,414 @@ module.exports = function (ctx) {
   const { ok, approx, html, dom, win, T, byShort } = ctx;
 
 
-  /* ---- 3c: note-naming drill — target positions, scoring, learner writes ---- */
-  (function noteDrill() {
-    // drillTargetsFor mirrors the board's cell set (open strings + window)
-    const eT = T.drillTargetsFor(4);   // pc 4 = E
-    ok('3c: targets include both open E strings', eT.has('0:0') && eT.has('5:0'));
-    ok('3c: targets find E on the A string at fret 7', eT.has('4:7'));
-    ok('3c: targets exclude a wrong position', !eT.has('1:0'));   // B string open = B, not E
+  /* (the note-naming drill's checks went with it in v2.21.0: Find the note below replaces it) */
 
+  /* ---- v2.21.0: find the note on the guitar — a note and a string, by mic or tap ---- */
+  (function fretFind() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const std = T.getOpenMidi();
+    // targets: one pitch per string inside frets 0–12, two at the open string and the 12th
+    const gA = T.ffTargets(4, 7);           // G on the A string
+    ok('ff: G on the A string is fret 10 only', gA.frets.join() === '10' && [...gA.midis].join() === String(std[4] + 10), gA.frets.join());
+    const eE = T.ffTargets(5, 4);           // E on the low E string
+    ok('ff: E on the low E string is the open string and the 12th fret', eE.frets.join() === '0,12' && eE.midis.size === 2);
+    ok('ff: items are named by the open string\'s pitch, so a tuning is its own set of facts',
+       T.ffItemId(4, 7) === 'fret:A2:G' && T.ffItemId(0, 0) === 'fret:E4:C');
+
+    /* the lock: one event per note played, however long it rings */
+    const got = []; const L = T.pitchLocker(m => got.push(m));
+    let now = 1000;
+    for (let i = 0; i < 20; i++) L.feed(55.1, now += 16);
+    ok('ff lock: a held note locks once', got.join() === '55', got.join());
+    for (let i = 0; i < T.PL_LOCK_FRAMES + 2; i++) L.feed(57, now += 16);
+    ok('ff lock: a new pitch (a hammer-on) is a new note', got.join() === '55,57', got.join());
+    for (let i = 0; i < T.PL_RELEASE_FRAMES + 1; i++) L.feed(null, now += 16);
+    for (let i = 0; i < T.PL_LOCK_FRAMES; i++) L.feed(57, now += 16);
+    ok('ff lock: the same note plucked again after silence counts again', got.join() === '55,57,57', got.join());
+    const g2 = []; const L2 = T.pitchLocker(m => g2.push(m)); now = 5000;
+    [55, 55, 67, 55, 55, 55, 55, 55].forEach(m => L2.feed(m, now += 16));
+    ok('ff lock: a one-frame octave flip neither locks nor breaks the note', g2.join() === '55', g2.join());
+    const g3 = []; const L3 = T.pitchLocker(m => g3.push(m)); now = 9000;
+    for (let i = 0; i < 12; i++) L3.feed(55 + i * 0.25, now += 16);   // a slide/bend through frets
+    ok('ff lock: a slide passing through frets locks nothing it only passes', g3.length <= 1, g3.join());
+    const g4 = []; const L4 = T.pitchLocker(m => g4.push(m)); now = 20000;
+    L4.deafen(450, now);
+    for (let i = 0; i < 10; i++) L4.feed(76, now += 16);              // the app's own cue
+    ok('ff lock: deaf while the app\'s own cue plays', g4.length === 0);
+
+    /* the queue: the strings picked, due items first, never the same note twice running */
     T.resetLearner();
-    T.startDrill();
-    let d = T.getDrill();
-    ok('3c: drill starts active', !!d && !d.finished);
-    ok('3c: session length = DRILL_LEN', d.total === T.DRILL_LEN);
-    ok('3c: first prompt has a target pc', Number.isInteger(d.targetPc));
+    T.setFf({ mode: 'string', strings: [false, false, false, false, true, false], notes: 'nat', limit: 1 });
+    const q = T.ffBuildQueue();
+    ok('ff queue: a round is FF_LEN prompts on the picked string', q.length === T.FF_LEN && q.every(x => x.si === 4), q.map(x => x.si).join());
+    ok('ff queue: naturals only', q.every(x => [0, 2, 4, 5, 7, 9, 11].includes(x.pc)));
+    ok('ff queue: never the same note twice running', q.every((x, i) => !i || x.pc !== q[i - 1].pc));
+    const NOW = Date.now();
+    T.recordAttempt('fret:A2:D', false, NOW - 120000);      // missed two minutes ago: due
+    ['C', 'E', 'F', 'G', 'A', 'B'].forEach(n => T.recordAttempt('fret:A2:' + n, true, NOW));
+    ok('ff queue: a due item comes first', T.ffBuildQueue()[0].pc === 2, T.ffBuildQueue().map(x => x.pc).join());
+    T.setFf({ mode: 'across' });
+    const qa = T.ffBuildQueue();
+    ok('ff queue: every string = a note on all six strings, low to high', qa.length === 12 &&
+       qa.slice(0, 6).map(x => x.si).join() === '5,4,3,2,1,0' && qa.slice(0, 6).every(x => x.pc === qa[0].pc), qa.map(x => x.si + ':' + x.pc).join(' '));
+    T.setFf({ notes: 'key' });
+    const was = T.state();
+    T.setKey(10, 'Bb', 0);
+    ok('ff: the key\'s notes are spelled as the key writes them (B♭ major: E♭, not D♯)', T.ffNoteName(3) === 'E♭' && T.ffNoteName(10) === 'B♭', T.ffNoteName(3));
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.setFf({ mode: 'string', notes: 'all' });
+    ok('ff: a sharp is shown with its flat name, both being what a chart may say', T.ffNoteName(6) === 'F♯/G♭', T.ffNoteName(6));
+    T.setFf({ notes: 'nat' });
 
-    // a wrong tap (a position of a DIFFERENT note) registers a miss, never advances
-    const wrongPos = [...T.drillTargetsFor((d.targetPc + 1) % 12)][0];
-    const [wsi, wf] = wrongPos.split(':').map(Number);
-    const wrongBefore = T.getDrill().totalWrong;
-    T.drillAnswer(wsi, wf);
-    ok('3c: wrong tap counts a miss', T.getDrill().totalWrong === wrongBefore + 1);
-    ok('3c: wrong tap does not advance the prompt', T.getDrill().done === 0);
+    /* the drill: a card, the setup, ▶ starts a round */
+    T.resetLearner();
+    T.setMode('practice');
+    doc.getElementById('start-fretfind').click();
+    ok('ff: the card opens its area', vis('ff-area') && !vis('practice-home'));
+    ok('ff: nothing runs until ▶ — the setup comes first', T.getFx() && !T.getFx().running && vis('ff-setup'));
+    ok('ff: ▶ says Start', doc.getElementById('chip-play') && !doc.getElementById('chip-play').hidden);
+    ok('ff: the setup offers the two ways, the strings and the notes',
+       doc.querySelectorAll('#ff-modes .btn').length === 2 && doc.querySelectorAll('#ff-strings .btn').length === 6 && doc.querySelectorAll('#ff-notes .btn').length === 3);
+    ok('ff: the strings read 6 first, as a player counts them', doc.querySelector('#ff-strings .btn').textContent.indexOf('6') === 0);
+    ok('ff: no latency box — the mic hears pitch, not timing', T.DRILLS.find(d => d.id === 'fretfind').latency === false);
+    T.ffToggle();
+    let fx = T.getFx();
+    ok('ff: ▶ starts a round', fx.running && fx.cur && fx.total === T.FF_LEN);
+    ok('ff: the prompt names the note and the string', /drill-target/.test(doc.getElementById('ff-prompt').innerHTML) && /5/.test(doc.getElementById('ff-prompt').textContent));
+    ok('ff: the board lights the string to play', doc.querySelectorAll('#ff-board .srow.ff-target').length === 1 &&
+       [...doc.querySelectorAll('#ff-board .srow')].indexOf(doc.querySelector('#ff-board .srow.ff-target')) === fx.cur.si);
 
-    // drive the whole session correctly: answer every target of each prompt
+    // a wrong note: a miss, the prompt stays, and the player hears what they played
+    const c0 = fx.cur, wrongPc = (c0.pc + 1) % 12;
+    T.ffHeard(std[c0.si] + ((wrongPc - std[c0.si] % 12 + 12) % 12) + 0);
+    ok('ff: a wrong pitch is a miss, and the prompt stays', T.getFx().wrongThis === 1 && T.getFx().cur === c0);
+    ok('ff: ...and it says which note that was', doc.getElementById('ff-feedback').textContent.length > 2);
+    // the same note in another octave: a hint, not a miss
+    T.ffHeard([...c0.midis][0] + 12);
+    ok('ff: the right note in another octave is a hint, not a miss', T.getFx().wrongThis === 1 && /ff-feedback warn/.test(doc.getElementById('ff-feedback').className));
+    // the right pitch: found, recorded as not known (there was a wrong note first)
+    T.ffHeard([...c0.midis][0]);
+    fx = T.getFx();
+    ok('ff: the right pitch finds it', fx.done === 1 && fx.results[0].ok === false && !fx.cur);
+    ok('ff: ...recorded on its string × note item', T.getLearner().items[T.ffItemId(c0.si, c0.pc)].seen === 1);
+    T.ffNext();
+    // a tap on the right place, first time, in time: known
+    const c1 = T.getFx().cur;
+    T.ffTap(c1.si, c1.frets[0]);
+    ok('ff: a clean tap in time counts as known', T.getFx().results[1].ok === true);
+    T.ffNext();
+    // a tap on the same note on another string: a hint only
+    const c2 = T.getFx().cur, other = c2.si === 5 ? 4 : 5, of = T.ffTargets(other, c2.pc).frets[0];
+    T.ffTap(other, of);
+    ok('ff: the same note on another string is a hint, not a find', T.getFx().cur === c2 && T.getFx().wrongThis === 0);
+    // time is up: the answer shows, and the find no longer counts
+    T.ffReveal();
+    ok('ff: a time-out shows where it is', doc.querySelectorAll('#ff-board .dot.quiz.reveal').length === c2.frets.length);
+    T.ffTap(c2.si, c2.frets[0]);
+    ok('ff: a find after the reveal is not known', T.getFx().results[2].ok === false && T.getFx().results[2].revealed === true);
+    T.ffNext();
+    // skip: a miss
+    T.ffSkip();
+    ok('ff: Skip records a miss and moves on', T.getFx().results.length === 4 && T.getFx().results[3].ok === false && T.getFx().done === 4);
+    // finish the round cleanly
     let guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      const cur = T.getDrill();
-      for (const key of T.drillTargetsFor(cur.targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    const fin = T.getDrill();
-    ok('3c: drill finishes after all prompts', fin.finished);
-    ok('3c: every prompt scored', fin.done === fin.total);
-    // only the first prompt had a wrong tap, so exactly one prompt is non-clean
-    ok('3c: clean prompts = total - 1 (the one with a wrong tap)', fin.correctPrompts === fin.total - 1);
+    while (T.getFx().running && guard++ < 40) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } T.ffTap(c.si, c.frets[0]); T.ffNext(); }
+    fx = T.getFx();
+    ok('ff: the round finishes after FF_LEN prompts', fx.finished && fx.results.length === T.FF_LEN);
+    ok('ff: the summary shows', vis('ff-summary') && !vis('ff-active'));
+    const pct = Math.round(fx.results.filter(r => r.ok).length / T.FF_LEN * 100);
+    ok('ff: the round is recorded as % known', T.learnerTrend('fretfind:' + T.getFf().mode).last === pct, T.learnerTrend('fretfind:string').last + ' vs ' + pct);
+    ok('ff: the summary offers the misses for review on the neck', doc.querySelectorAll('#ff-summary [data-rv]').length >= 1);
+    ok('ff: the track is a recall namespace for Next up', T.learnerReview().by.fret !== undefined);
+    doc.querySelector('#ff-summary [data-sum="again"]').click();
+    ok('ff: Again starts a fresh round in place', T.getFx().running && T.getFx().results.length === 0 && vis('ff-active') && !vis('ff-summary'));
+    T.ffStop();
+    ok('ff: ■ stops the round and keeps the drill open', T.getFx() && !T.getFx().running && vis('ff-area'));
 
-    // learner writes: one item per distinct note prompt + one bounded session
-    ok('3c: per-note attempts recorded to learner', T.learnerStats().items === fin.total);
-    const sessions = T.getLearner().sessions;
-    ok('3c: a session was recorded', sessions.length === 1);
-    ok('3c: session score = clean-prompt accuracy %',
-       sessions[0].score === Math.round((fin.correctPrompts / fin.total) * 100));
-
-    T.exitDrill();
-    ok('3c: exit clears the active drill', T.getDrill() === null);
+    /* the setup is saved, and an old save without it opens on the defaults */
+    T.setFf({ mode: 'across', limit: 2 });
+    const snap = T.snapshotState();
+    ok('ff: the setup is saved', snap.ffMode === 'across' && snap.ffLimit === 2 && Array.isArray(snap.ffStrings));
+    T.setFf({ mode: 'string', limit: 1 });
+    T.exitAllDrills && T.exitAllDrills();
     T.resetLearner();
   })();
+
+  /* ---- v2.21.0: improvise over the changes — the neck follows the band, the mic hears the landings ---- */
+  (function improv() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state();
+    T.setKey(0, 'C', 0);                                  // C major
+    T.resetLearner();
+    T.setIv({ over: 'prog', prog: 0, target: 'third', pos: 0, labels: 'deg' });   // ii–V–I
+    T.setMode('practice');
+    doc.getElementById('start-improv').click();
+    ok('iv: the card opens its area, nothing playing yet', vis('iv-area') && T.getIv() && !T.getIv().playing);
+    const bars = T.ivBars().map(b => b.lbl + b.qi);
+    ok('iv: ii–V–I is laid on the key, one chord per bar (I held two)', bars.join() === 'D8,G6,C7,C7', bars.join());
+    T.setKey(9, 'A', 5);
+    ok('iv: a minor key gets minor progressions (iiø–V–i: Bm7♭5 · E7 · Am7)', T.ivBars().map(b => b.lbl + b.qi).join() === 'B9,E6,A8,A8', T.ivBars().map(b => b.lbl + b.qi).join());
+    T.setKey(0, 'C', 0);
+    ok('iv: the neck shows the chord sounding and the key\'s scale under it',
+       doc.querySelectorAll('#iv-board .dot.iv-tone').length > 0 && doc.querySelectorAll('#iv-board .dot.iv-scale').length > 0);
+    ok('iv: the 3rd is marked as the target', [...doc.querySelectorAll('#iv-board .dot.iv-target')].every(d => d.textContent === '♭3') &&
+       doc.querySelectorAll('#iv-board .dot.iv-target').length > 0);
+    T.ivShowNext();
+    ok('iv: on the last beat the next chord\'s tones are ringed', doc.querySelectorAll('#iv-board .dot.iv-next').length > 0);
+    ok('iv: NOW names the chord sounding, NEXT the one coming', doc.getElementById('iv-now').textContent === 'Dm7' && doc.getElementById('iv-next').textContent === 'G7');
+    // classification against the chord
+    const Dm7 = { pc: 2, qi: 8, lbl: 'D' };
+    ok('iv: F over Dm7 is the target (its 3rd)', T.ivClassify(5, Dm7) === 'target');
+    ok('iv: D over Dm7 is a chord tone', T.ivClassify(2, Dm7) === 'chord');
+    ok('iv: E over Dm7 is in the scale', T.ivClassify(4, Dm7) === 'scale');
+    ok('iv: F♯ over Dm7 is outside', T.ivClassify(6, Dm7) === 'out');
+    ok('iv: guide tones are the 3rd and the 7th', T.ivIsTarget(0, Dm7, 'guide') && T.ivIsTarget(5, Dm7, 'guide') && !T.ivIsTarget(2, Dm7, 'guide'));
+
+    // a scored run: five changes, landed on three
+    T.setIvMic(true);
+    T.ivPlay();
+    ok('iv: ▶ starts the band', T.getIv().playing);
+    T.ivDetach();                     // the test drives the clock itself
+    const p = 60 / T.getTempo() * (4 / T.curMeter().unit);
+    for (let c = 0; c < 20; c++) T.ivTickNow(c * p, c);
+    T.ivHeard(65, 0.1 * p);           // F over Dm7, on the change: landed
+    T.ivHeard(71, 4 * p - 0.1 * p);   // B over G7, a hair early: anticipated, landed
+    T.ivHeard(67, 8 * p + 0.2 * p);   // G over Cmaj7: a chord tone, not the 3rd
+    T.ivHeard(64, 8 * p + 0.5 * p);   // ...the 3rd after that does not count — the first note decides
+    T.ivHeard(64, 12 * p + 0.5 * p);  // E over Cmaj7 (bar 2): landed
+    ok('iv: a note below the lowest string is the bass, not the guitar', T.ivHeard(30, 16 * p) === null);
+    T.ivHeard(66, 16 * p + 2 * p);    // F♯ two beats into Dm7: outside, and too late to decide the change
+    T.ivStop();
+    const iv = T.getIv();
+    ok('iv: the run is scored on the changes landed', iv.lastRun && iv.lastRun.changes === 5 && iv.lastRun.landed === 3 && iv.lastRun.pct === 60, JSON.stringify(iv.lastRun));
+    ok('iv: ...and on what share of notes were chord tones / in the scale', iv.lastRun.notes === 6 && iv.lastRun.chordPct === 83 && iv.lastRun.scalePct === 83, JSON.stringify(iv.lastRun));
+    const ss = T.getLearner().sessions;
+    ok('iv: a scored run is recorded by progression and target', ss.length && ss[ss.length - 1].drill === 'improv:ii–V–I:third' && ss[ss.length - 1].score === 60);
+    ok('iv: the result shows under the neck', vis('iv-hud') && /3 \/ 5/.test(doc.getElementById('iv-hud').textContent));
+    // without the mic it is a jam companion: nothing is recorded
+    T.setIvMic(false);
+    T.ivPlay(); T.ivDetach(); for (let c = 0; c < 20; c++) T.ivTickNow(c * p, c); T.ivStop();
+    ok('iv: a run without the mic records nothing', T.getLearner().sessions.length === ss.length);
+    // the setup is saved
+    T.setIv({ target: 'guide', pos: 2, labels: 'names' });
+    const snap = T.snapshotState();
+    ok('iv: the setup is saved', snap.ivTarget === 'guide' && snap.ivPos === 2 && snap.ivLabels === 'names' && snap.ivOver === 'prog' && snap.ivProg === 0);
+    { const fr = [...doc.querySelectorAll('#iv-board .dot')].map(d => +d.dataset.f);
+      ok('iv: a position shows only that box', fr.length > 0 && Math.max.apply(null, fr) - Math.min.apply(null, fr) <= 4, fr.join()); }
+    T.setIv({ target: 'chord', pos: 0, labels: 'deg' });
+    T.exitAllDrills();
+    // Reference: "Play over this" opens it
+    T.setMode('reference'); T.selectTab('harmony');
+    const seam = doc.querySelector('#suggest-body [data-seam="improv"]');
+    ok('iv: Play over this offers Improvise over this', !!seam);
+    if (seam) seam.click();
+    ok('iv: ...which opens the drill', T.getIv() && vis('iv-area'));
+    T.exitAllDrills(); T.setMode('reference');
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
+  /* ---- v3.1.0: improvise in stages — a one-chord vamp with rests, then the ladder;
+     the hints fade as you climb ---- */
+  (function improvStages() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state(), prog0 = JSON.parse(JSON.stringify(T.getStageProg()));
+    T.setKey(9, 'A', 5);                                   // A minor (aeolian)
+    T.resetLearner();
+    T.setStageProg({});
+    T.setIv({ over: 'stage', pos: 1, labels: 'deg' });
+    T.setMode('practice');
+    doc.getElementById('start-improv').click();
+    let su = T.getIvSetup();
+    ok('iv stages: a first visit starts set up as stage 1 (the root, rests, every hint)', su.target === 'root' && su.rest === true && su.hints === 'all' && T.ivMatchesStage(), JSON.stringify(su));
+    ok('iv stages: five stages on the row', doc.querySelectorAll('#iv-stages button').length === T.IV_STAGES.length && T.IV_STAGES.length === 5);
+    ok('iv stages: stage 1 is a one-chord vamp on the tonic (Am, four bars)', T.ivBars().map(b => b.lbl + b.qi).join() === 'A1,A1,A1,A1', T.ivBars().map(b => b.lbl + b.qi).join());
+    ok('iv stages: ...so nothing comes NEXT', !vis('iv-next-box'));
+    const pent = new Set([9, 0, 2, 4, 7]);
+    ok('iv stages: the early stages show the key\'s pentatonic', [...T.ivScalePcs()].every(pc => pent.has(pc)) && T.ivScalePcs().size === 5);
+    ok('iv stages: the phase shows (play / rest)', vis('iv-phase'));
+    ok('iv stages: the root is the target', [...doc.querySelectorAll('#iv-board .dot.iv-target')].every(d => d.textContent === '1') && doc.querySelectorAll('#iv-board .dot.iv-target').length > 0);
+    ok('iv stages: rests are bars 3 and 4 of every four', !T.ivRestBar(0) && !T.ivRestBar(1) && T.ivRestBar(2) && T.ivRestBar(3) && !T.ivRestBar(4));
+
+    // one run: 16 bars = 8 play bars landed on A, the rests kept quiet
+    const p = 60 / T.getTempo() * (4 / T.curMeter().unit), n = T.curMeter().beats;
+    const run = (noise) => {
+      T.setIvMic(true); T.ivPlay(); T.ivDetach();
+      for (let c = 0; c < 16 * n; c++) T.ivTickNow(c * p, c);
+      for (let b = 0; b < 16; b++) if (!T.ivRestBar(b)) T.ivHeard(57, b * n * p + 0.1 * p);   // A on beat 1
+      if (noise) T.ivHeard(60, 2 * n * p + p);                                                 // C in a rest
+      T.ivStop(); T.setIvMic(false);
+      return T.getIv().lastRun;
+    };
+    let r = run(true);
+    ok('iv stages: only the play bars are judged; a note in a rest is counted', r.changes === 8 && r.landed === 8 && r.restNoise === 1, JSON.stringify(r));
+    ok('iv stages: ...and a run with noise in the rests does not count toward the stage', T.stageRec('improv').ok === 0);
+    r = run(false);
+    ok('iv stages: a clean run counts', T.stageRec('improv').ok === 1 && T.stageRec('improv').at === 0);
+    r = run(false);
+    su = T.getIvSetup();
+    ok('iv stages: two clean runs in a row move on to stage 2, set up as it asks (any chord tone, targets only, no rests)',
+       T.stageRec('improv').at === 1 && su.target === 'chord' && su.hints === 'target' && su.rest === false && T.getIv().fresh, JSON.stringify(su));
+    ok('iv stages: stage 2 is two chords, two bars each (Am · Dm)', T.ivBars().map(b => b.lbl + b.qi).join() === 'A1,A1,D1,D1');
+    ok('iv stages: NEXT names the next change, not the next bar', doc.getElementById('iv-next').textContent === 'Dm');
+    ok('iv stages: with targets only, the other dots are hidden but still there to light up',
+       doc.querySelectorAll('#iv-board .dot.iv-hid').length > 0 && [...doc.querySelectorAll('#iv-board .dot.iv-target')].every(d => !d.classList.contains('iv-hid')));
+    T.setIv({ hints: 'none' });
+    ok('iv stages: with no hints every dot is hidden, and fewer hints still match the stage',
+       doc.querySelectorAll('#iv-board .dot:not(.iv-hid)').length === 0 && T.ivMatchesStage() && !vis('iv-legend'));
+    T.setIv({ target: 'third' });
+    ok('iv stages: another target is off the stage, and says so', !T.ivMatchesStage() && /st_off|налаш|set up/i.test(doc.getElementById('iv-stage-desc').textContent));
+    T.stagePick('improv', 4); T.ivApplyStage(4);
+    ok('iv stages: the last stage is the 3rd or 7th through iiø–V–i, with no hints', T.getIvSetup().target === 'guide' && T.getIvSetup().hints === 'none' && T.ivBars()[0].lbl === 'B');
+    T.setKey(0, 'C', 0);
+    ok('iv stages: in a major key the ladder is major (ii–V–I)', T.ivBars().map(b => b.lbl).join() === 'D,G,C,C');
+    T.exitAllDrills(); T.setMode('reference');
+    T.setIv({ over: 'prog', target: 'chord', hints: 'all', rest: false, pos: 0 });
+    T.setStageProg(prog0);
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
+  /* ---- v3.1.0: improvise within limits — one note, two, three, one string ---- */
+  (function limits() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state(), prog0 = JSON.parse(JSON.stringify(T.getStageProg()));
+    T.setKey(9, 'A', 5);                                   // A minor (aeolian)
+    T.resetLearner(); T.setStageProg({});
+    T.setMode('practice');
+    doc.getElementById('start-limits').click();
+    ok('limits: the card opens its area on stage 1, one note', vis('lm-area') && !!T.getLm() && T.LM_STAGES.length === 4
+       && Object.keys(T.lmAllowed()).join() === '9' && doc.querySelectorAll('#lm-stages button').length === 4);
+    ok('limits: the limit is said in one line, the note named', /A/.test(doc.getElementById('lm-limit').textContent));
+    ok('limits: the neck shows only the allowed note', [...doc.querySelectorAll('#lm-board .dot')].every(d => (+d.dataset.midi) % 12 === 9)
+       && doc.querySelectorAll('#lm-board .dot').length > 0);
+    ok('limits: A is inside, C is not', T.lmInside(57) && !T.lmInside(60));
+    ok('limits: the rest stages play two bars and rest two', !T.lmRestBar(0) && !T.lmRestBar(1) && T.lmRestBar(2) && T.lmRestBar(3) && !T.lmRestBar(4));
+    // one run: 16 bars, 8 to play in
+    const p = 60 / T.getTempo() * (4 / T.curMeter().unit), n = T.curMeter().beats;
+    const run = (notes) => {
+      T.setLmMic(true); T.lmPlay(); T.lmDetach();             // the test drives the clock itself
+      for (let c = 0; c < 16 * n; c++) T.lmTickNow(c * p, c);
+      notes();
+      T.lmStop(); T.setLmMic(false);
+      return T.getLm().lastRun;
+    };
+    const playAll = (midi) => { for (let b = 0; b < 16; b++) if (!T.lmRestBar(b)) { T.lmHeard(midi, b * n * p + 0.1 * p); T.lmHeard(midi + 12, b * n * p + 2.1 * p); } };
+    let r = run(() => playAll(57));
+    ok('limits: a run inside the limit, every play bar played, scores 100', r && r.inPct === 100 && r.keepPct === 100 && r.pct === 100 && r.plays === 8, JSON.stringify(r));
+    ok('limits: ...and counts toward the stage', T.stageRec('limits').ok === 1);
+    ok('limits: ...and is recorded', T.getLearner().sessions.some(x => x.drill === 'limits:one' && x.score === 100));
+    r = run(() => { playAll(57); T.lmHeard(57, 2 * n * p + p); });
+    ok('limits: a note in a rest bar is counted and keeps the run from passing', r.restNoise === 1 && T.stageRec('limits').ok === 0, JSON.stringify(r));
+    r = run(() => { for (let b = 0; b < 16; b++) if (!T.lmRestBar(b)) T.lmHeard(b % 4 === 0 ? 60 : 57, b * n * p + 0.1 * p); });
+    ok('limits: notes outside the limit lower the score', r.inPct < 100 && r.pct < 85, JSON.stringify(r));
+    r = run(() => { for (let b = 0; b < 4; b++) if (!T.lmRestBar(b)) T.lmHeard(57, b * n * p + 0.1 * p); });
+    ok('limits: keeping the limit by not playing is no pass: the bars you left empty count', r.keepPct < 50 && r.pct < 50, JSON.stringify(r));
+    run(() => playAll(57)); run(() => playAll(57));
+    ok('limits: two clean runs in a row open stage 2, two notes', T.stageAt('limits', 4) === 1 && Object.keys(T.lmAllowed()).sort().join() === '4,9');
+    T.stagePick('limits', 3); T.setLmStr(2);
+    ok('limits: the one-string stage takes the pentatonic on that string only', Object.keys(T.lmAllowed()).length === 5
+       && T.lmInside(55 + 2) && !T.lmInside(52 + 2 - 12) && !T.lmInside(55 + 20));
+    T.exitAllDrills(); T.setMode('reference');
+    T.setStageProg(prog0);
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
+  /* ---- v2.21.0: echo the phrase — hear a line, play it back in position ---- */
+  (function echoDrill() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state();
+    T.setKey(9, 'A', 7);                                  // A minor pentatonic
+    T.resetLearner();
+    T.setEcho({ size: 1, motion: 'step', pos: 1 });     // 4 notes, steps, position 1
+    const pool = T.echoPool();
+    const pent = new Set([9, 0, 2, 4, 7]);
+    ok('echo: the pool is the key\'s scale inside the position', pool.length >= 10 && pool.every(n => pent.has(n.midi % 12)) && pool.every(n => n.f >= 5 && n.f <= 9), pool.map(n => n.f).join());
+    ok('echo: one place per pitch, lowest first', pool.every((n, i) => !i || n.midi > pool[i - 1].midi));
+    let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const home = T.echoTonicPcs();
+    let fine = true, bad = '';
+    for (let k = 0; k < 40; k++) {
+      const ph = T.echoPhrase(4, 'step', rnd);
+      const idx = ph.map(n => pool.findIndex(p => p.midi === n.midi));
+      const steps = idx.slice(1).every((x, i) => Math.abs(x - idx[i]) <= 2 && x !== idx[i]);
+      const zigzag = idx.slice(2).some((x, i) => x === idx[i]);
+      if (ph.length !== 4 || !home.has(ph[0].midi % 12) || !steps || zigzag) { fine = false; bad = idx.join(); break; }
+    }
+    ok('echo: a phrase starts on a tonic-chord tone and moves by step, never repeating a note or rocking between two', fine, bad);
+    const ends = Array.from({ length: 30 }, () => T.echoPhrase(4, 'step', rnd)).filter(ph => home.has(ph[ph.length - 1].midi % 12)).length;
+    ok('echo: ...and nearly always comes home to one', ends >= 24, ends + '/30');
+    const skips = Array.from({ length: 30 }, () => T.echoPhrase(5, 'skip', rnd)).some(ph => {
+      const idx = ph.map(n => pool.findIndex(p => p.midi === n.midi)); return idx.slice(1).some((x, i) => Math.abs(x - idx[i]) >= 2); });
+    ok('echo: the skip level leaps', skips);
+
+    T.setMode('practice');
+    doc.getElementById('start-echo').click();
+    ok('echo: the card opens its area', vis('ec-area') && T.getEcho() && !T.getEcho().running);
+    ok('echo: the neck shows the position before a phrase', doc.querySelectorAll('#ec-board .dot').length === pool.length + 0 || doc.querySelectorAll('#ec-board .dot').length >= pool.length);
+    T.echoStart();
+    let e = T.getEcho();
+    ok('echo: ▶ plays a phrase and waits for you', e.running && e.phrase.length === 4 && !e.listening);
+    T.echoHeard(e.phrase[0].midi);
+    ok('echo: notes played while the app plays are not taken', T.getEcho().played.length === 0);
+    T.echoListen();
+    // a wrong first note: the try ends, and the octave is named when it is only the octave
+    T.echoHeard(e.phrase[0].midi + 12);
+    ok('echo: the right note in the wrong octave ends the try, and says so', T.getEcho().tries === 1 && /ec-feedback bad/.test(doc.getElementById('ec-feedback').className) && !T.getEcho().listening);
+    ok('3.1 echo: a first wrong try shows nothing on the neck: the next try is by ear', doc.querySelectorAll('#ec-board .dot.ec-step').length === 0);
+    T.echoListen();
+    T.echoHeard(e.phrase[0].midi + 1);
+    ok('3.1 echo: after a second wrong try only the first note is shown', doc.querySelectorAll('#ec-board .dot.ec-step').length === 1
+       && doc.querySelector('#ec-board .dot.ec-step').textContent.trim().indexOf('1') === 0);
+    T.echoListen();
+    T.echoHeard(e.phrase[0].midi + 1);
+    ok('3.1 echo: after the third the whole phrase is shown, numbered', doc.querySelectorAll('#ec-board .dot.ec-step').length === new Set(T.getEcho().phrase.map(n => n.si + ':' + n.f)).size, doc.querySelectorAll('#ec-board .dot').length + ' dots, ' + JSON.stringify(T.getEcho().phrase));
+    T.echoListen();
+    e.phrase.forEach(n => T.echoHeard(n.midi));
+    e = T.getEcho();
+    ok('echo: played back right on a later try: counted, not first time', e.done === 1 && e.okN === 0 && e.results[0].ok === false && e.results[0].tries === 4, JSON.stringify({ d: e.done, ok: e.okN, r: e.results, p: e.played, l: e.listening }));
+    T.echoNextNow();
+    T.echoListen();
+    T.getEcho().phrase.forEach(n => T.echoTap(n.si, n.f));
+    ok('echo: tapped right first time counts', T.getEcho().okN === 1);
+    let guard = 0;
+    while (T.getEcho().running && guard++ < 40) { T.echoNextNow(); if (!T.getEcho().running) break; T.echoListen(); T.getEcho().phrase.forEach(n => T.echoHeard(n.midi)); }
+    e = T.getEcho();
+    ok('echo: a round is ECHO_LEN phrases, then the summary', e.finished && e.results.length === T.ECHO_LEN && vis('ec-summary'));
+    const ss = T.getLearner().sessions;
+    ok('echo: the round is recorded as % right first time', ss[ss.length - 1].drill === 'echo:4:step' && ss[ss.length - 1].score === Math.round(e.okN / T.ECHO_LEN * 100), ss[ss.length - 1].drill + ' ' + ss[ss.length - 1].score);
+    ok('echo: the setup is saved', T.snapshotState().echoSize === 1 && T.snapshotState().echoMotion === 'step' && T.snapshotState().echoPos === 1);
+    T.exitAllDrills(); T.setMode('reference');
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
+  /* ---- v2.21.0: the fretboard map, new tunings and two dominant scales ---- */
+  (function mapTuningsScales() {
+    const doc = win.document;
+    T.resetLearner();
+    ok('map: a fresh profile knows nothing yet', T.ffMapStats().known === 0 && T.ffMapStats().met === 0 && T.ffMapStats().total === 72);
+    const NOW = Date.now();
+    ['fret:A2:C'].forEach(id => { T.recordAttempt(id, true, NOW); T.recordAttempt(id, true, NOW); T.recordAttempt(id, true, NOW); });
+    T.recordAttempt('fret:A2:D', true, NOW);
+    T.recordAttempt('fret:A2:E', false, NOW);
+    ok('map: states follow the item (3 in a row = known, 1–2 = learning, a miss = missed)',
+       T.ffItemState(4, 0) === 'known' && T.ffItemState(4, 2) === 'learning' && T.ffItemState(4, 4) === 'weak' && T.ffItemState(5, 0) === 'new');
+    T.setMode('practice'); doc.getElementById('start-fretfind').click();
+    ok('map: the setup shows the map, 6 strings × 12 notes', doc.querySelectorAll('#ff-map .ffm-row').length === 6 && doc.querySelectorAll('#ff-map .ffm-cell:not(.ffm-legend .ffm-cell)').length >= 72
+       && doc.querySelectorAll('#ff-map .ffm-grid .ffm-known').length === 1);
+    T.exitAllDrills(); T.setMode('reference');
+    T.resetLearner();
+  })();
+
+
+
 
   /* ---- Phase 4: the three recognition drills, now an Ear group under Practice ---- */
   (function earMode() {
@@ -181,30 +543,26 @@ module.exports = function (ctx) {
 
     /* drill summaries lead back to the view that teaches the misses */
     T.resetLearner();
-    T.setMode('practice'); T.startDrill();
-    const missed = T.getDrill().targetPc;
-    const [wsi, wf] = [...T.drillTargetsFor((missed + 1) % 12)][0].split(':').map(Number);
-    T.drillAnswer(wsi, wf);
+    T.setMode('practice'); T.startTrack('fretfind'); T.ffStart();
+    const missed = T.getFx().cur.pc;
+    T.ffSkip();
     let guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      for (const key of T.drillTargetsFor(T.getDrill().targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    let rv = [...doc.querySelectorAll('#drill-summary [data-rv]')];
-    ok('step 3: the note summary offers the one missed note', rv.length === 1 && rv[0].textContent.startsWith(T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed])));
+    while (T.getFx().running && guard++ < 50) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } if (c.pc === missed) T.ffSkip(); else { T.ffTap(c.si, c.frets[0]); T.ffNext(); } }
+    let rv = [...doc.querySelectorAll('#ff-summary [data-rv]')];
+    const nm = T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed]);
+    ok('step 3: the find-the-note summary offers the missed note', rv.length >= 1 && rv.every(b => b.textContent.startsWith(nm)), rv.map(b => b.textContent).join());
     rv[0].click();
     ok('step 3: ...which opens Scales ▸ Notes with that note lit',
        T.state().currentMode === 'reference' && T.state().currentTab === 'scales' && T.state().scView === 'notes'
-       && T.state().ntRoot === ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed] && T.getDrill() === null);
+       && T.state().ntRoot === ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][missed] && T.getFx() === null);
     ok('step 3: ...and leaves the key alone', T.state().keyRoot === 9);
     T.setScView('scale');
 
-    T.setMode('practice'); T.startDrill();
+    T.setMode('practice'); T.startTrack('fretfind'); T.ffStart();
     guard = 0;
-    while (!T.getDrill().finished && guard++ < 50) {
-      for (const key of T.drillTargetsFor(T.getDrill().targetPc)) { const [si, f] = key.split(':').map(Number); T.drillAnswer(si, f); }
-    }
-    ok('step 3: a clean round has no review row', !doc.querySelector('#drill-summary .drill-review'));
-    T.exitDrill();
+    while (T.getFx().running && guard++ < 50) { const c = T.getFx().cur; if (!c) { T.ffNext(); continue; } T.ffTap(c.si, c.frets[0]); T.ffNext(); }
+    ok('step 3: a clean round has no review row', !doc.querySelector('#ff-summary .drill-review'));
+    T.exitAllDrills();
 
     T.startEar('degree');
     guard = 0;
@@ -247,12 +605,12 @@ module.exports = function (ctx) {
     const doc = win.document, OM = T.getOpenMidi();
     ok('v3.1: One-minute changes is gone: no card, no area, no drill',
        !doc.getElementById('start-changes') && !doc.getElementById('cm-area') && !T.DRILLS.some(d => d.id === 'changes'));
-    ok('step 11: the practice home is one list of eight cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 8
+    ok('step 11: the practice home is one list of eleven cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 11
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
     ok('v3.1: a degrees card and area', !!doc.getElementById('start-degfind') && !!doc.getElementById('dg-area') && !!doc.getElementById('dg-board'));
-    ok('v3.1: the degrees card sits next to note naming',
-       doc.getElementById('start-degfind').closest('li').previousElementSibling.querySelector('[data-track="note"]') !== null);
+    ok('v3.1: the degrees card sits next to find the note',
+       doc.getElementById('start-degfind').closest('li').previousElementSibling.querySelector('[data-track="fretfind"]') !== null);
 
     T.resetLearner(); T.setMode('practice');
     T.setDg({ set: 'grow', roots: 'low', limit: 1 });
@@ -261,6 +619,15 @@ module.exports = function (ctx) {
     ok('3.1 set: ...then the 5th and both 3rds, once the octave is found clean twice running', T.dgLevel() === 1 && T.dgPool().join() === '1,5,3,b3');
     T.DG_LEVELS[1].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
     ok('v3.1: ...and widen again', T.dgLevel() === 2 && T.dgPool().length === 7);
+    // 3.0.3: one miss sends a degree back for review, but does not take the level away
+    T.recordAttempt(T.dgItemId('3'), false);
+    ok('3.0.3: a miss on a mastered degree keeps the level (it is counted on the best streak)',
+       T.dgLevel() === 2 && T.dgPool().length === 7 && T.getLearner().items['deg:3'].streak === 0 && T.itemTop('deg:3') === 2);
+    ok('3.0.3: ...and the missed degree is due again for review', T.getLearner().items['deg:3'].due <= Date.now() + 60000);
+    const nl = T.normalizeLearner({ v: 2, items: { 'deg:5': { seen: 3, correct: 2, streak: 0, ease: 2.3, due: 0, top: 2 },
+                                                   'deg:1': { seen: 1, correct: 1, streak: 1, ease: 2.6, due: 0 } }, sessions: [], best: {} });
+    ok('3.0.3: the best streak is saved and restored; an older item has none and reads as its streak',
+       nl.items['deg:5'].top === 2 && !('top' in nl.items['deg:1']), JSON.stringify(nl.items));
     ok('3.1 set: the time per note goes down to 2 s, playing speed', T.DG_LIMITS.join() === '5,3,2');
     T.setDg({ set: 'chord' });
     ok('v3.1: "chord tones" skips the ladder', T.dgPool().join() === '1,b3,3,5,b7,7');
@@ -329,6 +696,8 @@ module.exports = function (ctx) {
     ok('v3.1: ...and in a major key on 1 3 5', T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5');
     ['sdeg:1', 'sdeg:3', 'sdeg:5'].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
     ok('v3.1: ...then 2 and 4', T.earLevel('degree') === 1 && T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5,sdeg:2,sdeg:4');
+    T.recordAttempt('sdeg:5', false);
+    ok('3.0.3: degrees by ear keep their level after one miss', T.earLevel('degree') === 1 && T.earPool('degree').length === 5);
     ok('v3.1: a track of its own, an SRS queue of its own', T.trackById('scaledeg') && T.trackById('scaledeg').kind === 'recall' && T.trackById('scaledeg').drill.id === 'ear');
     doc.getElementById('start-scaledeg').click();
     ok('v3.1: the card opens the ear drill on degrees', T.getEar() && T.getEar().type === 'degree' && T.getEar().total === 10);
@@ -516,6 +885,24 @@ module.exports = function (ctx) {
     const cur2 = T.getEar().cur;
     T.earHeard(60 + ((cur2.st + 1) % 12));
     ok('v3.1: ...and a wrong note is a wrong answer', T.getEar().answered && T.getEar().totalWrong === 1);
+    const L = T.I18N[T.state().lang], nn = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const fb2 = doc.getElementById('ear-feedback').textContent;
+    ok('3.0.3: a wrong note on the guitar says which note it heard, and what it should have been',
+       fb2.indexOf(L.ear_heard.replace('{x}', T.noteTxt(nn[(cur2.st + 1) % 12]))) === 0 && fb2.indexOf(L.ear_answer_was.replace('{x}', '')) > 0, fb2);
+    T.earNext();
+    const cur3 = T.getEar().cur, outside = [1, 3, 6, 8, 10].find(st => st !== cur3.st && !T.earChoices().some(o => o.key === 'sdeg:' + T.DG_NAMES[st]));
+    T.earHeard(48 + outside);
+    const fb3 = doc.getElementById('ear-feedback').textContent;
+    ok('3.0.3: ...even a note that is not one of the buttons is named, with its degree',
+       T.getEar().answered && fb3.indexOf(T.noteTxt(nn[outside])) >= 0 && fb3.indexOf(T.DG_NAMES[outside].replace('b', '♭')) >= 0, fb3);
+    T.earNext();
+    const cur4 = T.getEar().cur;
+    T.earHeard(60 + cur4.st);
+    ok('3.0.3: ...and a right one says what it heard too', doc.getElementById('ear-feedback').textContent.indexOf(L.ear_right + ' · ' + L.ear_heard.replace('{x}', T.noteTxt(nn[cur4.st]))) === 0,
+       doc.getElementById('ear-feedback').textContent);
+    T.earNext();
+    doc.getElementById('ear-choices').querySelector('.ear-choice').click();
+    ok('3.0.3: a button answer says nothing about the mic', doc.getElementById('ear-feedback').textContent.indexOf(L.ear_heard.replace('{x}', '')) < 0);
     ok('v3.1: the mic stays deaf for the whole prompt (cadence, then the note ringing)', T.earPromptSec() >= 4 * 0.48 + 0.75 + 1.8);
     ok('v3.1: the scale-degrees card listens (🎤), the drill offers the mic', T.trackById('scaledeg').scored === 'mic' && T.DRILLS.find(d => d.id === 'ear').mic() === T.micSupported());
     T.setKey(9, 'A', 5);   // A natural minor (Aeolian)
@@ -537,9 +924,11 @@ module.exports = function (ctx) {
     const doc = win.document;
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
-    /* v3.1.0: degrees on the neck and by ear came in, One-minute changes went out */
-    ok('step 1: Practice has 8 cards or fewer (the v3.1 set: 4 fretboard, 2 rhythm, 2 ear)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 8);
+    /* the 3.1 set: four fretboard cards (find the note, degrees & octaves, triads,
+       fretboard run), three ear (degrees, song chords, echo), two rhythm, two
+       improvisation (within limits, over the changes) */
+    ok('step 1: Practice has 11 cards or fewer (the v3.1 set)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 11);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;
@@ -760,10 +1149,10 @@ module.exports = function (ctx) {
     T.applyDrillCtx();
     ok('drill ctx: a key-dependent drill (timing) shows the key picker', keyShown());
     T.exitTiming();
-    T.startDrill();
+    T.startTrack('fretfind');
     T.applyDrillCtx();
-    ok('drill ctx: a key-independent drill (note naming) hides the key picker', !keyShown());
-    T.exitDrill(); T.startEar('degree'); T.applyDrillCtx();
+    ok('drill ctx: a key-independent drill (find the note) hides the key picker', !keyShown());
+    T.exitAllDrills(); T.startEar('degree'); T.applyDrillCtx();
     ok('drill ctx: ...but scale degrees by ear are heard in the key, so it shows', keyShown());
     /* B2: no dividers left in the strip. The key picker is twelve buttons and wraps at
        phone widths, so a divider between the groups reliably landed at the START of a
