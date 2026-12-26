@@ -290,12 +290,46 @@ module.exports = function (ctx) {
     ok('C major offers an E-shape barre', cMaj.some(v => v.shape === 'E'));
     ok('C major offers an A-shape barre', cMaj.some(v => v.shape === 'A'));
     ok('C major voicings ≥ 3', cMaj.length >= 3, 'got ' + cMaj.length);
-    // extended chords keep a single computed voicing (no canonical CAGED set)
-    if (byShort['13'] !== undefined) {
-      const c13 = T.chordVoicings(0, '13', T.QUALITIES[byShort['13']].iv);
-      ok('extended chord (13) keeps one computed voicing',
-         c13.length === 1 && (c13[0].shape === 'computed' || c13[0].generated));
+    // every chord, every root: real grips — chord tones only, the root in the bass, no
+    // more than a 4-fret span, and never without the tones that name the chord (a grip
+    // may drop the 5th, and the 9th under a 13th, as guitarists do)
+    {
+      const bad = [];
+      T.QUALITIES.forEach(q => { for (let root = 0; root < 12; root++) {
+        const list = T.chordVoicings(root, q.short, q.iv), want = chordPcs(root, q.iv);
+        if (!list.length) { bad.push(root + q.short + ' none'); continue; }
+        list.forEach(v => {
+          const notes = v.frets.map((f, s) => f == null ? null : pcOf(T.STD_LOW6_MIDI[s] + f)).filter(x => x != null);
+          const held = v.frets.filter(f => f != null && f > 0);
+          const span = held.length ? Math.max(...held) - Math.min(...held) : 0;
+          const lost = q.iv.filter(iv => !notes.includes(pcOf(root + iv)) && iv !== 7 && !(iv === 14 && q.iv.includes(21)));
+          if (notes.some(pc => !want.has(pc))) bad.push(root + q.short + ' non-chord tone ' + v.frets.join());
+          if (notes[0] !== root) bad.push(root + q.short + ' bass ' + v.frets.join());
+          if (span > 4) bad.push(root + q.short + ' span ' + v.frets.join());
+          if (notes.length < 3) bad.push(root + q.short + ' thin ' + v.frets.join());
+          if (lost.length) bad.push(root + q.short + ' drops ' + lost.join('/') + ' ' + v.frets.join());
+        });
+      } });
+      ok('voicings: every chord in every key is a full, playable grip', !bad.length, bad.slice(0, 6).join(' · '));
     }
+    // a run of chords is strummed on grips led from one to the next
+    {
+      const lowOf = m => Math.min(...m), maj = byShort[''], min = byShort['m'];
+      const pop = T.gripsFor([[0, maj], [7, maj], [9, min], [5, maj]].map(([pc, qi]) => ({ pc, qi })));
+      ok('grips: I–V–vi–IV in C stays in open position (C x32010 · G · Am · F barre at 1)', pop.every(m => lowOf(m) <= 48 && Math.max(...m) <= 67), pop.map(m => m.join('.')).join(' | '));
+      ok('grips: each grip is a real 3+ string chord', pop.every(m => m.length >= 3));
+      const jazz = T.gripsFor([[0, byShort['m7']], [5, byShort['7']], [10, byShort['maj7']]].map(([pc, qi]) => ({ pc, qi })));
+      const lows = jazz.map(lowOf);
+      ok('grips: ii–V–I in B♭ moves the hand a few frets at most', Math.max(...lows) - Math.min(...lows) <= 7, jazz.map(m => m.join('.')).join(' | '));
+    }
+    // the extended chords have the movable shapes guitarists use, named by their string
+    [['9', 'A', 'x,3,2,3,3,3'], ['m9', 'A', 'x,3,1,3,3,x'], ['13', 'E', '8,x,8,9,10,x'], ['7♯9', 'A', 'x,3,2,3,4,x'], ['m7♭5', 'A', 'x,3,4,3,4,x']]
+      .forEach(([short, shape, frets]) => {
+        const list = T.chordVoicings(0, short, T.QUALITIES[byShort[short]].iv);
+        ok('voicings: C' + short + ' has the ' + shape + '-shape grip ' + frets,
+           list.some(v => v.shape === shape && v.frets.map(f => f == null ? 'x' : f).join() === frets),
+           list.map(v => v.shape + ':' + v.frets.map(f => f == null ? 'x' : f).join('')).join(' '));
+      });
     // selecting a card changes what Listen/Loop will sound
     T.selectTab('harmony'); T.setHView('chords');
     T.setChQual(byShort['']);            // C major-ish, 3 voicings
@@ -537,9 +571,10 @@ module.exports = function (ctx) {
 
     // the progression moves the chord, never the key
     T.setKey(1, 'C#', 0);
+    ok('key spelling: C♯ major is written as D♭ major (5 flats, not 7 sharps)', s().keyLbl === 'Db' && s().chLbl === 'Db', s().keyLbl);
     T.applyPreset(T.SEQ_PRESETS.find(p => p.name === 'I–V–vi–IV'));
-    ok('step 6: a preset is spelled in the key (C♯: C# G# A# F#)',
-       T.getSeq().map(x => x.lbl).join(' ') === 'C# G# A# F#', T.getSeq().map(x => x.lbl).join(' '));
+    ok('step 6: a preset is spelled in the key (D♭: Db Ab Bb Gb)',
+       T.getSeq().map(x => x.lbl).join(' ') === 'Db Ab Bb Gb', T.getSeq().map(x => x.lbl).join(' '));
     doc.querySelectorAll('#seq-strip .seq-chip .nm')[1].click();
     ok('step 6: a progression chip sets the chord, not the key', s().chRoot === 8 && s().keyRoot === 1);
     T.setChord(1, 'C#', 0);
@@ -569,6 +604,50 @@ module.exports = function (ctx) {
 
     // put everything back
     T.seqClear(); T.setSeq(seq0);
+    T.setKey(st0.keyRoot, st0.keyLbl, st0.scIdx);
+    T.setChord(st0.chRoot, st0.chLbl, st0.chQual);
+    T.selectTab('harmony'); T.setHView('chords');
+  })();
+
+  /* ---- the key spelled as musicians write it ---- */
+  (function(){
+    const doc = win.document, s = () => T.state();
+    const st0 = s();
+    const txt = id => (doc.getElementById(id).textContent || '').replace(/\s+/g, ' ');
+    const scaleIdx = en => T.SCALES.findIndex(x => x.en === en);
+    T.selectTab('scales'); T.setScView('scale');
+    if (!T.sheetShown('key')) T.toggleSheet('key');   // the key panel paints only while its sheet is up
+    const look = (pc, lbl, en) => { T.setKey(pc, lbl, scaleIdx(en)); return { keyLbl: s().keyLbl, sc: txt('sc-info'), cof: txt('cof-info') }; };
+
+    let r = look(0, 'C', 'Dorian');
+    ok('spelling: C Dorian shares its notes with B♭ major, not A♯', /B♭ major/.test(r.sc) && !/A♯/.test(r.sc), r.sc);
+    ok('spelling: the key panel agrees (2 flats)', /2 ♭/.test(r.cof) && /B♭ major/.test(r.cof), r.cof);
+    r = look(0, 'C', 'Aeolian (natural minor)');
+    ok('spelling: C minor shares its notes with E♭ major', /E♭ major/.test(r.sc) && !/D♯/.test(r.sc), r.sc);
+    r = look(0, 'C', 'Minor pentatonic');
+    ok('spelling: C minor pentatonic is C E♭ F G B♭', /C – E♭ – F – G – B♭/.test(r.sc), r.sc);
+    r = look(0, 'C', 'Blues (minor)');
+    ok('spelling: the C blues note is G♭ (the ♭5)', /C – E♭ – F – G♭ – G – B♭/.test(r.sc), r.sc);
+    r = look(5, 'F', 'Lydian');
+    ok('spelling: Lydian\'s raised fourth reads ♯4, not ♭5', /1 2 3 ♯4 5 6 7/.test(r.sc), r.sc);
+    r = look(6, 'F#', 'Locrian');
+    ok('spelling: Locrian keeps its ♭5', /1 ♭2 ♭3 4 ♭5 ♭6 ♭7/.test(r.sc), r.sc);
+
+    r = look(1, 'C#', 'Major (Ionian)');
+    ok('key spelling: C♯ major → D♭ major, written in 5 flats', r.keyLbl === 'Db' && /5 ♭/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    T.setScale(scaleIdx('Aeolian (natural minor)'));
+    ok('key spelling: the same tonic in minor is C♯ minor (4 sharps)', s().keyLbl === 'C#' && s().chLbl === 'C#' && /4 ♯/.test(txt('cof-info')), s().keyLbl + ' / ' + txt('cof-info'));
+    r = look(8, 'Ab', 'Aeolian (natural minor)');
+    ok('key spelling: A♭ minor → G♯ minor (5 sharps, not 7 flats)', r.keyLbl === 'G#' && /5 ♯/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(6, 'F#', 'Major (Ionian)');
+    ok('key spelling: a tie keeps the pick (F♯ major, 6 sharps, relative D♯m)', r.keyLbl === 'F#' && /6 ♯/.test(r.cof) && /D♯m/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(6, 'Gb', 'Major (Ionian)');
+    ok('key spelling: …and G♭ major, 6 flats, relative E♭m', r.keyLbl === 'Gb' && /6 ♭/.test(r.cof) && /E♭m/.test(r.cof), r.keyLbl + ' / ' + r.cof);
+    r = look(3, 'Eb', 'Phrygian');
+    ok('key spelling: E♭ Phrygian → D♯ Phrygian (the notes of B major)', r.keyLbl === 'D#' && /B major/.test(r.sc), r.keyLbl + ' / ' + r.sc);
+    ok('key spelling: every key label stays ASCII', /^[A-G][#b]?$/.test(s().keyLbl));
+    T.closeSheets();
+
     T.setKey(st0.keyRoot, st0.keyLbl, st0.scIdx);
     T.setChord(st0.chRoot, st0.chLbl, st0.chQual);
     T.selectTab('harmony'); T.setHView('chords');

@@ -95,17 +95,6 @@ function hatHit(when, vel){
   src.start(when); src.stop(when+0.08);
 }
 
-/* humanized comp: micro-timing jitter, per-note velocity and a roll-off down the strum,
-   so repeated bars don't sound machine-stamped */
-function compStrum(base, ivs, when, vel, spread){
-  const bs=barSec();
-  ivs.forEach((iv,i)=>{
-    const tt=when + i*spread + (Math.random()*0.006-0.003);
-    const v=vel*(0.9+Math.random()*0.16) - i*0.015;
-    pluckAt(base+iv, tt, Math.min(bs+0.4,2.4), Math.max(0.4, v));
-  });
-}
-
 /* One bar of the band (bass + groove) for a chord at bar start `when`. The loop and
    the sequencer follow the user's bass/drums toggles; a drill passes `force` to
    always lay the bed — comping needs something to play over — without flipping them. */
@@ -263,7 +252,7 @@ const SEQ_PRESETS = [
   { name:'i–iv–V',     steps:[[0,1,1],[5,1,1],[7,6,1]] },                 // Cm · Fm · G7
   { name:'Blues 12',   steps:[[0,6,1],[0,6,1],[0,6,1],[0,6,1],[5,6,1],[5,6,1],[0,6,1],[0,6,1],[7,6,1],[5,6,1],[0,6,1],[7,6,1]] },
 ];
-let seq=[], seqClock=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap=[], seqSaved=null;
+let seq=[], seqClock=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap=[], seqSaved=null, seqGrips=[];
 
 function seqChordName(st){ return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
 function renderSeq(){
@@ -278,16 +267,16 @@ function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
 function applyPreset(p){ const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
-function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); }
+function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i, when){
   const st=seq[i]; if(!st) return;
-  const ivs=QUALITIES[st.qi].iv, base=48+st.pc, bs=barSec();
-  compStrum(base, ivs, when, 0.9, 0.028);                 // humanized downbeat strum
-  if(bandActive()) compStrum(base, ivs, when+midPulseSec(), 0.55, 0.022);   // softer push mid-bar (beat 3 in 4/4)
+  const midis=seqGrips[i] || gripsFor([st])[0], bs=barSec();
+  strumMidi(midis, when, 0.9, 0.028, +1);                 // humanized downbeat strum, on the step's grip
+  if(bandActive()) strumMidi(midis, when+midPulseSec(), 0.55, 0.022, +1);   // softer push mid-bar (beat 3 in 4/4)
   scheduleBand(st.pc, st.qi, when);                       // bass + groove follow the step's chord
   if(clickOn) scheduleClick(when);
   enqueueBeats(when);                                     // transport beat pulse
-  const pcs=ivs.map(iv=>mod(base+iv,12));
+  const pcs=[...new Set(midis.map(m=>mod(m,12)))];
   enqueueVisual(when, ()=>{
     // chord changed → follow on board + chip, without the board-change stagger:
     // this is playback, not a user edit

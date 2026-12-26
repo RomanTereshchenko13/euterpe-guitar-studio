@@ -1,5 +1,13 @@
 /* ===================== SCALES ===================== */
 const SDEG=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];
+/* A scale's own name for an interval: six semitones are a raised fourth in a scale that
+   has a fifth but no perfect fourth (Lydian's ♯4), and a ♭5 everywhere else (Locrian, the
+   blues note). */
+function scDeg(iv, ivs){ return (iv===6 && ivs.includes(7) && !ivs.includes(5)) ? '♯4' : SDEG[iv]; }
+/* the letter degree of each interval in a 5- or 6-note scale, so a pentatonic or the
+   blues scale is spelled like the key it comes from (C minor pentatonic: E♭ and B♭, not
+   D♯ and A♯; the blues note is the ♭5) */
+const GAP_DEG={0:1,1:2,2:2,3:3,4:3,5:4,6:5,7:5,8:6,9:6,10:7,11:7};
 /* Never reorder: scIdx is saved. `grp` is the key sheet's tier (the common keys, then
    "more"); `kn` is the short form the key chip reads ("A minor"). */
 const SCALES=[
@@ -40,6 +48,31 @@ function triadQi(iv){
   return TRI_TO_QUAL[tri];
 }
 const MODE_OFF={1:2,2:4,3:5,4:7,5:9,6:11};
+/* the seven notes a key is written in: its own, or for a 5- or 6-note scale its family's
+   (major or natural minor) */
+function keySeven(si){ const s=SCALES[si].iv; return s.length===7 ? s : (isMajorFamily(si) ? MAJ_IV : MIN_IV); }
+/* accidentals the key needs when its tonic is spelled `lbl` (a double sharp counts two) */
+function keyAccidentals(pc, si, lbl){
+  const {li, acc}=rootParts(lbl);
+  if(li<0 || mod(LET_PC[li]+acc,12)!==pc) return Infinity;
+  return keySeven(si).reduce((n,iv,d)=>{ let a=mod(pc+iv-LET_PC[(li+d)%7],12); if(a>6) a-=12; return n+Math.abs(a); }, 0);
+}
+/* The tonic's name for a key: of its spellings, the one written with fewer accidentals,
+   as musicians write it (C♯ major is D♭ major, A♭ minor is G♯ minor); on a tie (F♯ / G♭,
+   D♯ minor / E♭ minor) the one picked stays. ASCII, like every label in data. */
+function keySpell(pc, si, lbl){
+  const names=[NOTES[pc]]; if(FLAT_MAP[pc]) names.push(FLAT_MAP[pc]);
+  const keep=names.includes(lbl) ? lbl : names[0];
+  let best=keep, bestN=keyAccidentals(pc, si, keep);
+  names.forEach(n=>{ const k=keyAccidentals(pc, si, n); if(k<bestN){ best=n; bestN=k; } });
+  return best;
+}
+/* the major key a mode shares its notes with, spelled from the mode's own letters
+   (C Dorian → B♭ major, never A♯): its tonic is the mode's (8 − mode)th degree */
+function parentMajorLbl(){
+  const off=MODE_OFF[scIdx]; if(off===undefined) return keyLbl;
+  return noteAscii(spellNote(keyLbl, mod(keyRoot-off,12), 8-scIdx));
+}
 const BOX_OFFSETS=[0,3,5,7,10];
 /* CAGED: positions 1..5 land on the E·D·C·A·G shapes up the neck. Exact only for the
    major scale — modes anchor the boxes to the mode root, not the parent major — so
@@ -67,15 +100,15 @@ function renderScChordBtn(){
   b.classList.toggle('active', scShowChord); b.setAttribute('aria-pressed', scShowChord?'true':'false');
 }
 function renderScales(){
-  const s=SCALES[scIdx], flat=useFlatFor(keyLbl);
+  const s=SCALES[scIdx];
   const seven = s.iv.length===7;
-  const map={}, deg={}; s.iv.forEach((iv,di)=>{ const pc=(keyRoot+iv)%12; map[pc]=iv; deg[pc]=di+1; });
-  const scName = pc => seven ? spellNote(keyLbl, pc, deg[pc]) : simpleName(pc, keyLbl);
+  const map={}, deg={}; s.iv.forEach((iv,di)=>{ const pc=(keyRoot+iv)%12; map[pc]=iv; deg[pc]=seven ? di+1 : GAP_DEG[iv]; });
+  const scName = pc => spellNote(keyLbl, pc, deg[pc]);
   // panel content (info + diatonic)
   const notes=s.iv.map(iv=>scName((keyRoot+iv)%12)).join(' – ');
-  const degs=s.iv.map(iv=>SDEG[iv]).join(' ');
+  const degs=s.iv.map(iv=>scDeg(iv, s.iv)).join(' ');
   let html=`<div class="big">${noteTxt(keyLbl)} ${sName(s)}: ${notes}</div><div class="sub">${t('degrees_word')}: ${degs}</div>`;
-  if(MODE_OFF[scIdx]!==undefined){ const pr=noteName((keyRoot-MODE_OFF[scIdx]+120)%12,flat); html+=`<div class="sub">${t('samenotes')} ${pr} ${t('major_word')} ${t('mode_tail')}</div>`; }
+  if(MODE_OFF[scIdx]!==undefined) html+=`<div class="sub">${t('samenotes')} ${noteTxt(parentMajorLbl())} ${t('major_word')} ${t('mode_tail')}</div>`;
   if(isCAGEDScale() && scPos>0){ const letter=CAGED_BY_POS[scPos-1]; html+=`<div class="sub">CAGED · ${cagedShapeName(letter)} — ${t('caged_desc')}</div>`; }
   document.getElementById('sc-info').innerHTML=html;
   renderScChordBtn();
@@ -91,7 +124,7 @@ function renderScales(){
       if(!inSc && !inCh) return null;
       if(win && (f<win[0]||f>win[1])) return null;
       const cls = !chMap ? scClass(map[pc], s.iv) : inCh ? labClass(q.lab[chMap[pc]]) : 'd-dim';
-      const lbl = gMode==='names' ? (inSc ? scName(pc) : spellNote(chLbl, pc, q.deg[chMap[pc]])) : SDEG[mod(pc-keyRoot,12)];
+      const lbl = gMode==='names' ? (inSc ? scName(pc) : spellNote(chLbl, pc, q.deg[chMap[pc]])) : scDeg(mod(pc-keyRoot,12), s.iv);
       return makeDot(cls, lbl, OPEN_MIDI[si]+f);
     }, scaleLegendHTML(), '', win);
   }
@@ -113,6 +146,9 @@ function buildScFams(){
 function setScale(i){
   if(!SCALES[i]) return;
   scIdx=i;
+  // the same tonic may read better under the new scale (C♯ minor, but D♭ major)
+  const nl=keySpell(keyRoot, i, keyLbl);
+  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) chLbl=nl; if(ntRoot===keyLbl) ntRoot=nl; keyLbl=nl; }
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }

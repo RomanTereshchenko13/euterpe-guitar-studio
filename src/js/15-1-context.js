@@ -61,8 +61,9 @@ function paintDrillCards(){
    the chord home to its tonic root, quality kept (setChord moves it within the key). A
    running drill that reads the key re-derives from it. */
 function setKey(pc, lbl, mode){
-  keyRoot=pc; keyLbl=lbl;
   if(Number.isInteger(mode) && SCALES[mode]) scIdx=mode;
+  lbl=keySpell(pc, scIdx, lbl);   // the key's conventional spelling (D♭ major, G♯ minor)
+  keyRoot=pc; keyLbl=lbl;
   chRoot=pc; chLbl=lbl;
   chVoicing=0;
   ntRoot=lbl;                                   // Notes follows the shared root
@@ -138,8 +139,10 @@ function applyHarmonyExtras(){
   const sc=document.getElementById('shapes-card'); if(sc) sc.hidden = !on || triadsOn();
   applyShapesPanel();
 }
-/* the key sheet's cadence: the key's own I–IV–V–I, at a fixed pace independent of the tempo */
+/* the key sheet's cadence: the key's own I–IV–V–I, strummed on real grips at a fixed
+   pace independent of the tempo */
 function playCadence(){
-  const b=48+keyRoot, bt=0.5;
-  keyCadence().forEach((c,i)=>{ const base=b+c.off; c.iv.forEach((x,j)=>pluck(base+x, i*bt + j*0.018, Math.max(0.9, bt*1.4))); });
+  const ctx=audio(); if(!ctx) return;
+  const bt=0.5, cad=keyCadence(), now=ctx.currentTime+0.02;
+  gripsFor(cad.map(c=>({ pc:mod(keyRoot+c.off,12), qi:c.qi }))).forEach((m,i)=>strumMidi(m, now+i*bt, i===3?0.95:0.85, 0.018, +1, Math.max(0.9, bt*1.4)));
 }

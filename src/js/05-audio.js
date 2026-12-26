@@ -167,22 +167,55 @@ function clearPlayHighlights(){ document.querySelectorAll('.dot.playing').forEac
 function setDotPlaying(boardEl, pc, on){ boardEl.querySelectorAll('.dot').forEach(d=>{ if(d.dataset.midi!=null && mod(parseInt(d.dataset.midi),12)===pc) d.classList.toggle('playing', on); }); }
 
 /* ===================== TRANSPORT SCHEDULER =====================
-   "Two clocks": a coarse setInterval wakes every SCHED_MS and queues audio events up to
+   "Two clocks": a coarse timer wakes every SCHED_MS and queues audio events up to
    LOOKAHEAD seconds ahead on the sample-accurate audio clock, so nothing drifts the way
    bare setInterval playback does (worst on mobile and in background tabs). A "clock" is
    { interval():seconds, tick(time,count), next, count }; interval() is read live, so a
    tempo change glides. Dot-lighting rides the same times through a rAF queue, so the
    visuals stay locked to the sound. */
 const SCHED_MS=25, LOOKAHEAD=0.1, SCHED_LEAD=0.06;
+/* A hidden tab's wake-ups can come late even from the worker below, so it looks further
+   ahead; back on screen the short lookahead returns (a stop or a tempo change then takes
+   effect within ~0.1 s again). */
+const LOOKAHEAD_HIDDEN=0.4;
 const clocks=new Set();
-let schedTimer=null;
+let schedTimer=null, schedWorker=null, schedWorkerOK=true;
 function schedAdvance(){
   if(!actx) return;
-  const horizon=actx.currentTime+LOOKAHEAD;
+  const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
+  const horizon=actx.currentTime+ahead;
   clocks.forEach(c=>{ while(c.next<horizon){ c.tick(c.next, c.count); c.count++; c.next+=Math.max(0.02, c.interval()); } });
 }
-function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); if(!schedTimer) schedTimer=setInterval(schedAdvance, SCHED_MS); schedAdvance(); }
-function removeClock(c){ clocks.delete(c); if(clocks.size===0 && schedTimer){ clearInterval(schedTimer); schedTimer=null; } }
+/* The wake-up beat. The page's own timers are throttled hard in a background tab or with
+   the screen off (to once a second, later once a minute), which starves the lookahead:
+   the band stutters, then stops. A dedicated worker's timer isn't throttled that way, so
+   the beat comes from a tiny worker built from a blob (no file to fetch, so it works
+   offline and on file://), and from setInterval where workers aren't available. */
+function schedStart(){
+  if(schedTimer || schedWorker && schedWorker.running) return;
+  if(schedWorkerOK && typeof Worker!=='undefined' && typeof Blob!=='undefined' && typeof URL!=='undefined' && URL.createObjectURL){
+    try{
+      if(!schedWorker){
+        const src='let t=null;onmessage=e=>{clearInterval(t);t=null;if(e.data>0)t=setInterval(()=>postMessage(0),e.data);};';
+        const url=URL.createObjectURL(new Blob([src], {type:'text/javascript'}));
+        schedWorker=new Worker(url);
+        URL.revokeObjectURL(url);
+        schedWorker.onmessage=schedAdvance;
+        // a worker that can't run (a strict policy): fall back to the page timer for good
+        schedWorker.onerror=()=>{ schedWorkerOK=false; schedWorker=null; if(clocks.size && !schedTimer) schedTimer=setInterval(schedAdvance, SCHED_MS); };
+      }
+      schedWorker.postMessage(SCHED_MS); schedWorker.running=true;
+      return;
+    }catch(e){ schedWorkerOK=false; schedWorker=null; devWarn('scheduler worker unavailable', e); }
+  }
+  schedTimer=setInterval(schedAdvance, SCHED_MS);
+}
+function schedStop(){
+  if(schedWorker && schedWorker.running){ schedWorker.postMessage(0); schedWorker.running=false; }
+  if(schedTimer){ clearInterval(schedTimer); schedTimer=null; }
+}
+function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); schedStart(); schedAdvance(); }
+function removeClock(c){ clocks.delete(c); if(clocks.size===0) schedStop(); }
 
 /* visual events scheduled on the audio clock, drained by rAF (not setTimeout) */
 const visualQ=[]; let visRAF=null;
@@ -216,16 +249,16 @@ function playCue(kind, when){
 }
 
 /* a strum sweeps low → high (down) or high → low (up), with a small inter-string delay,
-   jitter and a brighter top on downstrokes — a sweep, not a stack */
-function strumMidi(midis, when, vel, spread, dir){
+   jitter and a brighter top on downstrokes — a sweep, not a stack. Each note rings for
+   `dur`, or about a bar of the current meter. */
+function strumMidi(midis, when, vel, spread, dir, dur){
   if(!midis.length) return;
   const order = dir<0 ? midis.slice().reverse() : midis.slice();
-  const barSec=beat()*4, n=order.length;
+  const n=order.length, ring=dur || Math.min(barSec()+0.4,2.4);
   order.forEach((m,i)=>{
     const tt=when + i*spread + (Math.random()*0.005-0.0025);
     let v=vel*(0.9+Math.random()*0.14) - i*0.012;
     if(dir>=0 && i>=n-2) v+=0.05;                 // brighten the top of a downstroke
-    pluckAt(m, tt, Math.min(barSec+0.4,2.4), Math.max(0.4, v));
+    pluckAt(m, tt, ring, Math.max(0.4, v));
   });
 }
-

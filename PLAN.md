@@ -1,6 +1,6 @@
 # Euterpe — Plan
 
-_Shipping: v2.19.0 · Updated: 2026-10-13_
+_Shipping: v2.20.0 · Updated: 2026-12-25_
 
 ## What Euterpe is
 
@@ -289,6 +289,24 @@ findings are bugs.
     `02-changelog.js` holds the 5 shipped releases (8 KB); the rest are English in
     `src/changelog-archive.md`, appended to `CHANGELOG.md` (same history). **Still open: the
     real phone**, by hand.
+
+- [x] **14. What it says and what it plays is right** (v2.20.0, 2026-12-25)
+  - _Spelling._ The key takes the spelling with fewer accidentals (`keySpell`, 10-scales:
+    C♯ major → D♭, A♭ minor → G♯, E♭ Phrygian → D♯; a tie keeps the pick), set in `setKey` /
+    `setScale` only, so a save is never respelled. "Same notes as … major" is spelled from the
+    mode's letters (`parentMajorLbl`), and the key panel's signature, relative key and
+    neighbours come from the same spelling (`KEY_SIG`). Pentatonics and the blues scale are
+    spelled by degree (`GAP_DEG`); Lydian's raised fourth reads ♯4 (`scDeg`).
+  - _Grips._ Every quality has movable E/A templates (negative offsets allowed; a grip that
+    would fall off the nut moves up an octave) plus common open grips; `genVoicing` may drop
+    the 5th (and the 9th under a 13th) but not the 3rd, 7th or top tone. The suite checks
+    every quality in every key.
+  - _Sound._ The progression, Rhythm guitar and the cadence strum grips led from one chord
+    to the next (`gripsFor`); a strum rings a bar of the meter. The scheduler ticks from a
+    blob worker (setInterval fallback) and looks 0.4 s ahead while hidden. The tuner widens
+    its band and window for tunings below Drop D, and a new note resets the needle.
+  - _Data:_ none changed. A saved `chVoicing` may now name a different card (the list grew);
+    it is clamped as before. Still to do by hand: hear it and look at it on a real phone.
 
 ---
 

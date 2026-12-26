@@ -1,3 +1,9 @@
+## v2.15.0 — 2026-08-03
+
+- Practice sessions: say how long you have and Euterpe lines up what is due, runs the clock, moves between drills and sums up at the end.
+- Every reference view can open the drill about what is on screen, and "Jam over this" starts the band under the chord or progression in one tap.
+- The progress card shows each drill's latest result, trend and best, and one drill header names the drill and holds its key, tempo, mic and Quit.
+
 ## v2.14.0 — 2026-08-02
 
 - Strumming & feel and Comp the progression can now score you through the microphone, timing your strums and your chord changes.

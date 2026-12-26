@@ -91,7 +91,7 @@ function keyDegrees(){
    tonic, and the triad. */
 function keyCadence(){
   const d=keyDegrees();
-  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, roman:d[k].roman }));
+  return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, qi:d[k].qi, roman:d[k].roman }));
 }
 function keyCadenceName(){ return keyCadence().slice(0,3).map(c=>c.roman).join('–'); }
 /* The one way the chord changes without the key: a degree, a progression step, a
@@ -209,15 +209,32 @@ function renderSuggester(){
 
 /* ---- Open / barre chord diagrams (standard-tuning reference) ----
    Movable templates per quality, root on the 6th ("E") or 5th ("A") string; offsets
-   from the barre fret, null = muted. The lowest-sitting shape wins, open at fret 0. */
+   from the root's fret (a finger may sit a fret behind it, as in the A-shape 9th), null =
+   muted. These are the grips guitarists actually use — a 9th or 13th drops the 5th
+   (and the 9th in a 13th) rather than the 3rd or 7th that name it. The lowest-sitting
+   shape wins, open at fret 0. */
 const CHORD_SHAPES = {
-  '':     { E:[0,2,2,1,0,0], A:[null,0,2,2,2,0] },
-  'm':    { E:[0,2,2,0,0,0], A:[null,0,2,2,1,0] },
-  '7':    { E:[0,2,0,1,0,0], A:[null,0,2,0,2,0] },
-  'maj7': { E:[0,2,1,1,0,0], A:[null,0,2,1,2,0] },
-  'm7':   { E:[0,2,0,0,0,0], A:[null,0,2,0,1,0] },
-  'dim':  { A:[null,0,1,2,1,null] },
-  'aug':  { A:[null,0,3,2,2,1] },
+  '':     { E:[0,2,2,1,0,0],          A:[null,0,2,2,2,0] },
+  'm':    { E:[0,2,2,0,0,0],          A:[null,0,2,2,1,0] },
+  'sus2': {                           A:[null,0,2,2,0,0] },
+  'sus4': { E:[0,2,2,2,0,0],          A:[null,0,2,2,3,0] },
+  '6':    { E:[0,null,-1,1,0,null],   A:[null,0,2,2,2,2] },
+  'm6':   { E:[0,null,-1,0,0,null],   A:[null,0,2,2,1,2] },
+  '7':    { E:[0,2,0,1,0,0],          A:[null,0,2,0,2,0] },
+  'maj7': { E:[0,null,1,1,0,null],    A:[null,0,2,1,2,0] },
+  'm7':   { E:[0,2,0,0,0,0],          A:[null,0,2,0,1,0] },
+  'm7♭5': { E:[0,null,0,0,-1,null],   A:[null,0,1,0,1,null] },
+  'dim':  {                           A:[null,0,1,2,1,null] },
+  'dim7': { E:[0,null,-1,0,-1,null],  A:[null,0,1,-1,1,null] },
+  'aug':  {                           A:[null,0,3,2,2,1] },
+  'add9': { E:[0,null,2,1,0,2],       A:[null,0,-1,-3,0,null] },
+  '9':    { E:[0,2,0,1,0,2],          A:[null,0,-1,0,0,0] },
+  'maj9': {                           A:[null,0,-1,1,0,null] },
+  'm9':   { E:[0,2,0,0,0,2],          A:[null,0,-2,0,0,null] },
+  '11':   {                           A:[null,0,0,0,0,0] },
+  '13':   { E:[0,null,0,1,2,null],    A:[null,0,null,0,2,2] },
+  '7♭9':  { E:[0,null,0,1,0,1],       A:[null,0,-1,0,-1,null] },
+  '7♯9':  {                           A:[null,0,-1,0,1,null] },
 };
 const STD_LOW6 = [4,9,2,7,11,4];        // string6..string1 pitch classes (low->high)
 /* curated open-position shapes (low6 -> high1; null = muted). Keyed pc_quality. */
@@ -227,6 +244,10 @@ const OPEN_OVERRIDES = {
   '9_7':[null,0,2,0,2,0], '11_7':[null,2,1,2,0,2], '0_7':[null,3,2,3,1,0], '2_7':[null,null,0,2,1,2], '4_7':[0,2,0,1,0,0], '7_7':[3,2,0,0,0,1],
   '0_maj7':[null,3,2,0,0,0], '9_maj7':[null,0,2,1,2,0], '2_maj7':[null,null,0,2,2,2], '4_maj7':[0,2,1,1,0,0], '5_maj7':[null,null,3,2,1,0], '7_maj7':[3,2,0,0,0,2],
   '9_m7':[null,0,2,0,1,0], '2_m7':[null,null,0,2,1,1], '4_m7':[0,2,0,0,0,0],
+  '2_sus2':[null,null,0,2,3,0], '9_sus2':[null,0,2,2,0,0],
+  '2_sus4':[null,null,0,2,3,3], '9_sus4':[null,0,2,2,3,0], '4_sus4':[0,2,2,2,0,0],
+  '0_add9':[null,3,2,0,3,0], '7_add9':[3,null,0,2,0,3],
+  '4_9':[0,2,0,1,0,2], '4_m9':[0,2,0,0,0,2],
 };
 /* MIDI of each string at fret 0, string6 -> string1 (standard tuning). The chord
    diagrams are an explicit standard-tuning reference, so card playback is voiced
@@ -249,8 +270,16 @@ function chordVoicings(rootPc, short, ivs){
   if(ov) add(ov, 0, 'open', false);
   const tmpl=CHORD_SHAPES[short];
   if(tmpl){
-    if(tmpl.E){ const barre=mod(rootPc-4,12); add(tmpl.E.map(o=>o==null?null:barre+o), barre, barre===0?'open':'E', false); }
-    if(tmpl.A){ const barre=mod(rootPc-9,12); add(tmpl.A.map(o=>o==null?null:barre+o), barre, barre===0?'open':'A', false); }
+    // the root's fret on its string; a grip with a finger behind the root moves up an
+    // octave when that finger would fall off the nut (so fret 0 is always a true open shape)
+    const place=(offs, rootFret, letter)=>{
+      const lo=Math.min(...offs.filter(o=>o!=null));
+      const fr = rootFret+lo<0 ? rootFret+12 : rootFret;
+      const frets=offs.map(o=>o==null?null:fr+o);
+      add(frets, fr, fr===0?'open':letter, false);   // named by the root's fret, as a barre is
+    };
+    if(tmpl.E) place(tmpl.E, mod(rootPc-4,12), 'E');
+    if(tmpl.A) place(tmpl.A, mod(rootPc-9,12), 'A');
   }
   if(out.length===0){ const g=genVoicing(rootPc, ivs); if(g) add(g.frets, g.barre, 'computed', true); }
   // Add movable shapes found up the neck so the card shows several positions — triads
@@ -263,6 +292,26 @@ function chordVoicings(rootPc, short, ivs){
   }
   out.sort((a,b)=> (a.shape==='open'?-1:b.shape==='open'?1:0) || (a.barre-b.barre) );
   return out;
+}
+/* The grips a run of chords is strummed with (the progression, the Rhythm guitar drill
+   over one, the key's cadence): the first chord takes its first card, and each next chord
+   the card nearest where the hand already is, so I–V–vi–IV stays in open position and a
+   ii–V–I in B♭ doesn't leap between the nut and the 8th fret. Real MIDI, low → high. */
+function voicingCentre(v){ const f=v.frets.filter(x=>x!=null); return f.reduce((a,b)=>a+b,0)/Math.max(1,f.length); }
+function gripsFor(steps){
+  let prev=null;
+  return steps.map(st=>{
+    const q=QUALITIES[st.qi], list=chordVoicings(st.pc, q.short, q.iv);
+    if(!list.length) return q.iv.map(iv=>48+st.pc+iv);
+    let v=list[0];
+    if(prev){
+      const c=voicingCentre(prev); let bd=Infinity;
+      // a card further down the list costs a little, so ties keep the plainer grip
+      list.forEach((x,i)=>{ const d=Math.abs(voicingCentre(x)-c)+i*0.25; if(d<bd){ bd=d; v=x; } });
+    }
+    prev=v;
+    return voicingMidi(v);
+  });
 }
 /* The voicing the transport should sound: the selected card (clamped). Returns
    real MIDI (low->high) plus the pitch classes to light on the board. */
@@ -307,14 +356,21 @@ function scanWindow(base, need, rootPc){
 }
 /* For qualities with no curated shape: the best window by coverage, string count,
    compactness and low position. Every note is a chord tone by construction. */
+/* What a voicing loses by leaving a tone out: the 5th is the one guitarists drop first,
+   then the 9th under a 13th; the 3rd, the 7th and the top extension name the chord. */
+function omitCost(iv, ivs){
+  if(iv===7) return 20;
+  if(iv===14 && ivs.includes(21)) return 40;
+  return 100;
+}
 function genVoicing(rootPc, ivs){
   const need=[...new Set(ivs.map(i=>mod(rootPc+i,12)))];
   let best=null, bestScore=-1e9;
   for(let base=0; base<=12; base++){
     const w=scanWindow(base, need, rootPc);
     if(!w || w.count<3 || w.width>4) continue;        // no root-in-bass / too thin / too wide
-    const missing=need.filter(pc=>!w.cov.has(pc)).length;
-    const score=-missing*100 + w.count*8 - base*1.5 - w.width*2;
+    const missing=ivs.reduce((n,iv)=>n+(w.cov.has(mod(rootPc+iv,12)) ? 0 : omitCost(iv, ivs)), 0);
+    const score=-missing + w.count*8 - base*1.5 - w.width*2;
     if(score>bestScore){ bestScore=score; best={frets:w.frets.slice(), base}; }
   }
   if(!best) return null;
