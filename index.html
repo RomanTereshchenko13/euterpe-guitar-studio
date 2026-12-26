@@ -5413,27 +5413,28 @@ function saveFailed(){
     };
   }
 }
-const DRILLS = [];
-function registerDrill(d){ DRILLS.push(d); return d; }
-function drillIsActive(d){ try{ return !!d.isActive(); }catch(_){ return false; } }
-function activeDrill(){
+;                   
+const DRILLS          = [];
+function registerDrill(d       )        { DRILLS.push(d); return d; }
+function drillIsActive(d       )          { try{ return !!d.isActive(); }catch(_){ return false; } }
+function activeDrill()               {
   return DRILLS.find(drillIsActive) || null;
 }
-function exitAllDrills(){
+function exitAllDrills()       {
   DRILLS.forEach(d=>{ if(drillIsActive(d)) drillClose(d); });
   drillShellLeft();
 }
-function quitDrill(){
+function quitDrill()       {
   const d=activeDrill(), tr=curTrack;
   closePopSheets();   
   if(d) drillClose(d);
   drillShellLeft();
   focusTrackCard(tr);
 }
-function drillShellLeft(){
+function drillShellLeft()       {
   setCurTrack(null); applyDrillCtx();
 }
-function drillOpen(d, arg){
+function drillOpen(d                          , arg          )       {
   if(!d) return;
   DRILLS.forEach(o=>{ if(drillIsActive(o)) o.end(); });   
   const home=document.getElementById('practice-home'); if(home) home.hidden=true;
@@ -5444,17 +5445,17 @@ function drillOpen(d, arg){
   drillShellEnter();
   const nm=document.getElementById('drill-ctx-name'); if(nm && nm.textContent) nm.focus();
 }
-function clearStaleFeedback(d){
+function clearStaleFeedback(d                          )       {
   const a=d && d.area && document.getElementById(d.area); if(!a) return;
   a.querySelectorAll('.ff-feedback, .ec-feedback, .ear-feedback').forEach(el=>{ el.textContent=''; el.className=el.classList[0]; });
 }
-function drillClose(d){
+function drillClose(d       )       {
   if(drillIsActive(d)) d.end();
   const a=d.area && document.getElementById(d.area); if(a) a.hidden=true;
   const home=document.getElementById('practice-home'); if(home) home.hidden=false;
   renderPractice();
 }
-function drillDone(d){
+function drillDone(d               )       {
   d = d || activeDrill(); if(!d) return;
   const tr=curTrack;
   closePopSheets();
@@ -5462,13 +5463,13 @@ function drillDone(d){
   setCurTrack(null); applyDrillCtx();
   focusTrackCard(tr);
 }
-function focusTrackCard(id){
+function focusTrackCard(id               )       {
   if(!id) return;
-  const card=document.querySelector('#practice-home .drill-card[data-track="'+id+'"]');
+  const card=document.querySelector             ('#practice-home .drill-card[data-track="'+id+'"]');
   if(card && !card.closest('[hidden]')) card.focus();
 }
-function drillById(id){ return DRILLS.find(d=>d.id===id) || null; }
-function drillRecord(sessId, score, err){
+function drillById(id        )               { return DRILLS.find(d=>d.id===id) || null; }
+function drillRecord(sessId        , score        , err                         )       {
   recordSession(sessId, score, undefined, err);
   saveState();
   renderPractice();
@@ -5479,10 +5480,10 @@ function drillRecord(sessId, score, err){
   if(live) live.textContent=(tr && tr.label ? t(tr.label)+': ' : '')+trendScore(said)+
     (short ? ' · '+t('td_too_short').replace('{n}', GOAL_MIN_BARS) : '');
 }
-function renderDrillSummary(hostId, activeId, o){
+function renderDrillSummary(hostId        , activeId        , o                                                                                  )       {
   const el=document.getElementById(hostId); if(!el) return;
   const act=document.getElementById(activeId); if(act) act.hidden=true;
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v                 ,l        )=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   const review=o.review || [];
   el.innerHTML='<div class="drill-done-title">'+t('drill_complete')+'</div>'+
     '<div class="pp-stats">'+o.stats.map(s=>stat(s[0], s[1])).join('')+'</div>'+
@@ -5490,46 +5491,46 @@ function renderDrillSummary(hostId, activeId, o){
     '<div class="drill-actions"><button class="btn play" data-sum="again"></button><button class="btn" data-sum="done"></button></div>';
   el.hidden=false;
   wireDrillReview(el, review);
-  const ag=el.querySelector('[data-sum="again"]'); ag.textContent=t('drill_again'); ag.onclick=o.again;
-  const dn=el.querySelector('[data-sum="done"]');  dn.textContent=t('drill_done');  dn.onclick=()=>drillDone();
+  const ag=el.querySelector             ('[data-sum="again"]') ; ag.textContent=t('drill_again'); ag.onclick=o.again;
+  const dn=el.querySelector             ('[data-sum="done"]') ;  dn.textContent=t('drill_done');  dn.onclick=()=>drillDone();
   el.querySelectorAll('.pp-val').forEach(countUp);
 }
-function countUp(el){
+function countUp(el         )       {
   if(!motionOK()) return;
-  const txt=el.textContent, m=txt.match(/-?\d+(\.\d+)?/); if(!m) return;
+  const txt=el.textContent , m=txt.match(/-?\d+(\.\d+)?/); if(!m) return;
   const to=parseFloat(m[0]), dec=m[1] ? m[1].length-1 : 0, t0=performance.now(), D=650;
-  const step=now=>{
+  const step=(now        )=>{
     const k=Math.min(1, (now-t0)/D), e=1-Math.pow(1-k, 3);
     el.textContent=txt.replace(m[0], (to*e).toFixed(dec));
     if(k<1) requestAnimationFrame(step); else el.textContent=txt;
   };
   requestAnimationFrame(step);
 }
-function drillKeyChanged(){
+function drillKeyChanged()       {
   const d=activeDrill();
   if(d && typeof d.onKey==='function'){ try{ d.onKey(); }catch(_){} }
 }
-let curTrack = null;
-function setCurTrack(id){ curTrack = id || null; }
-function curTrackObj(){ return curTrack ? trackById(curTrack) : null; }
+let curTrack                = null;
+function setCurTrack(id                           )       { curTrack = id || null; }
+function curTrackObj()                    { return curTrack ? trackById(curTrack) : null; }
 let drillSetupOpen = true, drillHintOpen = false;
-let drillSeen = {};
-function drillShellEnter(){
+let drillSeen                         = {};
+function drillShellEnter()       {
   drillSetupOpen = true;
   const tr = curTrack;
   drillHintOpen = !(tr && drillSeen[tr]);
   if(tr && !drillSeen[tr]){ drillSeen[tr]=1; saveState(); }
   applyDrillCtx();
 }
-function drillRunStarted(){
+function drillRunStarted()       {
   if(!drillSetupOpen && !drillHintOpen) return;
   drillSetupOpen=false; drillHintOpen=false;
   applyDrillCtx();
 }
-function btnTxt(s){ return '<span class="btn-txt">'+s+'</span>'; }
+function btnTxt(s        )         { return '<span class="btn-txt">'+s+'</span>'; }
 const SETUP_ICON='<svg class="ico-setup" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
   '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--bg-panel)"/><circle cx="13" cy="10" r="2" fill="var(--bg-panel)"/><circle cx="9" cy="15" r="2" fill="var(--bg-panel)"/></svg>';
-function applyDrillCtx(){
+function applyDrillCtx()       {
   const d=activeDrill();
   const q=document.getElementById('drill-ctx-quit');
   if(q){ q.setAttribute('aria-label', t('drill_quit')); q.title=t('drill_quit'); }
@@ -5571,47 +5572,47 @@ function applyDrillCtx(){
   applyCalBox(drillMicOn() && !(d && d.latency===false));
   renderStrip();
 }
-function drillMicListening(){
+function drillMicListening()          {
   const d=activeDrill();
   if(!d) return false;
   const f = typeof d.micListening==='function' ? d.micListening : d.micOn;
   if(typeof f!=='function') return false;
   try{ return !!f(); }catch(_){ return false; }
 }
-function drillMicOn(){
+function drillMicOn()          {
   const d=activeDrill();
   if(!d || typeof d.micOn!=='function') return false;
   try{ return !!d.micOn(); }catch(_){ return false; }
 }
-function drillMicToggle(){
+function drillMicToggle()       {
   const d=activeDrill();
   if(d && typeof d.onMic==='function'){ try{ d.onMic(); }catch(_){} }
 }
-function drillSetupToggle(){ drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
-function drillHintToggle(){ drillHintOpen=!drillHintOpen; applyDrillCtx(); }
-function drillTracks(){
-  const out=[];
+function drillSetupToggle()       { drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
+function drillHintToggle()       { drillHintOpen=!drillHintOpen; applyDrillCtx(); }
+function drillTracks()               {
+  const out              =[];
   DRILLS.forEach(d=>{ (d.tracks||[]).forEach(tr=>{ out.push(Object.assign({ drill:d }, tr)); }); });
   return out;
 }
-function trackByItems(ns){ return drillTracks().find(tr => tr.items===ns) || null; }
-function trackBySess(ns){ return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
-function sessFamily(ns){ const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess].concat(tr.reads||[]) : [ns]; }
-function trackById(id){ return drillTracks().find(tr => tr.id===id) || null; }
-function trackMic(tr){ return !!(tr && tr.scored==='mic'); }
-function sessNs(drillId){
+function trackByItems(ns        )                    { return drillTracks().find(tr => tr.items===ns) || null; }
+function trackBySess(ns        )                    { return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
+function sessFamily(ns        )           { const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess ].concat(tr.reads||[]) : [ns]; }
+function trackById(id        )                    { return drillTracks().find(tr => tr.id===id) || null; }
+function trackMic(tr                               )          { return !!(tr && tr.scored==='mic'); }
+function sessNs(drillId         )         {
   const s=String(drillId||''), i=s.indexOf(':');
   return i<0 ? s : s.slice(0,i);
 }
-function drillReviewHTML(items){
+function drillReviewHTML(items              )         {
   if(!items.length) return '';
   return '<div class="drill-review"><span class="ctrl-label">'+t('sum_review')+'</span><div class="group">'+
     items.map((it,i)=>'<button type="button" class="btn dia" data-rv="'+i+'">'+it.label+' →</button>').join('')+'</div></div>';
 }
-function wireDrillReview(host, items){
-  host.querySelectorAll('[data-rv]').forEach(b=>{ b.onclick=()=>items[+b.dataset.rv].open(); });
+function wireDrillReview(host             , items              )       {
+  host.querySelectorAll             ('[data-rv]').forEach(b=>{ b.onclick=()=>items[+b.dataset.rv ].open(); });
 }
-function showDrillHome(){
+function showDrillHome()       {
   const home=document.getElementById('practice-home');
   if(home) home.hidden=false;
   setCurTrack(null);
@@ -5621,7 +5622,7 @@ function showDrillHome(){
   });
   applyDrillCtx();
 }
-function refreshDrillsLang(){
+function refreshDrillsLang()       {
   DRILLS.forEach(d=>{ if(typeof d.refreshLang==='function' && drillIsActive(d)) d.refreshLang(); });
 }
 const LEARNER_V = 2;
@@ -5634,19 +5635,19 @@ const PERF_TREND_N = 3;
 const ITEMS_MAX = 5000;     
 const IDS_MAX = 400;        
 const ID_MAX = 64;          
-function newLearner(){ return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
+function newLearner()          { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
 let learner = newLearner();
-function learnerItem(id){
+function learnerItem(id        )        {
   let it = learner.items[id];
   if(!it) it = learner.items[id] = { seen:0, correct:0, streak:0, ease:SRS_EASE_START, due:0 };
   return it;
 }
-function srsInterval(streak, ease){
+function srsInterval(streak        , ease        )         {
   if(streak<=1) return DAY_MS;
   if(streak===2) return 6*DAY_MS;
   return Math.round(6*DAY_MS * Math.pow(ease, streak-2));
 }
-function recordAttempt(id, correct, now){
+function recordAttempt(id        , correct         , now         )        {
   now = (typeof now==='number') ? now : Date.now();
   const it = learnerItem(id);
   it.seen++;
@@ -5662,17 +5663,17 @@ function recordAttempt(id, correct, now){
   }
   return it;
 }
-function itemTop(id){ const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
-function dueItems(now, prefix){
+function itemTop(id        )         { const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
+function dueItems(now         , prefix         )           {
   now = (typeof now==='number') ? now : Date.now();
   return Object.keys(learner.items)
     .filter(id => (!prefix || id.indexOf(prefix)===0) && learner.items[id].due <= now)
     .sort((a,b) => learner.items[a].due - learner.items[b].due);
 }
-function recordSession(drill, score, now, extra){
+function recordSession(drill        , score        , now         , extra                          )       {
   now = (typeof now==='number') ? now : Date.now();
   const id = String(drill);
-  const s = { t: now, drill: id, score: lNum(score, 0) };
+  const s           = { t: now, drill: id, score: lNum(score, 0) };
   if(extra && typeof extra==='object' && typeof extra.err==='number' && isFinite(extra.err))
     s.err = Math.max(0, extra.err);
   learner.sessions.push(s);
@@ -5680,9 +5681,9 @@ function recordSession(drill, score, now, extra){
   pruneSessions();
   progressPersist();   
 }
-function pruneSessions(){
-  const seen = {};
-  const keep = [];
+function pruneSessions()       {
+  const seen                         = {};
+  const keep             = [];
   for(let i=learner.sessions.length-1; i>=0; i--){        
     const s = learner.sessions[i], n = (seen[s.drill]||0);
     if(n >= SESS_PER_ID) continue;
@@ -5691,7 +5692,7 @@ function pruneSessions(){
   keep.reverse();                                          
   learner.sessions = keep.length > SESS_MAX ? keep.slice(-SESS_MAX) : keep;
 }
-function learnerNoteBest(id, s){
+function learnerNoteBest(id        , s          )       {
   const tr = trackBySess(sessNs(id));
   const low = !!(tr && tr.better==='low');
   const cur = learner.best[id];
@@ -5704,9 +5705,9 @@ function learnerNoteBest(id, s){
   const b = learner.best[id];
   if(typeof s.err==='number' && (typeof b.err!=='number' || s.err < b.err)) b.err = s.err;
 }
-function learnerBest(id){ return learner.best[String(id)] || null; }
+function learnerBest(id        )               { return learner.best[String(id)] || null; }
 const TREND_EPS = 0.03;
-function learnerTrend(idOrNs, now){
+function learnerTrend(idOrNs        , now         )        {
   now = (typeof now==='number') ? now : Date.now();
   const key = String(idOrNs);
   let runs = learner.sessions.filter(s => s.drill===key);
@@ -5715,9 +5716,9 @@ function learnerTrend(idOrNs, now){
   const tr = trackBySess(exact ? sessNs(key) : key);
   const byErr = !!(tr && tr.metric==='err');
   const low = byErr || !!(tr && tr.better==='low');
-  const val = byErr ? (s=>s.err) : (s=>s.score);
+  const val = byErr ? ((s          )=>s.err ) : ((s          )=>s.score);
   const scored = byErr ? runs.filter(s=>typeof s.err==='number') : runs;
-  const out = { id:key, n:runs.length, scored:scored.length, unit:byErr ? 'ms' : (tr&&tr.unit)||'', better:low?'low':'high',
+  const out        = { id:key, n:runs.length, scored:scored.length, unit:byErr ? 'ms' : (tr&&tr.unit)||'', better:low?'low':'high',
                 last:null, lastT:0, best:null, bestErr:null, lastErr:null,
                 dir:'flat', staleDays:null };
   if(!runs.length) return out;
@@ -5726,16 +5727,16 @@ function learnerTrend(idOrNs, now){
   out.lastErr = (typeof last.err==='number') ? last.err : null;
   out.staleDays = Math.max(0, (now - last.t) / DAY_MS);
   const stored = exact ? learnerBest(key) : null;
-  const errs = runs.filter(s=>typeof s.err==='number').map(s=>s.err);
+  const errs = runs.filter(s=>typeof s.err==='number').map(s=>s.err );
   if(stored && typeof stored.err==='number') errs.push(stored.err);
   if(errs.length) out.bestErr = Math.min.apply(null, errs);
   if(!scored.length) return out;
   out.last = val(scored[scored.length-1]);
   out.best = byErr ? out.bestErr : stored ? stored.score
-    : scored.reduce((b,s)=> b===null ? s.score : (low ? Math.min(b,s.score) : Math.max(b,s.score)), null);
+    : scored.reduce               ((b,s)=> b===null ? s.score : (low ? Math.min(b,s.score) : Math.max(b,s.score)), null);
   if(scored.length >= 2){
     const cut = Math.max(1, scored.length - PERF_TREND_N);
-    const mean = a => a.reduce((x,s)=>x+val(s), 0) / a.length;
+    const mean = (a            ) => a.reduce((x,s)=>x+val(s), 0) / a.length;
     const recent = mean(scored.slice(cut)), earlier = mean(scored.slice(0, cut));
     const delta = (recent - earlier) * (low ? -1 : 1);
     const scale = Math.abs(earlier) || 1;
@@ -5749,22 +5750,22 @@ function learnerStats(){
   ids.forEach(id => { const it=learner.items[id]; seen+=it.seen; correct+=it.correct; if(it.streak>bestStreak) bestStreak=it.streak; });
   return { items: ids.length, seen, correct, accuracy: seen ? correct/seen : 0, bestStreak, sessions: learner.sessions.length };
 }
-function reviewNamespaces(){
+function reviewNamespaces()           {
   return drillTracks()
-    .filter(tr => tr.kind==='recall' && tr.items).map(tr => tr.items);
+    .filter(tr => tr.kind==='recall' && tr.items).map(tr => tr.items );
 }
-function learnerReview(now){
+function learnerReview(now         )                                                                                     {
   now=(typeof now==='number')?now:Date.now();
   const nss=reviewNamespaces();
-  const by={}; nss.forEach(ns=>by[ns]=0); let total=0;
+  const by                        ={}; nss.forEach(ns=>by[ns]=0); let total=0;
   Object.keys(learner.items).forEach(id=>{
-    if(learner.items[id].due>now) return;
+    if(learner.items[id].due>now ) return;
     const ns=id.slice(0, id.indexOf(':'));
     if(by[ns]===undefined) return;
     by[ns]++; total++;
   });
-  let top=null, max=0; nss.forEach(ns=>{ if(by[ns]>max){ max=by[ns]; top=ns; } });
-  const due=[];
+  let top               =null, max=0; nss.forEach(ns=>{ if(by[ns]>max){ max=by[ns]; top=ns; } });
+  const due            =[];
   nss.slice().sort((a,b)=>by[b]-by[a]).forEach(ns=>{
     if(by[ns]>0){ const tr=trackByItems(ns); due.push({ track:tr?tr.id:ns, ns, kind:'recall', n:by[ns], reason:'due' }); }
   });
@@ -5772,12 +5773,12 @@ function learnerReview(now){
     if(tr.kind!=='perf' || !tr.sess) return;
     const tn=learnerTrend(tr.sess, now);
     if(!tn.n){ due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'new' }); return; }
-    if(tn.staleDays >= PERF_STALE_DAYS) due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'stale' });
+    if(tn.staleDays  >= PERF_STALE_DAYS) due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'stale' });
     else if(tn.dir==='down') due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'slipping' });
   });
   return { total, by, top, due };
 }
-function nextUp(now){
+function nextUp(now         )                {
   if(!learner.sessions.length && !Object.keys(learner.items).length){
     const first=drillTracks().find(tr=>tr.first);
     if(first) return { track:first.id, reason:'new', n:0 };
@@ -5787,14 +5788,14 @@ function nextUp(now){
   const tr=drillTracks()[0];
   return tr ? { track:tr.id, reason:'any', n:0 } : null;
 }
-function startTrack(id){
+function startTrack(id        )          {
   const tr = trackById(id);
   if(!tr) return false;
   setCurTrack(tr.id);
   drillOpen(tr.drill, tr.arg);
   return true;
 }
-function trendScore(tn){
+function trendScore(tn                                        )         {
   if(tn.last===null) return '';
   const v=Math.round(tn.last);
   if(tn.unit==='pct') return v+'%';
@@ -5802,19 +5803,19 @@ function trendScore(tn){
   if(tn.unit==='ms') return '±'+v+' '+t('on_ms');
   return String(v);
 }
-function trendArrow(dir){ return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
-function renderProgressInto(hostId){
+function trendArrow(dir          )         { return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
+function renderProgressInto(hostId        )       {
   const host=document.getElementById(hostId); if(!host) return;
   const s=learnerStats();
-  const card=host.closest('.practice-progress-card');
+  const card=host.closest             ('.practice-progress-card');
   const empty=!s.seen && !s.sessions;
   if(card) card.hidden=empty;
   if(empty){ host.innerHTML=''; return; }
-  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const esc=(x         )=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   let html='';
   const rows=drillTracks()
     .filter(tr=>tr.sess)
-    .map(tr=>({ tr, tn:learnerTrend(tr.sess) }))
+    .map(tr=>({ tr, tn:learnerTrend(tr.sess ) }))
     .filter(x=>x.tn.n>0)
     .sort((a,b)=>b.tn.lastT-a.tn.lastT);
   if(rows.length){
@@ -5825,14 +5826,14 @@ function renderProgressInto(hostId){
       if(tn.bestErr!==null && tn.unit!=='ms') sub.push(t('prog_timing')+' ±'+Math.round(tn.bestErr)+' '+t('on_ms'));
       sub.push(tn.n+' '+t('prog_runs'));
       return '<button type="button" class="pp-row" data-track="'+esc(tr.id)+'">'+
-        '<span class="pp-row-name">'+esc(t(tr.label))+'</span>'+
+        '<span class="pp-row-name">'+esc(t(tr.label ))+'</span>'+
         '<span class="pp-row-val">'+(tn.last===null ? esc(t('prog_unscored')) : esc(trendScore(tn))+
           ' <span class="pp-dir '+tn.dir+'">'+trendArrow(tn.dir)+'</span>')+'</span>'+
         '<span class="pp-row-sub">'+esc(sub.join(' · '))+'</span>'+
       '</button>';
     }).join('');
   }
-  const stat=(val,lab)=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
+  const stat=(val                 ,lab        )=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
   const act=learnerActivity();
   html+='<div class="pp-stats">'+
     stat(s.seen ? Math.round(s.accuracy*100)+'%' : '—', t('prog_accuracy'))+
@@ -5842,40 +5843,40 @@ function renderProgressInto(hostId){
   '</div>';
   host.innerHTML=html;
 }
-function learnerActivity(now, win){
+function learnerActivity(now         , win         )                                   {
   now=(typeof now==='number')?now:Date.now(); win=win||7;
-  const cutoff=now-win*DAY_MS, days={};
+  const cutoff=now-win*DAY_MS, days                   ={};
   learner.sessions.forEach(s=>{ if(s.t>=cutoff && sessCounts(s)) days[Math.floor(s.t/DAY_MS)]=1; });
   return { days: Object.keys(days).length, window: win };
 }
 const DAILY_GOAL = 3;          
 const GOAL_MIN_BARS = 8;
-function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
-function sessCounts(s){
+function localDay(t        )         { const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function sessCounts(s          )          {
   const tr=trackBySess(sessNs(s.drill));
   if(tr && tr.kind==='perf' && tr.unit==='bars') return s.score >= GOAL_MIN_BARS;
   return true;
 }
-function trackRunOn(tr, day){
+function trackRunOn(tr                               , day        )          {
   if(!tr || !tr.sess) return false;
   const fam=sessFamily(tr.sess);
   return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)) && sessCounts(s));
 }
-function learnerToday(now){
+function learnerToday(now         )                                                 {
   now=(typeof now==='number')?now:Date.now();
   const counted=learner.sessions.filter(sessCounts);
   const today=localDay(now), days=new Set(counted.map(s=>localDay(s.t)));
   const done=counted.filter(s=>localDay(s.t)===today).length;
   let streak=0;
   for(let i=days.has(today)?0:1; i<400; i++){
-    if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
+    if(days.has(localDay(now  - i*DAY_MS))) streak++; else break;
   }
   return { done, goal:DAILY_GOAL, streak };
 }
-function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
-function lNum(v, def){ return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
-function lClampNum(v, lo, hi, def){ return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
-function normalizeLearner(raw){
+function lInt(v         , def         )         { return (Number.isFinite(v) && Math.floor(v          )===v) ? v           : (def||0); }
+function lNum(v         , def         )         { return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
+function lClampNum(v         , lo        , hi        , def        )         { return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
+function normalizeLearner(raw     )          {
   const out = newLearner();
   if(!raw || typeof raw!=='object') return out;
   if(raw.v !== LEARNER_V && raw.v !== 1) return out;
@@ -5899,10 +5900,10 @@ function normalizeLearner(raw){
   }
   if(Array.isArray(raw.sessions)){
     out.sessions = raw.sessions
-      .filter(s => s && typeof s==='object' && Number.isFinite(s.t))
+      .filter((s     ) => s && typeof s==='object' && Number.isFinite(s.t))
       .slice(-SESS_MAX)
-      .map(s => {
-        const o = { t: s.t, drill: typeof s.drill==='string' ? s.drill.slice(0,32) : '', score: lNum(s.score, 0) };
+      .map((s     ) => {
+        const o           = { t: s.t, drill: typeof s.drill==='string' ? s.drill.slice(0,32) : '', score: lNum(s.score, 0) };
         if(typeof s.err==='number' && isFinite(s.err)) o.err = Math.max(0, s.err);
         return o;
       });
@@ -5914,7 +5915,7 @@ function normalizeLearner(raw){
       if(++n > IDS_MAX) break;
       const b=raw.best[id];
       if(!b || typeof b!=='object' || !Number.isFinite(b.score)) continue;
-      const o = { score: b.score, t: Math.max(0, lInt(b.t, 0)) };
+      const o        = { score: b.score, t: Math.max(0, lInt(b.t, 0)) };
       if(typeof b.err==='number' && isFinite(b.err)) o.err = Math.max(0, b.err);
       out.best[id] = o;
     }
@@ -5927,24 +5928,25 @@ function normalizeLearner(raw){
   } finally { learner = keep; }
   return out;
 }
-function micSupported(){
+function micSupported()          {
   if(typeof window==='undefined' || typeof navigator==='undefined') return false;
   if(!window.isSecureContext) return false;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
   return !!(window.AudioContext || window.webkitAudioContext);
 }
-let micStream = null;    
-let micSrc = null;       
+;                                                                                                                               
+let micStream                     = null;    
+let micSrc                                    = null;       
 let micUsers = 0;        
-let micPending = null;   
-function micErrKey(err){
-  const name = err && err.name;
+let micPending                              = null;   
+function micErrKey(err         )         {
+  const name = err && (err                     ).name;
   if(name==='NotAllowedError' || name==='SecurityError') return 'mic_denied';
   if(name==='NotFoundError' || name==='OverconstrainedError') return 'mic_nodev';
   if(name==='NotReadableError' || name==='AbortError') return 'mic_busy';
   return 'mic_err';
 }
-function micAcquire(){
+function micAcquire()                       {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx = audio();
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
@@ -5953,14 +5955,14 @@ function micAcquire(){
   audioSessionType('play-and-record');
   micPending = navigator.mediaDevices.getUserMedia({
     audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
-  }).then(stream=>{
+  }).then((stream)             =>{
     micStream = stream;
-    micSrc = ctx.createMediaStreamSource(stream);
+    const src = micSrc = ctx.createMediaStreamSource(stream);
     micUsers = 1;
     micPending = null;
     syncWakeLock();
-    return { ok:true, src:micSrc };
-  }).catch(err=>{
+    return { ok:true, src };
+  }).catch((err)             =>{
     micPending = null;
     audioSessionType('playback');
     devWarn('mic: getUserMedia failed', err);
@@ -5968,7 +5970,7 @@ function micAcquire(){
   });
   return micPending;
 }
-function micRelease(){
+function micRelease()       {
   if(micUsers>0) micUsers--;
   if(micUsers>0 || !micStream) return;
   try{ if(micSrc) micSrc.disconnect(); }catch(_){}
@@ -5977,8 +5979,8 @@ function micRelease(){
   audioSessionType('playback');
   syncWakeLock();
 }
-function micReleaseAll(){ micUsers = 0; micRelease(); }
-function micLive(){ return !!micSrc; }
+function micReleaseAll()       { micUsers = 0; micRelease(); }
+function micLive()          { return !!micSrc; }
 const PL_LOCK_FRAMES = 5;
 const PL_RELEASE_FRAMES = 6;
 const PL_MAX_DEV = 0.4;
@@ -6020,7 +6022,6 @@ function pitchDetectorFor(size        )                {
 }
 function frameRms(buf                   )         { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
 ;                                                                                                             
-;                                                                                                                               
 function pitchListen(onMidi                                            )                       {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
@@ -6052,28 +6053,29 @@ function pitchListen(onMidi                                            )        
     } };
   });
 }
+;                                                                   
 const SC_TOL_MAX = 0.12;    
 const SC_MAX_MARKS = 512;   
-function scoredErr(score){
+function scoredErr(score                               )                              {
   if(!score || !score.n || !isFinite(score.meanAbsMs)) return undefined;
   if(onsetSelfHeard(score)) return undefined;
   if(!calMeasured()) return undefined;
   return { err: score.meanAbsMs };
 }
-function scoredSlots(grid, sounds, from, to, tol){
+function scoredSlots(grid          , sounds          , from        , to        , tol        )           {
   return grid.filter(g => g >= from && g <= to && !sounds.some(x => Math.abs(x - g) < tol));
 }
 const SC_PITCH_LAG = 0.4;     
 const SC_PITCH_EARLY = 0.015; 
-function scoredNoteCheck(match, wantAt, pitches){
+function scoredNoteCheck(match            , wantAt                     , pitches                                )                                                  {
   const hits = match.hits.slice().sort((a,b) => a.actual - b.actual);
-  const got = hits.map(() => []);
+  const got = hits.map(()           => []);
   (pitches || []).forEach(p => {
     let k = -1;
     for(let i = 0; i < hits.length; i++){ if(hits[i].actual <= p.t + SC_PITCH_EARLY) k = i; else break; }
     if(k >= 0 && p.t - hits[k].actual <= SC_PITCH_LAG) got[k].push(p.midi);
   });
-  const out = { hits:[], missed:match.missed.slice(), extra:match.extra.slice(), wrong:0, unheard:0 };
+  const out = { hits:[]              , missed:match.missed.slice(), extra:match.extra.slice(), wrong:0, unheard:0 };
   hits.forEach((h, i) => {
     const want = wantAt.get(h.expected);
     if(want == null || got[i].some(m => m === want || Math.abs(m - want) === 12)){ out.hits.push(h); return; }
@@ -6083,13 +6085,13 @@ function scoredNoteCheck(match, wantAt, pitches){
   out.hits.sort((a,b) => a.expected - b.expected);
   return out;
 }
-function scoredRun(cfg){
-  const st = { on:false, ready:false, asking:false, live:false, grid:[], heard:[], sounds:[],
-               want:[], pitches:[], pitchLive:null, pitchAsking:false,
-               off:null, held:false, from:Infinity, to:Infinity, pinned:false, score:null };
+function scoredRun(cfg           ) {
+  const st = { on:false, ready:false, asking:false, live:false, grid:[]            , heard:[]            , sounds:[]            ,
+               want:[]                     , pitches:[]               , pitchLive:null                                             , pitchAsking:false,
+               off:null                       , held:false, from:Infinity, to:Infinity, pinned:false, score:null                      };
   function available(){ return onsetSupported(); }
-  function now(){ return actx ? actx.currentTime : 0; }
-  function status(key, err){
+  function now()         { const ctx = actx                            ; return ctx ? ctx.currentTime : 0; }
+  function status(key               , err          ){
     const el = document.getElementById(cfg.statusId); if(!el) return;
     if(key) el.dataset.key = key; else delete el.dataset.key;
     if(err) el.dataset.err = '1'; else delete el.dataset.err;
@@ -6097,19 +6099,19 @@ function scoredRun(cfg){
     el.classList.toggle('is-err', !!(key && err));
     el.hidden = !key;
   }
-  function statusText(key, err){ return t(key) + (err ? ' ' + t('mic_unscored') : ''); }
+  function statusText(key        , err                     ){ return t(key) + (err ? ' ' + t('mic_unscored') : ''); }
   function open(){
     if(st.held || st.asking) return;
     st.asking = true;
     status('mic_asking');
-    if(!st.off) st.off = onOnset(when => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
-    onsetStart().then(r => {
+    if(!st.off) st.off = onOnset((when        ) => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
+    onsetStart().then((r                               ) => {
       st.asking = false;
       if(!st.on){ if(r.ok) onsetStop(); return; }   
       if(!r.ok){
         st.on = false;
         if(st.off){ st.off(); st.off = null; }
-        status(r.key, true);
+        status(r.key , true);
         if(cfg.onChange) cfg.onChange();
         return;
       }
@@ -6138,24 +6140,24 @@ function scoredRun(cfg){
     if(st.held){ st.held = false; onsetStop(); }
     st.ready = false;
   }
-  function compute(){
+  function compute()                    {
     if(!st.on || !st.grid.length || !st.heard.length) return null;
     const offSec = calOffsetSec();
     const tol = Math.min(cfg.tol ? cfg.tol() : SC_TOL_MAX, SC_TOL_MAX);
     const grid = scoredSlots(st.grid, st.sounds, st.from - offSec, st.to - offSec - tol, tol);
     if(!grid.length) return null;
     const actual = st.heard.map(x => x - offSec);
-    let match = onsetMatch(grid, actual, tol);
+    let match             = onsetMatch(grid, actual, tol);
     if(cfg.pitch && st.want.some(m => m != null)){
-      const wantAt = new Map();
-      st.grid.forEach((g, i) => { if(st.want[i] != null) wantAt.set(g, st.want[i]); });
+      const wantAt = new Map                ();
+      st.grid.forEach((g, i) => { if(st.want[i] != null) wantAt.set(g, st.want[i] ); });
       match = scoredNoteCheck(match, wantAt, st.pitches.map(p => ({ t:p.t - offSec, midi:p.midi })));
     }
-    const score = onsetScore(match);
+    const score             = onsetScore(match);
     if(match.wrong != null){ score.wrong = match.wrong; score.unheard = match.unheard; }
     return score;
   }
-  function notesRow(s){
+  function notesRow(s            ){
     return s.wrong ? `<div class="sc-row"><span>${t('on_wrong_notes')}</span><b>${s.wrong}</b></div>` : '';
   }
   function countKeyNow(){ const k = typeof cfg.countKey==='function' ? cfg.countKey() : cfg.countKey; return k || 'on_played'; }
@@ -6202,17 +6204,17 @@ function scoredRun(cfg){
       if(st.on){ open(); if(!calMeasured()) calOffer(); }
       else { close(); status(null); }
     },
-    setOn(v){ st.on = !!v; },
+    setOn(v         ){ st.on = !!v; },
     begin(){
       st.grid = []; st.heard = []; st.sounds = []; st.want = []; st.pitches = []; st.score = null; st.live = true;
       st.from = st.ready ? now() : Infinity; st.to = Infinity; st.pinned = false;
       if(st.on){ if(!calMeasured()) calOffer(); if(!st.held) open(); }
     },
-    mark(when, midi){
+    mark(when        , midi                ){
       if(!st.on || !st.live || st.grid.length >= SC_MAX_MARKS) return;
       st.grid.push(when); st.want.push(midi == null ? null : midi);
     },
-    sounded(when){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
+    sounded(when        ){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
     end(){ st.live = false; if(!st.pinned) st.to = now(); st.score = compute(); return st.score; },
     release(){ st.live = false; st.on = false; close(); },
     score: () => st.score,
@@ -6231,7 +6233,7 @@ function scoredRun(cfg){
       const el = document.getElementById(cfg.statusId);
       if(el && !el.hidden && el.dataset.key) el.textContent = statusText(el.dataset.key, !!el.dataset.err);
     },
-    _set(grid, heard, win){
+    _set(grid          , heard          , win            ){
       st.grid = grid.slice(); st.heard = heard.slice();
       st.want = (win && win.want) ? win.want.slice() : [];
       st.pitches = (win && win.pitches) ? win.pitches.slice() : [];
@@ -6266,7 +6268,7 @@ function stageRun(id        , pass         , n        )                      {
   stageProg[id]=r;
   return out;
 }
-function stageScoredPass(score                                        , bars        )          {
+function stageScoredPass(score            , bars        )          {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
   return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
 }
@@ -10692,7 +10694,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getSamplesState:()=>samplesState, getSampleBufs:()=>sampleBufs, getBandBufs:()=>bandBufs,
     bandSampleCount:()=>Object.keys(BAND_SAMPLE_DATA||{}).length, drumPick, drumSample, bassSample, DRUM_LAYERS, getClockCount:()=>clocks.size,
     getSeqClock:()=>seqClock, getLoopClock:()=>loopClock,
-    setCtxNow:(t)=>{ if(actx) actx.currentTime=t; },
+    setCtxNow:(t)=>{ if(actx)  (actx).currentTime=t; },   
     setGMode, revealFrets,
     state:()=>({ keyRoot, keyLbl, chRoot, chLbl, scIdx, scView, chQual, chVoicing, chTriads, currentTab, currentMode, hView, gMode, ntRoot,
                  loop:!!loopClock, loopMode, seq:!!seqClock, fretRangeIdx, lang, tempo, playSrc, bassOn, grooveOn,

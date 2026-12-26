@@ -97,8 +97,6 @@ function frameRms(buf: ArrayLike<number>): number { let s=0; for(let i=0;i<buf.l
    i18n key). Each side names the other's field as absent, so the plain-JS callers, which
    test `r.ok` and then read `r.key` or `r.stop`, type-check too. */
 type PitchListen = { ok: true; stop(): void; key?: undefined } | { ok: false; key: string; stop?: undefined };
-/** what micAcquire (13-mic.js) resolves to */
-type MicAcquired = { ok: true; src: MediaStreamAudioSourceNode; key?: undefined } | { ok: false; key: string; src?: undefined };
 function pitchListen(onMidi: (midi: number | null, rms: number) => void): Promise<PitchListen> {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
