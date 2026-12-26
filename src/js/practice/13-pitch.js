@@ -23,34 +23,63 @@ const PL_CLARITY = 0.85;
 /* readings in the median filter: drops a one-frame harmonic before it reaches the lock */
 const PL_MEDIAN = 3;
 
+/* A ringing string is not a new answer: a note already locked locks again only after a
+   fresh attack. The level is a frame's RMS; a re-pluck lifts it this much over the
+   quietest the held note has been since it locked (~6 dB), which a decaying string,
+   vibrato or a cue's echo never does. */
+const PL_REATTACK = 2;
+
 /* The lock, pure: feed it one reading per frame (a MIDI number, or null for nothing
-   usable) and it calls onLock(midi) once per note played. deafen(ms) ignores readings for
-   a while — the app's own cue sounds are pitched and the mic hears the speakers. */
+   usable, plus the frame's RMS level when there is one) and it calls onLock(midi) once
+   per note played. deafen(ms) ignores readings for a while — the app's own cue sounds are
+   pitched and the mic hears the speakers. reset() starts a new question: the candidate
+   is dropped, but the note still ringing stays "held", or it would answer the next
+   question too (a string rings for seconds; a question lasts one). */
 function pitchLocker(onLock){
-  let cand=null, run=0, held=null, quiet=0, deafUntil=0;
+  let cand=null, run=0, held=null, quiet=0, deafUntil=0, floor=Infinity;
   const hist=[];
-  function reset(){ cand=null; run=0; held=null; quiet=0; hist.length=0; }
-  function feed(midi, now){
+  function reset(){ cand=null; run=0; quiet=0; hist.length=0; }
+  function release(){ held=null; floor=Infinity; quiet=0; }
+  function feed(midi, now, level){
     now = (typeof now==='number') ? now : Date.now();
-    if(now < deafUntil){ reset(); return; }
+    const lv = (typeof level==='number' && isFinite(level)) ? level : null;
+    if(now < deafUntil){ cand=null; run=0; hist.length=0; return; }
     if(midi==null || !isFinite(midi)){
       hist.length=0; cand=null; run=0;
-      if(held!==null && ++quiet>=PL_RELEASE_FRAMES){ held=null; quiet=0; }
+      if(held!==null && ++quiet>=PL_RELEASE_FRAMES) release();
       return;
     }
     quiet=0;
     hist.push(midi); if(hist.length>PL_MEDIAN) hist.shift();
     const m=micMedian(hist), near=Math.round(m);
     if(Math.abs(m-near)>PL_MAX_DEV){ cand=null; run=0; return; }
+    // the held note picked again: it may lock again (a repeated note is a real answer)
+    if(held!==null && lv!==null){
+      if(lv > floor*PL_REATTACK){ release(); cand=null; run=0; }
+      else floor=Math.min(floor, lv);
+    }
     if(near!==cand){ cand=near; run=1; } else run++;
     // a new pitch (or the first) held long enough; a ringing note never locks twice
-    if(run===PL_LOCK_FRAMES && near!==held){ held=near; onLock(near); }
+    if(run===PL_LOCK_FRAMES && near!==held){ held=near; floor=(lv!==null ? lv : Infinity); onLock(near); }
   }
   function deafen(ms, now){ now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
   return { feed, deafen, reset, held:()=>held };
 }
 
+/* The detector with the drill's noise gate. Pitchy reads minVolumeDecibels as a POWER
+   ratio (10^(dB/10)), so 20·log10 of an RMS set a gate ~42 dB below the one meant: room
+   tone, mains hum and the app's own tails read as notes. The absolute RMS is the unit it
+   compares against, so it is set directly. */
+function pitchDetectorFor(size){
+  const d=PitchDetector.forFloat32Array(size);
+  d.minVolumeAbsolute=MT_RMS;
+  return d;
+}
+/* a frame's RMS, the level the lock watches for a fresh attack */
+function frameRms(buf){ let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
+
 /* The live listener: the mic → an analyser → the detector → onMidi(midi|null) per frame.
+   onMidi also gets the frame's RMS, for the lock's re-attack test.
    Resolves { ok:true, stop } or { ok:false, key } (an i18n key saying why). Gesture-gated
    like every mic start; stop() gives the device back (refcounted). A caller that was
    closed while the permission prompt was up calls stop() as soon as this resolves. */
@@ -65,8 +94,7 @@ function pitchListen(onMidi){
     const analyser=ctx.createAnalyser();
     analyser.fftSize=band.fft;
     got.src.connect(analyser);          // never to the speakers: that is a feedback loop
-    const detector=PitchDetector.forFloat32Array(analyser.fftSize);
-    detector.minVolumeDecibels=20*Math.log10(MT_RMS);
+    const detector=pitchDetectorFor(analyser.fftSize);
     const buf=new Float32Array(analyser.fftSize);
     let raf=null;
     const frame=()=>{
@@ -74,7 +102,7 @@ function pitchListen(onMidi){
       raf=requestAnimationFrame(frame);
       analyser.getFloatTimeDomainData(buf);
       const [hz, clarity]=detector.findPitch(buf, ctx.sampleRate);
-      onMidi(hz>=band.lo && hz<=MT_HZ_HI && clarity>=PL_CLARITY ? micMidiFromHz(hz) : null);
+      onMidi(hz>=band.lo && hz<=MT_HZ_HI && clarity>=PL_CLARITY ? micMidiFromHz(hz) : null, frameRms(buf));
     };
     raf=requestAnimationFrame(frame);
     return { ok:true, stop(){

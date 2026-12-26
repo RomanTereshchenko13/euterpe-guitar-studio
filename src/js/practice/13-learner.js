@@ -282,7 +282,8 @@ function renderProgressInto(hostId){
   const stat=(val,lab)=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
   const act=learnerActivity();
   html+='<div class="pp-stats">'+
-    stat(Math.round(s.accuracy*100)+'%', t('prog_accuracy'))+
+    // with no answer judged yet (only bars-counted runs) there is no accuracy to show
+    stat(s.seen ? Math.round(s.accuracy*100)+'%' : '—', t('prog_accuracy'))+
     stat(s.bestStreak, t('prog_streak'))+
     stat(act.days, t('prog_active'))+
     stat(s.sessions, t('prog_sessions'))+
@@ -294,7 +295,7 @@ function renderProgressInto(hostId){
 function learnerActivity(now, win){
   now=(typeof now==='number')?now:Date.now(); win=win||7;
   const cutoff=now-win*DAY_MS, days={};
-  learner.sessions.forEach(s=>{ if(s.t>=cutoff) days[Math.floor(s.t/DAY_MS)]=1; });
+  learner.sessions.forEach(s=>{ if(s.t>=cutoff && sessCounts(s)) days[Math.floor(s.t/DAY_MS)]=1; });
   return { days: Object.keys(days).length, window: win };
 }
 
@@ -303,18 +304,28 @@ function learnerActivity(now, win){
    player's LOCAL calendar days, so midnight is theirs and not UTC's. */
 const DAILY_GOAL = 3;          // drills a day
 const PLAN_LEN = 3;            // rows in today's plan
+/* A run counted in bars goes toward the day's goal and the run of days only from this
+   many bars (~16 s at 120 BPM): opening a drill, pressing ▶ and leaving after a few bars
+   is not a practised drill. It is still kept in the history, as what it was. */
+const GOAL_MIN_BARS = 8;
 function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function sessCounts(s){
+  const tr=trackBySess(sessNs(s.drill));
+  if(tr && tr.kind==='perf' && tr.unit==='bars') return s.score >= GOAL_MIN_BARS;
+  return true;
+}
 function trackRunOn(tr, day){
   if(!tr || !tr.sess) return false;
   const fam=sessFamily(tr.sess);
-  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)));
+  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)) && sessCounts(s));
 }
 // drills finished today, and the run of consecutive days with practice (today, or up to
 // yesterday while today is still open)
 function learnerToday(now){
   now=(typeof now==='number')?now:Date.now();
-  const today=localDay(now), days=new Set(learner.sessions.map(s=>localDay(s.t)));
-  const done=learner.sessions.filter(s=>localDay(s.t)===today).length;
+  const counted=learner.sessions.filter(sessCounts);
+  const today=localDay(now), days=new Set(counted.map(s=>localDay(s.t)));
+  const done=counted.filter(s=>localDay(s.t)===today).length;
   let streak=0;
   for(let i=days.has(today)?0:1; i<400; i++){
     if(days.has(localDay(now - i*DAY_MS))) streak++; else break;

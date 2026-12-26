@@ -274,7 +274,7 @@ if (T) {
      In this order: they share the one booted page and its state. */
   const byShort = {}; T.QUALITIES.forEach((q, i) => { byShort[q.short] = i; });
   const ctx = { ok, approx, html, dom, win, T, byShort };
-  ['practice','drills','layout','music','plan','reference','mic','data','clarity']
+  ['practice','drills','layout','music','plan','reference','mic','data','clarity','honesty']
     .forEach(area => require('./smoke/' + area + '.js')(ctx));
 }
 
