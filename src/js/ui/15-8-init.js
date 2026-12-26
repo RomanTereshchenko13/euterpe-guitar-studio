@@ -49,7 +49,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
   window.__GS_TEST__ = {
     APP_VERSION, I18N, QUALITIES, TRIADS, SCALES, COF, FRET_RANGES, SEQ_PRESETS,
     fifthInterval, spellNote, rootParts, simpleName,
-    diatonicTriads, isMajorFamily, ctxCofSel, ctxCofMinor, setKey, noteTxt, keyDegrees, keyCadence,
+    diatonicTriads, isMajorFamily, ctxCofSel, ctxCofMinor, renderCofInfo, setKey, noteTxt, keyDegrees, keyCadence,
     // the context strip
     renderStrip, toggleSheet, closeSheets, sheetShown, chipOffered, placeStrip, stripPlay, refPlayToggle,
     setScale, setChordQual, setPlaySrc, playCadence, clickToggle, getClickOn:()=>clickOn, getClickCount:()=>clickCount, bandActive, bassToggle, drumsToggle,
@@ -91,12 +91,28 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     resetSaveFailShown:()=>{ saveFailShown=false; },
     // the drills, opened and closed through the registry (drillOpen / drillDone)
     // note-naming drill
-    startDrill:()=>drillOpen(drillById('notes')), drillAnswer, drillTargetsFor, exitDrill:()=>drillDone(drillById('notes')), DRILL_LEN, getDrill:()=>drill,
     // degrees on the neck
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
     getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    // echo the phrase
+    echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
+    echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
+    echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },
+    setEcho:(o)=>{ if(o.size!=null) echoSize=o.size; if(o.motion) echoMotion=o.motion; if(o.pos!=null) echoPos=o.pos; },
+    ffMapStats, ffItemState,
+    // improvise over the changes
+    ivPlay, ivStop, ivToggle, ivHeard, ivClassify, ivIsTarget, ivBars, getIv:()=>iv,
+    ivTickNow:(t,c)=>ivTick(t,c), ivDetach:()=>{ if(iv && iv.clock){ removeClock(iv.clock); iv.clock=null; } if(iv){ iv.changes=[]; iv.bar=0; } }, setIvMic:(v)=>{ ivMic.on=!!v; },
+    ivShowNext:()=>{ if(iv){ iv.showNext=true; ivPaintBoard(); } },
+    setIv:(o)=>{ if(o.over) ivOver=o.over; if(o.prog!=null) ivProg=o.prog; if(o.target) ivTarget=o.target; if(o.pos!=null) ivPos=o.pos; if(o.labels) ivLabels=o.labels; if(o.hints) ivHints=o.hints; if(o.rest!=null) ivRest=!!o.rest; if(iv) renderImprov(); },
+    getIvSetup:()=>({ over:ivOver, target:ivTarget, hints:ivHints, rest:ivRest, pos:ivPos }), IV_STAGES, ivStageNow, ivApplyStage, ivMatchesStage, ivNextChord, ivRestBar, ivScore, ivScalePcs,
+    // find the note on the guitar (pitch lock is pure; the mic loop needs a browser)
+    startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
+    getFx:()=>ffx, FF_LEN, FF_LIMITS,
+    setFf:(o)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
+    getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     // ear-training drills
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
     earChoices:()=>(ear?ear.cfg.choices():[]), earHeard, earMicOn:()=>earMic.on, earCadence, earPromptSec,

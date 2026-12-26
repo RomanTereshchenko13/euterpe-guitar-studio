@@ -247,6 +247,24 @@ function savedFields(){ return [
   ['dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ dgSet=v; }],
   ['dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ dgRoots=v; }],
   ['dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ dgLimit=v; }],
+  // find the note (new in v3.1.0; absent = the defaults)
+  ['ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ ffMode=v; }],
+  ['ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
+                                                          ()=>ffStrings,    v=>{ ffStrings=v; }],
+  ['ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }],
+  ['ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }],
+  // improvise over the changes (new in v3.1.0)
+  ['ivOver',       svOneOf('stage','chord','prog'),       ()=>ivOver,       v=>{ ivOver=v; }],
+  ['ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }],
+  ['ivTarget',     svOneOf('root','chord','third','guide'), ()=>ivTarget,   v=>{ ivTarget=v; }],
+  ['ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }],
+  ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
+  ['ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ ivHints=v; }],
+  ['ivRest',       svBool,                                ()=>ivRest,       v=>{ ivRest=v; }],
+  // echo the phrase (new in v3.1.0)
+  ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
+  ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
+  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }],
   // the 3.1 exercise set (absent = the defaults): where the degrees' root sits, and each
   // staged drill's stage, rebuilt key by key and bounded
   ['dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }],

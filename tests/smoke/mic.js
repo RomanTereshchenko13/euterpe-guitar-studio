@@ -82,14 +82,14 @@ module.exports = function (ctx) {
     ok('F0: MIDI 64 is nearest a high-E string', std[T.micNearestString(64)] === 64);
     // Drop D: the 6th string becomes D (38). The nearest-string readout must follow.
     T.setCustomTuning([64, 59, 55, 50, 45, 38]);
-    T.setTuningIdx(T.TUNINGS.length - 1);             // the Custom entry
+    T.setTuningIdx(T.TUNINGS.findIndex(tu => tu.custom));             // the Custom entry
     const drop = T.getOpenMidi();
     ok('F0: custom tuning applied (6th string is D)', drop[5] === 38, String(drop));
     ok('F0: nearest string re-targets to the retuned 6th string',
        drop[T.micNearestString(38)] === 38);
     ok('F0: Drop D keeps the standard band and window', T.micBand().lo === T.MT_HZ_LO && T.micBand().fft === T.MT_FFT);
     const was = T.getCustomTuning();
-    T.setCustomTuning([64, 59, 55, 50, 45, 35]); T.setTuningIdx(T.TUNINGS.length - 1);   // a low B (61.7 Hz)
+    T.setCustomTuning([64, 59, 55, 50, 45, 35]); T.setTuningIdx(T.TUNINGS.findIndex(tu => tu.custom));   // a low B (61.7 Hz)
     { const b = T.micBand(), lowB = 440 * Math.pow(2, (35 - 69) / 12);
       ok('F0: a low-B tuning widens the band below its 6th string', b.lo < lowB, String(b.lo));
       ok('F0: …and the window still holds two periods of it', b.fft / 48000 >= 2 / lowB, String(b.fft)); }
