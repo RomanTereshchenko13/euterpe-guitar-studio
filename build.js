@@ -259,11 +259,41 @@ const iconSvg = fs.readFileSync(path.join(root, 'src', 'icons', 'favicon.svg'), 
   .replace(/<!--[\s\S]*?-->/g, '').replace(/\n\s*/g, ' ').replace(/>\s+</g, '><').trim();
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
 
+// Served icons carry a content hash in their URL (icons/icon-512.png?v=1a2b3c4d), in the
+// manifest, the apple-touch <link> and the service worker's precache list. A new icon is
+// then a new URL: the old worker's cache-first lookup misses it, and the browser's update
+// check for an installed app sees the icon changed. Without this, a redrawn icon kept its
+// old URL and an installed app went on showing the old one from cache.
+// icons/icon.svg is copied from src/ first so its hash is the one that ships.
+fs.copyFileSync(path.join(root, 'src', 'icons', 'icon.svg'), path.join(root, 'icons', 'icon.svg'));
+const SERVED_ICONS = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png', 'apple-touch-icon.png'];
+const iconUrl = {};
+SERVED_ICONS.forEach(name => {
+  const bytes = fs.readFileSync(path.join(root, 'icons', name));
+  iconUrl[name] = 'icons/' + name + '?v=' + require('crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+});
+const iconRef = name => {
+  if (!iconUrl[name]) throw new Error('build: unknown served icon ' + name + ' (add it to SERVED_ICONS)');
+  return iconUrl[name];
+};
+
+// manifest.webmanifest: written from src/manifest.webmanifest with each icon's src
+// versioned as above (edit the source, not the served copy).
+const manifestSrc = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.webmanifest'), 'utf8'));
+(manifestSrc.icons || []).forEach(ic => {
+  const m = /^icons\/([^?]+)$/.exec(ic.src);
+  if (!m) throw new Error('build: manifest icon src must be icons/<file> with no query: ' + ic.src);
+  ic.src = iconRef(m[1]);
+});
+const manifestOut = JSON.stringify(manifestSrc, null, 2) + '\n';
+fs.writeFileSync(path.join(root, 'manifest.webmanifest'), manifestOut);
+
 // Function replacers: CSS/JS contain `$` (e.g. `${...}`), which a string
 // replacement would mis-interpret as $-patterns. A function value is inserted verbatim.
 const out = tpl
   .replace(/@@VERSION@@/g, () => version)
   .replace(/@@FAVICON@@/g, () => favicon)
+  .replace(/@@ICON:([\w.-]+)@@/g, (_, name) => iconRef(name))
   .replace('@@STYLES@@', () => cssOut)
   .replace('@@SCRIPT@@', () => js);
 
@@ -275,14 +305,17 @@ fs.writeFileSync(path.join(root, 'index.html'), out);
 // the page only offers the update) when sw.js itself changes, so a version alone would
 // leave every unreleased change stuck behind the old offline cache.
 const swTpl = fs.readFileSync(path.join(root, 'src', 'sw.template.js'), 'utf8');
-const buildId = version + '-' + require('crypto').createHash('sha256').update(out).digest('hex').slice(0, 10);
-fs.writeFileSync(path.join(root, 'sw.js'), swTpl.replace(/@@BUILD@@/g, () => buildId).replace(/@@VERSION@@/g, () => version));
+// The hash covers the manifest too (its icon URLs carry the icons' own hashes), so a new
+// icon alone still ships a new worker.
+const buildId = version + '-' + require('crypto').createHash('sha256').update(out).update(manifestOut).digest('hex').slice(0, 10);
+const coreIcons = SERVED_ICONS.map(name => "  './" + iconUrl[name] + "',").join('\n');
+fs.writeFileSync(path.join(root, 'sw.js'), swTpl
+  .replace(/@@BUILD@@/g, () => buildId)
+  .replace(/@@VERSION@@/g, () => version)
+  .replace(/^[ \t]*@@CORE_ICONS@@,?[ \t]*$/m, () => coreIcons));
 
-// Publish the icon SVG to the served icons/ dir (the manifest + SW reference
-// icons/icon.svg). It's the same editable source the PNG icons are made from
-// (tools/make-icons.js); copying it on every build keeps it in sync
-// and present in CI. The raster PNGs are generated separately and committed.
-fs.copyFileSync(path.join(root, 'src', 'icons', 'icon.svg'), path.join(root, 'icons', 'icon.svg'));
+// icons/icon.svg is published from src/icons/icon.svg above (before its hash is taken).
+// The raster PNGs are generated separately (tools/make-icons.js) and committed.
 
 // Versioned standalone copy for file-based sharing / archival. It travels with
 // no sidecar files, so strip the served-only <link>s (manifest + apple-touch
@@ -294,7 +327,7 @@ fs.mkdirSync(distDir, { recursive: true });
 const versioned = 'guitar-studio-v' + version + '.html';
 const standalone = out
   .replace(/<link rel="manifest" href="manifest\.webmanifest">\r?\n/, '')
-  .replace(/<link rel="apple-touch-icon" href="icons\/apple-touch-icon\.png">\r?\n/, '');
+  .replace(/<link rel="apple-touch-icon" href="icons\/apple-touch-icon\.png[^"]*">\r?\n/, '');
 fs.writeFileSync(path.join(distDir, versioned), standalone);
 
 // CHANGELOG.md: a human-facing changelog generated from the same CHANGELOG array
@@ -314,4 +347,4 @@ fs.writeFileSync(path.join(root, 'CHANGELOG.md'), md);
 
 console.log('Built from ' + sources.cssFiles.length + ' CSS files + ' + jsFiles.length + ' JS modules:');
 jsFiles.forEach(f => console.log('  src/js/' + f));
-console.log('Wrote index.html, sw.js, dist/' + versioned + ', and CHANGELOG.md');
+console.log('Wrote index.html, sw.js, manifest.webmanifest, dist/' + versioned + ', and CHANGELOG.md');

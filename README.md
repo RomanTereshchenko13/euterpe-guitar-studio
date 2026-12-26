@@ -41,7 +41,13 @@ From the **hosted** (HTTPS) build, install it like an app:
 
 Installed, it opens in its own window and works with no connection. The service
 worker (`sw.js`) precaches the app shell + icons; its cache name is stamped with
-`APP_VERSION`, so each release automatically supersedes the old offline cache.
+`APP_VERSION` and a hash of the build, so each change supersedes the old offline cache.
+Icon URLs carry a hash of the file (`icons/icon-512.png?v=…`), so a redrawn icon is a
+new URL and an installed app picks it up instead of keeping the cached one.
+
+Android bakes the icon and splash screen into an installed app. Chrome checks the
+manifest for changes on its own schedule (roughly once a day, and it may ask before
+swapping the icon); removing the app and installing it again shows the new icon at once.
 
 > The service worker needs an HTTPS (or `localhost`) origin, so install/offline
 > only apply to the hosted copy — a double-clicked `file://` `index.html` runs
@@ -59,7 +65,8 @@ in the app's colours. Its sources live in [`src/icons/`](./src/icons/):
 | `favicon.svg` | the guitar alone, larger, for 16-32 px: `build.js` inlines it as the favicon and as the mark beside the header's wordmark |
 | `logo.svg` / `logo-on-light.svg` | the icon plus the "Euterpe · guitar studio" wordmark (Fraunces, SIL OFL, as outlines), for dark and light backgrounds |
 
-`build.js` copies `icon.svg` to `icons/icon.svg`; the raster PNGs are generated
+`build.js` copies `icon.svg` to `icons/icon.svg` and writes the versioned icon URLs into
+the manifest, the apple-touch link and the service worker; the raster PNGs are generated
 with **system Edge/Chrome headless** (no npm install, like `tools/shoot.js`):
 
 ```bash
@@ -140,11 +147,11 @@ The currently shipping version is recorded at the top of
 ```
 guitar-studio/
 ├── index.html              the app (generated, committed; stable URL, zero-dependency)
-├── manifest.webmanifest    PWA manifest (name, icons, standalone display)
+├── manifest.webmanifest    PWA manifest (generated from src/manifest.webmanifest: icon URLs versioned)
 ├── sw.js                   service worker (generated from src/sw.template.js)
 ├── icons/                  served icon assets: icon.svg (copied) + generated PNGs
 ├── dist/                   generated versioned copies (gitignored; built on demand)
-├── build.js                assembles index.html + sw.js + dist/ + CHANGELOG.md from src/
+├── build.js                assembles index.html + sw.js + manifest.webmanifest + dist/ + CHANGELOG.md from src/
 ├── CHANGELOG.md             generated from src/js/core/02-changelog.js (do not hand-edit)
 ├── package.json            build + test scripts
 ├── src/                    editable sources (the things you change)

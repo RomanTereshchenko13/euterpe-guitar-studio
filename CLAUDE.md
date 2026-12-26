@@ -9,8 +9,10 @@ Architecture write-up: `README.md`.
 
 - **Edit `src/`, never generated files.** `build.js` (string assembly, no bundler) writes:
   `index.html` (template + CSS + `src/js/*.js`; JS/CSS/HTML comments stripped, changelog
-  sliced to the newest releases), `sw.js`, `CHANGELOG.md`, `icons/icon.svg`, `dist/*`.
-  `icons/*.png` come from `tools/make-icons.js`. `manifest.webmanifest` is hand-edited.
+  sliced to the newest releases), `sw.js`, `manifest.webmanifest` (from
+  `src/manifest.webmanifest`), `CHANGELOG.md`, `icons/icon.svg`, `dist/*`.
+  `icons/*.png` come from `tools/make-icons.js`. Served icon URLs carry `?v=<hash of the
+  file>` (manifest, apple-touch link, SW precache), so a new icon reaches installed apps.
 - **One file, fetches nothing at runtime, works offline** (Google Fonts is the one remote
   load). The PWA layer (`sw.js`, manifest) is additive and dormant off HTTPS.
 - **Third-party code** only if permissively licensed (never copyleft), vendored into `src/`,
@@ -79,7 +81,7 @@ all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `boa
 
 Also: `src/css/NN-*.css` (cascade order: base, practice, board, strip-sheets-header,
 responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (CC0 guitar notes), `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
-`@@FAVICON@@` `@@VERSION@@`), `src/sw.template.js`, `src/icons/*.svg` (app icon, maskable icon, favicon, logo).
+`@@FAVICON@@` `@@VERSION@@` `@@ICON:<file>@@`), `src/sw.template.js`, `src/icons/*.svg` (app icon, maskable icon, favicon, logo).
 
 ## Traps
 

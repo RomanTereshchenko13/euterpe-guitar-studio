@@ -10,11 +10,9 @@ const CORE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable.png',
-  './icons/apple-touch-icon.png',
+  // the served icons, each URL carrying its content hash (build.js), so a new icon is
+  // a new URL and never answered from an older cache
+  @@CORE_ICONS@@
 ];
 
 self.addEventListener('install', (e) => {
@@ -22,7 +20,8 @@ self.addEventListener('install', (e) => {
   // tab keeps the old worker in control while the new one parks in 'waiting', so
   // the page can offer a reload (14-pwa.js) instead of swapping out mid-session.
   // On a first install there's no controller to wait behind, so it activates at once.
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));
+  // cache: 'reload' skips the HTTP cache, so a fresh worker never precaches a stale copy.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 // The page posts this when the user accepts the update toast — take over now,
@@ -47,6 +46,19 @@ self.addEventListener('fetch', (e) => {
   // Navigations always get the cached app shell (the whole app is one file).
   if (req.mode === 'navigate') {
     e.respondWith(caches.match('./index.html').then((r) => r || fetch(req)));
+    return;
+  }
+
+  // The manifest: network first, cached copy offline. The browser reads it to update an
+  // installed app's name, icon and splash screen; cache-first would keep handing it the
+  // old one for as long as an older worker stays in control.
+  if (url.origin === self.location.origin && url.pathname.endsWith('/manifest.webmanifest')) {
+    e.respondWith(
+      fetch(req).then((resp) => {
+        if (resp.ok) { const copy = resp.clone(); caches.open(CACHE).then((c) => c.put('./manifest.webmanifest', copy)); }
+        return resp;
+      }).catch(() => caches.match('./manifest.webmanifest'))
+    );
     return;
   }
 

@@ -23,11 +23,11 @@ know, reporting violations with `file:line` and a fix.
 
 ## Checklist
 
-1. **No hand-edits to generated files.** `index.html`, `sw.js`, `CHANGELOG.md`,
+1. **No hand-edits to generated files.** `index.html`, `sw.js`, `manifest.webmanifest`, `CHANGELOG.md`,
    `icons/*.png`, `icons/icon.svg`, and `dist/*` are build output. If the diff
    touches them, there must be a corresponding `src/` change that *produces* that
    output, and a fresh `node build.js` must reproduce it exactly. Flag any direct
-   edit to a generated file. (Editable sidecar exception: `manifest.webmanifest`.)
+   edit to a generated file (the manifest's source is `src/manifest.webmanifest`).
 
 2. **Edit `src/`, not `dist/`.** Changes to app behaviour/markup/styles belong in
    `src/index.template.html`, `src/css/NN-*.css`, `src/js/<area>/NN-*.js`, `src/sw.template.js`.
