@@ -29,30 +29,37 @@ let echoSize = 0;               // index into ECHO_SIZES
 let echoMotion = 'step';
 let echoPos = 1;                // a scale position of the key, 1..5
 
-let echo = null;
-// echo = { running, phrase:[{midi,si,f}], played:[midi], tries, firstOk, done, okN, results, listening, timer, finished }
-const echoMic = { on:false, live:null, starting:false, locker:null };
+/** how much of the phrase the neck shows after a try */
+type EchoHint = 'all' | 'first' | 'none';
+/** a round, while the drill is open */
+interface EchoRound {
+  running: boolean; phrase: NeckNote[]; played: number[]; tries: number; firstOk: boolean; done: number; okN: number;
+  results: { ok: boolean; tries: number; skipped?: boolean; phrase: number[] }[];
+  listening: boolean; timer: ReturnType<typeof setTimeout> | null; finished: boolean;
+}
+let echo: EchoRound | null = null;
+const echoMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- the phrase ---- */
 /* every scale note inside the position, lowest first, one entry per pitch (its lowest
    string place inside the box, the one a hand in position reaches) */
-function echoPool(){
+function echoPool(): NeckNote[] {
   const win=boxWindow(echoPos) || [0,4], scPcs=new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12)));
-  const byMidi=new Map();
+  const byMidi=new Map<number, NeckNote>();
   for(let si=5; si>=0; si--) for(let f=Math.max(0,win[0]); f<=win[1]; f++){
     const midi=OPEN_MIDI[si]+f;
     if(scPcs.has(mod(midi,12)) && !byMidi.has(midi)) byMidi.set(midi, { midi, si, f });
   }
   return [...byMidi.values()].sort((a,b)=>a.midi-b.midi);
 }
-function echoTonicPcs(){
+function echoTonicPcs(): Set<number> {
   const s=SCALES[scIdx].iv, third=s.includes(4) ? 4 : 3, fifth=s.includes(7) ? 7 : (s.includes(6) ? 6 : 8);
   return new Set([0, third, fifth].map(x=>mod(keyRoot+x,12)));
 }
 /* A phrase of n notes: a tonic-chord tone to start, steps of one scale note (or up to
    three at the "skip" level, never two leaps in a row), no note twice running, and a
    tonic-chord tone to end when one is in reach. `rnd` is injectable for tests. */
-function echoPhrase(n, motion, rnd){
+function echoPhrase(n: number, motion: string, rnd?: () => number): NeckNote[] {
   rnd=rnd||Math.random;
   const pool=echoPool(), home=echoTonicPcs();
   if(pool.length<3) return pool.slice(0, n);
@@ -61,8 +68,8 @@ function echoPhrase(n, motion, rnd){
   const out=[pool[i]];
   let leapt=false;
   for(let k=1; k<n; k++){
-    const maxStep = motion==='skip' && !leapt ? 3 : 1;
-    let step=1+Math.floor(rnd()*maxStep);
+    const maxStep: number = motion==='skip' && !leapt ? 3 : 1;
+    let step: number=1+Math.floor(rnd()*maxStep);
     let dir = rnd()<0.5 ? -1 : 1;
     if(i+dir*step<0 || i+dir*step>=pool.length) dir=-dir;
     if(i+dir*step<0 || i+dir*step>=pool.length) step=1;
@@ -88,23 +95,23 @@ function echoPhrase(n, motion, rnd){
 }
 
 /* ---- lifecycle ---- */
-function beginEcho(){
+function beginEcho(): void {
   echo={ running:false, phrase:[], played:[], tries:0, firstOk:false, done:0, okN:0, results:[], listening:false, timer:null, finished:false };
   const act=document.getElementById('ec-active'), sum=document.getElementById('ec-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   renderEcho();
 }
-function endEcho(){
+function endEcho(): void {
   if(echo && echo.timer) clearTimeout(echo.timer);
   echoMicStop();
   echo=null;
 }
-function echoToggle(){
+function echoToggle(): void {
   if(!echo) return;
   if(echo.running && echo.phrase.length){ echoPlayPhrase(); return; }   // ▶ mid-round: hear it again
   echoStart();
 }
-function echoStart(){
+function echoStart(): void {
   if(!echo) return;
   Object.assign(echo, { running:true, finished:false, done:0, okN:0, results:[] });
   const act=document.getElementById('ec-active'), sum=document.getElementById('ec-summary');
@@ -112,7 +119,7 @@ function echoStart(){
   drillRunStarted();
   echoNext();
 }
-function echoNext(){
+function echoNext(): void {
   if(!echo || !echo.running) return;
   if(echo.done>=ECHO_LEN){ echoFinish(); return; }
   echo.phrase=echoPhrase(ECHO_SIZES[echoSize], echoMotion);
@@ -123,7 +130,7 @@ function echoNext(){
   renderEcho();
 }
 /* play the phrase (8ths at the tempo), deaf meanwhile, then listen */
-function echoPlayPhrase(){
+function echoPlayPhrase(): void {
   if(!echo || !echo.phrase.length) return;
   const ctx=audio(), step=beat()/2;
   echo.listening=false; echo.played=[];
@@ -136,7 +143,7 @@ function echoPlayPhrase(){
   renderEchoStage();
 }
 /* one note of the answer, heard (a pitch) or tapped (a place) */
-function echoHeard(midi){
+function echoHeard(midi: number): void {
   if(!echo || !echo.running || !echo.phrase.length) return;
   if(!echo.listening) return;
   echo.played.push(midi);
@@ -146,60 +153,60 @@ function echoHeard(midi){
   if(midi!==want){ echoJudge(false, mod(midi,12)===mod(want,12)); return; }
   if(echo.played.length===echo.phrase.length) echoJudge(true);
 }
-function echoTap(si, f){ echoHeard(OPEN_MIDI[si]+f); }
-function echoJudge(ok, octave){
-  echo.listening=false;
-  echo.tries++;
-  if(echo.tries===1) echo.firstOk=ok;
+function echoTap(si: number, f: number): void { echoHeard(OPEN_MIDI[si]+f); }
+function echoJudge(ok: boolean, octave?: boolean): void {
+  echo!.listening=false;
+  echo!.tries++;
+  if(echo!.tries===1) echo!.firstOk=ok;
   echoRenderBoard(echoHint(ok));
   if(ok){
     echoCue('correct');
-    echoFeedback(echo.tries===1 ? 'ec_right' : 'ec_right_again', 'good');
-    echo.results.push({ ok:echo.firstOk, tries:echo.tries, phrase:echo.phrase.map(n=>n.midi) });
-    echo.done++; if(echo.firstOk) echo.okN++;
+    echoFeedback(echo!.tries===1 ? 'ec_right' : 'ec_right_again', 'good');
+    echo!.results.push({ ok:echo!.firstOk, tries:echo!.tries, phrase:echo!.phrase.map(n=>n.midi) });
+    echo!.done++; if(echo!.firstOk) echo!.okN++;
     renderEcho();
-    echo.timer=setTimeout(()=>{ if(echo){ echo.timer=null; echoNext(); } }, 1100);
+    echo!.timer=setTimeout(()=>{ if(echo){ echo.timer=null; echoNext(); } }, 1100);
     return;
   }
   echoCue('wrong');
   const hint=echoHint(false);
-  echoFeedback(octave ? 'ec_octave' : hint==='all' ? 'ec_wrong_shown' : hint==='first' ? 'ec_wrong_first' : 'ec_wrong', 'bad', String(echo.played.length));
+  echoFeedback(octave ? 'ec_octave' : hint==='all' ? 'ec_wrong_shown' : hint==='first' ? 'ec_wrong_first' : 'ec_wrong', 'bad', String(echo!.played.length));
   renderEchoStage();
   /* another try from the first note, after a breath: the first time by ear alone, the
      phrase played again (▶ hears it again any time) */
-  const again=echo.tries===1;
-  echo.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; if(again) echoPlayPhrase(); else echoTryAgain(); }, 1200);
+  const again=echo!.tries===1;
+  echo!.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; if(again) echoPlayPhrase(); else echoTryAgain(); }, 1200);
 }
 /* how much of the phrase the neck shows after a try: all of it once it was played right
    or after ECHO_REVEAL_AFTER wrong tries, the first note after the second, else nothing */
-function echoHint(ok){
-  if(ok || echo.tries>=ECHO_REVEAL_AFTER) return 'all';
-  return echo.tries>=2 ? 'first' : 'none';
+function echoHint(ok: boolean): EchoHint {
+  if(ok || echo!.tries>=ECHO_REVEAL_AFTER) return 'all';
+  return echo!.tries>=2 ? 'first' : 'none';
 }
-function echoTryAgain(){ echo.played=[]; echo.listening=true; renderEchoStage(); }
+function echoTryAgain(): void { echo!.played=[]; echo!.listening=true; renderEchoStage(); }
 /* give up on this phrase: it is shown, counted as missed, and the next one comes */
-function echoSkip(){
+function echoSkip(): void {
   if(!echo || !echo.running || !echo.phrase.length) return;
   if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; }
   echo.results.push({ ok:false, tries:echo.tries, skipped:true, phrase:echo.phrase.map(n=>n.midi) });
   echo.done++;
   echoNext();
 }
-function echoCue(kind){ if(echoMic.locker) echoMic.locker.deafen(450); playCue(kind); }
-function echoFinish(){
-  echo.running=false; echo.finished=true; echo.phrase=[]; echo.listening=false;
-  const pct=Math.round(echo.okN/ECHO_LEN*100);
+function echoCue(kind: string): void { if(echoMic.locker) echoMic.locker.deafen(450); playCue(kind); }
+function echoFinish(): void {
+  echo!.running=false; echo!.finished=true; echo!.phrase=[]; echo!.listening=false;
+  const pct=Math.round(echo!.okN/ECHO_LEN*100);
   drillRecord('echo:'+ECHO_SIZES[echoSize]+':'+echoMotion, pct);
   renderDrillSummary('ec-summary', 'ec-active', { again:echoStart, stats:[
     [pct+'%', t('ec_first_time')],
-    [echo.okN+' / '+ECHO_LEN, t('ec_phrases')],
-    [echo.results.filter(r=>!r.ok && !r.skipped).length, t('ec_after_retry')] ] });
+    [echo!.okN+' / '+ECHO_LEN, t('ec_phrases')],
+    [echo!.results.filter(r=>!r.ok && !r.skipped).length, t('ec_after_retry')] ] });
   renderEcho();
 }
 
 /* ---- the mic ---- */
-function echoMicToggle(){ if(echoMic.on) echoMicStop(); else echoMicStart(); if(echo) renderEcho(); }
-function echoMicStart(){
+function echoMicToggle(): void { if(echoMic.on) echoMicStop(); else echoMicStart(); if(echo) renderEcho(); }
+function echoMicStart(): void {
   if(echoMic.on || echoMic.starting) return;
   echoMic.on=true; echoMic.starting=true;
   echoStatus('mic_asking');
@@ -212,12 +219,12 @@ function echoMicStart(){
     echoMic.live=r; echoStatus(null); renderEcho();
   });
 }
-function echoMicStop(){
+function echoMicStop(): void {
   echoMic.on=false; echoMic.starting=false; echoMic.locker=null;
   if(echoMic.live){ echoMic.live.stop(); echoMic.live=null; }
   echoStatus(null);
 }
-function echoStatus(key){
+function echoStatus(key: string | null): void {
   const el=document.getElementById('ec-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : ''; el.hidden=!key;
@@ -226,10 +233,10 @@ function echoStatus(key){
 /* ---- DOM paint ---- */
 /* the position on the neck; `reveal` ('all' | 'first' | falsy) numbers the phrase's
    notes in place, every one or the first alone */
-function echoRenderBoard(reveal){
+function echoRenderBoard(reveal: EchoHint): void {
   const el=document.getElementById('ec-board'); if(!el) return;
   const win=boxWindow(echoPos), scPcs=new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12)));
-  const order={};
+  const order: Record<string, string>={};
   if(reveal && reveal!=='none' && echo) echo.phrase.forEach((n,k)=>{
     if(reveal==='first' && k>0) return;
     const key=n.si+':'+n.f; order[key]=(order[key] ? order[key]+'·' : '')+(k+1);
@@ -244,26 +251,26 @@ function echoRenderBoard(reveal){
       if(!lab) d.setAttribute('aria-label', simpleName(pc, keyLbl));
       return d;
     });
-    renderNums(document.getElementById('ec-nums'));
+    renderNums(document.getElementById('ec-nums')!);
     if(win) revealFrets(el, win);
   });
 }
-function echoPaintPlayed(){
+function echoPaintPlayed(): void {
   const el=document.getElementById('ec-played'); if(!el || !echo) return;
   const n=echo.phrase.length;
   el.innerHTML=Array.from({length:n}, (_,k)=>{
-    const m=echo.played[k];
-    const cls = m==null ? '' : (m===echo.phrase[k].midi ? ' ok' : ' bad');
+    const m=echo!.played[k];
+    const cls = m==null ? '' : (m===echo!.phrase[k].midi ? ' ok' : ' bad');
     return '<span class="ec-slot'+cls+'">'+(m==null ? '' : noteTxt(NOTES[mod(m,12)]))+'</span>';
   }).join('');
 }
-function echoFeedback(key, tone, arg){
+function echoFeedback(key: string, tone: string, arg?: string): void {
   const el=document.getElementById('ec-feedback'); if(!el) return;
   el.className='ec-feedback'+(tone ? ' '+tone : '');
   el.dataset.key=key||''; el.dataset.arg=arg==null ? '' : arg;
   el.textContent=key ? t(key).replace('{n}', arg==null ? '' : arg) : '';
 }
-function renderEchoStage(){
+function renderEchoStage(): void {
   const cnt=document.getElementById('ec-count');
   if(cnt) cnt.textContent = echo && echo.running ? Math.min(echo.done+1, ECHO_LEN)+' / '+ECHO_LEN : '';
   const p=document.getElementById('ec-prompt');
@@ -273,7 +280,7 @@ function renderEchoStage(){
   if(fb && fb.dataset.key) fb.textContent=t(fb.dataset.key).replace('{n}', fb.dataset.arg||'');
   echoPaintPlayed();
 }
-function renderEcho(){
+function renderEcho(): void {
   if(!echo) return;
   segButtons('ec-sizes', ECHO_SIZES.map(n=>({label:String(n)})), echoSize, i=>echoSet(()=>{ echoSize=i; }));
   segButtons('ec-motions', ECHO_MOTIONS.map(k=>({label:t('ec_motion_'+k)})), ECHO_MOTIONS.indexOf(echoMotion), i=>echoSet(()=>{ echoMotion=ECHO_MOTIONS[i]; }));
@@ -285,7 +292,7 @@ function renderEcho(){
   renderEchoStage();
   applyDrillCtx();
 }
-function echoSet(fn){
+function echoSet(fn: () => void): void {
   fn(); saveState();
   if(echo && echo.running) echoStart(); else renderEcho();
 }
@@ -302,7 +309,7 @@ registerDrill({ id:'echo', area:'ec-area', setup:'ec-setup',
 
 (function initEcho(){
   const b=document.getElementById('ec-board'); if(!b) return;
-  b.addEventListener('click', e=>{ const d=e.target.closest('.dot'); if(d && d.dataset.si!=null){ if(echoMic.locker) echoMic.locker.deafen(700); pluck(+d.dataset.midi); echoTap(+d.dataset.si, +d.dataset.f); } });
+  b.addEventListener('click', e=>{ const d=(e.target as Element).closest<HTMLElement>('.dot'); if(d && d.dataset.si!=null){ if(echoMic.locker) echoMic.locker.deafen(700); pluck(+d.dataset.midi!); echoTap(+d.dataset.si, +d.dataset.f!); } });
   const sk=document.getElementById('ec-skip'); if(sk) sk.onclick=echoSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && echoMic.on){ echoMicStop(); if(echo) renderEcho(); } });
 })();
