@@ -587,7 +587,7 @@ module.exports = function (ctx) {
        promise a shipped feature is unbuilt; the badge carries the tier instead. --- */
     const later = /coming later|arrives later|comes later|додамо згодом|згодом додамо/;
     const promises = ['sd_hint', 'sp_hint', 'co_hint', 'drill_timing_meta', 'drill_strum_meta',
-                      'drill_comp_meta', 'drill_changes_meta', 'ff_meta', 'iv_meta'];
+                      'drill_comp_meta', 'dg_meta', 'ff_meta', 'iv_meta'];
     ['uk', 'en'].forEach(lg => promises.forEach(k => {
       ok('B4: ' + lg + '.' + k + ' does not promise a shipped feature is unbuilt',
          !later.test(T.I18N[lg][k]), T.I18N[lg][k]);

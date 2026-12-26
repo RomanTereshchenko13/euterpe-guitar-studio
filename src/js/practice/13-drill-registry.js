@@ -66,6 +66,7 @@ function exitAllDrills(){
    naming a drill that isn't running. Focus goes back to the card that opened it. */
 function quitDrill(){
   const d=activeDrill(), tr=curTrack;
+  closePopSheets();   // a picker opened inside the drill does not follow you out
   if(d) drillClose(d);
   drillShellLeft();
   focusTrackCard(tr);
@@ -85,9 +86,18 @@ function drillOpen(d, arg){
   DRILLS.forEach(o=>{ if(drillIsActive(o)) o.end(); });   // one drill at a time; Again restarts
   const home=document.getElementById('practice-home'); if(home) home.hidden=true;
   DRILLS.forEach(o=>{ const a=o.area && document.getElementById(o.area); if(a) a.hidden = o!==d; });
+  closePopSheets();
+  clearStaleFeedback(d);
   d.begin(arg);
   drillShellEnter();
   const nm=document.getElementById('drill-ctx-name'); if(nm && nm.textContent) nm.focus();
+}
+/* A drill reopened later must not greet you with the last run's verdict ("Here it is:
+   fret 7"), painted in whatever language was on then. Its live lines are emptied before
+   begin(), which paints what the new run needs; a tone class (ok / warn / bad) goes too. */
+function clearStaleFeedback(d){
+  const a=d && d.area && document.getElementById(d.area); if(!a) return;
+  a.querySelectorAll('.ff-feedback, .ec-feedback').forEach(el=>{ el.textContent=''; el.className=el.classList[0]; });
 }
 function drillClose(d){
   if(drillIsActive(d)) d.end();
@@ -99,6 +109,7 @@ function drillClose(d){
 function drillDone(d){
   d = d || activeDrill(); if(!d) return;
   const tr=curTrack;
+  closePopSheets();
   drillClose(d);
   setCurTrack(null); applyDrillCtx();
   focusTrackCard(tr);
@@ -193,6 +204,10 @@ function drillRunStarted(){
   applyDrillCtx();
 }
 
+/* A header button's word beside its icon: shown where the row has room (CSS hides it on
+   a phone, where the icon and its tooltip/label carry it), so "what is this?" has an
+   answer on sight. */
+function btnTxt(s){ return '<span class="btn-txt">'+s+'</span>'; }
 /* the setup handle's sliders */
 const SETUP_ICON='<svg class="ico-setup" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
   '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--bg-panel)"/><circle cx="13" cy="10" r="2" fill="var(--bg-panel)"/><circle cx="9" cy="15" r="2" fill="var(--bg-panel)"/></svg>';
@@ -216,7 +231,7 @@ function applyDrillCtx(){
   if(sb){
     sb.hidden=!hasSetup;
     if(hasSetup){
-      sb.innerHTML=SETUP_ICON;
+      sb.innerHTML=SETUP_ICON+btnTxt(t('drill_setup'));
       sb.setAttribute('aria-label', t('drill_setup')); sb.title=t('drill_setup');
       sb.classList.toggle('active', drillSetupOpen);
       sb.setAttribute('aria-expanded', drillSetupOpen?'true':'false');
@@ -230,7 +245,9 @@ function applyDrillCtx(){
     document.body.classList.toggle('drill-help-open', drillHintOpen);
   }
   const hb=document.getElementById('drill-ctx-help');
-  if(hb){ hb.classList.toggle('on', drillHintOpen); hb.setAttribute('aria-expanded', drillHintOpen?'true':'false'); }
+  if(hb){ hb.innerHTML='<span class="drill-help-q" aria-hidden="true">?</span>'+btnTxt(t('drill_help'));
+    hb.setAttribute('aria-label', t('drill_help')); hb.title=t('drill_help');
+    hb.classList.toggle('on', drillHintOpen); hb.setAttribute('aria-expanded', drillHintOpen?'true':'false'); }
 
   /* the mic: visibility is the shell's call; the label and pressed state belong to
      13-scored.js, which knows whether it is listening */
@@ -242,7 +259,7 @@ function applyDrillCtx(){
     // its face and pressed state, for every drill (a scored run repaints the same)
     if(on){
       const live=drillMicOn();
-      mb.innerHTML=ico('mic');
+      mb.innerHTML=ico('mic')+btnTxt(t(live ? 'drill_mic_on' : 'drill_mic'));
       mb.setAttribute('aria-label', t('on_listen')); mb.title=t('on_listen');
       mb.classList.toggle('active', live); mb.setAttribute('aria-pressed', live ? 'true' : 'false');
     }
