@@ -1,4 +1,4 @@
-/* Euterpe smoke suite — the drills: note naming, ear, chord changes, rhythm guitar, timing; the registry and the shared drill key.
+/* Euterpe smoke suite — the drills: note naming, ear, degrees, rhythm guitar, timing; the registry and the shared drill key.
    Run by ../smoke.js, in order, against its one booted page: the blocks share that page's
    state, so an area may rely on what an earlier one left behind. */
 'use strict';
@@ -256,72 +256,114 @@ module.exports = function (ctx) {
     T.resetLearner();
   })();
 
-  /* ---- Phase 5a: chord-change fluency (one-minute changes) coach drill ---- */
-  (function changesDrill() {
-    const doc = win.document;
-    // home gains the Rhythm group + the new card; the drill area exists
-    ok('5a: rhythm drill card present (start-changes)', !!doc.getElementById('start-changes'));
-    ok('5a: chord-change area present (cm-area)', !!doc.getElementById('cm-area'));
-    ok('step 11: the practice home is one list of six cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 6
+  /* ---- v3.1.0: One-minute changes retired; Degrees on the neck added ----
+     The tap-counted changes drill heard nothing; Rhythm guitar over a progression, with
+     the mic, scores the same skill (landing the change) for real. Its sessions stay in
+     the store. Degrees on the neck: a root lit, a degree named, found within reach. */
+  (function degreesDrill() {
+    const doc = win.document, OM = T.getOpenMidi();
+    ok('v3.1: One-minute changes is gone: no card, no area, no drill',
+       !doc.getElementById('start-changes') && !doc.getElementById('cm-area') && !T.DRILLS.some(d => d.id === 'changes'));
+    ok('step 11: the practice home is one list of seven cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 7
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
-    // the drill uses chord-diagram SVGs, not a fretboard, so the board count is unchanged
-    // (3 total: reference #board + the note-naming and timing drill boards)
-    ok('5a: no extra fretboard added', doc.querySelectorAll('.fretboard').length === 3);
+    ok('v3.1: a degrees card and area', !!doc.getElementById('start-degfind') && !!doc.getElementById('dg-area') && !!doc.getElementById('dg-board'));
+    ok('v3.1: the degrees card sits next to note naming',
+       doc.getElementById('start-degfind').closest('li').previousElementSibling.querySelector('[data-track="note"]') !== null);
 
-    // presets + durations are sane
-    ok('5a: at least 6 chord pairs', T.CM_PAIRS.length >= 6);
-    ok('5a: 60s is a duration option', T.CM_DURS.indexOf(60) >= 0);
+    T.resetLearner(); T.setMode('practice');
+    T.setDg({ set: 'grow', roots: 'low', limit: 1 });
+    ok('v3.1: degrees start narrow: octave, 5th and both 3rds', T.dgLevel() === 0 && T.dgPool().join() === '1,5,3,b3');
+    T.DG_LEVELS[0].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
+    ok('v3.1: ...and widen once each is found clean twice running', T.dgLevel() === 1 && T.dgPool().length === 7);
+    T.setDg({ set: 'chord' });
+    ok('v3.1: "chord tones" skips the ladder', T.dgPool().join() === '1,b3,3,5,b7,7');
+    T.setDg({ set: 'all' });
+    ok('v3.1: "all twelve" is every degree', T.dgPool().length === 12);
+    T.setDg({ set: 'grow' }); T.resetLearner();
 
-    // setup → run lifecycle
-    T.resetLearner();
-    T.setMode('practice');
-    T.startChanges();
-    ok('5a: startChanges opens setup phase', T.getCm() && T.getCm().phase === 'setup');
-    T.setCmPair(3); T.setCmDur(0);          // pair index 3, 30 s
-    T.cmBegin();
-    let cm = T.getCm();
-    ok('5a: cmBegin enters the running phase', cm.phase === 'run' && cm.pairIdx === 3 && cm.dur === 30);
-    ok('5a: count starts at zero', cm.count === 0);
+    // the reach: a 5th from A on the 6th string (si 5, fret 5) — E on the 5th string fret 7, E on the 4th string fret 2
+    const p = T.dgPlaces(5, 5, 7);
+    ok('v3.1: the reach is three frets below the root to four above', p.lo === 2 && p.hi === 9);
+    ok('v3.1: every place of the degree in reach, either octave', p.places.some(x => x.si === 4 && x.f === 7) && p.places.some(x => x.si === 3 && x.f === 2)
+       && p.places.every(x => (OM[x.si] + x.f) % 12 === 4), JSON.stringify(p.places));
+    const oct = T.dgPlaces(5, 5, 0);
+    ok('v3.1: the root is not its own octave', !oct.places.some(x => x.si === 5 && x.f === 5) && oct.places.length > 0);
 
-    // tally counts taps; undo floors at zero
-    T.cmTap(); T.cmTap(); T.cmTap();
-    ok('5a: each tap counts a change', T.getCm().count === 3);
-    T.cmUntap();
-    ok('5a: undo removes one change', T.getCm().count === 2);
-    T.cmUntap(); T.cmUntap(); T.cmUntap();   // over-undo
-    ok('5a: undo floors at zero', T.getCm().count === 0);
-
-    // a 30s run with 5 changes = 10 changes/minute; finish records a session + sets a best
-    for (let i = 0; i < 5; i++) T.cmTap();
-    T.finishChanges();
-    cm = T.getCm();
-    ok('5a: finish computes changes-per-minute (5 in 30s = 10)', cm.cpm === 10);
-    ok('5a: finish marks a new personal best', cm.newBest === true && cm.best === 10);
-    const sessId = T.cmPairId(3);
-    const sess = T.getLearner().sessions;
-    ok('5a: a session is recorded under the pair id', sess.length === 1 && sess[0].drill === sessId);
-    ok('5a: session score is the changes-per-minute', sess[0].score === 10);
-    ok('5a: cmPairBest reads the best from sessions', T.cmPairBest(3) === 10);
-
-    // a weaker run does not beat the best
-    T.cmBegin();
-    T.cmTap();                 // 1 change in 30s = 2 cpm
-    T.finishChanges();
-    cm = T.getCm();
-    ok('5a: a weaker run is not a new best', cm.newBest === false && cm.cpm === 2);
-    ok('5a: best stays at the prior record', T.cmPairBest(3) === 10);
-
-    // changes drill writes sessions, not per-item SRS (accuracy stays about recognition)
-    ok('5a: changes drill mints no learner items', T.learnerStats().items === 0);
-
-    // exit clears the drill; leaving Practice mode also exits it
-    T.exitChanges();
-    ok('5a: exit clears the active drill', T.getCm() === null);
-    T.startChanges();
+    T.startDegrees();
+    ok('v3.1: the setup lists the round\'s degrees, the octave as 8 (1 is the lit root)', /8 · 5 · 3 · ♭3/.test(doc.getElementById('dg-pool').textContent), doc.getElementById('dg-pool').textContent);
+    ok('v3.1: it opens on its setup, no round yet', !!T.getDg() && !T.getDg().running && !doc.getElementById('dg-setup').hidden);
+    ok('v3.1: no key chip — it is relative to the root it shows', !T.chipOffered('key'));
+    T.dgStart();
+    let c = T.getDg().cur;
+    ok('v3.1: a round names a degree from a lit root', !!c && c.places.length > 0 && !!doc.querySelector('#dg-board .dot.dg-root')
+       && doc.getElementById('dg-prompt').textContent.indexOf(T.noteTxt(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][(OM[c.rootSi] + c.rootF) % 12])) >= 0);
+    ok('v3.1: the root sits on the 6th or 5th string', c.rootSi === 5 || c.rootSi === 4);
+    const wrong = (() => { for (let si = 0; si < 6; si++) for (let f = c.lo; f <= c.hi; f++) { if ((OM[si] + f) % 12 !== c.pc && !(si === c.rootSi && f === c.rootF)) return { si, f }; } })();
+    T.dgTap(wrong.si, wrong.f);
+    ok('v3.1: a wrong place is a wrong note, named as a degree', T.getDg().wrong === 1 && /\S/.test(doc.getElementById('dg-feedback').textContent));
+    T.dgTap(c.places[0].si, c.places[0].f);
+    ok('v3.1: a find after a miss is recorded, but not as known', T.getDg().results[0].ok === false && T.getDg().cur === null);
+    ok('v3.1: ...and every place of it in reach is shown', doc.querySelectorAll('#dg-board .dot.quiz.shape').length === c.places.length);
+    T.dgNext(); c = T.getDg().cur;
+    if (c.st !== 0) {   // the root itself: bearings, not an answer
+      T.dgHeard(OM[c.rootSi] + c.rootF + 24);
+      ok('v3.1: the mic ignores the root itself', T.getDg().wrong === 1 && T.getDg().cur === c);
+    }
+    T.dgHeard(OM[c.rootSi] + c.rootF + c.st + 12);
+    ok('v3.1: the mic takes the degree in any octave', T.getDg().results.length === 2 && T.getDg().results[1].ok === true);
+    while (T.getDg().running) { T.dgNext(); const k = T.getDg().cur; if (k) T.dgTap(k.places[0].si, k.places[0].f); }
+    ok('v3.1: a round ends on the shared summary and records a session', !doc.getElementById('dg-summary').hidden
+       && T.getLearner().sessions.some(x => x.drill === 'degfind:grow') && !!T.getLearner().items['deg:' + c.deg]);
+    T.dgStart(); T.dgSkip();
+    ok('v3.1: a skip is a miss', T.getDg().results[0].ok === false && T.getDg().results[0].skipped === true);
+    T.exitAllDrills();
+    ok('v3.1: leaving clears it', T.getDg() === null);
     T.setMode('reference');
-    ok('5a: leaving Practice exits a running changes drill', T.getCm() === null);
     T.resetLearner();
+  })();
+
+  /* ---- v3.1.0: scale degrees by ear; the timing walk's sequences and speed trainer ---- */
+  (function degreesByEarAndSequences() {
+    const doc = win.document;
+    T.resetLearner(); T.setMode('practice');
+    T.setKey(9, 'A', 1);   // A natural minor (scIdx 1)
+    const minorFirst = T.earPool('degree');
+    ok('v3.1: degrees by ear start on the key\'s own 1 3 5 (A minor: 1 ♭3 5)', minorFirst.join() === 'sdeg:1,sdeg:b3,sdeg:5', minorFirst.join());
+    T.setKey(0, 'C', 0);
+    ok('v3.1: ...and in a major key on 1 3 5', T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5');
+    ['sdeg:1', 'sdeg:3', 'sdeg:5'].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
+    ok('v3.1: ...then 2 and 4', T.earLevel('degree') === 1 && T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5,sdeg:2,sdeg:4');
+    ok('v3.1: a track of its own, an SRS queue of its own', T.trackById('scaledeg') && T.trackById('scaledeg').kind === 'recall' && T.trackById('scaledeg').drill === T.trackById('interval').drill);
+    doc.getElementById('start-scaledeg').click();
+    ok('v3.1: the card opens the ear drill on degrees', T.getEar() && T.getEar().type === 'degree' && T.getEar().total === 10);
+    ok('v3.1: the prompt names the key', doc.getElementById('ear-prompt').textContent.indexOf('C') >= 0);
+    ok('v3.1: the answers are the degrees in play, as degrees', T.earChoices().map(c => c.html).join() === '1,2,3,4,5');
+    while (T.getEar() && !T.getEar().finished) { T.earAnswer(T.getEar().cur.key); T.earNext(); }
+    ok('v3.1: a round records ear-degree', T.getLearner().sessions.some(x => x.drill === 'ear-degree'));
+    T.exitEar();
+
+    // the walk's sequences: indices into the box's notes, up then back down
+    ok('v3.1: the straight walk is unchanged', T.sdSequence(5, 'line').join() === '0,1,2,3,4,3,2,1');
+    ok('v3.1: in 3rds', T.sdSequence(5, 'thirds').join() === '0,2,1,3,2,4,4,2,3,1,2,0');
+    ok('v3.1: in groups of 3', T.sdSequence(4, 'threes').join() === '0,1,2,1,2,3,3,2,1,2,1,0');
+    ok('v3.1: in groups of 4', T.sdSequence(5, 'fours').join() === '0,1,2,3,1,2,3,4,4,3,2,1,3,2,1,0');
+    ok('v3.1: a box too small for the pattern walks straight', T.sdSequence(2, 'fours').join() === '0,1');
+    T.startTiming();
+    T.setSdSeq(1, false);
+    const box = T.sdPath();
+    ok('v3.1: the path follows the pattern (each 3rd two notes up)', box.length > 4 && box[1].midi > box[2].midi && box[2].midi > box[0].midi);
+    // the speed trainer: +5 every 4 bars, handed back when the run stops
+    const t0 = T.getTempo();
+    T.setSdSeq(0, true); T.initAudio(); T.sdToggle();
+    const sd = T.getSd(), per = sd.div * T.SD_BEATS;
+    for (let c = 0; c <= per * T.SD_RAMP_BARS; c++) T.sdTickNow(0, c);
+    ok('v3.1: the speed trainer climbs every few bars', T.getTempo() === t0 + T.SD_RAMP_STEP, T.getTempo() + ' vs ' + t0);
+    T.sdToggle();
+    ok('v3.1: ...and hands the tempo back when the run stops', T.getTempo() === t0);
+    ok('v3.1: ...saying how high it got', doc.getElementById('sd-title').textContent.indexOf(String(t0 + T.SD_RAMP_STEP)) >= 0);
+    T.setSdSeq(0, false); T.exitTiming();
+    T.setMode('reference'); T.resetLearner();
   })();
 
   /* ---- PLAN step 9: rhythm guitar — strumming & feel and comp, one drill ----
@@ -454,31 +496,12 @@ module.exports = function (ctx) {
     ok('step 9: a card shows its last result and the direction of travel',
        /^±\d+ ms/.test(card('timing').querySelector('.dc-last').textContent) && !!card('timing').querySelector('.dc-last .pp-dir.up'));
     ok('step 9: an untouched drill shows no result, and no dot for merely being new',
-       card('changes').querySelector('.dc-last').textContent === '' && !card('changes').querySelector('.dc-due'));
+       card('rhythm-guitar').querySelector('.dc-last').textContent === '' && !card('rhythm-guitar').querySelector('.dc-due'));
     T.recordAttempt('interval:M3', false, Date.now() - 120000);   // overdue
-    T.recordSession('changes:C-G', 30, Date.now() - 9 * DAY);     // gone cold
+    T.recordSession('rhythm:chord:common', 6, Date.now() - 9 * DAY);     // gone cold
     T.renderPractice();
     ok('step 9: a due dot on a drill with overdue items, and on one gone cold',
-       !!card('interval').querySelector('.dc-due') && !!card('changes').querySelector('.dc-due') && !card('timing').querySelector('.dc-due'));
-
-    /* --- one-minute changes: any two chords, barre chords included --- */
-    T.startChanges();
-    T.setCmPair(-1); T.setCmCustom([[6, 1], [11, 0]]);   // F♯m – B
-    T.cmBegin();
-    ok('step 9: your own pair runs, shapes and all', T.getCm().phase === 'run'
-       && /F♯m/.test(doc.getElementById('cm-chord-a').textContent) && !!doc.querySelector('#cm-chord-b svg'));
-    ok('step 9: ...under its own session id', T.cmPairId(-1) === 'changes:F#m-B');
-    T.finishChanges(); T.exitChanges();
-    T.startChanges();
-    T.setCmPair(-1);
-    doc.querySelector('#cm-pairs [data-i="-1"]').click();
-    ok('step 9: the pair picker offers it, with a root and quality per chord',
-       !doc.getElementById('cm-custom').hidden && doc.querySelectorAll('#cm-custom select').length === 4);
-    const sel = doc.querySelector('#cm-custom select[data-k="0"][data-part="pc"]');
-    sel.value = '5'; sel.dispatchEvent(new win.Event('change', { bubbles: true }));
-    ok('step 9: ...and it is remembered', T.getCmCustom()[0][0] === 5
-       && JSON.stringify(JSON.parse(win.localStorage.getItem('guitarStudio.v1')).cmCustom) === JSON.stringify(T.getCmCustom()));
-    T.exitChanges(); T.setCmPair(0);
+       !!card('interval').querySelector('.dc-due') && !!card('rhythm-guitar').querySelector('.dc-due') && !card('timing').querySelector('.dc-due'));
 
     /* --- ear: narrow first, wider as each level is mastered, more directions with it --- */
     T.resetLearner();
@@ -507,8 +530,9 @@ module.exports = function (ctx) {
     const doc = win.document;
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
-    ok('step 1: Practice has 7 cards or fewer (6 since step 9)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 6);
+    /* v3.1.0: degrees on the neck and by ear came in, One-minute changes went out */
+    ok('step 1: Practice has 7 cards or fewer (since v3.1.0: degrees on the neck and by ear)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 7);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;
@@ -721,7 +745,7 @@ module.exports = function (ctx) {
        T.getEar() === null && doc.getElementById('practice-home').hidden === false);
 
     /* The key chip is only shown to a drill that declares `key`. The ear / note-naming /
-       one-minute-changes drills don't re-derive from the key, so parking a key picker in
+       degrees-on-the-neck drills don't re-derive from the key, so parking a key picker in
        front of them would be a control that adjusts nothing — the same defect the
        timing-calibration slider was removed for. */
     const keyShown = () => !doc.getElementById('chip-key').hidden;
@@ -732,6 +756,8 @@ module.exports = function (ctx) {
     T.startEar('interval');
     T.applyDrillCtx();
     ok('drill ctx: a key-independent drill (ear) hides the key picker', !keyShown());
+    T.exitEar(); T.startEar('degree'); T.applyDrillCtx();
+    ok('drill ctx: ...but scale degrees by ear are heard in the key, so it shows', keyShown());
     /* B2: no dividers left in the strip. The key picker is twelve buttons and wraps at
        phone widths, so a divider between the groups reliably landed at the START of a
        line — where it is not a separator but a stray vertical rule, the same defect B2
@@ -758,7 +784,7 @@ module.exports = function (ctx) {
     // a drill with nothing key-dependent simply omits onKey — that must not throw
     T.setSpOver('chord');
     T.exitRhythm();
-    T.startChanges();
+    T.startDegrees();
     let threw = false;
     try { T.drillKeyChanged(); } catch (e) { threw = true; }
     ok('drill ctx: a drill without onKey is skipped, not crashed', !threw);

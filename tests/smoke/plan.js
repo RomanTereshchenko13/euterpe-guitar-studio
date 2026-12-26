@@ -127,12 +127,12 @@ module.exports = function (ctx) {
     quals().find(b => b.textContent === 'maj').click();
     ok('step 8: a chord picked in a drill reaches the drill', T.QUALITIES[T.state().chQual].short === '' && doc.getElementById('sp-chord').textContent.endsWith(' · ' + T.noteTxt(T.state().chLbl)));
     T.toggleSheet('chord');
-    T.startTrack('changes');
-    ok('step 8: one-minute changes: ▶ is Start', doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].cm_start);
+    T.startTrack('degfind');
+    ok('step 8: degrees on the neck: ▶ is Start', doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].cm_start);
     T.stripPlay();
-    ok('step 8: ...then Finish, while the clock runs', T.getCm().phase === 'run' && doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].cm_stop);
+    ok('step 8: ...then Finish, while a round runs', T.getDg().running && doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].cm_stop);
     T.stripPlay();
-    ok('step 8: ...which ends the run', T.getCm().phase === 'done');
+    ok('step 8: ...which stops the round', !T.getDg().running);
     T.startTrack('interval');
     ok('step 8: in an ear drill ▶ is Replay, not a toggle',
        vis('chip-play') && doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].ear_replay
@@ -246,7 +246,7 @@ module.exports = function (ctx) {
     /* --- the tempo sheet's click: since step 11 one "click with ▶", offered wherever the
        tempo is (step 10 hid the free metronome in drills) --- */
     ok('step 11: the tempo sheet offers the click in Reference', !doc.getElementById('tb-metro').hidden);
-    T.setMode('practice'); T.startTrack('changes');
+    T.setMode('practice'); T.startTrack('rhythm-guitar');
     ok('step 11: ...and inside a drill with a tempo, which honours it', T.chipOffered('tempo') && !doc.getElementById('tb-metro').hidden);
     T.quitDrill(); T.setMode('reference');
 
@@ -279,10 +279,9 @@ module.exports = function (ctx) {
     T.startDrill();
     ok('step 11: ...nor does note naming, which declares no key, chord, tempo or ▶', !vis('strip-row'));
     T.exitDrill();
-    T.startTrack('changes');
+    T.startTrack('rhythm-guitar');
     ok('step 11: a drill with a tempo and a ▶ has its row', vis('strip-row') && vis('chip-tempo') && vis('chip-play'));
     ok('step 11: the drill has no Click button of its own', !doc.getElementById('cm-click') && !doc.getElementById('sp-click'));
-    ok('step 11: One-minute changes promises no mic scoring', !/згодом|comes later/.test(doc.getElementById('cm-setup-note').textContent));
     T.quitDrill();
     T.startRhythm();
     const sb = doc.getElementById('drill-ctx-setup');

@@ -473,20 +473,20 @@ module.exports = function (ctx) {
     const areas = () => T.DRILLS.map(d => d.area).filter(id => !doc.getElementById(id).hidden);
     T.setMode('practice');
     doc.querySelector('.langbtn[data-lang="en"]').click();
-    doc.querySelector('#practice-home .drill-card[data-track="changes"]').click();
-    ok('step 7: a card opens its drill\'s area, and only that one', areas().join() === 'cm-area' &&
+    doc.querySelector('#practice-home .drill-card[data-track="degfind"]').click();
+    ok('step 7: a card opens its drill\'s area, and only that one', areas().join() === 'dg-area' &&
        doc.getElementById('practice-home').hidden === true, areas().join());
     ok('step 7: focus moves to the drill header, which names the track',
-       doc.activeElement === doc.getElementById('drill-ctx-name') && doc.activeElement.textContent === 'One-minute changes',
+       doc.activeElement === doc.getElementById('drill-ctx-name') && doc.activeElement.textContent === 'Degrees on the neck',
        doc.activeElement && doc.activeElement.id);
-    T.cmBegin(); for (let i = 0; i < 6; i++) T.cmTap(); T.finishChanges();
+    T.dgStart(); while (T.getDg().running) { const c = T.getDg().cur; T.dgTap(c.places[0].si, c.places[0].f); T.dgNext(); }
     const live = doc.getElementById('drill-live');
     ok('step 7: a recorded result is said in the live region',
-       live.getAttribute('role') === 'status' && /^One-minute changes: \d+\/min$/.test(live.textContent), live.textContent);
+       live.getAttribute('role') === 'status' && /^Degrees on the neck: \d+%$/.test(live.textContent), live.textContent);
     doc.getElementById('drill-ctx-quit').click();
     ok('step 7: Quit closes the area and shows the home', areas().length === 0 && !doc.getElementById('practice-home').hidden);
     ok('step 7: ...and focus goes back to the card that opened it',
-       doc.activeElement === doc.querySelector('#practice-home .drill-card[data-track="changes"]'),
+       doc.activeElement === doc.querySelector('#practice-home .drill-card[data-track="degfind"]'),
        doc.activeElement && (doc.activeElement.id || doc.activeElement.className));
 
     // the finite drills share one summary: Again reopens the same track, Done closes it
