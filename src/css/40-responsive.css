@@ -136,6 +136,8 @@
        wrapping so all 12 roots stay visible */
     .row > .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .row > .group::-webkit-scrollbar { display: none; }
+    /* in a row that scrolls sideways a button keeps its width; shrunk, "A ↔ D" broke over three lines */
+    .row > .group > .btn, #ch-quals .group > .btn, #sc-fams .group > .btn { flex-shrink: 0; white-space: nowrap; }
     /* the key sheet's root picker wraps, so all 12 stay visible */
     .row > .group.root-row { flex-wrap: wrap; overflow-x: visible; }
     /* the quality and scale pickers: tiers stacked, each swiping horizontally */

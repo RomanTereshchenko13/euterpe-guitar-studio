@@ -478,7 +478,9 @@ module.exports = function (ctx) {
     ok('step 12: the home leads with the Next-up card', vis('next-up') && !!go
        && doc.getElementById('ph-top-block').firstElementChild.id === 'next-up');
     ok('step 12: ...naming the drill', go.textContent.includes(L.ear_intervals), go.textContent);
-    ok('step 12: ...and why', doc.querySelector('#next-up .next-why').textContent === L.next_due.replace('{n}', 1));
+    const why = doc.querySelector('#next-up .td-row.next .td-why');
+    ok('step 12: ...and why, once (on its plan row, not again under Start)',
+       !!why && why.textContent === L.next_due.replace('{n}', 1) && !doc.querySelector('#next-up .next-why'), why && why.textContent);
     ok('step 12: the progress card no longer repeats what is next', !doc.querySelector('#practice-progress .pp-review'));
     go.click();
     ok('step 12: one press opens it through the one door', T.getCurTrack() === 'interval' && !!T.activeDrill());

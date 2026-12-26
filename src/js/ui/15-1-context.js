@@ -48,7 +48,8 @@ function renderNextUp(){
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
   // the head of the plan that is not done yet; with all done, the head of the queue
-  const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
+  const inPlan=plan.find(p=>!p.done);
+  const head=inPlan || { track:tr.id, reason:nx.reason, n:nx.n };
   const htr=trackById(head.track) || tr;
   const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
   host.innerHTML=
@@ -67,7 +68,8 @@ function renderNextUp(){
       '</button>';
     }).join('')+'</div>'+
     '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
-    '<p class="next-why">'+esc(why)+'</p>';
+    // the plan row already says why; the line under Start is for a head from outside the plan
+    (inPlan ? '' : '<p class="next-why">'+esc(why)+'</p>');
   // the moment the day's goal is reached in this visit: a short chime and a burst of
   // colour on the card (renderNextUp remembers the last count it painted)
   const prev=renderNextUp._done;

@@ -602,6 +602,7 @@
     .brand-desc { display: none; }
     .row > .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .row > .group::-webkit-scrollbar { display: none; }
+    .row > .group > .btn, #ch-quals .group > .btn, #sc-fams .group > .btn { flex-shrink: 0; white-space: nowrap; }
     .row > .group.root-row { flex-wrap: wrap; overflow-x: visible; }
     #ch-quals, #sc-fams { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; overflow: visible; }
     #ch-quals .group, #sc-fams .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
@@ -3641,12 +3642,12 @@ function chordBoxSVG(v, funcMap){
   s+=`</svg>`; return s;
 }
 function voicingCaption(v){
-  if(v.shape==='pos') return `${t('cd_pos')} · ${v.barre}${t('cd_fret')}`;
+  if(v.shape==='pos') return `${t('cd_pos')} · ${t('cd_fret')} ${v.barre}`;
   if(v.generated) return v.barre>0 ? `${t('cd_calc')} · ${t('cd_barre')} ${v.barre}` : t('cd_calc');
   if(v.shape==='open') return t('cd_open');
   const name = v.shape==='E' ? t('cd_eshape') : v.shape==='A' ? t('cd_ashape') : t('cd_barre');
   const tail = tuningIdx!==0 ? ` · ${t('cd_std')}` : '';
-  return `${name} · ${v.barre}${t('cd_fret')}${tail}`;
+  return `${name} · ${t('cd_fret')} ${v.barre}${tail}`;
 }
 function renderChordDiagram(){
   const cont=document.getElementById('ch-diagram');
@@ -6517,7 +6518,8 @@ function renderNextUp(){
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
-  const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
+  const inPlan=plan.find(p=>!p.done);
+  const head=inPlan || { track:tr.id, reason:nx.reason, n:nx.n };
   const htr=trackById(head.track) || tr;
   const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
   host.innerHTML=
@@ -6536,7 +6538,7 @@ function renderNextUp(){
       '</button>';
     }).join('')+'</div>'+
     '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
-    '<p class="next-why">'+esc(why)+'</p>';
+    (inPlan ? '' : '<p class="next-why">'+esc(why)+'</p>');
   const prev=renderNextUp._done;
   renderNextUp._done=td.done;
   if(prev!=null && prev<td.goal && td.done>=td.goal) celebrateGoal(host);
