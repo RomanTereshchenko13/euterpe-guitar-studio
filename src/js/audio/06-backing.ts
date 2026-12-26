@@ -7,8 +7,11 @@
    crash into each phrase, an ending) and are played with small timing and velocity
    offsets, the snare a hair behind the beat as drummers lay it. */
 let bassOn=false, grooveOn=false;
+function assignBassOn(v: typeof bassOn): void { bassOn=v; }
+function assignGrooveOn(v: typeof grooveOn): void { grooveOn=v; }
 /* what the strip's ▶ plays in Reference: the chord on a loop, or the progression */
 let playSrc='chord';
+function assignPlaySrc(v: typeof playSrc): void { playSrc=v; }
 
 /* the chord's actual fifth — perfect, ♭5 (dim / dim7 / m7♭5) or ♯5 (aug) — so the
    bass never clashes */
@@ -126,6 +129,7 @@ function bandActive(): boolean { return bassOn || grooveOn; }
    honours — the reference loop and progression schedule it bar by bar beside the band,
    and a drill with a tempo ticks it on its own clock. Persisted. */
 let clickOn=false;
+function assignClickOn(v: typeof clickOn): void { clickOn=v; }
 function metroClick(when: number, accent: boolean): void { woodClick(when, accent ? 2 : 1); }
 /* one bar of clicks from `when`, accented on the meter's group starts */
 function scheduleClick(when: number): void {
@@ -158,7 +162,7 @@ function setBandLabels(){
 function bassToggle(){ bassOn=!bassOn; setBandLabels(); setBackingToggle(); saveState(); }
 function drumsToggle(){ grooveOn=!grooveOn; setBandLabels(); setBackingToggle(); saveState(); }
 /* the band's feel (v3.1): straight or shuffled eighths; a preset may set it (the blues) */
-function shuffleToggle(){ shuffleOn=!shuffleOn; setBandLabels(); saveState(); }
+function shuffleToggle(){ assignShuffleOn(!shuffleOn); setBandLabels(); saveState(); }
 
 /* ---- single-chord / single-triad loop: re-strums the current voicing every bar ----
    loopMode (chord vs triad) is captured at start, but the voicing is read live, so a
@@ -270,6 +274,9 @@ const SEQ_PRESETS: SeqPreset[] = [
 ];
 let seq: SeqStep[]=[], seqClock: ClockSpec | null=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap: number[]=[],
     seqSaved: { pc: number; lbl: string; qi: number } | null=null, seqGrips: number[][]=[];
+function assignSeq(v: typeof seq): void { seq=v; }
+function assignSeqLoopOn(v: typeof seqLoopOn): void { seqLoopOn=v; }
+function assignSeqStepIdx(v: typeof seqStepIdx): void { seqStepIdx=v; }
 
 function seqChordName(st: Pick<SeqStep, 'lbl' | 'qi'>): string { return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
 function renderSeq(){
@@ -282,7 +289,7 @@ function renderSeq(){
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p: SeqPreset): void { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+function applyPreset(p: SeqPreset): void { assignShuffleOn(p.feel==='shuffle'); setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i: number, when: number, bar?: { count: number; at: number; ending: boolean }): void {
@@ -300,7 +307,7 @@ function seqStrumStep(i: number, when: number, bar?: { count: number; at: number
   enqueueVisual(when, ()=>{
     // chord changed → follow on board + chip, without the board-change stagger:
     // this is playback, not a user edit
-    if(i!==seqStepIdx){ seqStepIdx=i; _boardStagger=false; setChord(st.pc, st.lbl, st.qi); _boardStagger=true; renderSeq(); updateGlobalTransport(); }
+    if(i!==seqStepIdx){ seqStepIdx=i; assignBoardStagger(false); setChord(st.pc, st.lbl, st.qi); assignBoardStagger(true); renderSeq(); updateGlobalTransport(); }
     const b=document.getElementById('board')!; pcs.forEach(pc=>setDotPlaying(b, pc, true));
   });
   enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById('board')!; pcs.forEach(pc=>setDotPlaying(b, pc, false)); });

@@ -20,7 +20,7 @@ function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, Math.max(r
 function setNeckFocus(on: boolean): void {
   on = !!on;
   document.body.classList.toggle('neck-focus', on);
-  fretCap = on ? neckFocusCap() : 0;
+  assignFretCap(on ? neckFocusCap() : 0);
   requestAnimationFrame(()=>renderAllBoards());
   const fsEl = document.fullscreenElement;
   if(on && !fsEl && document.documentElement.requestFullscreen){

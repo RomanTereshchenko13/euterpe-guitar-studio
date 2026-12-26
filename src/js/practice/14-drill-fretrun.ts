@@ -23,7 +23,9 @@ const RN_DIV = 2;               // notes per beat: 8ths
 const RN_TOP_FRET = 15;
 
 let rnPos = 1;                  // the position (box 1–5) the first two stages start in
+function assignRnPos(v: typeof rnPos): void { rnPos=v; }
 let rnStr = 3;                  // the string (board row, 0 = 1st) the one- and two-string stages run on
+function assignRnStr(v: typeof rnStr): void { rnStr=v; }
 let rn: RnRun | null = null;
 let rnLit: HTMLElement | null = null;
 

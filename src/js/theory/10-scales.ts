@@ -82,8 +82,12 @@ const CAGED_BY_POS=['E','D','C','A','G'];
 function isCAGEDScale(): boolean { return scIdx===0; }
 function cagedShapeName(letter: string): string { return lang==='en' ? letter+'-shape' : 'форма '+letter; }
 let scIdx=5, scPos=0;
+function assignScIdx(v: typeof scIdx): void { scIdx=v; }
+function assignScPos(v: typeof scPos): void { scPos=v; }
 let scView: 'scale' | 'notes'='scale';   // Scales sub-view: 'scale' | 'notes'
+function assignScView(v: typeof scView): void { scView=v; }
 let scShowChord=false;   // the strip's chord over the scale; UI-only, not saved
+function assignScShowChord(v: typeof scShowChord): void { scShowChord=v; }
 /* Colour the 1·3·5·7 skeleton with the interval colours and leave 2·4·6 neutral. The
    fifth is iv 7, or iv 6 only when there is no perfect fifth (Locrian, blues); Lydian's
    ♯4 and any ♭6 stay passing tones. */
@@ -133,6 +137,7 @@ function renderScales(): void {
 /* The key sheet's scale picker: the common keys, the modes behind "more" — which opens
    by itself when the key is in it, like the chord-quality picker. UI-only, not saved. */
 let scFamsAdv=false;
+function assignScFamsAdv(v: typeof scFamsAdv): void { scFamsAdv=v; }
 function buildScFams(): void {
   const c=document.getElementById('sc-fams'); if(!c) return;
   const adv = scFamsAdv || SCALES[scIdx].grp!=='basic';
@@ -149,7 +154,7 @@ function setScale(i: number): void {
   scIdx=i;
   // the same tonic may read better under the new scale (C♯ minor, but D♭ major)
   const nl=keySpell(keyRoot, i, keyLbl);
-  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) chLbl=nl; if(ntRoot===keyLbl) ntRoot=nl; keyLbl=nl; }
+  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) assignChLbl(nl); if(ntRoot===keyLbl) assignNtRoot(nl); assignKeyLbl(nl); }
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }

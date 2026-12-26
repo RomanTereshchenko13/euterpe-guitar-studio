@@ -136,19 +136,19 @@ function paintDrillCards(){
    the chord home to its tonic root, quality kept (setChord moves it within the key). A
    running drill that reads the key re-derives from it. */
 function setKey(pc: number, lbl: string, mode?: number): void {
-  if(Number.isInteger(mode) && SCALES[mode!]) scIdx=mode!;
+  if(Number.isInteger(mode) && SCALES[mode!]) assignScIdx(mode!);
   lbl=keySpell(pc, scIdx, lbl);   // the key's conventional spelling (D♭ major, G♯ minor)
-  keyRoot=pc; keyLbl=lbl;
-  chRoot=pc; chLbl=lbl;
-  chVoicing=0;
-  ntRoot=lbl;                                   // Notes follows the shared root
+  assignKeyRoot(pc); assignKeyLbl(lbl);
+  assignChRoot(pc); assignChLbl(lbl);
+  assignChVoicing(0);
+  assignNtRoot(lbl);                                   // Notes follows the shared root
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }
 buildRootBtns(document.getElementById('g-roots')!, keyRoot, (pc,r)=>{ setKey(pc,r); });
 
 /* Names | Intervals, on the board's lens */
-function setGMode(m: typeof gMode): void { gMode=m;
+function setGMode(m: typeof gMode): void { assignGMode(m);
   const on=document.getElementById(m==='names'?'g-names':'g-deg'), off=document.getElementById(m==='names'?'g-deg':'g-names');
   on!.classList.add('active'); on!.setAttribute('aria-pressed','true'); off!.classList.remove('active'); off!.setAttribute('aria-pressed','false');
   renderActiveContext(); saveState();
@@ -157,6 +157,7 @@ document.getElementById('g-names')!.onclick=()=>setGMode('names');
 document.getElementById('g-deg')!.onclick=()=>setGMode('deg');
 
 let hView='chords';
+function assignHView(v: typeof hView): void { hView=v; }
 function setHView(v: string): void { hView = v==='arp' ? 'arp' : 'chords'; v=hView;
   document.getElementById('sub-chords')!.hidden = v!=='chords';
   document.getElementById('sub-arp')!.hidden = v!=='arp';
@@ -170,7 +171,7 @@ function setHView(v: string): void { hView = v==='arp' ? 'arp' : 'chords'; v=hVi
 function harmonyLens(){ return hView==='arp' ? 'arp' : triadsOn() ? 'triads' : 'chords'; }
 function setHarmonyLens(k: 'chords' | 'triads' | 'arp'): void {
   if(k==='triads' && chTriadIdx()<0) return;
-  if(k!=='arp'){ const on=k==='triads'; if(chTriads!==on){ chTriads=on; chVoicing=0; } }
+  if(k!=='arp'){ const on=k==='triads'; if(chTriads!==on){ assignChTriads(on); assignChVoicing(0); } }
   setHView(k==='arp' ? 'arp' : 'chords');
   renderPlayBtn();
 }
@@ -188,7 +189,7 @@ function paintViewDesc(){
 }
 
 /* Scales sub-view: Scale | Notes. Notes reuses the shared board and root. */
-function setScView(v: typeof scView): void { scView=v;
+function setScView(v: typeof scView): void { assignScView(v);
   document.getElementById('sub-scale')!.hidden = v!=='scale';
   document.getElementById('sub-notes')!.hidden = v!=='notes';
   ['scale','notes'].forEach(k=>{ const b=document.getElementById('sv-'+k)!; b.classList.toggle('active', k===v); b.setAttribute('aria-pressed', k===v?'true':'false'); });

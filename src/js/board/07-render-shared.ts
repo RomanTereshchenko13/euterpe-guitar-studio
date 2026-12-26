@@ -9,6 +9,7 @@ function motionOK(): boolean {
    playback-driven repaints (the progression following its chords) turn it off so
    the neck doesn't re-fade on every bar. */
 let _boardStagger=true;
+function assignBoardStagger(v: typeof _boardStagger): void { _boardStagger=v; }
 function renderNums(el: HTMLElement): void {
   const lo=FRET_LO(), hi=FRET_HI();
   let html='';
@@ -104,8 +105,8 @@ function neckHeld(sc: NeckScroll): boolean { return !!sc._held || Date.now() < (
    range is untouched; FRET_LO/HI read the override only inside paint(). */
 function withFretsFor(win: FretWin | null | undefined, paint: () => void): void {
   const r=FRET_RANGES[fretRangeIdx];
-  fretZoomOff = !!win && (win[0] < (r.lo<=1 ? 0 : r.lo) || win[1] > r.hi);
-  try{ paint(); } finally { fretZoomOff=false; }
+  assignFretZoomOff(!!win && (win[0] < (r.lo<=1 ? 0 : r.lo) || win[1] > r.hi));
+  try{ paint(); } finally { assignFretZoomOff(false); }
 }
 /* win = [loFret, hiFret] (fret 0 = the open column) or null for the whole neck; call it
    inside the withFretsFor() that painted the board */

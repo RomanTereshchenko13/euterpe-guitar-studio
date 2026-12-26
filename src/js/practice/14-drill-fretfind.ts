@@ -37,9 +37,13 @@ const FF_NOTESETS = ['nat', 'all', 'key'];
 
 // saved
 let ffMode = 'string';             // 'string' | 'across'
+function assignFfMode(v: typeof ffMode): void { ffMode=v; }
 let ffStrings = [false, false, false, false, true, true];   // per si (high → low): 6th + 5th
+function assignFfStrings(v: typeof ffStrings): void { ffStrings=v; }
 let ffNotes = 'nat';
+function assignFfNotes(v: typeof ffNotes): void { ffNotes=v; }
 let ffLimit = 1;
+function assignFfLimit(v: typeof ffLimit): void { ffLimit=v; }
 
 let ffx: FfRound | null = null;
 const ffMic: DrillMic = { on:false, live:null, starting:false, locker:null };
@@ -303,8 +307,8 @@ function ffRenderMap(hostId: string): void { const el=document.getElementById(ho
 function ffStringLabel(si: number): string { return t('ff_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
 /* the drill's own window, whatever the saved zoom: the nut (or the capo) to 12 above it */
 function ffPaint(fn: () => void): void {
-  const was=fretZoomOff; fretZoomOff=true;
-  try{ return withFretCap(ffHi(), fn); } finally{ fretZoomOff=was; }
+  const was=fretZoomOff; assignFretZoomOff(true);
+  try{ return withFretCap(ffHi(), fn); } finally{ assignFretZoomOff(was); }
 }
 function ffRenderBoard(): void {
   const el=document.getElementById('ff-board'); if(!el) return;
@@ -402,7 +406,7 @@ function ffRenderSummary(pct: number, okN: number, n: number): void {
   // what to look at again: the misses and the slow finds, once each, slowest first
   const seen: Record<string, 1>={}, review=rs.filter(r=>!r.ok).sort((a,b)=>b.ms-a.ms).filter(r=>{ const k=r.si+':'+r.pc; if(seen[k]) return false; seen[k]=1; return true; })
     .slice(0, 6).map(r=>({ label:ffNoteName(r.pc).split('/')[0]+' · '+(r.si+1),
-      open:()=>{ ntRoot=NOTES[r.pc]; openReference('scales','notes'); saveState(); } }));
+      open:()=>{ assignNtRoot(NOTES[r.pc]); openReference('scales','notes'); saveState(); } }));
   renderDrillSummary('ff-summary', 'ff-active', { review, again:ffStart, stats:[
     [pct+'%', t('ff_known')],
     [okN+' / '+n, t('ff_in_time')],

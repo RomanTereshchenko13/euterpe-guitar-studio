@@ -533,6 +533,7 @@ const I18N = {
 type I18nKey = keyof typeof I18N.uk;
 type Lang = keyof typeof I18N;
 let lang: Lang = 'uk';
+function assignLang(v: typeof lang): void { lang=v; }
 /* The string for key `k` in the current language. Keys are also built at runtime
    (t('sp_st_'+id)), so `k` is any string; lint checks that each literal key exists. */
 function t(k: I18nKey | (string & {})): string { return (I18N[lang] as Record<string, string>)[k]; }

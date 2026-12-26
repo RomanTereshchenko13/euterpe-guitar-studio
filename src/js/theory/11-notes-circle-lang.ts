@@ -1,6 +1,8 @@
 /* ===================== ALL NOTES ===================== */
 const NAT=['C','D','E','F','G','A','B'], SHARP=['C#','D#','F#','G#','A#'], FLAT=['Db','Eb','Gb','Ab','Bb'];
 let ntFilter='all', ntRoot='';
+function assignNtFilter(v: typeof ntFilter): void { ntFilter=v; }
+function assignNtRoot(v: typeof ntRoot): void { ntRoot=v; }
 function ntMatch(note: string){ if(!ntRoot) return false; if(note===ntRoot) return true; if(ENHARM[note]===ntRoot) return true; const rev=Object.entries(ENHARM).find(([,v])=>v===ntRoot); return rev && rev[0]===note; }
 function renderNotes(): void {
   if(!isBoardMode('notes')) return;

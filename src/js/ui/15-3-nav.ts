@@ -12,7 +12,7 @@ applyHelpState();
 function selectTab(name: string): void {
   // Playback persists across tabs on purpose — it is a backing track; the strip's ▶,
   // on both tabs, stops it.
-  currentTab = name==='scales' ? 'scales' : 'harmony';
+  assignCurrentTab(name==='scales' ? 'scales' : 'harmony');
   document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active', x.id==='panel-'+currentTab));
   applyNav();
   applyAsideState();
@@ -28,7 +28,7 @@ function selectTab(name: string): void {
 // scheduler, and a surviving reference loop would play over it with its controls
 // hidden. Reference owns the transport, Practice owns the drill.
 function setMode(mode: string): void {
-  currentMode = mode==='practice' ? 'practice' : 'reference';
+  assignCurrentMode(mode==='practice' ? 'practice' : 'reference');
   document.body.classList.toggle('mode-reference', currentMode==='reference');
   document.body.classList.toggle('mode-practice', currentMode==='practice');
   applyNav();

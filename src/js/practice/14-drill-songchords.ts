@@ -212,7 +212,7 @@ function schRenderSummary(pct: number): void {
   const missed=Object.keys(sch!.wrong).map(Number);
   const st=schStages()[sch!.stage];
   const review=missed.length ? missed.map(d=>{ const c=schChord(d, st.sev);
-    return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ chVoicing=0; chTriads=false; setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
+    return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ assignChVoicing(0); assignChTriads(false); setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
   renderDrillSummary('sch-summary', 'sch-active', { review, again:schStart, stats:[
     [pct+'%', t('drill_score')],
     [sch!.right+' / '+sch!.slots, t('sch_named')],

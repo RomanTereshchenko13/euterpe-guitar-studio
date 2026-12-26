@@ -295,7 +295,7 @@ function tsRenderBoard(): void {
   const el=document.getElementById('ts-board'); if(!el) return;
   const p=ts && ts.cur, strs=p ? tsSetStrings(p.set) : [];
   const shownStrs=p ? strs : [];
-  const was=fretZoomOff; fretZoomOff=true;
+  const was=fretZoomOff; assignFretZoomOff(true);
   try{ withFretCap(capo+TS_TOP_FRET, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(f<capo && !(f===0 && capo===0)) return null;
@@ -313,7 +313,7 @@ function tsRenderBoard(): void {
       return d;
     });
     renderNums(document.getElementById('ts-nums')!);
-  }); } finally{ fretZoomOff=was; }
+  }); } finally{ assignFretZoomOff(was); }
 }
 function tsRender(): void {
   if(!ts) return;
@@ -346,7 +346,7 @@ function tsRender(): void {
 }
 function tsRenderSummary(pct: number): void {
   const review=Object.values(ts!.missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
-    open:()=>{ const qi=[0,1,10][p.tri]; chVoicing=0; chTriads=true; trSet=p.set; trInv=p.inv>=0 ? p.inv+1 : 0; setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
+    open:()=>{ const qi=[0,1,10][p.tri]; assignChVoicing(0); assignChTriads(true); assignTrSet(p.set); assignTrInv(p.inv>=0 ? p.inv+1 : 0); setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
   renderDrillSummary('ts-summary', 'ts-active', { review, again:tsStart, stats:[
     [pct+'%', t('drill_score')],
     [ts!.right+' / '+ts!.total, t('ts_played')],

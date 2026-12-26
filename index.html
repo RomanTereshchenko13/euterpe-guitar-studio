@@ -2912,6 +2912,7 @@ const I18N = {
   }
 };
 let lang       = 'uk';
+function assignLang(v             )       { lang=v; }
 function t(k                         )         { return (I18N[lang]                          )[k]; }
 const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const ROOTS = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
@@ -2931,8 +2932,11 @@ const TUNINGS           = [
   {id:'custom',   en:'Custom',                 uk:'Власний',                   custom:true},
 ];
 let customTuning = [64,59,55,50,45,40];
+function assignCustomTuning(v                     )       { customTuning=v; }
 const TUNE_LO = 34, TUNE_HI = 69;   
 let tuningIdx = 0, lefty = false;
+function assignTuningIdx(v                  )       { tuningIdx=v; }
+function assignLefty(v              )       { lefty=v; }
 function tuningMidi()           { return TUNINGS[tuningIdx].custom ? customTuning : TUNINGS[tuningIdx].midi ; }
 function applyTuning()       {
   const m = tuningMidi();
@@ -2948,14 +2952,19 @@ const FRET_RANGES              = [
   {lo:9, hi:12, label:'9–12'},
 ];
 let fretRangeIdx = 0;
+function assignFretRangeIdx(v                     )       { fretRangeIdx=v; }
 let fretZoomOff = false;
+function assignFretZoomOff(v                    )       { fretZoomOff=v; }
 let fretCap = 0;
+function assignFretCap(v                )       { fretCap=v; }
 function fretRange()            { return FRET_RANGES[fretZoomOff ? 0 : fretRangeIdx]; }
 function FRET_LO()         { return fretRange().lo; }
 function FRET_HI()         { const hi=fretRange().hi; return fretCap ? Math.min(hi, fretCap) : hi; }
 function withFretCap   (cap        , fn         )    { const was=fretCap; fretCap=cap; try{ return fn(); } finally{ fretCap=was; } }
 let capo = 0;
+function assignCapo(v             )       { capo=v; }
 let tempo = 90;
+function assignTempo(v              )       { tempo=v; }
 function beat()         { return 60/tempo; }
 ;                                                                                                             
 const METERS          = [
@@ -2966,6 +2975,7 @@ const METERS          = [
   { id:'12/8', beats:12, unit:8, groups:[3,3,3,3], kick:[0,6], snare:[3,9] },
 ];
 let meterIdx = 2;                                          
+function assignMeterIdx(v                 )       { meterIdx=v; }
 function curMeter()        { return METERS[meterIdx]; }
 function barBeats()         { return curMeter().beats; }            
 function pulseSec()         { return beat()*(4/curMeter().unit); }  
@@ -2974,12 +2984,22 @@ function midPulseSec()         { return Math.floor(barBeats()/2)*pulseSec(); }
 function meterGroupStarts()              { const g=curMeter().groups, s=new Set        (); let a=0; for(const n of g){ s.add(a); a+=n; } return s; }
 function setMeter(i        )       { if(Number.isInteger(i) && i>=0 && i<METERS.length) meterIdx=i; }
 let toolbarOpen = false;
+function assignToolbarOpen(v                    )       { toolbarOpen=v; }
 let backingOpen = false;
+function assignBackingOpen(v                    )       { backingOpen=v; }
 let keySheetOpen = false, chordSheetOpen = false, tempoSheetOpen = false;
+function assignKeySheetOpen(v                     )       { keySheetOpen=v; }
+function assignChordSheetOpen(v                       )       { chordSheetOpen=v; }
+function assignTempoSheetOpen(v                       )       { tempoSheetOpen=v; }
 let shapesOpen = true;
+function assignShapesOpen(v                   )       { shapesOpen=v; }
 let cbPalette = false, fnShapes = false;
+function assignCbPalette(v                  )       { cbPalette=v; }
+function assignFnShapes(v                 )       { fnShapes=v; }
 let kbdOn = true;
+function assignKbdOn(v              )       { kbdOn=v; }
 let welcomeSeen = false;
+function assignWelcomeSeen(v                    )       { welcomeSeen=v; }
 const ASIDE_TABS = ['harmony'];
 function mod(n        , m        )         { return ((n%m)+m)%m; }
 function devWarn(...args           )       { try{ if(typeof console!=='undefined' && console.warn) console.warn('[GuitarStudio]', ...args); }catch(_){} }
@@ -3052,7 +3072,11 @@ function ico(name        , cls         )         {
 let actx                          , master           , backing           , leadTarget           , cue           , fx           ,
     dry            , sampleBus           , bass           , groove           , masterOut           , busReady=false;
 let masterVol=1;
+function assignMasterVol(v                  )       { masterVol=v; }
 let guitarVol=1, clickVol=1, fxVol=1;
+function assignGuitarVol(v                  )       { guitarVol=v; }
+function assignClickVol(v                 )       { clickVol=v; }
+function assignFxVol(v              )       { fxVol=v; }
 function applyPartVolumes(){
   if(!busReady) return;
   const now=actx .currentTime;
@@ -3499,7 +3523,10 @@ function samplePluck(midi        , base        , when        , dur        , vel 
   sampleVoices[midi]={ src, g, end:end+0.3 };
 }
 let bassOn=false, grooveOn=false;
+function assignBassOn(v               )       { bassOn=v; }
+function assignGrooveOn(v                 )       { grooveOn=v; }
 let playSrc='chord';
+function assignPlaySrc(v                )       { playSrc=v; }
 function fifthInterval(qi        )         { const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
 const NOISE_SEC=2;
 let _noiseBuf                    =null;
@@ -3593,6 +3620,7 @@ function hatHit(when        , vel                )       {
 }
 function bandActive()          { return bassOn || grooveOn; }
 let clickOn=false;
+function assignClickOn(v                )       { clickOn=v; }
 function metroClick(when        , accent         )       { woodClick(when, accent ? 2 : 1); }
 function scheduleClick(when        )       {
   const p=pulseSec(), starts=meterGroupStarts();
@@ -3618,7 +3646,7 @@ function setBandLabels(){
 }
 function bassToggle(){ bassOn=!bassOn; setBandLabels(); setBackingToggle(); saveState(); }
 function drumsToggle(){ grooveOn=!grooveOn; setBandLabels(); setBackingToggle(); saveState(); }
-function shuffleToggle(){ shuffleOn=!shuffleOn; setBandLabels(); saveState(); }
+function shuffleToggle(){ assignShuffleOn(!shuffleOn); setBandLabels(); saveState(); }
 let loopClock                  =null, loopMode                   ='chord';
 function loopStrum(when        , count        )       {
   const ctx=audio(); if(!ctx) return;
@@ -3699,6 +3727,9 @@ const SEQ_PRESETS              = [
 ];
 let seq           =[], seqClock                  =null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap          =[],
     seqSaved                                                =null, seqGrips            =[];
+function assignSeq(v            )       { seq=v; }
+function assignSeqLoopOn(v                  )       { seqLoopOn=v; }
+function assignSeqStepIdx(v                   )       { seqStepIdx=v; }
 function seqChordName(st                             )         { return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
 function renderSeq(){
   const strip=document.getElementById('seq-strip'); if(!strip) return;
@@ -3710,7 +3741,7 @@ function renderSeq(){
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p           )       { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+function applyPreset(p           )       { assignShuffleOn(p.feel==='shuffle'); setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i        , when        , bar                                                 )       {
@@ -3724,7 +3755,7 @@ function seqStrumStep(i        , when        , bar                              
   enqueueBeats(when);                                     
   const pcs=[...new Set(midis.map(m=>mod(m,12)))];
   enqueueVisual(when, ()=>{
-    if(i!==seqStepIdx){ seqStepIdx=i; _boardStagger=false; setChord(st.pc, st.lbl, st.qi); _boardStagger=true; renderSeq(); updateGlobalTransport(); }
+    if(i!==seqStepIdx){ seqStepIdx=i; assignBoardStagger(false); setChord(st.pc, st.lbl, st.qi); assignBoardStagger(true); renderSeq(); updateGlobalTransport(); }
     const b=document.getElementById('board') ; pcs.forEach(pc=>setDotPlaying(b, pc, true));
   });
   enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById('board') ; pcs.forEach(pc=>setDotPlaying(b, pc, false)); });
@@ -3985,6 +4016,7 @@ function swingSlot(s        , spp        , ratio        )         {
   return 2*beat + (b<1 ? b*split : split+(b-1)*(2-split));
 }
 let shuffleOn=false;
+function assignShuffleOn(v                  )       { shuffleOn=v; }
 function playBandPlan(plan          , when        , midis          , count         )       {
   const slot=barSec()/plan.slots, m=curMeter(), spp=slotsPerPulse(m);
   const ratio = shuffleOn ? swingRatio(tempo) : 0, drift=bandDrift(count||0);
@@ -4100,6 +4132,7 @@ function motionOK()          {
   try{ return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return true; }
 }
 let _boardStagger=true;
+function assignBoardStagger(v                      )       { _boardStagger=v; }
 function renderNums(el             )       {
   const lo=FRET_LO(), hi=FRET_HI();
   let html='';
@@ -4169,8 +4202,8 @@ function neckHeld(sc            )          { return !!sc._held || Date.now() < (
 })();
 function withFretsFor(win                            , paint            )       {
   const r=FRET_RANGES[fretRangeIdx];
-  fretZoomOff = !!win && (win[0] < (r.lo<=1 ? 0 : r.lo) || win[1] > r.hi);
-  try{ paint(); } finally { fretZoomOff=false; }
+  assignFretZoomOff(!!win && (win[0] < (r.lo<=1 ? 0 : r.lo) || win[1] > r.hi));
+  try{ paint(); } finally { assignFretZoomOff(false); }
 }
 function revealFrets(boardEl                    , win                )       {
   const sc=boardEl && boardEl.closest            ('.scroll'); if(!sc || !sc.clientWidth) return;   
@@ -4347,12 +4380,22 @@ function labClass(lab        )         {
   return 'd-ext';   
 }
 let keyRoot=9, keyLbl='A', gMode='names';
+function assignKeyRoot(v                )       { keyRoot=v; }
+function assignKeyLbl(v               )       { keyLbl=v; }
+function assignGMode(v              )       { gMode=v; }
 let chRoot=9, chLbl='A';
+function assignChRoot(v               )       { chRoot=v; }
+function assignChLbl(v              )       { chLbl=v; }
 let chQual=1;
+function assignChQual(v               )       { chQual=v; }
 let chVoicing=0;   
+function assignChVoicing(v                  )       { chVoicing=v; }
 let chShapesExpanded=false;   
+function assignChShapesExpanded(v                         )       { chShapesExpanded=v; }
 let chTriads=false;   
+function assignChTriads(v                 )       { chTriads=v; }
 let arpPos=0;      
+function assignArpPos(v               )       { arpPos=v; }
 function currentHarmonyChord()                                                                    {
   const q=QUALITIES[chQual]; return {rootPc:chRoot, rootLbl:chLbl, short:q.short, pcs:q.iv.map(iv=>mod(chRoot+iv,12))};
 }
@@ -4389,6 +4432,7 @@ function renderDegrees()       {
   }).join('');
 }
 let chQualsAdv=false;
+function assignChQualsAdv(v                   )       { chQualsAdv=v; }
 function qualSeg(g                , onPick                     , showLabel         )                 {
   const seg=document.createElement('div'); seg.className='qual-grp';
   if(showLabel){ const lab=document.createElement('span'); lab.className='qual-grp-lab'; lab.textContent=t('qg_'+g); seg.appendChild(lab); }
@@ -4683,6 +4727,8 @@ const STRING_SETS=[
 ];
 const ROT=[[0,1,2],[1,2,0],[2,0,1]];
 let trSet=0, trInv=1;
+function assignTrSet(v              )       { trSet=v; }
+function assignTrInv(v              )       { trInv=v; }
 function chTriadIdx()         {
   const iv=QUALITIES[chQual].iv;
   const third=iv.includes(4)?4:iv.includes(3)?3:-1;
@@ -4835,8 +4881,12 @@ const CAGED_BY_POS=['E','D','C','A','G'];
 function isCAGEDScale()          { return scIdx===0; }
 function cagedShapeName(letter        )         { return lang==='en' ? letter+'-shape' : 'форма '+letter; }
 let scIdx=5, scPos=0;
+function assignScIdx(v              )       { scIdx=v; }
+function assignScPos(v              )       { scPos=v; }
 let scView                   ='scale';   
+function assignScView(v               )       { scView=v; }
 let scShowChord=false;   
+function assignScShowChord(v                    )       { scShowChord=v; }
 function scClass(iv        , ivs          )         {
   if(iv===0) return 'd-root';
   if(iv===3||iv===4) return 'd-third';
@@ -4877,6 +4927,7 @@ function renderScales()       {
   }
 }
 let scFamsAdv=false;
+function assignScFamsAdv(v                  )       { scFamsAdv=v; }
 function buildScFams()       {
   const c=document.getElementById('sc-fams'); if(!c) return;
   const adv = scFamsAdv || SCALES[scIdx].grp!=='basic';
@@ -4890,7 +4941,7 @@ function setScale(i        )       {
   if(!SCALES[i]) return;
   scIdx=i;
   const nl=keySpell(keyRoot, i, keyLbl);
-  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) chLbl=nl; if(ntRoot===keyLbl) ntRoot=nl; keyLbl=nl; }
+  if(nl!==keyLbl){ if(chRoot===keyRoot && chLbl===keyLbl) assignChLbl(nl); if(ntRoot===keyLbl) assignNtRoot(nl); assignKeyLbl(nl); }
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }
@@ -4904,6 +4955,8 @@ function buildScPos()       {
 }
 const NAT=['C','D','E','F','G','A','B'], SHARP=['C#','D#','F#','G#','A#'], FLAT=['Db','Eb','Gb','Ab','Bb'];
 let ntFilter='all', ntRoot='';
+function assignNtFilter(v                 )       { ntFilter=v; }
+function assignNtRoot(v               )       { ntRoot=v; }
 function ntMatch(note        ){ if(!ntRoot) return false; if(note===ntRoot) return true; if(ENHARM[note]===ntRoot) return true; const rev=Object.entries(ENHARM).find(([,v])=>v===ntRoot); return rev && rev[0]===note; }
 function renderNotes()       {
   if(!isBoardMode('notes')) return;
@@ -5041,7 +5094,7 @@ function buildToolbar()       {
   applySheets();
 }
 function setTempo(bpm        )       {
-  tempo = Math.max(40, Math.min(200, Math.round(bpm)));
+  assignTempo(Math.max(40, Math.min(200, Math.round(bpm))));
   const r=document.getElementById('tb-tempo')                           ;  if(r) r.value=String(tempo);
   const b=document.getElementById('tb-bpm');    if(b) b.textContent=tempo+' BPM';
   paintTempoChip();
@@ -5129,7 +5182,13 @@ if(typeof window!=='undefined'){
 }
 const LS_KEY='guitarStudio.v1';
 let currentTab='harmony';
+function assignCurrentTab(v                   )       { currentTab=v; }
 let currentMode='reference';
+function assignCurrentMode(v                    )       { currentMode=v; }
+;                                  
+;                                                       
+;                                                                                                 
+;                                                                      
 function sf   (key        , read           , get         , set                )             { return [key, read, get, set]; }
 const svBool                  = v => typeof v==='boolean' ? v : undefined;
 const svOneOf =                            (...xs     )            => v => xs.includes(v) ? v : undefined;
@@ -5149,91 +5208,91 @@ const svLbl = (rootKey        )                 => (v, s) => {
   return lblSpells(v, pc) ? v : ROOTS[pc];
 };
 function savedFields()               { return [
-  sf('lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ lang=v; }),
+  sf('lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ assignLang(v); }),
   sf('mode',         svOneOf('reference','practice'),       ()=>currentMode,  v=>{ currentMode=v; }),
   sf('tab',          svOneOf('harmony','scales'),           ()=>currentTab,   v=>{ currentTab=v; }),
-  sf('tuningIdx',    svIdx(TUNINGS),                        ()=>tuningIdx,    v=>{ tuningIdx=v; }),
+  sf('tuningIdx',    svIdx(TUNINGS),                        ()=>tuningIdx,    v=>{ assignTuningIdx(v); }),
   sf('customTuning', v=>Array.isArray(v) && v.length===6 && v.every(m=>svInt(TUNE_LO, TUNE_HI)(m)!==undefined) ? v.slice() : undefined,
-                                                          ()=>customTuning, v=>{ customTuning=v; }),
-  sf('fretRangeIdx', svIdx(FRET_RANGES),                    ()=>fretRangeIdx, v=>{ fretRangeIdx=v; }),
-  sf('tempo',        svNum(40, 200),                        ()=>tempo,        v=>{ tempo=v; }),
-  sf('meterIdx',     svIdx(METERS),                         ()=>meterIdx,     v=>{ meterIdx=v; }),
-  sf('masterVol',    svNum(0, 1),                           ()=>masterVol,    v=>{ masterVol=v; }),
-  sf('guitarVol',    svNum(0, 1),                           ()=>guitarVol,    v=>{ guitarVol=v; }),
-  sf('clickVol',     svNum(0, 1),                           ()=>clickVol,     v=>{ clickVol=v; }),
-  sf('fxVol',        svNum(0, 1),                           ()=>fxVol,        v=>{ fxVol=v; }),
-  sf('lefty',        svBool,                                ()=>lefty,        v=>{ lefty=v; }),
-  sf('toolbarOpen',  svBool,                                ()=>toolbarOpen,  v=>{ toolbarOpen=v; }),
-  sf('backingOpen',  svBool,                                ()=>backingOpen,  v=>{ backingOpen=v; }),
-  sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ shapesOpen=v; }),
-  sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ capo=v; }),
-  sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ cbPalette=v; }),
-  sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ fnShapes=v; }),
-  sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ welcomeSeen=v; }),
-  sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ kbdOn=v; }),
-  sf('gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ keyRoot=v; }),
+                                                          ()=>customTuning, v=>{ assignCustomTuning(v); }),
+  sf('fretRangeIdx', svIdx(FRET_RANGES),                    ()=>fretRangeIdx, v=>{ assignFretRangeIdx(v); }),
+  sf('tempo',        svNum(40, 200),                        ()=>tempo,        v=>{ assignTempo(v); }),
+  sf('meterIdx',     svIdx(METERS),                         ()=>meterIdx,     v=>{ assignMeterIdx(v); }),
+  sf('masterVol',    svNum(0, 1),                           ()=>masterVol,    v=>{ assignMasterVol(v); }),
+  sf('guitarVol',    svNum(0, 1),                           ()=>guitarVol,    v=>{ assignGuitarVol(v); }),
+  sf('clickVol',     svNum(0, 1),                           ()=>clickVol,     v=>{ assignClickVol(v); }),
+  sf('fxVol',        svNum(0, 1),                           ()=>fxVol,        v=>{ assignFxVol(v); }),
+  sf('lefty',        svBool,                                ()=>lefty,        v=>{ assignLefty(v); }),
+  sf('toolbarOpen',  svBool,                                ()=>toolbarOpen,  v=>{ assignToolbarOpen(v); }),
+  sf('backingOpen',  svBool,                                ()=>backingOpen,  v=>{ assignBackingOpen(v); }),
+  sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
+  sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
+  sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
+  sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
+  sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ assignKbdOn(v); }),
+  sf('gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ assignKeyRoot(v); }),
   sf('gRootLbl',     svLbl('gRoot'),
-                                                          ()=>keyLbl,       v=>{ keyLbl=v; }),
-  sf('chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ chRoot=v; }),
+                                                          ()=>keyLbl,       v=>{ assignKeyLbl(v); }),
+  sf('chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ assignChRoot(v); }),
   sf('chLbl',        svLbl('chRoot'),
-                                                          ()=>chLbl,        v=>{ chLbl=v; }),
-  sf('gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ gMode=v; }),
-  sf('hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ hView=v; }),
-  sf('scView',       svOneOf('scale','notes'),              ()=>scView,       v=>{ scView=v; }),
-  sf('chQual',       svIdx(QUALITIES),                      ()=>chQual,       v=>{ chQual=v; }),
-  sf('arpPos',       svInt(0, 5),                           ()=>arpPos,       v=>{ arpPos=v; }),
-  sf('scIdx',        svIdx(SCALES),                         ()=>scIdx,        v=>{ scIdx=v; }),
-  sf('scPos',        svInt(0, 5),                           ()=>scPos,        v=>{ scPos=v; }),
-  sf('chVoicing',    svInt(0, 5),                           ()=>chVoicing,    v=>{ chVoicing=v; }),
-  sf('chTriads',     svBool,                                ()=>chTriads,     v=>{ chTriads=v; }),
-  sf('trSet',        svIdx(STRING_SETS),                    ()=>trSet,        v=>{ trSet=v; }),
-  sf('trInv',        svInt(0, 3),                           ()=>trInv,        v=>{ trInv=v; }),
+                                                          ()=>chLbl,        v=>{ assignChLbl(v); }),
+  sf('gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ assignGMode(v); }),
+  sf('hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ assignHView(v); }),
+  sf('scView',       svOneOf('scale','notes'),              ()=>scView,       v=>{ assignScView(v); }),
+  sf('chQual',       svIdx(QUALITIES),                      ()=>chQual,       v=>{ assignChQual(v); }),
+  sf('arpPos',       svInt(0, 5),                           ()=>arpPos,       v=>{ assignArpPos(v); }),
+  sf('scIdx',        svIdx(SCALES),                         ()=>scIdx,        v=>{ assignScIdx(v); }),
+  sf('scPos',        svInt(0, 5),                           ()=>scPos,        v=>{ assignScPos(v); }),
+  sf('chVoicing',    svInt(0, 5),                           ()=>chVoicing,    v=>{ assignChVoicing(v); }),
+  sf('chTriads',     svBool,                                ()=>chTriads,     v=>{ assignChTriads(v); }),
+  sf('trSet',        svIdx(STRING_SETS),                    ()=>trSet,        v=>{ assignTrSet(v); }),
+  sf('trInv',        svInt(0, 3),                           ()=>trInv,        v=>{ assignTrInv(v); }),
   sf('ntRoot',       v=>v==='' || NAT.includes(v) || SHARP.includes(v) || FLAT.includes(v) ? v : undefined,
-                                                          ()=>ntRoot,       v=>{ ntRoot=v; }),
-  sf('ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ ntFilter=v; }),
+                                                          ()=>ntRoot,       v=>{ assignNtRoot(v); }),
+  sf('ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ assignNtFilter(v); }),
   sf('seq',          v=>Array.isArray(v) ? v
                        .filter(st=>st && svInt(0, 11)(st.pc)!==undefined && svIdx(QUALITIES)(st.qi)!==undefined)
                        .map(st=>({pc:st.pc, lbl:(lblSpells(st.lbl, st.pc)?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
-                       : undefined,                       ()=>seq,          v=>{ seq=v; }),
-  sf('seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ seqLoopOn=v; }),
-  sf('playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ playSrc=v; }),
-  sf('bassOn',       svBool,                                ()=>bassOn,       v=>{ bassOn=v; }),
-  sf('grooveOn',     svBool,                                ()=>grooveOn,     v=>{ grooveOn=v; }),
-  sf('shuffleOn',    svBool,                                ()=>shuffleOn,    v=>{ shuffleOn=v; }),
-  sf('clickOn',      svBool,                                ()=>clickOn,      v=>{ clickOn=v; }),
-  sf('calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ calMs=v; }),
-  sf('calKnown',     svBool,                                ()=>calKnown,     v=>{ calKnown=v; }),
-  sf('calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ calOutMs=v; }),
+                       : undefined,                       ()=>seq,          v=>{ assignSeq(v); }),
+  sf('seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ assignSeqLoopOn(v); }),
+  sf('playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ assignPlaySrc(v); }),
+  sf('bassOn',       svBool,                                ()=>bassOn,       v=>{ assignBassOn(v); }),
+  sf('grooveOn',     svBool,                                ()=>grooveOn,     v=>{ assignGrooveOn(v); }),
+  sf('shuffleOn',    svBool,                                ()=>shuffleOn,    v=>{ assignShuffleOn(v); }),
+  sf('clickOn',      svBool,                                ()=>clickOn,      v=>{ assignClickOn(v); }),
+  sf('calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ assignCalMs(v); }),
+  sf('calKnown',     svBool,                                ()=>calKnown,     v=>{ assignCalKnown(v); }),
+  sf('calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ assignCalOutMs(v); }),
   sf('drillSeen',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out                        ={}; let n=0;
                         for(const k of Object.keys(v)){ if(!k.length || k.length>32 || ++n>64) continue; if(v[k]) out[k]=1; }
-                        return out; },                    ()=>drillSeen,    v=>{ drillSeen=v; }),
-  sf('sdSeq',        svIdx(SD_SEQS),                        ()=>sdSeq,        v=>{ sdSeq=v; }),
-  sf('sdRamp',       svBool,                                ()=>sdRamp,       v=>{ sdRamp=v; }),
-  sf('dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ dgSet=v; }),
-  sf('dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ dgRoots=v; }),
-  sf('dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ dgLimit=v; }),
-  sf('ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ ffMode=v; }),
+                        return out; },                    ()=>drillSeen,    v=>{ assignDrillSeen(v); }),
+  sf('sdSeq',        svIdx(SD_SEQS),                        ()=>sdSeq,        v=>{ assignSdSeq(v); }),
+  sf('sdRamp',       svBool,                                ()=>sdRamp,       v=>{ assignSdRamp(v); }),
+  sf('dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ assignDgSet(v); }),
+  sf('dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ assignDgRoots(v); }),
+  sf('dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ assignDgLimit(v); }),
+  sf('ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ assignFfMode(v); }),
   sf('ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
-                                                          ()=>ffStrings,    v=>{ ffStrings=v; }),
-  sf('ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }),
-  sf('ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }),
-  sf('ivOver',       svOneOf('stage','chord','prog'),       ()=>ivOver,       v=>{ ivOver=v; }),
-  sf('ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }),
-  sf('ivTarget',     svOneOf('root','chord','third','guide'), ()=>ivTarget,   v=>{ ivTarget=v; }),
-  sf('ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }),
-  sf('ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }),
-  sf('ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ ivHints=v; }),
-  sf('ivRest',       svBool,                                ()=>ivRest,       v=>{ ivRest=v; }),
-  sf('lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ lmStr=v; }),
-  sf('echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }),
-  sf('echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }),
-  sf('echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }),
-  sf('dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }),
-  sf('sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ sdGroup=v; }),
-  sf('rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ rnPos=v; }),
-  sf('rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ rnStr=v; }),
-  sf('spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ spChange=v; }),
+                                                          ()=>ffStrings,    v=>{ assignFfStrings(v); }),
+  sf('ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ assignFfNotes(v); }),
+  sf('ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ assignFfLimit(v); }),
+  sf('ivOver',       svOneOf('stage','chord','prog'),       ()=>ivOver,       v=>{ assignIvOver(v); }),
+  sf('ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ assignIvProg(v); }),
+  sf('ivTarget',     svOneOf('root','chord','third','guide'), ()=>ivTarget,   v=>{ assignIvTarget(v); }),
+  sf('ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ assignIvPos(v); }),
+  sf('ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ assignIvLabels(v); }),
+  sf('ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ assignIvHints(v); }),
+  sf('ivRest',       svBool,                                ()=>ivRest,       v=>{ assignIvRest(v); }),
+  sf('lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ assignLmStr(v); }),
+  sf('echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ assignEchoSize(v); }),
+  sf('echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ assignEchoMotion(v); }),
+  sf('echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ assignEchoPos(v); }),
+  sf('dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ assignDgRootPc(v); }),
+  sf('sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ assignSdGroup(v); }),
+  sf('rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ assignRnPos(v); }),
+  sf('rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ assignRnStr(v); }),
+  sf('spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ assignSpChange(v); }),
   sf('stageProg',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out                          ={}; let n=0;
                         for(const k of Object.keys(v)){
@@ -5243,7 +5302,7 @@ function savedFields()               { return [
                           if(at===undefined || ok===undefined || top===undefined) continue;
                           out[k]={ at, ok, top };
                         }
-                        return out; },                    ()=>stageProg,    v=>{ stageProg=v; })
+                        return out; },                    ()=>stageProg,    v=>{ assignStageProg(v); })
 ]; }
 function migrateSave(raw         )          {
   const s=Object.assign({}, raw);
@@ -5270,6 +5329,7 @@ function settingsSnapshot()          {
 }
 function snapshotState()          { return Object.assign(settingsSnapshot(), { learner }); }
 let saveBlocked=false;
+function assignSaveBlocked(v                    )       { saveBlocked=v; }
 function saveState()       { if(saveBlocked) return;
   let progressSaved=progressFrozen;
   if(!progressFrozen){
@@ -5293,7 +5353,7 @@ function loadState()          {
   try{
     const s=migrateSave(raw);
     savedFields().forEach(([k,read,,set])=>{ const v=read(s[k], s); if(v!==undefined) set(v); });
-    if(s.keySheet===true) keySheetOpen=true;
+    if(s.keySheet===true) assignKeySheetOpen(true);
   }catch(e){ devWarn('saved state could not be restored; using defaults', e); return false; }
   return true;
 }
@@ -5302,7 +5362,7 @@ function loadProgress(settings                )       {
   try{ p=JSON.parse(localStorage.getItem(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
   if(!p || typeof p!=='object') p = settings ? settings.learner : null;   
   progressFrozen = !!p && typeof p==='object' && typeof p.v==='number' && p.v>LEARNER_V;
-  learner = normalizeLearner(p);   
+  assignLearner(normalizeLearner(p));   
 }
 function clearOldShareHash()       {
   if(typeof location==='undefined') return;
@@ -5317,6 +5377,7 @@ const BACKUP_FORMAT = 1;
 const BACKUP_MAX_BYTES = 5e6;   
 var persistAsked = false;       
 var saveFailShown = false;      
+function assignSaveFailShown(v                      )       { saveFailShown=v; }
 function progressPersist(){
   if(persistAsked) return;
   persistAsked = true;
@@ -5373,7 +5434,7 @@ function progressApply(state         )          {
   const settings=Object.assign({}, state); delete settings.learner;
   try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
   catch(e){ devWarn('import could not be stored', e); return false; }
-  saveBlocked = true;
+  assignSaveBlocked(true);
   return true;
 }
 function progressImportText(text        )       {
@@ -5523,6 +5584,7 @@ function setCurTrack(id                           )       { curTrack = id || nul
 function curTrackObj()                    { return curTrack ? trackById(curTrack) : null; }
 let drillSetupOpen = true, drillHintOpen = false;
 let drillSeen                         = {};
+function assignDrillSeen(v                  )       { drillSeen=v; }
 function drillShellEnter()       {
   drillSetupOpen = true;
   const tr = curTrack;
@@ -5645,6 +5707,7 @@ const IDS_MAX = 400;
 const ID_MAX = 64;          
 function newLearner()          { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
 let learner = newLearner();
+function assignLearner(v                )       { learner=v; }
 function learnerItem(id        )        {
   let it = learner.items[id];
   if(!it) it = learner.items[id] = { seen:0, correct:0, streak:0, ease:SRS_EASE_START, due:0 };
@@ -6259,6 +6322,7 @@ const ST_PASS_RUNS = 2;
 const ST_MAX_MS = 45;       
 const ST_MIN_BARS = 4;      
 let stageProg                           = {};
+function assignStageProg(v                  )       { stageProg=v; }
 function stageRec(id        )           { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
 function stageAt(id        , n        )         { return Math.max(0, Math.min(stageRec(id).at, n-1)); }
 function stagePick(id        , i        )       { const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
@@ -6297,13 +6361,18 @@ const CAL_MIN_HITS = 3;
 const CAL_MAX_MS = 400;      
 const CAL_MAX_MAD = 10;      
 let calMs = 0;               
+function assignCalMs(v              )       { calMs=v; }
 let calKnown = false;        
+function assignCalKnown(v                 )       { calKnown=v; }
 let calRun                                = null;           
 let calOpen = false;         
 let calDeclined = false;     
 let calOutMs = -1;           
+function assignCalOutMs(v                 )       { calOutMs=v; }
 let calDevSig = '';          
+function assignCalDevSig(v                  )       { calDevSig=v; }
 let calStale = false;        
+function assignCalStale(v                 )       { calStale=v; }
 function calOutNow()                {
   if(!actx) return null;
   const o=actx.outputLatency, b=actx.baseLatency;
@@ -6485,9 +6554,13 @@ const DG_SETS = ['grow', 'chord', 'all'];
 const DG_ROOTSETS = ['low', 'any'];   
 const DG_ROOTPCS = ['key', 'any'];    
 let dgSet = 'grow';
+function assignDgSet(v              )       { dgSet=v; }
 let dgRoots = 'low';
+function assignDgRoots(v                )       { dgRoots=v; }
 let dgLimit = 1;
+function assignDgLimit(v                )       { dgLimit=v; }
 let dgRootPc = 'key';
+function assignDgRootPc(v                 )       { dgRootPc=v; }
 let dg                 = null;
 const dgMic           = { on:false, live:null, starting:false, locker:null };
 function dgTxt(name        )         { return name==='1' ? t('dg_octave') : name.replace('b','♭'); }
@@ -6679,8 +6752,8 @@ function dgStatus(key               , err          )       {
   el.hidden=!key;
 }
 function dgPaint(fn            )       {
-  const was=fretZoomOff; fretZoomOff=true;
-  try{ return withFretCap(capo+12, fn); } finally{ fretZoomOff=was; }
+  const was=fretZoomOff; assignFretZoomOff(true);
+  try{ return withFretCap(capo+12, fn); } finally{ assignFretZoomOff(was); }
 }
 function dgRenderBoard()       {
   const el=document.getElementById('dg-board'); if(!el) return;
@@ -7001,8 +7074,13 @@ const ECHO_MOTIONS = ['step', 'skip'];
 const ECHO_GAP_MS = 350;        
 const ECHO_REVEAL_AFTER = 3;    
 let echoSize = 0;               
+function assignEchoSize(v                 )       { echoSize=v; }
 let echoMotion = 'step';
+function assignEchoMotion(v                   )       { echoMotion=v; }
 let echoPos = 1;                
+function assignEchoPos(v                )       { echoPos=v; }
+;                                        
+;                    
 let echo                   = null;
 const echoMic           = { on:false, live:null, starting:false, locker:null };
 function echoPool()             {
@@ -7260,9 +7338,13 @@ const FF_NEXT_MS = 700;
 const FF_DEAF_MS = 450;            
 const FF_NOTESETS = ['nat', 'all', 'key'];
 let ffMode = 'string';             
+function assignFfMode(v               )       { ffMode=v; }
 let ffStrings = [false, false, false, false, true, true];   
+function assignFfStrings(v                  )       { ffStrings=v; }
 let ffNotes = 'nat';
+function assignFfNotes(v                )       { ffNotes=v; }
 let ffLimit = 1;
+function assignFfLimit(v                )       { ffLimit=v; }
 let ffx                 = null;
 const ffMic           = { on:false, live:null, starting:false, locker:null };
 function drillShuffle   (a     )      { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
@@ -7497,8 +7579,8 @@ function ffMapHTML()         {
 function ffRenderMap(hostId        )       { const el=document.getElementById(hostId); if(el) el.innerHTML=ffMapHTML(); }
 function ffStringLabel(si        )         { return t('ff_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
 function ffPaint(fn            )       {
-  const was=fretZoomOff; fretZoomOff=true;
-  try{ return withFretCap(ffHi(), fn); } finally{ fretZoomOff=was; }
+  const was=fretZoomOff; assignFretZoomOff(true);
+  try{ return withFretCap(ffHi(), fn); } finally{ assignFretZoomOff(was); }
 }
 function ffRenderBoard()       {
   const el=document.getElementById('ff-board'); if(!el) return;
@@ -7590,7 +7672,7 @@ function ffRenderSummary(pct        , okN        , n        )       {
   const rs=ffx .results, med=ffMedianMs(rs.filter(r=>!r.skipped));
   const seen                   ={}, review=rs.filter(r=>!r.ok).sort((a,b)=>b.ms-a.ms).filter(r=>{ const k=r.si+':'+r.pc; if(seen[k]) return false; seen[k]=1; return true; })
     .slice(0, 6).map(r=>({ label:ffNoteName(r.pc).split('/')[0]+' · '+(r.si+1),
-      open:()=>{ ntRoot=NOTES[r.pc]; openReference('scales','notes'); saveState(); } }));
+      open:()=>{ assignNtRoot(NOTES[r.pc]); openReference('scales','notes'); saveState(); } }));
   renderDrillSummary('ff-summary', 'ff-active', { review, again:ffStart, stats:[
     [pct+'%', t('ff_known')],
     [okN+' / '+n, t('ff_in_time')],
@@ -7623,7 +7705,9 @@ const RN_STAGES                   = [
 const RN_DIV = 2;               
 const RN_TOP_FRET = 15;
 let rnPos = 1;                  
+function assignRnPos(v              )       { rnPos=v; }
 let rnStr = 3;                  
+function assignRnStr(v              )       { rnStr=v; }
 let rn               = null;
 let rnLit                     = null;
 const rnScore = scoredRun({
@@ -7797,12 +7881,24 @@ const IV_TARGETS = ['root', 'chord', 'third', 'guide'];
 const IV_HINTS = ['all', 'target', 'none'];
 const IV_OVERS = ['stage', 'chord', 'prog'];
 let ivOver = 'stage';           
+function assignIvOver(v               )       { ivOver=v; }
 let ivProg = 0;                 
+function assignIvProg(v               )       { ivProg=v; }
 let ivTarget = 'chord';
+function assignIvTarget(v                 )       { ivTarget=v; }
 let ivPos = 1;                  
+function assignIvPos(v              )       { ivPos=v; }
 let ivLabels = 'deg';           
+function assignIvLabels(v                 )       { ivLabels=v; }
 let ivHints = 'all';            
+function assignIvHints(v                )       { ivHints=v; }
 let ivRest = false;             
+function assignIvRest(v               )       { ivRest=v; }
+;                                                  
+;                                                                                                           
+;                                                                                                                                                        
+;                                                                                                                                               
+;                
 let iv               = null;
 const ivMic           = { on:false, live:null, starting:false, locker:null };
 const IV_MINOR_PRESETS              = [
@@ -8146,6 +8242,7 @@ const LM_STAGES            = [
   { id:'string', degs:'penta',   rest:false, string:true },
 ];
 let lmStr = 2;                  
+function assignLmStr(v              )       { lmStr=v; }
 let lm               = null;
 const lmMic           = { on:false, live:null, starting:false, locker:null };
 function lmStageNow()         { return stageAt('limits', LM_STAGES.length); }
@@ -8375,13 +8472,20 @@ function cmChordBox(c         )         {
 function spName(p                            )         { return lang==='en'?p.en:p.uk; }
 function strumArrow(d        )         { return d==='D'?'↓':d==='U'?'↑':''; }   
 let spIdx = 0;          
+function assignSpIdx(v              )       { spIdx=v; }
 let spOver = 'chord';   
+function assignSpOver(v               )       { spOver=v; }
 let spProg = 1;         
+function assignSpProg(v               )       { spProg=v; }
 let spSwing = 0;        
+function assignSpSwing(v                )       { spSwing=v; }
 let spAccent = false;   
+function assignSpAccent(v                 )       { spAccent=v; }
 let spMute = false;     
+function assignSpMute(v               )       { spMute=v; }
 const SP_CHANGES = [4, 2, 1, 0.5];
 let spChange = 2;       
+function assignSpChange(v                 )       { spChange=v; }
 const SP_STAGES = [
   { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
   { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },
@@ -8806,7 +8910,7 @@ function schRenderSummary(pct        )       {
   const missed=Object.keys(sch .wrong).map(Number);
   const st=schStages()[sch .stage];
   const review=missed.length ? missed.map(d=>{ const c=schChord(d, st.sev);
-    return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ chVoicing=0; chTriads=false; setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
+    return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ assignChVoicing(0); assignChTriads(false); setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
   renderDrillSummary('sch-summary', 'sch-active', { review, again:schStart, stats:[
     [pct+'%', t('drill_score')],
     [sch .right+' / '+sch .slots, t('sch_named')],
@@ -8846,11 +8950,17 @@ const SD_STAGES                                               = [
   { id:'16', sub:3, group:0 }, { id:'g3', sub:3, group:3 }, { id:'g5', sub:3, group:5 },
 ];
 let sdSub = 1;        
+function assignSdSub(v              )       { sdSub=v; }
 let sdPos = 1;        
+function assignSdPos(v              )       { sdPos=v; }
 let sdNotes = true;   
+function assignSdNotes(v                )       { sdNotes=v; }
 let sdSeq = 0;        
+function assignSdSeq(v              )       { sdSeq=v; }
 let sdRamp = false;   
+function assignSdRamp(v               )       { sdRamp=v; }
 let sdGroup = 0;      
+function assignSdGroup(v                )       { sdGroup=v; }
 let sd               = null;
 let sdLit                     = null;     
 const sdScore = scoredRun({
@@ -9282,7 +9392,7 @@ function tsRenderBoard()       {
   const el=document.getElementById('ts-board'); if(!el) return;
   const p=ts && ts.cur, strs=p ? tsSetStrings(p.set) : [];
   const shownStrs=p ? strs : [];
-  const was=fretZoomOff; fretZoomOff=true;
+  const was=fretZoomOff; assignFretZoomOff(true);
   try{ withFretCap(capo+TS_TOP_FRET, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(f<capo && !(f===0 && capo===0)) return null;
@@ -9300,7 +9410,7 @@ function tsRenderBoard()       {
       return d;
     });
     renderNums(document.getElementById('ts-nums') );
-  }); } finally{ fretZoomOff=was; }
+  }); } finally{ assignFretZoomOff(was); }
 }
 function tsRender()       {
   if(!ts) return;
@@ -9333,7 +9443,7 @@ function tsRender()       {
 }
 function tsRenderSummary(pct        )       {
   const review=Object.values(ts .missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
-    open:()=>{ const qi=[0,1,10][p.tri]; chVoicing=0; chTriads=true; trSet=p.set; trInv=p.inv>=0 ? p.inv+1 : 0; setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
+    open:()=>{ const qi=[0,1,10][p.tri]; assignChVoicing(0); assignChTriads(true); assignTrSet(p.set); assignTrInv(p.inv>=0 ? p.inv+1 : 0); setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
   renderDrillSummary('ts-summary', 'ts-active', { review, again:tsStart, stats:[
     [pct+'%', t('drill_score')],
     [ts .right+' / '+ts .total, t('ts_played')],
@@ -9466,6 +9576,7 @@ function lvStageCount(s        )         {
   return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES }                             )[s.track].length;
 }
 let lvJamFor                = null;            
+function assignLvJamFor(v                 )       { lvJamFor=v; }
 function lvApplyKey(i        )       {
   const k=lvKey(i);
   if(keyRoot!==k.pc || scIdx!==k.sc) setKey(k.pc, k.lbl, k.sc);
@@ -9476,9 +9587,9 @@ function lvOpenStep(i        , s        )       {
   lvJamFor=null;
   lvApplyKey(i);
   if(s.stage!=null) lvPickStage(lvStageId(s), lvStageCount(s), s.stage);
-  if(s.track==='fretfind'){ ffMode=s.set .mode ; ffNotes=s.set .notes ; if(s.set .strings) ffStrings=s.set .strings.slice(); }
-  if(s.track==='echo'){ echoSize=s.set .size ; echoMotion=s.set .motion ; }
-  if(s.track==='degfind') dgSet='grow';
+  if(s.track==='fretfind'){ assignFfMode(s.set .mode ); assignFfNotes(s.set .notes ); if(s.set .strings) assignFfStrings(s.set .strings.slice()); }
+  if(s.track==='echo'){ assignEchoSize(s.set .size ); assignEchoMotion(s.set .motion ); }
+  if(s.track==='degfind') assignDgSet('grow');
   saveState();
   startTrack(s.track);
   if(s.track==='timing' && sd){ sdApplyStage(); renderTiming(); }
@@ -9940,8 +10051,8 @@ function sheetIsOpen(k        )          {
        : k==='play' ? backingOpen : k==='settings' ? toolbarOpen : false;
 }
 function setSheetFlag(k        , on         )       {
-  if(k==='key') keySheetOpen=on; else if(k==='chord') chordSheetOpen=on; else if(k==='tempo') tempoSheetOpen=on;
-  else if(k==='play') backingOpen=on; else if(k==='settings') toolbarOpen=on;
+  if(k==='key') assignKeySheetOpen(on); else if(k==='chord') assignChordSheetOpen(on); else if(k==='tempo') assignTempoSheetOpen(on);
+  else if(k==='play') assignBackingOpen(on); else if(k==='settings') assignToolbarOpen(on);
 }
 function chipOffered(k        )          {
   if(k==='settings' || currentMode!=='practice') return true;
@@ -10008,7 +10119,7 @@ function renderPlaySheet(){
   setBandLabels();
 }
 function setPlaySrc(v        )       {
-  playSrc = v==='prog' ? 'prog' : 'chord';
+  assignPlaySrc(v==='prog' ? 'prog' : 'chord');
   if(loopClock || seqClock){ stopLoop(); seqStop(); refPlayToggle(); }
   renderPlaySheet(); renderPlayBtn(); saveState();
 }
@@ -10083,7 +10194,7 @@ function placeStrip(){
   });
   const fams=document.getElementById('sc-fams');
   if(fams) fams.addEventListener('click', e=>{ const b=(e.target           ).closest             ('[data-sc]'); if(b) setScale(+b.dataset.sc ); });
-  wire('sc-fams-toggle', ()=>{ scFamsAdv=!scFamsAdv; buildScFams(); markScrollables(); });
+  wire('sc-fams-toggle', ()=>{ assignScFamsAdv(!scFamsAdv); buildScFams(); markScrollables(); });
   wire('cof-toggle', ()=>{
     const kl=document.querySelector('#sheet-key .key-layout'), b=document.getElementById('cof-toggle'); if(!kl || !b) return;
     const on=!kl.classList.contains('cof-open');
@@ -10198,17 +10309,17 @@ function paintDrillCards(){
   });
 }
 function setKey(pc        , lbl        , mode         )       {
-  if(Number.isInteger(mode) && SCALES[mode ]) scIdx=mode ;
+  if(Number.isInteger(mode) && SCALES[mode ]) assignScIdx(mode );
   lbl=keySpell(pc, scIdx, lbl);   
-  keyRoot=pc; keyLbl=lbl;
-  chRoot=pc; chLbl=lbl;
-  chVoicing=0;
-  ntRoot=lbl;                                   
+  assignKeyRoot(pc); assignKeyLbl(lbl);
+  assignChRoot(pc); assignChLbl(lbl);
+  assignChVoicing(0);
+  assignNtRoot(lbl);                                   
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }
 buildRootBtns(document.getElementById('g-roots') , keyRoot, (pc,r)=>{ setKey(pc,r); });
-function setGMode(m              )       { gMode=m;
+function setGMode(m              )       { assignGMode(m);
   const on=document.getElementById(m==='names'?'g-names':'g-deg'), off=document.getElementById(m==='names'?'g-deg':'g-names');
   on .classList.add('active'); on .setAttribute('aria-pressed','true'); off .classList.remove('active'); off .setAttribute('aria-pressed','false');
   renderActiveContext(); saveState();
@@ -10216,6 +10327,7 @@ function setGMode(m              )       { gMode=m;
 document.getElementById('g-names') .onclick=()=>setGMode('names');
 document.getElementById('g-deg') .onclick=()=>setGMode('deg');
 let hView='chords';
+function assignHView(v              )       { hView=v; }
 function setHView(v        )       { hView = v==='arp' ? 'arp' : 'chords'; v=hView;
   document.getElementById('sub-chords') .hidden = v!=='chords';
   document.getElementById('sub-arp') .hidden = v!=='arp';
@@ -10226,7 +10338,7 @@ function setHView(v        )       { hView = v==='arp' ? 'arp' : 'chords'; v=hVi
 function harmonyLens(){ return hView==='arp' ? 'arp' : triadsOn() ? 'triads' : 'chords'; }
 function setHarmonyLens(k                             )       {
   if(k==='triads' && chTriadIdx()<0) return;
-  if(k!=='arp'){ const on=k==='triads'; if(chTriads!==on){ chTriads=on; chVoicing=0; } }
+  if(k!=='arp'){ const on=k==='triads'; if(chTriads!==on){ assignChTriads(on); assignChVoicing(0); } }
   setHView(k==='arp' ? 'arp' : 'chords');
   renderPlayBtn();
 }
@@ -10241,7 +10353,7 @@ function paintViewDesc(){
   const el=document.getElementById('view-desc'); if(!el) return;
   el.textContent = t(currentTab==='scales' ? (scView==='notes'?'nt_p':'sc_p') : (hView==='arp'?'arp_p':'ch_p'));
 }
-function setScView(v               )       { scView=v;
+function setScView(v               )       { assignScView(v);
   document.getElementById('sub-scale') .hidden = v!=='scale';
   document.getElementById('sub-notes') .hidden = v!=='notes';
   ['scale','notes'].forEach(k=>{ const b=document.getElementById('sv-'+k) ; b.classList.toggle('active', k===v); b.setAttribute('aria-pressed', k===v?'true':'false'); });
@@ -10273,9 +10385,9 @@ document.getElementById('seq-clear') .onclick=seqClear;
 document.getElementById('seq-loopbtn') .onclick=seqLoopToggle;
 document.getElementById('seq-presets') .addEventListener('click',e=>{ const b=(e.target           ).closest             ('[data-p]'); if(b) applyPreset(SEQ_PRESETS[+b.dataset.p ]); });
 document.getElementById('seq-strip') .addEventListener('click',e=>{
-  const x=(e.target           ).closest             ('[data-x]'); if(x){ seq.splice(+x.dataset.x ,1); seqStepIdx=-1; if(!seq.length) seqStop(); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
+  const x=(e.target           ).closest             ('[data-x]'); if(x){ seq.splice(+x.dataset.x ,1); assignSeqStepIdx(-1); if(!seq.length) seqStop(); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
   const bb=(e.target           ).closest             ('[data-bars]'); if(bb){ const i=+bb.dataset.bars , cur=seq[i].bars; seq[i].bars = cur>=4?1:(cur===1?2:4); renderSeq(); if(seqClock) seqRebuild(); saveState(); return; }
-  const chip=(e.target           ).closest             ('.seq-chip'); if(chip){ const st=seq[+chip.dataset.i ]; if(st){ chVoicing=0; setChord(st.pc, st.lbl, st.qi); saveState(); } }
+  const chip=(e.target           ).closest             ('.seq-chip'); if(chip){ const st=seq[+chip.dataset.i ]; if(st){ assignChVoicing(0); setChord(st.pc, st.lbl, st.qi); saveState(); } }
 });
 renderSeq(); setSeqTransport();
 wirePlay(document.getElementById('board') );
@@ -10289,20 +10401,20 @@ document.getElementById('ch-diagram') .addEventListener('click',e=>{
   const dot=(e.target           ).closest             ('.cd-dot');
   if(dot && dot.dataset.midi!=null){ e.stopPropagation(); pluck(parseInt(dot.dataset.midi )); return; }
   const card=(e.target           ).closest             ('.chordbox'); if(!card || card.dataset.v==null) return;
-  chVoicing=+card.dataset.v ;
-  _boardStagger=false; renderChords(); _boardStagger=true;
+  assignChVoicing(+card.dataset.v );
+  assignBoardStagger(false); renderChords(); assignBoardStagger(true);
   currentChordVoicing().midis.forEach((m,i)=>pluck(m, i*0.03));
   const sel=document.querySelector             ('#ch-diagram .chordbox.sel'); if(sel) sel.focus({preventScroll:true});   
   saveState();
 });
 document.getElementById('cd-more') .addEventListener('click',()=>{
-  chShapesExpanded=!chShapesExpanded; renderChordDiagram();
+  assignChShapesExpanded(!chShapesExpanded); renderChordDiagram();
 });
 document.getElementById('tr-diagram') .addEventListener('click',e=>{
   const dot=(e.target           ).closest             ('.cd-dot');
   if(dot && dot.dataset.midi!=null){ pluck(parseInt(dot.dataset.midi )); }
 });
-document.getElementById('sc-chord') .onclick=()=>{ scShowChord=!scShowChord; renderScales(); };
+document.getElementById('sc-chord') .onclick=()=>{ assignScShowChord(!scShowChord); renderScales(); };
 function selectCircleNode(g             )       {
   const i=+g.dataset.i , minor=(g.dataset.type==='min'), pc=minor?COF[i].minPc:COF[i].majPc;
   setKey(pc, pcToRootLabel(pc), minor?5:0);
@@ -10317,14 +10429,14 @@ document.getElementById('cof-svg') .addEventListener('keydown',e=>{
 document.getElementById('h-degrees') .addEventListener('click', e=>{
   const b=(e.target           ).closest             ('[data-deg]'); if(!b) return;
   const d=keyDegrees()[+b.dataset.deg ]; if(!d) return;
-  chVoicing=0; chShapesExpanded=false; setChord(d.rootPc, d.lbl, d.qi); saveState();
+  assignChVoicing(0); assignChShapesExpanded(false); setChord(d.rootPc, d.lbl, d.qi); saveState();
 });
 function applyNtFilter(){ const b=document.getElementById('nt-nat'); if(b){ const on=ntFilter==='nat'; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); } }
-document.getElementById('nt-nat') .onclick=function(){ ntFilter = ntFilter==='nat'?'all':'nat'; applyNtFilter(); renderNotes(); saveState(); };
+document.getElementById('nt-nat') .onclick=function(){ assignNtFilter(ntFilter==='nat'?'all':'nat'); applyNtFilter(); renderNotes(); saveState(); };
 applyNtFilter();
 document.getElementById('aside-toggle') .onclick=function(){ const b=document.getElementById('aside-body') ; const hidden=b.style.display==='none'; b.style.display=hidden?'block':'none'; (this               ).textContent=hidden?'−':'+'; (this               ).setAttribute('aria-expanded', String(hidden)); };
 const _shapesTg=document.getElementById('shapes-toggle');
-if(_shapesTg) _shapesTg.onclick=function(){ shapesOpen=!shapesOpen; applyShapesPanel(); saveState(); };
+if(_shapesTg) _shapesTg.onclick=function(){ assignShapesOpen(!shapesOpen); applyShapesPanel(); saveState(); };
 let helpOpen = false;
 function applyHelpState()       {
   document.body.classList.toggle('help-open', helpOpen);
@@ -10333,7 +10445,7 @@ function applyHelpState()       {
 document.querySelectorAll('.ph-help').forEach(btn=>{ btn.addEventListener('click',()=>{ helpOpen=!helpOpen; applyHelpState(); }); });
 applyHelpState();
 function selectTab(name        )       {
-  currentTab = name==='scales' ? 'scales' : 'harmony';
+  assignCurrentTab(name==='scales' ? 'scales' : 'harmony');
   document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active', x.id==='panel-'+currentTab));
   applyNav();
   applyAsideState();
@@ -10343,7 +10455,7 @@ function selectTab(name        )       {
   saveState();
 }
 function setMode(mode        )       {
-  currentMode = mode==='practice' ? 'practice' : 'reference';
+  assignCurrentMode(mode==='practice' ? 'practice' : 'reference');
   document.body.classList.toggle('mode-reference', currentMode==='reference');
   document.body.classList.toggle('mode-practice', currentMode==='practice');
   applyNav();
@@ -10436,25 +10548,25 @@ function applyAudioAvailability(){
 }
 document.getElementById('lang-switch') .addEventListener('click',e=>{
   const b=(e.target           ).closest             ('.langbtn'); if(!b||b.dataset.lang===lang) return;
-  lang=b.dataset.lang        ; applyLang(); saveState();
+  assignLang(b.dataset.lang        ); applyLang(); saveState();
 });
 document.getElementById('tb-tuning') .onchange=function(){
   const prevMidi=OPEN_MIDI.slice();
-  tuningIdx=+(this                    ).value;
-  if(TUNINGS[tuningIdx].custom) customTuning=prevMidi;   
+  assignTuningIdx(+(this                    ).value);
+  if(TUNINGS[tuningIdx].custom) assignCustomTuning(prevMidi);   
   applyTuning(); buildTuner(); buildCustomTuning(); applyCustomTuningVis(); renderAllBoards(); saveState();
 };
 { const cs=document.getElementById('tb-custom-strings');
   if(cs) cs.addEventListener('change', e=>{ const s=(e.target           ).closest             ('.custom-str'); if(!s) return;
     customTuning[+s.dataset.i ]=+(s                     ).value; applyTuning(); buildTuner(); renderAllBoards(); saveState(); }); }
 { const v=document.getElementById('tb-vol');
-  if(v){ v.oninput=function(){ masterVol=(+(this                    ).value)/100;
+  if(v){ v.oninput=function(){ assignMasterVol((+(this                    ).value)/100);
       const vv=document.getElementById('tb-vol-val'); if(vv) vv.textContent=(+(this                    ).value)+'%';
       if(masterOut && actx) masterOut.gain.setTargetAtTime(masterVol, actx.currentTime, 0.01);
     };
     v.onchange=function(){ saveState(); }; } }
 function partVolGet(part        )         { return part==='guitar' ? guitarVol : part==='click' ? clickVol : fxVol; }
-function partVolSet(part        , v        )       { if(part==='guitar') guitarVol=v; else if(part==='click') clickVol=v; else fxVol=v; }
+function partVolSet(part        , v        )       { if(part==='guitar') assignGuitarVol(v); else if(part==='click') assignClickVol(v); else assignFxVol(v); }
 function paintGuitarSource(){
   const el=document.getElementById('tb-gtr-src'); if(!el) return;
   el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : samplesState==='off' ? 'gtr_syn' : 'gtr_wait');
@@ -10475,8 +10587,8 @@ document.querySelectorAll                  ('.tb-part-vol input[type=range]').fo
   };
   r.onchange=function(){ saveState(); };
 });
-document.getElementById('tb-frets') .onchange=function(){ fretRangeIdx=+(this                    ).value; renderAllBoards(); saveState(); };
-{ const cp=document.getElementById('tb-capo'); if(cp) cp.onchange=function(){ capo=+(this                    ).value; renderAllBoards(); saveState(); }; }
+document.getElementById('tb-frets') .onchange=function(){ assignFretRangeIdx(+(this                    ).value); renderAllBoards(); saveState(); };
+{ const cp=document.getElementById('tb-capo'); if(cp) cp.onchange=function(){ assignCapo(+(this                    ).value); renderAllBoards(); saveState(); }; }
 { const mt=document.getElementById('tb-meter'); if(mt) mt.onchange=function(){ setMeter(+(this                    ).value); paintTempoChip(); refreshDrillsLang(); saveState(); }; }
 function applyA11y(){
   if(typeof document==='undefined' || !document.body) return;
@@ -10486,10 +10598,10 @@ function applyA11y(){
   const s=document.getElementById('tb-shapes');    if(s){ s.classList.toggle('active', fnShapes);  s.setAttribute('aria-pressed', fnShapes?'true':'false'); }
   const k=document.getElementById('tb-kbd');       if(k){ k.classList.toggle('active', kbdOn);     k.setAttribute('aria-pressed', kbdOn?'true':'false'); }
 }
-{ const p=document.getElementById('tb-cbpalette'); if(p) p.onclick=function(){ cbPalette=!cbPalette; applyA11y(); saveState(); };
-  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ fnShapes=!fnShapes;  applyA11y(); saveState(); };
-  const k=document.getElementById('tb-kbd');       if(k) k.onclick=function(){ kbdOn=!kbdOn;        applyA11y(); saveState(); }; }
-document.getElementById('tb-lefty') .onclick=function(){ lefty=!lefty; (this               ).classList.toggle('active',lefty); (this               ).setAttribute('aria-pressed',String(lefty)); renderAllBoards(); saveState(); };
+{ const p=document.getElementById('tb-cbpalette'); if(p) p.onclick=function(){ assignCbPalette(!cbPalette); applyA11y(); saveState(); };
+  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ assignFnShapes(!fnShapes);  applyA11y(); saveState(); };
+  const k=document.getElementById('tb-kbd');       if(k) k.onclick=function(){ assignKbdOn(!kbdOn);        applyA11y(); saveState(); }; }
+document.getElementById('tb-lefty') .onclick=function(){ assignLefty(!lefty); (this               ).classList.toggle('active',lefty); (this               ).setAttribute('aria-pressed',String(lefty)); renderAllBoards(); saveState(); };
 document.getElementById('tb-tempo') .oninput=function(){ setTempo(+(this                    ).value); };
 document.getElementById('tb-tempo') .onchange=function(){ saveState(); };
 { const step=(d        )=>{ setTempo(tempo+d); saveState(); };
@@ -10499,7 +10611,7 @@ document.getElementById('tb-metro') .onclick=clickToggle;
 document.getElementById('tb-bass') .onclick=bassToggle;
 document.getElementById('tb-drums') .onclick=drumsToggle;
 document.getElementById('tb-shuffle') .onclick=shuffleToggle;
-{ const a=document.getElementById('ch-quals-toggle'); if(a) a.onclick=()=>{ chQualsAdv=!chQualsAdv; buildChQuals(); markScrollables(); }; }
+{ const a=document.getElementById('ch-quals-toggle'); if(a) a.onclick=()=>{ assignChQualsAdv(!chQualsAdv); buildChQuals(); markScrollables(); }; }
 function renderChangelog(){
   const body=document.getElementById('cl-body'); if(!body) return;
   body.innerHTML = CHANGELOG.map(r=>{
@@ -10524,7 +10636,7 @@ function closeKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) retu
   const ob=document.getElementById('kbd-open'); if(ob) ob.onclick=openKbd; }
 function showWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o) return; o.hidden=false; o.classList.add('open');
   const f=document.getElementById('wc-go-practice'); if(f) try{ f.focus(); }catch(_){} }
-function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; welcomeSeen=true; saveState(); }
+function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; assignWelcomeSeen(true); saveState(); }
 { const g=document.getElementById('wc-got');   if(g) g.onclick=dismissWelcome;
   const c=document.getElementById('wc-close'); if(c) c.onclick=dismissWelcome;
   const route=(id        ,go            )=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ dismissWelcome(); go(); }; };
@@ -10579,10 +10691,10 @@ document.addEventListener('keydown',e=>{
 });
 const hadState = loadState();
 if(!hadState){
-  try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; lang = /^uk\b/i.test(nav) ? 'uk' : 'en'; }catch(_){  }
+  try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; assignLang(/^uk\b/i.test(nav) ? 'uk' : 'en'); }catch(_){  }
 }
-try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ toolbarOpen=false; backingOpen=false; keySheetOpen=false; chordSheetOpen=false; tempoSheetOpen=false; } }catch(_){  }
-ntRoot=keyLbl;   
+try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ assignToolbarOpen(false); assignBackingOpen(false); assignKeySheetOpen(false); assignChordSheetOpen(false); assignTempoSheetOpen(false); } }catch(_){  }
+assignNtRoot(keyLbl);   
 applyTuning();
 applyLang();
 selectTab(currentTab);
@@ -10599,7 +10711,7 @@ applyA11y();
     if(go){ lvPick(lvNow()+(+go.dataset.lvgo )); renderPractice(); return; }
     const card=(e.target           ).closest             ('[data-track]');
     if(card && card.dataset.lv) lvOpenRow(card.dataset.lv);
-    else if(card){ lvJamFor=null; startTrack(card.dataset.track ); }
+    else if(card){ assignLvJamFor(null); startTrack(card.dataset.track ); }
     applyDrillCtx();
   }); }
 { const wire=(id        ,fn            )=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
@@ -10624,70 +10736,70 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     schedAdvance, clocks, beat,
     TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
     getOpenMidi:()=>OPEN_MIDI.slice(), getCustomTuning:()=>customTuning.slice(),
-    setCustomTuning:(arr     )=>{ customTuning=arr.slice(); }, setTuningIdx:(i     )=>{ tuningIdx=i; applyTuning(); },
+    setCustomTuning:(arr     )=>{ assignCustomTuning(arr.slice()); }, setTuningIdx:(i     )=>{ assignTuningIdx(i); applyTuning(); },
     learnerReview, learnerActivity, nextUp, renderNextUp,
     clearOldShareHash,
     DRILLS, activeDrill, showDrillHome, drillOpen, drillDone, drillById, renderDrillSummary, exitAllDrills, refreshDrillsLang, drillKeyChanged, applyDrillCtx,
     drillSetupToggle, drillHintToggle, drillMicToggle, drillRunStarted, setCurTrack, quitDrill,
-    getCurTrack:()=>curTrack, getDrillSeen:()=>drillSeen, setDrillSeen:(o     )=>{ drillSeen=o||{}; },
+    getCurTrack:()=>curTrack, getDrillSeen:()=>drillSeen, setDrillSeen:(o     )=>{ assignDrillSeen(o||{}); },
     drillTracks, trackById, trackBySess, trackByItems, sessNs, startTrack, learnerTrend, learnerBest, scoredErr,
     SEAM_TRACKS,
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
     selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
-    getSeq:()=>seq, setSeq:(a     )=>{ seq=a; renderSeq(); },
+    getSeq:()=>seq, setSeq:(a     )=>{ assignSeq(a); renderSeq(); },
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
     recordAttempt, itemTop, dueItems, recordSession, learnerStats, srsInterval, normalizeLearner,
-    getLearner:()=>learner, resetLearner:()=>{ learner=newLearner(); }, LEARNER_V,
-    setLearner:(l     )=>{ learner=l; }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
+    getLearner:()=>learner, resetLearner:()=>{ assignLearner(newLearner()); }, LEARNER_V,
+    setLearner:(l     )=>{ assignLearner(l); }, SESS_PER_ID, SESS_MAX, PERF_STALE_DAYS,
     saveState, loadState, snapshotState, migrateSave, progressPayload, progressParse, progressApply, progressFileName, saveFailed,
-    BACKUP_FORMAT, getSaveBlocked:()=>saveBlocked, setSaveBlocked:(v     )=>{ saveBlocked=!!v; },
-    resetSaveFailShown:()=>{ saveFailShown=false; },
+    BACKUP_FORMAT, getSaveBlocked:()=>saveBlocked, setSaveBlocked:(v     )=>{ assignSaveBlocked(!!v); },
+    resetSaveFailShown:()=>{ assignSaveFailShown(false); },
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
-    setDg:(o     )=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
-    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v     )=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    setDg:(o     )=>{ if(o.set) assignDgSet(o.set); if(o.roots) assignDgRoots(o.roots); if(o.limit!=null) assignDgLimit(o.limit); },
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v     )=>{ assignDgRootPc(v); }, dgPickRoot, DG_LIMITS,
     LEVELS, LV_JAM_PCT, lvNow, lvPassed, lvPick, lvPlan, lvStepDone, lvStepsDone, lvAllDone, lvStepTxt, lvKey, lvSetsDone, lvOpenRow, lvAfterJam,
     getLvJamFor:()=>lvJamFor, getIvSetup2:()=>({ stage:ivStageNow(), over:ivOver }),
     startLimits:()=>startTrack('limits'), getLm:()=>lm, lmPlay, lmStop, lmHeard, lmAllowed, lmInside, lmRestBar, lmScore, LM_STAGES,
-    lmTickNow:(t     ,c     )=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v     )=>{ lmMic.on=!!v; }, setLmStr:(v     )=>{ lmStr=v; },
+    lmTickNow:(t     ,c     )=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v     )=>{ lmMic.on=!!v; }, setLmStr:(v     )=>{ assignLmStr(v); },
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
     echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
     echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },
-    setEcho:(o     )=>{ if(o.size!=null) echoSize=o.size; if(o.motion) echoMotion=o.motion; if(o.pos!=null) echoPos=o.pos; },
+    setEcho:(o     )=>{ if(o.size!=null) assignEchoSize(o.size); if(o.motion) assignEchoMotion(o.motion); if(o.pos!=null) assignEchoPos(o.pos); },
     ffMapStats, ffItemState,
     ivPlay, ivStop, ivToggle, ivHeard, ivClassify, ivIsTarget, ivBars, getIv:()=>iv,
     ivTickNow:(t     ,c     )=>ivTick(t,c), ivDetach:()=>{ if(iv && iv.clock){ removeClock(iv.clock); iv.clock=null; } if(iv){ iv.changes=[]; iv.bar=0; } }, setIvMic:(v     )=>{ ivMic.on=!!v; },
     ivShowNext:()=>{ if(iv){ iv.showNext=true; ivPaintBoard(); } },
-    setIv:(o     )=>{ if(o.over) ivOver=o.over; if(o.prog!=null) ivProg=o.prog; if(o.target) ivTarget=o.target; if(o.pos!=null) ivPos=o.pos; if(o.labels) ivLabels=o.labels; if(o.hints) ivHints=o.hints; if(o.rest!=null) ivRest=!!o.rest; if(iv) renderImprov(); },
+    setIv:(o     )=>{ if(o.over) assignIvOver(o.over); if(o.prog!=null) assignIvProg(o.prog); if(o.target) assignIvTarget(o.target); if(o.pos!=null) assignIvPos(o.pos); if(o.labels) assignIvLabels(o.labels); if(o.hints) assignIvHints(o.hints); if(o.rest!=null) assignIvRest(!!o.rest); if(iv) renderImprov(); },
     getIvSetup:()=>({ over:ivOver, target:ivTarget, hints:ivHints, rest:ivRest, pos:ivPos }), IV_STAGES, ivStageNow, ivApplyStage, ivMatchesStage, ivNextChord, ivRestBar, ivScore, ivScalePcs,
     startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
     getFx:()=>ffx, FF_LEN, FF_LIMITS,
-    setFf:(o     )=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
+    setFf:(o     )=>{ if(o.mode) assignFfMode(o.mode); if(o.strings) assignFfStrings(o.strings.slice()); if(o.notes) assignFfNotes(o.notes); if(o.limit!=null) assignFfLimit(o.limit); },
     getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     startEar:(type     )=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
     earChoices:()=>(ear?ear.cfg.choices():[]), earHeard, earMicOn:()=>earMic.on, earCadence, earPromptSec,
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
-    STRUM_PATTERNS, setSpPattern:(i     )=>spSet(()=>{ spIdx=i; }), presetBars, spBars, spSessId:()=>spSessId(),
-    setSpOver:(v     )=>spSet(()=>{ spOver=v; }), setSpProg:(i     )=>spSet(()=>{ spProg=i; }),
-    SP_SWINGS, setSpSwing:(i     )=>{ spSwing=i; }, setSpAccent:(v     )=>{ spAccent=!!v; },
-    setSpMute:(v     )=>{ spMute=!!v; }, setSpBand:(v     )=>{ bassOn=!!v; grooveOn=!!v; },
-    spTickNow:(t     ,c     )=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i     )=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
+    STRUM_PATTERNS, setSpPattern:(i     )=>spSet(()=>{ assignSpIdx(i); }), presetBars, spBars, spSessId:()=>spSessId(),
+    setSpOver:(v     )=>spSet(()=>{ assignSpOver(v); }), setSpProg:(i     )=>spSet(()=>{ assignSpProg(i); }),
+    SP_SWINGS, setSpSwing:(i     )=>{ assignSpSwing(i); }, setSpAccent:(v     )=>{ assignSpAccent(!!v); },
+    setSpMute:(v     )=>{ assignSpMute(!!v); }, setSpBand:(v     )=>{ assignBassOn(!!v); assignGrooveOn(!!v); },
+    spTickNow:(t     ,c     )=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i     )=>spSet(()=>{ assignSpChange(i); }), getSpChange:()=>spChange, spApplyStage, spUnits,
     earLevels, earLevel, earPool,
-    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v     )=>{ stageProg=v; },
+    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v     )=>{ assignStageProg(v); },
     ST_PASS_PCT, ST_PASS_RUNS,
     startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
     startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsMicFrets, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
     startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
-    setRn:(o     )=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t     ,c     )=>rnTick(t,c),
+    setRn:(o     )=>{ if(o.pos) assignRnPos(o.pos); if(o.str!=null) assignRnStr(o.str); }, rnTickNow:(t     ,c     )=>rnTick(t,c),
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
-    setSdSeq:(i     ,r     )=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
-    setSdSub:(i     )=>{ sdSub=i; }, setSdPos:(i     )=>{ sdPos=i; }, setSdNotes:(v     )=>{ sdNotes=!!v; },
-    setSdGroup:(g     )=>{ sdGroup=g; }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
+    setSdSeq:(i     ,r     )=>{ assignSdSeq(i); if(r!=null) assignSdRamp(!!r); },
+    setSdSub:(i     )=>{ assignSdSub(i); }, setSdPos:(i     )=>{ assignSdPos(i); }, setSdNotes:(v     )=>{ assignSdNotes(!!v); },
+    setSdGroup:(g     )=>{ assignSdGroup(g); }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
     sdTickNow:(t     ,c     )=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,
-    setFret:(i     )=>{ fretRangeIdx=i; },
-    setCapo:(i     )=>{ capo=i; }, getCapo:()=>capo,
+    setFret:(i     )=>{ assignFretRangeIdx(i); },
+    setCapo:(i     )=>{ assignCapo(i); }, getCapo:()=>capo,
     METERS, setMeter, curMeter, barBeats, pulseSec, barSec, midPulseSec,
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
@@ -10698,21 +10810,21 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     onOnset, onsetActive, onsetRecent, onsetClear, onsetProcessorSrc,
     ON_REFRACTORY, ON_RATIO, ON_FLOOR, ON_HUMAN_MS, ON_SELF_HITRATE, ON_SELF_MIN_N,
     calOffsetSec, calSetMs, calCancel, calMedian, getCalMs:()=>calMs, CAL_MAX_MS, CAL_MIN_HITS,
-    calMeasured, setCalKnown:(v     )=>{ calKnown=!!v; }, calOffer, calBoxToggle, getCalOpen:()=>calOpen,
+    calMeasured, setCalKnown:(v     )=>{ assignCalKnown(!!v); }, calOffer, calBoxToggle, getCalOpen:()=>calOpen,
     scoredRun, SC_TOL_MAX,
     sdScore, spScore,
     pitchLocker, pitchDetectorFor, frameRms, MT_RMS, PL_LOCK_FRAMES, PL_RELEASE_FRAMES, PL_REATTACK,
     scoredSlots, calVerdict, CAL_MAX_MAD, calDevicesChanged, calOutNow,
-    getCalOut:()=>calOutMs, setCalOut:(v     )=>{ calOutMs=v; }, setCalDevSig:(v     )=>{ calDevSig=v; }, setCalStale:(v     )=>{ calStale=!!v; }, getCalStale:()=>calStale,
+    getCalOut:()=>calOutMs, setCalOut:(v     )=>{ assignCalOutMs(v); }, setCalDevSig:(v     )=>{ assignCalDevSig(v); }, setCalStale:(v     )=>{ assignCalStale(!!v); }, getCalStale:()=>calStale,
     onsetStart, onsetStop, getOnsetUsers:()=>onsetUsers,
     addClock, removeClock, getBuses:()=>({ backing, cue, fx, sampleBus, bass, groove, leadTarget }), wakeWanted,
     lblSpells, sessCounts, learnerToday, GOAL_MIN_BARS, shortcutKey,
-    getKbdOn:()=>kbdOn, setKbdOn:(v     )=>{ kbdOn=!!v; },
+    getKbdOn:()=>kbdOn, setKbdOn:(v     )=>{ assignKbdOn(!!v); },
     applyA11y, showWelcome, dismissWelcome,
-    setCbPalette:(v     )=>{ cbPalette=!!v; }, setFnShapes:(v     )=>{ fnShapes=!!v; }, setWelcomeSeen:(v     )=>{ welcomeSeen=!!v; },
+    setCbPalette:(v     )=>{ assignCbPalette(!!v); }, setFnShapes:(v     )=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v     )=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
-    setChQual:(i     )=>{ chQual=i; chVoicing=0; }, setChVoicing:(i     )=>{ chVoicing=i; },
-    setTriad:(set     ,inv     )=>{ trSet=set; trInv=inv; }, setChTriads:(v     )=>{ chTriads=!!v; },
+    setChQual:(i     )=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i     )=>{ assignChVoicing(i); },
+    setTriad:(set     ,inv     )=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v     )=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,
     initAudio:()=>audio(),
     bandBarPlan, barForm, scheduleBar, FILLS, pickFill, compNotes, measureOnset, swingSlot, swingRatio, grooveAt, GROOVE, shuffleToggle, getShuffle:()=>shuffleOn, deferVoice, noiseAt, COMP_PATTERNS, BASS_LINES, samplesPrewarm, samplesWhenReady,
@@ -10740,7 +10852,7 @@ function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, Math.max(r
 function setNeckFocus(on         )       {
   on = !!on;
   document.body.classList.toggle('neck-focus', on);
-  fretCap = on ? neckFocusCap() : 0;
+  assignFretCap(on ? neckFocusCap() : 0);
   requestAnimationFrame(()=>renderAllBoards());
   const fsEl = document.fullscreenElement;
   if(on && !fsEl && document.documentElement.requestFullscreen){

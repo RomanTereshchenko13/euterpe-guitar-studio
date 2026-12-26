@@ -49,17 +49,24 @@ function spName(p: { en: string; uk: string }): string { return lang==='en'?p.en
 function strumArrow(d: string): string { return d==='D'?'↓':d==='U'?'↑':''; }   // ↓ / ↑
 
 let spIdx = 0;          // selected pattern; -1 = free (your own rhythm, scored on the changes)
+function assignSpIdx(v: typeof spIdx): void { spIdx=v; }
 let spOver = 'chord';   // what it is played over: 'chord' (the strip's chord) | 'prog'
+function assignSpOver(v: typeof spOver): void { spOver=v; }
 let spProg = 1;         // the progression: a SEQ_PRESETS index (default I–V–vi–IV), or -1 = the ▶ drawer's
+function assignSpProg(v: typeof spProg): void { spProg=v; }
 let spSwing = 0;        // index into SP_SWINGS — straight by default, so a pattern reads as written
+function assignSpSwing(v: typeof spSwing): void { spSwing=v; }
 let spAccent = false;   // backbeat (2 & 4) accent
+function assignSpAccent(v: typeof spAccent): void { spAccent=v; }
 let spMute = false;     // palm-mute the strum
+function assignSpMute(v: typeof spMute): void { spMute=v; }
 /* How long each chord of a progression lasts, in bars: a new player changes every 4 bars,
    a song often changes every bar or twice in one. The stages (SP_STAGES) climb it and the
    tempo; a run counts toward its stage at the stage's change rate and at least its tempo,
    scored with the mic (stageScoredPass). */
 const SP_CHANGES = [4, 2, 1, 0.5];
 let spChange = 2;       // index into SP_CHANGES (1 bar, as the presets are written)
+function assignSpChange(v: typeof spChange): void { spChange=v; }
 const SP_STAGES = [
   { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
   { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },

@@ -23,7 +23,7 @@ function buildToolbar(): void {
    The strip's tempo sheet is the one control (slider and ±5 steppers, in Reference and
    drills alike); this clamps to the slider's own range and repaints the chip too. */
 function setTempo(bpm: number): void {
-  tempo = Math.max(40, Math.min(200, Math.round(bpm)));
+  assignTempo(Math.max(40, Math.min(200, Math.round(bpm))));
   const r=document.getElementById('tb-tempo') as HTMLInputElement | null;  if(r) r.value=String(tempo);
   const b=document.getElementById('tb-bpm');    if(b) b.textContent=tempo+' BPM';
   paintTempoChip();
@@ -139,8 +139,10 @@ if(typeof window!=='undefined'){
 
 const LS_KEY='guitarStudio.v1';
 let currentTab='harmony';
+function assignCurrentTab(v: typeof currentTab): void { currentTab=v; }
 // the mode axis, orthogonal to currentTab; a save with no `mode` opens on Reference
 let currentMode='reference';
+function assignCurrentMode(v: typeof currentMode): void { currentMode=v; }
 /* ---- what is saved: declared once ----
    One row per saved field: [key in the save, read, get, set]. `read` takes the value
    out of a save, bounds-checked, and returns undefined to keep the default, so a
@@ -183,110 +185,110 @@ const svLbl = (rootKey: string): Reader<string> => (v, s) => {
   return lblSpells(v, pc) ? v : ROOTS[pc];
 };
 function savedFields(): SavedField[] { return [
-  sf('lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ lang=v; }),
+  sf('lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ assignLang(v); }),
   sf('mode',         svOneOf('reference','practice'),       ()=>currentMode,  v=>{ currentMode=v; }),
   // any other tab would open on no panel at all
   sf('tab',          svOneOf('harmony','scales'),           ()=>currentTab,   v=>{ currentTab=v; }),
-  sf('tuningIdx',    svIdx(TUNINGS),                        ()=>tuningIdx,    v=>{ tuningIdx=v; }),
+  sf('tuningIdx',    svIdx(TUNINGS),                        ()=>tuningIdx,    v=>{ assignTuningIdx(v); }),
   sf('customTuning', v=>Array.isArray(v) && v.length===6 && v.every(m=>svInt(TUNE_LO, TUNE_HI)(m)!==undefined) ? v.slice() : undefined,
-                                                          ()=>customTuning, v=>{ customTuning=v; }),
-  sf('fretRangeIdx', svIdx(FRET_RANGES),                    ()=>fretRangeIdx, v=>{ fretRangeIdx=v; }),
-  sf('tempo',        svNum(40, 200),                        ()=>tempo,        v=>{ tempo=v; }),
-  sf('meterIdx',     svIdx(METERS),                         ()=>meterIdx,     v=>{ meterIdx=v; }),
-  sf('masterVol',    svNum(0, 1),                           ()=>masterVol,    v=>{ masterVol=v; }),
-  sf('guitarVol',    svNum(0, 1),                           ()=>guitarVol,    v=>{ guitarVol=v; }),
-  sf('clickVol',     svNum(0, 1),                           ()=>clickVol,     v=>{ clickVol=v; }),
-  sf('fxVol',        svNum(0, 1),                           ()=>fxVol,        v=>{ fxVol=v; }),
-  sf('lefty',        svBool,                                ()=>lefty,        v=>{ lefty=v; }),
+                                                          ()=>customTuning, v=>{ assignCustomTuning(v); }),
+  sf('fretRangeIdx', svIdx(FRET_RANGES),                    ()=>fretRangeIdx, v=>{ assignFretRangeIdx(v); }),
+  sf('tempo',        svNum(40, 200),                        ()=>tempo,        v=>{ assignTempo(v); }),
+  sf('meterIdx',     svIdx(METERS),                         ()=>meterIdx,     v=>{ assignMeterIdx(v); }),
+  sf('masterVol',    svNum(0, 1),                           ()=>masterVol,    v=>{ assignMasterVol(v); }),
+  sf('guitarVol',    svNum(0, 1),                           ()=>guitarVol,    v=>{ assignGuitarVol(v); }),
+  sf('clickVol',     svNum(0, 1),                           ()=>clickVol,     v=>{ assignClickVol(v); }),
+  sf('fxVol',        svNum(0, 1),                           ()=>fxVol,        v=>{ assignFxVol(v); }),
+  sf('lefty',        svBool,                                ()=>lefty,        v=>{ assignLefty(v); }),
   // the Settings sheet and the ▶ drawer (the Backing panel it replaced keeps its name)
-  sf('toolbarOpen',  svBool,                                ()=>toolbarOpen,  v=>{ toolbarOpen=v; }),
-  sf('backingOpen',  svBool,                                ()=>backingOpen,  v=>{ backingOpen=v; }),
-  sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ shapesOpen=v; }),
-  sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ capo=v; }),
-  sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ cbPalette=v; }),
-  sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ fnShapes=v; }),
-  sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ welcomeSeen=v; }),
+  sf('toolbarOpen',  svBool,                                ()=>toolbarOpen,  v=>{ assignToolbarOpen(v); }),
+  sf('backingOpen',  svBool,                                ()=>backingOpen,  v=>{ assignBackingOpen(v); }),
+  sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
+  sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
+  sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
+  sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
   // single-key shortcuts (new in v3.0.2; absent = on)
-  sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ kbdOn=v; }),
+  sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ assignKbdOn(v); }),
   // the key keeps the save names it had when it was the only root ('gRoot', 'gRootLbl');
   // a label only means something next to the root it spells
-  sf('gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ keyRoot=v; }),
+  sf('gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ assignKeyRoot(v); }),
   sf('gRootLbl',     svLbl('gRoot'),
-                                                          ()=>keyLbl,       v=>{ keyLbl=v; }),
-  sf('chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ chRoot=v; }),
+                                                          ()=>keyLbl,       v=>{ assignKeyLbl(v); }),
+  sf('chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ assignChRoot(v); }),
   sf('chLbl',        svLbl('chRoot'),
-                                                          ()=>chLbl,        v=>{ chLbl=v; }),
-  sf('gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ gMode=v; }),
-  sf('hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ hView=v; }),
-  sf('scView',       svOneOf('scale','notes'),              ()=>scView,       v=>{ scView=v; }),
-  sf('chQual',       svIdx(QUALITIES),                      ()=>chQual,       v=>{ chQual=v; }),
-  sf('arpPos',       svInt(0, 5),                           ()=>arpPos,       v=>{ arpPos=v; }),
-  sf('scIdx',        svIdx(SCALES),                         ()=>scIdx,        v=>{ scIdx=v; }),
-  sf('scPos',        svInt(0, 5),                           ()=>scPos,        v=>{ scPos=v; }),
+                                                          ()=>chLbl,        v=>{ assignChLbl(v); }),
+  sf('gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ assignGMode(v); }),
+  sf('hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ assignHView(v); }),
+  sf('scView',       svOneOf('scale','notes'),              ()=>scView,       v=>{ assignScView(v); }),
+  sf('chQual',       svIdx(QUALITIES),                      ()=>chQual,       v=>{ assignChQual(v); }),
+  sf('arpPos',       svInt(0, 5),                           ()=>arpPos,       v=>{ assignArpPos(v); }),
+  sf('scIdx',        svIdx(SCALES),                         ()=>scIdx,        v=>{ assignScIdx(v); }),
+  sf('scPos',        svInt(0, 5),                           ()=>scPos,        v=>{ assignScPos(v); }),
   // clamped again at render against the real list length
-  sf('chVoicing',    svInt(0, 5),                           ()=>chVoicing,    v=>{ chVoicing=v; }),
-  sf('chTriads',     svBool,                                ()=>chTriads,     v=>{ chTriads=v; }),
-  sf('trSet',        svIdx(STRING_SETS),                    ()=>trSet,        v=>{ trSet=v; }),
-  sf('trInv',        svInt(0, 3),                           ()=>trInv,        v=>{ trInv=v; }),
+  sf('chVoicing',    svInt(0, 5),                           ()=>chVoicing,    v=>{ assignChVoicing(v); }),
+  sf('chTriads',     svBool,                                ()=>chTriads,     v=>{ assignChTriads(v); }),
+  sf('trSet',        svIdx(STRING_SETS),                    ()=>trSet,        v=>{ assignTrSet(v); }),
+  sf('trInv',        svInt(0, 3),                           ()=>trInv,        v=>{ assignTrInv(v); }),
   sf('ntRoot',       v=>v==='' || NAT.includes(v) || SHARP.includes(v) || FLAT.includes(v) ? v : undefined,
-                                                          ()=>ntRoot,       v=>{ ntRoot=v; }),
-  sf('ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ ntFilter=v; }),
+                                                          ()=>ntRoot,       v=>{ assignNtRoot(v); }),
+  sf('ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ assignNtFilter(v); }),
   sf('seq',          v=>Array.isArray(v) ? v
                        .filter(st=>st && svInt(0, 11)(st.pc)!==undefined && svIdx(QUALITIES)(st.qi)!==undefined)
                        .map(st=>({pc:st.pc, lbl:(lblSpells(st.lbl, st.pc)?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
-                       : undefined,                       ()=>seq,          v=>{ seq=v; }),
-  sf('seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ seqLoopOn=v; }),
-  sf('playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ playSrc=v; }),
-  sf('bassOn',       svBool,                                ()=>bassOn,       v=>{ bassOn=v; }),
-  sf('grooveOn',     svBool,                                ()=>grooveOn,     v=>{ grooveOn=v; }),
+                       : undefined,                       ()=>seq,          v=>{ assignSeq(v); }),
+  sf('seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ assignSeqLoopOn(v); }),
+  sf('playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ assignPlaySrc(v); }),
+  sf('bassOn',       svBool,                                ()=>bassOn,       v=>{ assignBassOn(v); }),
+  sf('grooveOn',     svBool,                                ()=>grooveOn,     v=>{ assignGrooveOn(v); }),
   // the band's shuffle feel (new in v3.1 band; absent = straight)
-  sf('shuffleOn',    svBool,                                ()=>shuffleOn,    v=>{ shuffleOn=v; }),
+  sf('shuffleOn',    svBool,                                ()=>shuffleOn,    v=>{ assignShuffleOn(v); }),
   // the tempo sheet's "click with ▶" (new in v2.19.0; absent = off)
-  sf('clickOn',      svBool,                                ()=>clickOn,      v=>{ clickOn=v; }),
+  sf('clickOn',      svBool,                                ()=>clickOn,      v=>{ assignClickOn(v); }),
   // round-trip latency, bounded by the measurement's own ceiling so a bad save can't skew every score
-  sf('calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ calMs=v; }),
-  sf('calKnown',     svBool,                                ()=>calKnown,     v=>{ calKnown=v; }),
+  sf('calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ assignCalMs(v); }),
+  sf('calKnown',     svBool,                                ()=>calKnown,     v=>{ assignCalKnown(v); }),
   // the output latency the browser reported when it was measured (new in v3.0.2; absent = not reported)
-  sf('calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ calOutMs=v; }),
+  sf('calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ assignCalOutMs(v); }),
   // tracks already run once (the first-run hint); rebuilt key by key and bounded
   sf('drillSeen',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out: Record<string, number>={}; let n=0;
                         for(const k of Object.keys(v)){ if(!k.length || k.length>32 || ++n>64) continue; if(v[k]) out[k]=1; }
-                        return out; },                    ()=>drillSeen,    v=>{ drillSeen=v; }),
+                        return out; },                    ()=>drillSeen,    v=>{ assignDrillSeen(v); }),
   // the timing drill's sequence and speed trainer (new in v3.1.0)
-  sf('sdSeq',        svIdx(SD_SEQS),                        ()=>sdSeq,        v=>{ sdSeq=v; }),
-  sf('sdRamp',       svBool,                                ()=>sdRamp,       v=>{ sdRamp=v; }),
+  sf('sdSeq',        svIdx(SD_SEQS),                        ()=>sdSeq,        v=>{ assignSdSeq(v); }),
+  sf('sdRamp',       svBool,                                ()=>sdRamp,       v=>{ assignSdRamp(v); }),
   // degrees on the neck (new in v3.1.0; absent = the defaults)
-  sf('dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ dgSet=v; }),
-  sf('dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ dgRoots=v; }),
-  sf('dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ dgLimit=v; }),
+  sf('dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ assignDgSet(v); }),
+  sf('dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ assignDgRoots(v); }),
+  sf('dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ assignDgLimit(v); }),
   // find the note (new in v3.1.0; absent = the defaults)
-  sf('ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ ffMode=v; }),
+  sf('ffMode',       svOneOf('string','across'),            ()=>ffMode,       v=>{ assignFfMode(v); }),
   sf('ffStrings',    v=>Array.isArray(v) && v.length===6 && v.every(x=>typeof x==='boolean') && v.some(Boolean) ? v.slice() : undefined,
-                                                          ()=>ffStrings,    v=>{ ffStrings=v; }),
-  sf('ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ ffNotes=v; }),
-  sf('ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ ffLimit=v; }),
+                                                          ()=>ffStrings,    v=>{ assignFfStrings(v); }),
+  sf('ffNotes',      svOneOf('nat','all','key'),            ()=>ffNotes,      v=>{ assignFfNotes(v); }),
+  sf('ffLimit',      svIdx(FF_LIMITS),                      ()=>ffLimit,      v=>{ assignFfLimit(v); }),
   // improvise over the changes (new in v3.1.0)
-  sf('ivOver',       svOneOf('stage','chord','prog'),       ()=>ivOver,       v=>{ ivOver=v; }),
-  sf('ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ ivProg=v; }),
-  sf('ivTarget',     svOneOf('root','chord','third','guide'), ()=>ivTarget,   v=>{ ivTarget=v; }),
-  sf('ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ ivPos=v; }),
-  sf('ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }),
-  sf('ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ ivHints=v; }),
-  sf('ivRest',       svBool,                                ()=>ivRest,       v=>{ ivRest=v; }),
+  sf('ivOver',       svOneOf('stage','chord','prog'),       ()=>ivOver,       v=>{ assignIvOver(v); }),
+  sf('ivProg',       v=>Number.isInteger(v) && v>=-1 && v<Math.min(SEQ_PRESETS.length, IV_MINOR_PRESETS.length) ? v : undefined, ()=>ivProg, v=>{ assignIvProg(v); }),
+  sf('ivTarget',     svOneOf('root','chord','third','guide'), ()=>ivTarget,   v=>{ assignIvTarget(v); }),
+  sf('ivPos',        svInt(0, 5),                           ()=>ivPos,        v=>{ assignIvPos(v); }),
+  sf('ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ assignIvLabels(v); }),
+  sf('ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ assignIvHints(v); }),
+  sf('ivRest',       svBool,                                ()=>ivRest,       v=>{ assignIvRest(v); }),
   // improvise within limits (new in v3.1.0): the string of the one-string stage
-  sf('lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ lmStr=v; }),
+  sf('lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ assignLmStr(v); }),
   // echo the phrase (new in v3.1.0)
-  sf('echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }),
-  sf('echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }),
-  sf('echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }),
+  sf('echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ assignEchoSize(v); }),
+  sf('echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ assignEchoMotion(v); }),
+  sf('echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ assignEchoPos(v); }),
   // the 3.1 exercise set (absent = the defaults): where the degrees' root sits, and each
   // staged drill's stage, rebuilt key by key and bounded
-  sf('dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }),
-  sf('sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ sdGroup=v; }),
-  sf('rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ rnPos=v; }),
-  sf('rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ rnStr=v; }),
-  sf('spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ spChange=v; }),
+  sf('dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ assignDgRootPc(v); }),
+  sf('sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ assignSdGroup(v); }),
+  sf('rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ assignRnPos(v); }),
+  sf('rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ assignRnStr(v); }),
+  sf('spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ assignSpChange(v); }),
   sf('stageProg',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out: Record<string, StageRec>={}; let n=0;
                         for(const k of Object.keys(v)){
@@ -296,7 +298,7 @@ function savedFields(): SavedField[] { return [
                           if(at===undefined || ok===undefined || top===undefined) continue;
                           out[k]={ at, ok, top };
                         }
-                        return out; },                    ()=>stageProg,    v=>{ stageProg=v; })
+                        return out; },                    ()=>stageProg,    v=>{ assignStageProg(v); })
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule
@@ -348,6 +350,7 @@ function snapshotState(): SaveRaw { return Object.assign(settingsSnapshot(), { l
 
 /* Set by an import just before it reloads, so no save can put the old progress back. */
 let saveBlocked=false;
+function assignSaveBlocked(v: typeof saveBlocked): void { saveBlocked=v; }
 function saveState(): void { if(saveBlocked) return;
   let progressSaved=progressFrozen;
   if(!progressFrozen){
@@ -376,7 +379,7 @@ function loadState(): boolean {
   try{
     const s=migrateSave(raw);
     savedFields().forEach(([k,read,,set])=>{ const v=read(s[k], s); if(v!==undefined) set(v); });
-    if(s.keySheet===true) keySheetOpen=true;
+    if(s.keySheet===true) assignKeySheetOpen(true);
   }catch(e){ devWarn('saved state could not be restored; using defaults', e); return false; }
   return true;
 }
@@ -385,7 +388,7 @@ function loadProgress(settings: SaveRaw | null): void {
   try{ p=JSON.parse(localStorage.getItem(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
   if(!p || typeof p!=='object') p = settings ? settings.learner : null;   // saved by an older build, with the settings
   progressFrozen = !!p && typeof p==='object' && typeof p.v==='number' && p.v>LEARNER_V;
-  learner = normalizeLearner(p);   // bounds-checked (garbage → fresh model)
+  assignLearner(normalizeLearner(p));   // bounds-checked (garbage → fresh model)
 }
 
 /* ---- old share links ----

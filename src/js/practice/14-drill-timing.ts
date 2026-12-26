@@ -48,11 +48,17 @@ const SD_STAGES: { id: string; sub: number; group: number }[] = [
 ];
 
 let sdSub = 1;        // index into SUBDIVS (default eighths)
+function assignSdSub(v: typeof sdSub): void { sdSub=v; }
 let sdPos = 1;        // neck box (1–5, boxWindow) the scale is walked inside
+function assignSdPos(v: typeof sdPos): void { sdPos=v; }
 let sdNotes = true;   // walk a scale note per tick (off = pure metronome grid)
+function assignSdNotes(v: typeof sdNotes): void { sdNotes=v; }
 let sdSeq = 0;        // index into SD_SEQS
+function assignSdSeq(v: typeof sdSeq): void { sdSeq=v; }
 let sdRamp = false;   // the speed trainer
+function assignSdRamp(v: typeof sdRamp): void { sdRamp=v; }
 let sdGroup = 0;      // SD_GROUPS value: 0 = accents on the beat, 3 / 5 = groups across the barline
+function assignSdGroup(v: typeof sdGroup): void { sdGroup=v; }
 let sd: SdRun | null = null;
 let sdLit: HTMLElement | null = null;     // the currently-lit board dot (so we can clear it next tick)
 // sd = { playing, clock, count, bars, div, path, pathIdx }

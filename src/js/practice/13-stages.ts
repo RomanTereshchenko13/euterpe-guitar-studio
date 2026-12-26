@@ -24,6 +24,7 @@ const ST_MIN_BARS = 4;      // and last at least this many bars
 interface StageRec { at: number; ok: number; top: number }
 
 let stageProg: Record<string, StageRec> = {};
+function assignStageProg(v: typeof stageProg): void { stageProg=v; }
 
 function stageRec(id: string): StageRec { const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
 /* the stage a drill with n stages is on, clamped (a save from a build with more stages) */
