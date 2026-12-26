@@ -2,6 +2,12 @@
 
 _Generated from `src/js/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.1.0 — 2026-12-26
+
+- Softer sounds: the metronome and count-ins click like a wood block, a right answer chimes and a wrong one is a quiet knock instead of a buzz, and every plucked note starts with the sound of the pick.
+- Settings ▸ Sound has separate Guitar, Click and Effects volumes beside the main one.
+- The goal ring on Today fills as you watch, reaching the day's goal chimes and bursts with colour, and buttons give a little when you press them.
+
 ## v3.0.0 — 2026-12-26
 
 - A new look: calmer dark colours, rounded buttons without outlines, line icons in place of emoji, and a wooden neck with frets, inlays and notes that sit on the strings.
