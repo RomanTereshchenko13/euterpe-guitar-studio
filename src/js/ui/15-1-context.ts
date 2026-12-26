@@ -29,16 +29,16 @@ function renderPractice(){
 /* The Today card (v3, in the Next-up card's place): the daily goal as a ring, the run of
    days, today's plan, and one Start into the head of the plan. The plan and the goal are
    derived from stored sessions (learnerToday / todayPlan), so nothing new is saved. */
-const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
+const TRACK_ICONS: Record<string, string> = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
                       scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'grid', improv:'note', echo:'echo', limits:'note' };
 // roughly how long one run takes, for the cards
-const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
-function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
-function renderNextUp(){
+const TRACK_MINUTES: Record<string, number> = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
+function trackIcon(id: string): string { return ico(TRACK_ICONS[id] || 'target'); }
+function renderNextUp(): void {
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
-  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const esc=(x: unknown)=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const td=learnerToday(), plan=lvPlan();
   const left=Math.max(0, td.goal-td.done), frac=Math.min(1, td.done/td.goal);
   const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
@@ -50,10 +50,10 @@ function renderNextUp(){
      plan is the level's (warm-up, review, two new steps, the jam). The head is the plan's
      first row not done today, or the jam. */
   const lv=lvNow(), L=LEVELS[lv], nSteps=L.steps.length, kDone=lvStepsDone(lv);
-  const lvAttr=r=>r.kind==='jam' ? ' data-lv="jam"' : r.step!=null ? ' data-lv="step:'+r.step+'"' : '';
+  const lvAttr=(r: LvRow)=>r.kind==='jam' ? ' data-lv="jam"' : r.step!=null ? ' data-lv="step:'+r.step+'"' : '';
   const head=plan.find(p=>!p.done) || plan[plan.length-1];
   const htr=trackById(head.track) || tr;
-  const headName=head.kind==='jam' ? t('lv_jam') : t(htr.label);
+  const headName=head.kind==='jam' ? t('lv_jam') : t(htr.label!);
   const level=
     '<div class="lv-head">'+
       '<button type="button" class="btn lv-go" data-lvgo="-1" aria-label="'+esc(t('lv_prev'))+'"'+(lv===0?' disabled':'')+'>‹</button>'+
@@ -78,18 +78,19 @@ function renderNextUp(){
       const ptr=trackById(p.track);
       return '<button type="button" class="td-row'+(p.done?' done':'')+(p===head?' next':'')+(p.kind==='jam'?' td-jam':'')+'" data-track="'+esc(p.track)+'"'+lvAttr(p)+'>'+
         '<span class="td-ico">'+trackIcon(p.track)+'</span>'+
-        '<span class="td-txt"><span class="td-name">'+esc(p.kind==='jam' ? t('lv_jam') : t(ptr.label))+'</span><span class="td-why">'+esc(lvRowWhy(p))+'</span></span>'+
+        '<span class="td-txt"><span class="td-name">'+esc(p.kind==='jam' ? t('lv_jam') : t(ptr!.label!))+'</span><span class="td-why">'+esc(lvRowWhy(p))+'</span></span>'+
         (p.done ? '<span class="td-check">'+ico('check')+'</span>' : '')+
       '</button>';
     }).join('')+'</div>'+
     '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'"'+lvAttr(head)+'>'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(headName)+'</span></button>';
   // the moment the day's goal is reached in this visit: a short chime and a burst of
   // colour on the card (renderNextUp remembers the last count it painted)
-  const prev=renderNextUp._done;
-  renderNextUp._done=td.done;
+  const memo=renderNextUp as { _done?: number };
+  const prev=memo._done;
+  memo._done=td.done;
   if(prev!=null && prev<td.goal && td.done>=td.goal) celebrateGoal(host);
 }
-function celebrateGoal(host){
+function celebrateGoal(host: HTMLElement): void {
   playCue('goal');
   if(!motionOK()) return;
   const card=host.querySelector('.td-head') || host;
@@ -112,8 +113,8 @@ function celebrateGoal(host){
    new), and its last result with the direction of travel. */
 function paintDrillCards(){
   const due=new Set((learnerReview().due||[]).filter(d=>d.reason!=='new').map(d=>d.track));
-  document.querySelectorAll('#practice-home .drill-card[data-track]').forEach(card=>{
-    const tr=trackById(card.dataset.track);
+  document.querySelectorAll<HTMLElement>('#practice-home .drill-card[data-track]').forEach(card=>{
+    const tr=trackById(card.dataset.track!);
     const tags=card.querySelector('.dc-tags'), last=card.querySelector('.dc-last');
     if(tr && !card.querySelector('.dc-ico')) card.insertAdjacentHTML('afterbegin', '<span class="dc-ico" aria-hidden="true">'+trackIcon(tr.id)+'</span>');
     if(tags) tags.innerHTML = !tr ? '' :
@@ -134,8 +135,8 @@ function paintDrillCards(){
    `mode` to also move the scale (a circle click); omit it to keep it. A new key brings
    the chord home to its tonic root, quality kept (setChord moves it within the key). A
    running drill that reads the key re-derives from it. */
-function setKey(pc, lbl, mode){
-  if(Number.isInteger(mode) && SCALES[mode]) scIdx=mode;
+function setKey(pc: number, lbl: string, mode?: number): void {
+  if(Number.isInteger(mode) && SCALES[mode!]) scIdx=mode!;
   lbl=keySpell(pc, scIdx, lbl);   // the key's conventional spelling (D♭ major, G♯ minor)
   keyRoot=pc; keyLbl=lbl;
   chRoot=pc; chLbl=lbl;
@@ -144,21 +145,21 @@ function setKey(pc, lbl, mode){
   renderActiveContext(); renderStrip(); drillKeyChanged();
   saveState();
 }
-buildRootBtns(document.getElementById('g-roots'), keyRoot, (pc,r)=>{ setKey(pc,r); });
+buildRootBtns(document.getElementById('g-roots')!, keyRoot, (pc,r)=>{ setKey(pc,r); });
 
 /* Names | Intervals, on the board's lens */
-function setGMode(m){ gMode=m;
+function setGMode(m: typeof gMode): void { gMode=m;
   const on=document.getElementById(m==='names'?'g-names':'g-deg'), off=document.getElementById(m==='names'?'g-deg':'g-names');
-  on.classList.add('active'); on.setAttribute('aria-pressed','true'); off.classList.remove('active'); off.setAttribute('aria-pressed','false');
+  on!.classList.add('active'); on!.setAttribute('aria-pressed','true'); off!.classList.remove('active'); off!.setAttribute('aria-pressed','false');
   renderActiveContext(); saveState();
 }
-document.getElementById('g-names').onclick=()=>setGMode('names');
-document.getElementById('g-deg').onclick=()=>setGMode('deg');
+document.getElementById('g-names')!.onclick=()=>setGMode('names');
+document.getElementById('g-deg')!.onclick=()=>setGMode('deg');
 
 let hView='chords';
-function setHView(v){ hView = v==='arp' ? 'arp' : 'chords'; v=hView;
-  document.getElementById('sub-chords').hidden = v!=='chords';
-  document.getElementById('sub-arp').hidden = v!=='arp';
+function setHView(v: string): void { hView = v==='arp' ? 'arp' : 'chords'; v=hView;
+  document.getElementById('sub-chords')!.hidden = v!=='chords';
+  document.getElementById('sub-arp')!.hidden = v!=='arp';
   paintHarmonyLens(); paintViewDesc();
   applyHarmonyExtras();
   renderActiveContext(); saveState();
@@ -167,7 +168,7 @@ function setHView(v){ hView = v==='arp' ? 'arp' : 'chords'; v=hView;
    chTriads on (both saved as they were), and disabled for a chord with no triad (sus, 11)
    rather than hidden, so the row doesn't jump as you move through the qualities. */
 function harmonyLens(){ return hView==='arp' ? 'arp' : triadsOn() ? 'triads' : 'chords'; }
-function setHarmonyLens(k){
+function setHarmonyLens(k: 'chords' | 'triads' | 'arp'): void {
   if(k==='triads' && chTriadIdx()<0) return;
   if(k!=='arp'){ const on=k==='triads'; if(chTriads!==on){ chTriads=on; chVoicing=0; } }
   setHView(k==='arp' ? 'arp' : 'chords');
@@ -176,10 +177,10 @@ function setHarmonyLens(k){
 function paintHarmonyLens(){
   const cur=harmonyLens();
   ['chords','triads','arp'].forEach(k=>{ const b=document.getElementById('hv-'+k); if(b){ b.classList.toggle('active', k===cur); b.setAttribute('aria-pressed', k===cur?'true':'false'); } });
-  const tb=document.getElementById('hv-triads');
+  const tb=document.getElementById('hv-triads') as HTMLButtonElement | null;
   if(tb){ const has=chTriadIdx()>=0; tb.disabled=!has; tb.title = has ? '' : t('shape_no_triad'); }
 }
-['chords','triads','arp'].forEach(k=>{ document.getElementById('hv-'+k).onclick=()=>setHarmonyLens(k); });
+(['chords','triads','arp'] as const).forEach(k=>{ document.getElementById('hv-'+k)!.onclick=()=>setHarmonyLens(k); });
 /* the view's description, under the neck behind the lens's ? */
 function paintViewDesc(){
   const el=document.getElementById('view-desc'); if(!el) return;
@@ -187,16 +188,16 @@ function paintViewDesc(){
 }
 
 /* Scales sub-view: Scale | Notes. Notes reuses the shared board and root. */
-function setScView(v){ scView=v;
-  document.getElementById('sub-scale').hidden = v!=='scale';
-  document.getElementById('sub-notes').hidden = v!=='notes';
-  ['scale','notes'].forEach(k=>{ const b=document.getElementById('sv-'+k); b.classList.toggle('active', k===v); b.setAttribute('aria-pressed', k===v?'true':'false'); });
+function setScView(v: typeof scView): void { scView=v;
+  document.getElementById('sub-scale')!.hidden = v!=='scale';
+  document.getElementById('sub-notes')!.hidden = v!=='notes';
+  ['scale','notes'].forEach(k=>{ const b=document.getElementById('sv-'+k)!; b.classList.toggle('active', k===v); b.setAttribute('aria-pressed', k===v?'true':'false'); });
   paintViewDesc();
   applyBoardRegion();   // the Names/Intervals switch does nothing in Notes
   renderActiveContext(); saveState();
 }
-document.getElementById('sv-scale').onclick=()=>setScView('scale');
-document.getElementById('sv-notes').onclick=()=>setScView('notes');
+document.getElementById('sv-scale')!.onclick=()=>setScView('scale');
+document.getElementById('sv-notes')!.onclick=()=>setScView('notes');
 
 /* Both reference subjects show the neck; the lens shows the active subject's view
    switch, and Names/Intervals wherever the dots have labels to switch (not Notes). */

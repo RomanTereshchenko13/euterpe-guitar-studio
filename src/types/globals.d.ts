@@ -15,6 +15,14 @@ interface Navigator {
   readonly audioSession?: AudioSession;
 }
 
+/** Chromium's install prompt (not in lib.dom): the PWA offers its own Install button. */
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+}
+interface WindowEventMap {
+  beforeinstallprompt: BeforeInstallPromptEvent;
+}
+
 interface Window {
   /** Old Safari prefix for AudioContext. */
   webkitAudioContext?: typeof AudioContext;

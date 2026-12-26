@@ -5,11 +5,11 @@
    Ignored while typing, while a modal is open, or with Ctrl/Meta/Alt (browser shortcuts
    survive). Space is taken only when focus is NOT on a control, so a focused dot or
    button keeps its native Space. */
-const NOTE_KEY = { a:9, b:11, c:0, d:2, e:4, f:5, g:7 };
-function transposeKey(delta){ const pc=mod(keyRoot+delta,12); setKey(pc, ROOTS[pc]); }
+const NOTE_KEY: Record<string, number> = { a:9, b:11, c:0, d:2, e:4, f:5, g:7 };
+function transposeKey(delta: number): void { const pc=mod(keyRoot+delta,12); setKey(pc, ROOTS[pc]); }
 /* The key a shortcut means, whatever the layout: a Latin letter or digit as typed, else
    the physical key — in a Ukrainian layout A types "ф", and e.code is still "KeyA". */
-function shortcutKey(e){
+function shortcutKey(e: KeyboardEvent): string {
   const k=e.key||'';
   if(/^[a-z0-9]$/i.test(k)) return k.toLowerCase();
   const c=e.code||'';
@@ -22,16 +22,16 @@ function shortcutKey(e){
 document.addEventListener('keydown',e=>{
   if(!kbdOn) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  const tg=e.target;
+  const tg=e.target as HTMLElement | null;
   if(tg && (tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||tg.isContentEditable)) return;
   // a modal is open — the tuner counts too, or "a" would retune the key mid-tuning
-  if(!document.getElementById('cl-overlay').hidden || !document.getElementById('kbd-overlay').hidden) return;
+  if(!document.getElementById('cl-overlay')!.hidden || !document.getElementById('kbd-overlay')!.hidden) return;
   { const mo=document.getElementById('mic-overlay'); if(mo && !mo.hidden) return; }
   const k=e.key;
   if(k===' '||k==='Spacebar'){
     if(tg && tg.closest && tg.closest('button,a,[role="button"],[tabindex]')) return;   // let the focused control keep Space
     // the strip's ▶ — the backing in Reference, the running drill's verb in Practice
-    const gp=document.getElementById('g-play');
+    const gp=document.getElementById('g-play') as HTMLButtonElement | null;
     if(!gp || gp.disabled || gp.closest('[hidden]')) return;
     e.preventDefault();
     stripPlay();
@@ -40,7 +40,7 @@ document.addEventListener('keydown',e=>{
   if(k==='?'){ e.preventDefault(); openKbd(); return; }
   const lk=shortcutKey(e);
   // M is the tempo sheet's click, wherever the strip offers the tempo
-  if(lk==='m'){ const mb=document.getElementById('tb-metro'); if(chipOffered('tempo') && mb && !mb.disabled) clickToggle(); return; }
+  if(lk==='m'){ const mb=document.getElementById('tb-metro') as HTMLButtonElement | null; if(chipOffered('tempo') && mb && !mb.disabled) clickToggle(); return; }
   /* Inside a drill the hands are on the guitar: a stray number would leave the drill and
      lose the round, a letter would move its key. Navigation and the key wait until it
      closes (Quit, or the drill's own end). */

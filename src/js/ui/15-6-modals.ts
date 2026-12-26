@@ -13,17 +13,17 @@ function renderChangelog(){
     // only the newest few releases ship in the bundle; CHANGELOG.md has the rest
     `<p class="cl-older"><a href="https://github.com/RomanTereshchenko13/euterpe-guitar-studio/blob/main/CHANGELOG.md" target="_blank" rel="noopener">${t('cl_older')}</a></p>`;
 }
-function openChangelog(){ const o=document.getElementById('cl-overlay'); renderChangelog(); o.hidden=false; o.classList.add('open'); }
-function closeChangelog(){ const o=document.getElementById('cl-overlay'); o.classList.remove('open'); o.hidden=true; }
-document.getElementById('app-ver').onclick=openChangelog;
-document.getElementById('cl-close').onclick=closeChangelog;
-document.getElementById('cl-overlay').addEventListener('click',e=>{ if(e.target.id==='cl-overlay') closeChangelog(); });
+function openChangelog(){ const o=document.getElementById('cl-overlay')!; renderChangelog(); o.hidden=false; o.classList.add('open'); }
+function closeChangelog(){ const o=document.getElementById('cl-overlay')!; o.classList.remove('open'); o.hidden=true; }
+document.getElementById('app-ver')!.onclick=openChangelog;
+document.getElementById('cl-close')!.onclick=closeChangelog;
+document.getElementById('cl-overlay')!.addEventListener('click',e=>{ if((e.target as Element).id==='cl-overlay') closeChangelog(); });
 
 /* ---- keyboard-shortcuts cheat-sheet ---- */
 function openKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) return; o.hidden=false; o.classList.add('open'); }
 function closeKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) return; o.classList.remove('open'); o.hidden=true; }
 { const c=document.getElementById('kbd-close'); if(c) c.onclick=closeKbd;
-  const ov=document.getElementById('kbd-overlay'); if(ov) ov.addEventListener('click',e=>{ if(e.target.id==='kbd-overlay') closeKbd(); });
+  const ov=document.getElementById('kbd-overlay'); if(ov) ov.addEventListener('click',e=>{ if((e.target as Element).id==='kbd-overlay') closeKbd(); });
   const ob=document.getElementById('kbd-open'); if(ob) ob.onclick=openKbd; }
 /* ---- first-run welcome ----
    A one-time card for new visitors; dismissing it records welcomeSeen. dismissWelcome
@@ -35,10 +35,10 @@ function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); i
   const c=document.getElementById('wc-close'); if(c) c.onclick=dismissWelcome;
   /* Each answer routes somewhere. Dismiss first, so the destination isn't rendered
      behind the modal. */
-  const route=(id,go)=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ dismissWelcome(); go(); }; };
+  const route=(id: string,go: () => void)=>{ const b=document.getElementById(id); if(b) b.onclick=()=>{ dismissWelcome(); go(); }; };
   route('wc-go-practice', ()=>navTo('practice'));
   route('wc-go-tune',     micOpen);
-  const o=document.getElementById('welcome-overlay'); if(o) o.addEventListener('click',e=>{ if(e.target.id==='welcome-overlay') dismissWelcome(); }); }
+  const o=document.getElementById('welcome-overlay'); if(o) o.addEventListener('click',e=>{ if((e.target as Element).id==='welcome-overlay') dismissWelcome(); }); }
 
 /* Escape closes the modal on top; with none open, it shuts the strip's sheet */
 document.addEventListener('keydown',e=>{
