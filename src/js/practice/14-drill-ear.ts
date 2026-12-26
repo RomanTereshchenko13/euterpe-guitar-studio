@@ -21,38 +21,50 @@
    then 6 7, then the five notes outside it — so in A minor the first level is 1 ♭3 5.
    An item is the degree's distance from the tonic ("sdeg:b3"), the same ear fact in
    every key. A 5- or 6-note scale is heard against its family's seven. */
-function earDegScale(){ const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
-function earDegKey(st){ return 'sdeg:'+DG_NAMES[st]; }
-function earDegLevels(){
+function earDegScale(): readonly number[] { const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
+function earDegKey(st: number): string { return 'sdeg:'+DG_NAMES[st]; }
+function earDegLevels(): string[][] {
   const sc=earDegScale(), out=[[sc[0],sc[2],sc[4]], [sc[1],sc[3]], [sc[5],sc[6]], [...Array(12).keys()].filter(x=>!sc.includes(x))];
   return out.map(l=>l.map(earDegKey));
 }
-function earLevels(){ return earDegLevels(); }
+function earLevels(): string[][] { return earDegLevels(); }
 const EAR_MASTERED = 2;      // right this many times in a row
 /* mastered once answered right twice in a row, ever: a later miss brings it back for
    review (its streak), but the level you reached stays (itemTop) */
-function earMastered(key){ return itemTop(key)>=EAR_MASTERED; }
+function earMastered(key: string): boolean { return itemTop(key)>=EAR_MASTERED; }
 /* 0-based: the first level with an item not yet mastered (the last when all are) */
-function earLevel(){
+function earLevel(): number {
   const lv=earLevels(); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
   return k;
 }
-function earPool(){ return [].concat(...earLevels().slice(0, earLevel()+1)); }
-function earKeyName(){ return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
+function earPool(): string[] { return ([] as string[]).concat(...earLevels().slice(0, earLevel()+1)); }
+function earKeyName(): string { return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
 /* The cadence that sets the tonic: the key's own I–IV–V–I, except that a minor key's
    minor v becomes the major V (harmonic minor's), because a minor dominant barely leads
    home and the tonic is the one thing the cadence is for. */
-function earCadence(){
+function earCadence(): ReturnType<typeof keyCadence> {
   return keyCadence().map((c,i)=>i===2 && QUALITIES[c.qi].iv[1]===3 && !isMajorFamily(scIdx) ? Object.assign({}, c, { qi:0 }) : c);
 }
 const EAR_BEAT = 0.48;       // the cadence's chord length, s
 /* how long a prompt sounds (cadence, gap, the note ringing): the mic is deaf for this,
    or it would hear the app's own note and answer for you */
-function earPromptSec(){ return 4*EAR_BEAT+0.75+2.0; }
+function earPromptSec(): number { return 4*EAR_BEAT+0.75+2.0; }
 
 /* the one prompt type (the engine below only reads cfg.pool/make/play/choices/prompt) */
-const EAR = {
+/** one prompt of an ear round: the item, and the degree it asks for */
+interface EarAsk { key: string; st: number }
+/** a prompt type: what the round engine reads */
+interface EarCfg {
+  len: number; sess: string; prompt: (cur: EarAsk | null) => string; pool: () => string[];
+  make(key: string): EarAsk; play(cur: EarAsk): void; choices(): { key: string; html: string; label?: string }[];
+}
+/** a round, while the drill is open */
+interface EarRound {
+  type: string; cfg: EarCfg; queue: string[]; total: number; done: number; correctPrompts: number; totalWrong: number;
+  startT: number; finished: boolean; cur: EarAsk | null; answered: boolean; missed: EarAsk[]; heard?: number | null;
+}
+const EAR: Record<string, EarCfg> = {
   degree: {
     len:10, sess:'ear-degree',
     prompt:()=>t('ear_deg_prompt').replace('{k}', earKeyName()),
@@ -71,16 +83,14 @@ const EAR = {
         .map(st=>({ key:earDegKey(st), html:degTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', degTxt(DG_NAMES[st])) })); }
   }
 };
-const earMic = { on:false, live:null, starting:false, locker:null };
+const earMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
-let ear = null;
-// ear = { type, cfg, queue:[itemKey…], total, done, correctPrompts, totalWrong,
-//         startT, finished, cur, answered, missed:[cur…] }
+let ear: EarRound | null = null;
 
-function earShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+function earShuffle<T>(a: T[]): T[] { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 /* SRS-weighted queue: due items first, then the rest, each shuffled; a narrow pool is
    dealt again (never the same prompt twice running) until the round is full */
-function buildEarQueue(keys, len){
+function buildEarQueue(keys: string[], len: number): string[] {
   const now=Date.now();
   const due=keys.filter(k=>((learner.items[k]||{due:0}).due)<=now);
   const rest=keys.filter(k=>due.indexOf(k)<0);
@@ -93,7 +103,7 @@ function buildEarQueue(keys, len){
   return q;
 }
 
-function beginEar(type){
+function beginEar(type: string): void {
   const cfg=EAR[type]; if(!cfg) return;
   ear={ type, cfg, queue:buildEarQueue(cfg.pool(), cfg.len), total:0, done:0, correctPrompts:0, totalWrong:0, startT:Date.now(), finished:false, cur:null, answered:false, missed:[] };
   ear.total=ear.queue.length;
@@ -101,15 +111,15 @@ function beginEar(type){
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   nextEarPrompt();
 }
-function endEar(){ earMicStop(); ear=null; }
-function nextEarPrompt(){
-  if(!ear.queue.length){ finishEar(); return; }
-  ear.answered=false;
-  ear.cur=ear.cfg.make(ear.queue.shift());
+function endEar(): void { earMicStop(); ear=null; }
+function nextEarPrompt(): void {
+  if(!ear!.queue.length){ finishEar(); return; }
+  ear!.answered=false;
+  ear!.cur=ear!.cfg.make(ear!.queue.shift()!);
   renderEarPrompt();
   earReplay();                 // auto-play the prompt (rides the start/Next click gesture)
 }
-function earReplay(){
+function earReplay(): void {
   if(!ear || !ear.cur) return;
   audio(); ear.cfg.play(ear.cur);
   if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
@@ -117,98 +127,98 @@ function earReplay(){
 
 // one guess: score it, record it, reveal the answer + Next; the last Next finishes.
 // `midi` is the note the mic heard, when the guitar answered: it is shown either way.
-function earAnswer(key, midi){
+function earAnswer(key: string, midi?: number): void {
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
   ear.heard=(typeof midi==='number' && isFinite(midi)) ? midi : null;
-  const correct = key===ear.cur.key;
-  recordAttempt(ear.cur.key, correct);
-  ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur); }
+  const correct = key===ear.cur!.key;
+  recordAttempt(ear.cur!.key, correct);
+  ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur!); }
   playCue(correct?'correct':'wrong');
   renderEarAnswered(key, correct);
 }
-function earNext(){ if(!ear || !ear.answered) return; nextEarPrompt(); }
-function finishEar(){
-  ear.finished=true;
-  const elapsed=Math.max(0, Math.round((Date.now()-ear.startT)/1000));
-  const acc=ear.total ? ear.correctPrompts/ear.total : 0;
-  drillRecord(ear.cfg.sess, Math.round(acc*100));
+function earNext(): void { if(!ear || !ear.answered) return; nextEarPrompt(); }
+function finishEar(): void {
+  ear!.finished=true;
+  const elapsed=Math.max(0, Math.round((Date.now()-ear!.startT)/1000));
+  const acc=ear!.total ? ear!.correctPrompts/ear!.total : 0;
+  drillRecord(ear!.cfg.sess, Math.round(acc*100));
   renderEarSummary(elapsed, acc);
 }
 
 // human label of the current correct answer, for the feedback line
-function earAnswerLabel(){
+function earAnswerLabel(): string {
   if(!ear || !ear.cur) return '';
   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
 }
 /* what the mic heard, as a note and its degree in the key ("F (4)"): said even when the
    degree is not among the round's buttons, so a wrong answer on the guitar is never a
    mystery */
-function earHeardLabel(midi){
+function earHeardLabel(midi: number): string {
   const pc=mod(midi,12);
   return noteTxt(NOTES[pc])+' ('+degTxt(DG_NAMES[mod(pc-keyRoot,12)])+')';
 }
 /* a note played on the guitar: its degree in the key, any octave, is the answer */
-function earHeard(midi){
+function earHeard(midi: number): void {
   if(!ear || ear.finished || ear.answered || !ear.cur) return;
   earAnswer(earDegKey(mod(midi-keyRoot,12)), midi);
 }
 
 /* ---- DOM paint ---- */
-function renderEarPrompt(){
-  const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear.cfg.prompt(ear.cur);
+function renderEarPrompt(): void {
+  const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear!.cfg.prompt(ear!.cur);
   // the count, and the level the pool has widened to
   const lv=earLevels();
-  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel()+1).replace('{m}', lv.length)+' · '+Math.min(ear.done+1, ear.total)+' / '+ear.total;
+  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel()+1).replace('{m}', lv.length)+' · '+Math.min(ear!.done+1, ear!.total)+' / '+ear!.total;
   // the first-run instruction, folded behind ? for a regular; with the mic, the guitar answers
   const h=document.getElementById('ear-hint'); if(h) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
   const fb=document.getElementById('ear-feedback'); if(fb){ fb.textContent=''; fb.className='ear-feedback'; }
   const nx=document.getElementById('ear-next'); if(nx) nx.hidden=true;
   renderEarChoices();
 }
-function renderEarChoices(){
+function renderEarChoices(): void {
   const host=document.getElementById('ear-choices'); if(!host) return;
-  const list=ear.cfg.choices();
-  host.className='ear-choices ear-'+ear.type;
+  const list=ear!.cfg.choices();
+  host.className='ear-choices ear-'+ear!.type;
   host.innerHTML=list.map(o=>{
     const aria=o.label || o.html;
     return `<button type="button" class="btn ear-choice" data-key="${o.key}" aria-label="${aria}"${o.label?` title="${o.label}"`:''}>${o.html}</button>`;
   }).join('');
 }
-function renderEarAnswered(chosenKey, correct){
+function renderEarAnswered(chosenKey: string, correct: boolean): void {
   const host=document.getElementById('ear-choices');
-  if(host) host.querySelectorAll('.ear-choice').forEach(b=>{
+  if(host) host.querySelectorAll<HTMLButtonElement>('.ear-choice').forEach(b=>{
     b.disabled=true;
-    if(b.dataset.key===ear.cur.key) b.classList.add('correct');
+    if(b.dataset.key===ear!.cur!.key) b.classList.add('correct');
     if(b.dataset.key===chosenKey && !correct) b.classList.add('wrong');
   });
   const fb=document.getElementById('ear-feedback');
   if(fb){
-    const heard=ear.heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear.heard)) : null;
+    const heard=ear!.heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear!.heard)) : null;
     fb.textContent = correct ? (t('ear_right')+(heard ? ' · '+heard : ''))
                    : heard ? heard+' · '+t('ear_answer_was').replace('{x}', earAnswerLabel())
                    : (t('ear_wrong')+' · '+earAnswerLabel());
     fb.className='ear-feedback '+(correct?'good':'bad');
   }
   const nx=document.getElementById('ear-next');
-  if(nx){ nx.hidden=false; nx.innerHTML = ear.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
+  if(nx){ nx.hidden=false; nx.innerHTML = ear!.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
 }
-function renderEarSummary(elapsed, acc){
+function renderEarSummary(elapsed: number, acc: number): void {
   renderDrillSummary('ear-summary', 'ear-active', { review:earReview(), again:()=>startTrack('scaledeg'), stats:[
     [Math.round(acc*100)+'%', t('drill_score')],
-    [ear.correctPrompts+' / '+ear.total, t('ear_got')],
+    [ear!.correctPrompts+' / '+ear!.total, t('ear_got')],
     [elapsed+'s', t('drill_time')] ] });
 }
 /* Where the misses are taught: a missed degree is read on the key's scale, shown as
    degrees. */
-function earReview(){
+function earReview(): ReviewItem[] {
   if(!ear || !ear.missed.length) return [];
   return [{ label:earKeyName(), open:()=>{ openReference('scales','scale'); setGMode('deg'); } }];
 }
 
 /* ---- the mic: the guitar answers ---- */
-function earMicToggle(){ if(earMic.on) earMicStop(); else earMicStart(); }
-function earMicStart(){
+function earMicToggle(): void { if(earMic.on) earMicStop(); else earMicStart(); }
+function earMicStart(): void {
   if(earMic.on || earMic.starting) return;
   earMic.starting=true; earMic.on=true;
   earStatus('mic_asking');
@@ -226,25 +236,25 @@ function earMicStart(){
   });
   earRenderMic();
 }
-function earMicStop(){
+function earMicStop(): void {
   earMic.on=false; earMic.starting=false; earMic.locker=null;
   if(earMic.live){ earMic.live.stop(); earMic.live=null; }
   earStatus(null);
   if(ear) earRenderMic();
 }
-function earStatus(key){
+function earStatus(key: string | null): void {
   const el=document.getElementById('ear-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : '';
   el.hidden=!key;
 }
-function earRenderMic(){
+function earRenderMic(): void {
   const h=document.getElementById('ear-hint');
   if(h && ear && !ear.finished) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
   applyDrillCtx();
 }
 // re-localize an in-flight prompt on a language switch
-function refreshEarLang(){
+function refreshEarLang(): void {
   if(ear && !ear.finished && !ear.answered) renderEarPrompt();
   const st=document.getElementById('ear-status');
   if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
@@ -268,9 +278,9 @@ registerDrill({ id:'ear', area:'ear-area',
 
 (function initEar(){
   const area=document.getElementById('ear-area'); if(!area) return;
-  const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  const wire=(id: string,fn: () => void)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('ear-next',   earNext);
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && earMic.on) earMicStop(); });
   const ch=document.getElementById('ear-choices');
-  if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.ear-choice'); if(b && !b.disabled) earAnswer(b.dataset.key); });
+  if(ch) ch.addEventListener('click', e=>{ const b=(e.target as Element).closest<HTMLButtonElement>('.ear-choice'); if(b && !b.disabled) earAnswer(b.dataset.key!); });
 })();

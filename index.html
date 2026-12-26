@@ -3688,7 +3688,9 @@ function syncWakeLock(){
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncWakeLock(); });
 }
-const SEQ_PRESETS                                                                                      = [
+;                                                         
+;                                                                                                    
+const SEQ_PRESETS              = [
   { name:'ii–V–I',     steps:[[2,8,1],[7,6,1],[0,7,2]] },                 
   { name:'I–V–vi–IV',  steps:[[0,0,1],[7,0,1],[9,1,1],[5,0,1]] },         
   { name:'I–IV–V',     steps:[[0,0,1],[5,0,1],[7,0,1]] },                 
@@ -3708,7 +3710,7 @@ function renderSeq(){
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p                                                                                   )       { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+function applyPreset(p           )       { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i        , when        , bar                                                 )       {
@@ -6782,28 +6784,31 @@ registerDrill({ id:'degfind', area:'dg-area', setup:'dg-setup',
   const sk=document.getElementById('dg-skip'); if(sk) sk.onclick=dgSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && dgMic.on) dgMicStop(); });
 })();
-function earDegScale(){ const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
-function earDegKey(st){ return 'sdeg:'+DG_NAMES[st]; }
-function earDegLevels(){
+function earDegScale()                    { const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
+function earDegKey(st        )         { return 'sdeg:'+DG_NAMES[st]; }
+function earDegLevels()             {
   const sc=earDegScale(), out=[[sc[0],sc[2],sc[4]], [sc[1],sc[3]], [sc[5],sc[6]], [...Array(12).keys()].filter(x=>!sc.includes(x))];
   return out.map(l=>l.map(earDegKey));
 }
-function earLevels(){ return earDegLevels(); }
+function earLevels()             { return earDegLevels(); }
 const EAR_MASTERED = 2;      
-function earMastered(key){ return itemTop(key)>=EAR_MASTERED; }
-function earLevel(){
+function earMastered(key        )          { return itemTop(key)>=EAR_MASTERED; }
+function earLevel()         {
   const lv=earLevels(); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
   return k;
 }
-function earPool(){ return [].concat(...earLevels().slice(0, earLevel()+1)); }
-function earKeyName(){ return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
-function earCadence(){
+function earPool()           { return ([]            ).concat(...earLevels().slice(0, earLevel()+1)); }
+function earKeyName()         { return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
+function earCadence()                                {
   return keyCadence().map((c,i)=>i===2 && QUALITIES[c.qi].iv[1]===3 && !isMajorFamily(scIdx) ? Object.assign({}, c, { qi:0 }) : c);
 }
 const EAR_BEAT = 0.48;       
-function earPromptSec(){ return 4*EAR_BEAT+0.75+2.0; }
-const EAR = {
+function earPromptSec()         { return 4*EAR_BEAT+0.75+2.0; }
+;                                           
+;                 
+;                   
+const EAR                         = {
   degree: {
     len:10, sess:'ear-degree',
     prompt:()=>t('ear_deg_prompt').replace('{k}', earKeyName()),
@@ -6820,10 +6825,10 @@ const EAR = {
         .map(st=>({ key:earDegKey(st), html:degTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', degTxt(DG_NAMES[st])) })); }
   }
 };
-const earMic = { on:false, live:null, starting:false, locker:null };
-let ear = null;
-function earShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
-function buildEarQueue(keys, len){
+const earMic           = { on:false, live:null, starting:false, locker:null };
+let ear                  = null;
+function earShuffle   (a     )      { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
+function buildEarQueue(keys          , len        )           {
   const now=Date.now();
   const due=keys.filter(k=>((learner.items[k]||{due:0}).due)<=now);
   const rest=keys.filter(k=>due.indexOf(k)<0);
@@ -6835,7 +6840,7 @@ function buildEarQueue(keys, len){
   }
   return q;
 }
-function beginEar(type){
+function beginEar(type        )       {
   const cfg=EAR[type]; if(!cfg) return;
   ear={ type, cfg, queue:buildEarQueue(cfg.pool(), cfg.len), total:0, done:0, correctPrompts:0, totalWrong:0, startT:Date.now(), finished:false, cur:null, answered:false, missed:[] };
   ear.total=ear.queue.length;
@@ -6843,97 +6848,97 @@ function beginEar(type){
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   nextEarPrompt();
 }
-function endEar(){ earMicStop(); ear=null; }
-function nextEarPrompt(){
-  if(!ear.queue.length){ finishEar(); return; }
-  ear.answered=false;
-  ear.cur=ear.cfg.make(ear.queue.shift());
+function endEar()       { earMicStop(); ear=null; }
+function nextEarPrompt()       {
+  if(!ear .queue.length){ finishEar(); return; }
+  ear .answered=false;
+  ear .cur=ear .cfg.make(ear .queue.shift() );
   renderEarPrompt();
   earReplay();                 
 }
-function earReplay(){
+function earReplay()       {
   if(!ear || !ear.cur) return;
   audio(); ear.cfg.play(ear.cur);
   if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
 }
-function earAnswer(key, midi){
+function earAnswer(key        , midi         )       {
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
   ear.heard=(typeof midi==='number' && isFinite(midi)) ? midi : null;
-  const correct = key===ear.cur.key;
-  recordAttempt(ear.cur.key, correct);
-  ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur); }
+  const correct = key===ear.cur .key;
+  recordAttempt(ear.cur .key, correct);
+  ear.done++; if(correct) ear.correctPrompts++; else { ear.totalWrong++; ear.missed.push(ear.cur ); }
   playCue(correct?'correct':'wrong');
   renderEarAnswered(key, correct);
 }
-function earNext(){ if(!ear || !ear.answered) return; nextEarPrompt(); }
-function finishEar(){
-  ear.finished=true;
-  const elapsed=Math.max(0, Math.round((Date.now()-ear.startT)/1000));
-  const acc=ear.total ? ear.correctPrompts/ear.total : 0;
-  drillRecord(ear.cfg.sess, Math.round(acc*100));
+function earNext()       { if(!ear || !ear.answered) return; nextEarPrompt(); }
+function finishEar()       {
+  ear .finished=true;
+  const elapsed=Math.max(0, Math.round((Date.now()-ear .startT)/1000));
+  const acc=ear .total ? ear .correctPrompts/ear .total : 0;
+  drillRecord(ear .cfg.sess, Math.round(acc*100));
   renderEarSummary(elapsed, acc);
 }
-function earAnswerLabel(){
+function earAnswerLabel()         {
   if(!ear || !ear.cur) return '';
   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
 }
-function earHeardLabel(midi){
+function earHeardLabel(midi        )         {
   const pc=mod(midi,12);
   return noteTxt(NOTES[pc])+' ('+degTxt(DG_NAMES[mod(pc-keyRoot,12)])+')';
 }
-function earHeard(midi){
+function earHeard(midi        )       {
   if(!ear || ear.finished || ear.answered || !ear.cur) return;
   earAnswer(earDegKey(mod(midi-keyRoot,12)), midi);
 }
-function renderEarPrompt(){
-  const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear.cfg.prompt(ear.cur);
+function renderEarPrompt()       {
+  const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear .cfg.prompt(ear .cur);
   const lv=earLevels();
-  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel()+1).replace('{m}', lv.length)+' · '+Math.min(ear.done+1, ear.total)+' / '+ear.total;
+  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel()+1).replace('{m}', lv.length)+' · '+Math.min(ear .done+1, ear .total)+' / '+ear .total;
   const h=document.getElementById('ear-hint'); if(h) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
   const fb=document.getElementById('ear-feedback'); if(fb){ fb.textContent=''; fb.className='ear-feedback'; }
   const nx=document.getElementById('ear-next'); if(nx) nx.hidden=true;
   renderEarChoices();
 }
-function renderEarChoices(){
+function renderEarChoices()       {
   const host=document.getElementById('ear-choices'); if(!host) return;
-  const list=ear.cfg.choices();
-  host.className='ear-choices ear-'+ear.type;
+  const list=ear .cfg.choices();
+  host.className='ear-choices ear-'+ear .type;
   host.innerHTML=list.map(o=>{
     const aria=o.label || o.html;
     return `<button type="button" class="btn ear-choice" data-key="${o.key}" aria-label="${aria}"${o.label?` title="${o.label}"`:''}>${o.html}</button>`;
   }).join('');
 }
-function renderEarAnswered(chosenKey, correct){
+function renderEarAnswered(chosenKey        , correct         )       {
   const host=document.getElementById('ear-choices');
-  if(host) host.querySelectorAll('.ear-choice').forEach(b=>{
+  if(host) host.querySelectorAll                   ('.ear-choice').forEach(b=>{
     b.disabled=true;
-    if(b.dataset.key===ear.cur.key) b.classList.add('correct');
+    if(b.dataset.key===ear .cur .key) b.classList.add('correct');
     if(b.dataset.key===chosenKey && !correct) b.classList.add('wrong');
   });
   const fb=document.getElementById('ear-feedback');
   if(fb){
-    const heard=ear.heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear.heard)) : null;
+    const heard=ear .heard!=null ? t('ear_heard').replace('{x}', earHeardLabel(ear .heard)) : null;
     fb.textContent = correct ? (t('ear_right')+(heard ? ' · '+heard : ''))
                    : heard ? heard+' · '+t('ear_answer_was').replace('{x}', earAnswerLabel())
                    : (t('ear_wrong')+' · '+earAnswerLabel());
     fb.className='ear-feedback '+(correct?'good':'bad');
   }
   const nx=document.getElementById('ear-next');
-  if(nx){ nx.hidden=false; nx.innerHTML = ear.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
+  if(nx){ nx.hidden=false; nx.innerHTML = ear .queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
 }
-function renderEarSummary(elapsed, acc){
+function renderEarSummary(elapsed        , acc        )       {
   renderDrillSummary('ear-summary', 'ear-active', { review:earReview(), again:()=>startTrack('scaledeg'), stats:[
     [Math.round(acc*100)+'%', t('drill_score')],
-    [ear.correctPrompts+' / '+ear.total, t('ear_got')],
+    [ear .correctPrompts+' / '+ear .total, t('ear_got')],
     [elapsed+'s', t('drill_time')] ] });
 }
-function earReview(){
+function earReview()               {
   if(!ear || !ear.missed.length) return [];
   return [{ label:earKeyName(), open:()=>{ openReference('scales','scale'); setGMode('deg'); } }];
 }
-function earMicToggle(){ if(earMic.on) earMicStop(); else earMicStart(); }
-function earMicStart(){
+function earMicToggle()       { if(earMic.on) earMicStop(); else earMicStart(); }
+function earMicStart()       {
   if(earMic.on || earMic.starting) return;
   earMic.starting=true; earMic.on=true;
   earStatus('mic_asking');
@@ -6950,24 +6955,24 @@ function earMicStart(){
   });
   earRenderMic();
 }
-function earMicStop(){
+function earMicStop()       {
   earMic.on=false; earMic.starting=false; earMic.locker=null;
   if(earMic.live){ earMic.live.stop(); earMic.live=null; }
   earStatus(null);
   if(ear) earRenderMic();
 }
-function earStatus(key){
+function earStatus(key               )       {
   const el=document.getElementById('ear-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : '';
   el.hidden=!key;
 }
-function earRenderMic(){
+function earRenderMic()       {
   const h=document.getElementById('ear-hint');
   if(h && ear && !ear.finished) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
   applyDrillCtx();
 }
-function refreshEarLang(){
+function refreshEarLang()       {
   if(ear && !ear.finished && !ear.answered) renderEarPrompt();
   const st=document.getElementById('ear-status');
   if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
@@ -6984,11 +6989,11 @@ registerDrill({ id:'ear', area:'ear-area',
                 ] });
 (function initEar(){
   const area=document.getElementById('ear-area'); if(!area) return;
-  const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  const wire=(id        ,fn            )=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('ear-next',   earNext);
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && earMic.on) earMicStop(); });
   const ch=document.getElementById('ear-choices');
-  if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.ear-choice'); if(b && !b.disabled) earAnswer(b.dataset.key); });
+  if(ch) ch.addEventListener('click', e=>{ const b=(e.target           ).closest                   ('.ear-choice'); if(b && !b.disabled) earAnswer(b.dataset.key ); });
 })();
 const ECHO_LEN = 8;
 const ECHO_SIZES = [3, 4, 5];
@@ -7798,52 +7803,52 @@ let ivPos = 1;
 let ivLabels = 'deg';           
 let ivHints = 'all';            
 let ivRest = false;             
-let iv = null;
-const ivMic = { on:false, live:null, starting:false, locker:null };
-const IV_MINOR_PRESETS = [
+let iv               = null;
+const ivMic           = { on:false, live:null, starting:false, locker:null };
+const IV_MINOR_PRESETS              = [
   { name:'iiø–V–i',      steps:[[2,9,1],[7,6,1],[0,8,2]] },
   { name:'i–VI–III–VII', steps:[[0,1,1],[8,0,1],[3,0,1],[10,0,1]] },
   { name:'i–iv–v',       steps:[[0,1,1],[5,1,1],[7,1,1]] },
   { name:'i–iv–V',       steps:[[0,1,1],[5,1,1],[7,6,1]] },
   { name:'Minor blues',  steps:[[0,8,1],[0,8,1],[0,8,1],[0,8,1],[5,8,1],[5,8,1],[0,8,1],[0,8,1],[8,6,1],[7,6,1],[0,8,1],[7,6,1]] },
 ];
-function ivPresets(){ return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
-const IV_STAGES = [
+function ivPresets()              { return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
+const IV_STAGES            = [
   { id:'root',  target:'root',  hints:'all',    rest:true,  penta:true,  maj:[[0,0,4]],          min:[[0,1,4]] },
   { id:'two',   target:'chord', hints:'target', rest:false, penta:true,  maj:[[0,0,2],[5,0,2]],  min:[[0,1,2],[5,1,2]] },
   { id:'blues', target:'chord', hints:'target', rest:false, penta:true,  maj:SEQ_PRESETS[4].steps, min:IV_MINOR_PRESETS[4].steps },
   { id:'third', target:'third', hints:'target', rest:false, penta:false, maj:SEQ_PRESETS[1].steps, min:IV_MINOR_PRESETS[1].steps },
   { id:'guide', target:'guide', hints:'none',   rest:false, penta:false, maj:SEQ_PRESETS[0].steps, min:IV_MINOR_PRESETS[0].steps },
 ];
-function ivStageNow(){ return stageAt('improv', IV_STAGES.length); }
-function ivStage(){ return IV_STAGES[ivStageNow()]; }
-function ivStageName(st){ return t('iv_st_'+st.id); }
-function ivApplyStage(i){
+function ivStageNow()         { return stageAt('improv', IV_STAGES.length); }
+function ivStage()          { return IV_STAGES[ivStageNow()]; }
+function ivStageName(st         )         { return t('iv_st_'+st.id); }
+function ivApplyStage(i        )       {
   const st=IV_STAGES[i];
   ivOver='stage'; ivTarget=st.target; ivHints=st.hints; ivRest=st.rest;
 }
-function ivMatchesStage(){
+function ivMatchesStage()          {
   const st=ivStage();
   return ivOver==='stage' && ivTarget===st.target && ivRest===st.rest && IV_HINTS.indexOf(ivHints)>=IV_HINTS.indexOf(st.hints);
 }
-function ivYoursOffered(){ return seq.length>0; }
-function ivBars(){
+function ivYoursOffered()          { return seq.length>0; }
+function ivBars()             {
   if(ivOver==='stage'){ const st=ivStage(); return presetBars({ steps: isMajorFamily(scIdx) ? st.maj : st.min }); }
   if(ivOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
   if(ivProg<0 && ivYoursOffered()){
-    const out=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
+    const out            =[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
     return out;
   }
   const ps=ivPresets();
   return presetBars(ps[ivProg] || ps[0]);
 }
-function ivChordName(ch){ return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
-function ivTones(ch){
-  const q=QUALITIES[ch.qi], m={};
+function ivChordName(ch                             )         { return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
+function ivTones(ch                            )                                               {
+  const q=QUALITIES[ch.qi], m                                              ={};
   q.iv.forEach((x,i)=>{ m[mod(ch.pc+x,12)]={ lab:q.lab[i], deg:q.deg[i] }; });
   return m;
 }
-function ivIsTarget(pc, ch, target){
+function ivIsTarget(pc        , ch                            , target         )          {
   const m=ivTones(ch)[pc]; if(!m) return false;
   target=target||ivTarget;
   if(target==='root') return m.deg===1;
@@ -7851,43 +7856,43 @@ function ivIsTarget(pc, ch, target){
   if(target==='guide') return m.deg===3 || m.deg===7;
   return true;
 }
-function ivPenta(){ return ivOver==='stage' && ivStage().penta; }
-function ivScalePcs(){
+function ivPenta()          { return ivOver==='stage' && ivStage().penta; }
+function ivScalePcs()              {
   const iv = ivPenta() ? (isMajorFamily(scIdx) ? [0,2,4,7,9] : [0,3,5,7,10]) : SCALES[scIdx].iv;
   return new Set(iv.map(x=>mod(keyRoot+x,12)));
 }
-function ivClassify(pc, ch){
+function ivClassify(pc        , ch                            )         {
   if(ivIsTarget(pc, ch)) return 'target';
   if(ivTones(ch)[pc]) return 'chord';
   if(ivScalePcs().has(pc)) return 'scale';
   return 'out';
 }
-function ivChangeAt(tt){
+function ivChangeAt(tt        )                  {
   if(!iv || !iv.changes.length) return null;
   const early=IV_EARLY_BEATS*pulseSec();
   let c=null;
   for(const ch of iv.changes){ if(ch.t <= tt+early) c=ch; else break; }
   return c;
 }
-function ivClosed(now){ const w=IV_LAND_BEATS*pulseSec(); return iv.changes.filter(c=>!c.rest && c.t+w < now); }
-function ivScore(now){
+function ivClosed(now        )             { const w=IV_LAND_BEATS*pulseSec(); return iv .changes.filter(c=>!c.rest && c.t+w < now); }
+function ivScore(now        )          {
   const closed=ivClosed(now), landed=closed.filter(c=>c.landed).length;
-  return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0, restNoise:iv.restNoise,
-           notes:iv.notes, chordPct: iv.notes ? Math.round(iv.chordN/iv.notes*100) : 0,
-           scalePct: iv.notes ? Math.round(iv.scaleN/iv.notes*100) : 0 };
+  return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0, restNoise:iv .restNoise,
+           notes:iv .notes, chordPct: iv .notes ? Math.round(iv .chordN/iv .notes*100) : 0,
+           scalePct: iv .notes ? Math.round(iv .scaleN/iv .notes*100) : 0 };
 }
-function beginImprov(){
+function beginImprov()       {
   if(ivOver==='stage' && !stageProg.improv) ivApplyStage(ivStageNow());
   iv={ bars:ivBars(), bar:0, barN:0, pulse:-1, playing:false, clock:null, changes:[], notes:0, chordN:0, scaleN:0, restNoise:0, grips:null, showNext:false, lastRun:null, fresh:false };
   renderImprov();
 }
-function endImprov(){
+function endImprov()       {
   ivStop();
   ivMicStop();
   iv=null;
 }
-function ivToggle(){ if(iv && iv.playing) ivStop(); else ivPlay(); }
-function ivPlay(){
+function ivToggle()       { if(iv && iv.playing) ivStop(); else ivPlay(); }
+function ivPlay()       {
   if(!iv || iv.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -7897,7 +7902,7 @@ function ivPlay(){
   addClock(iv.clock);
   renderImprov();
 }
-function ivStop(){
+function ivStop()       {
   if(!iv || !iv.playing) return;
   if(iv.clock){ removeClock(iv.clock); iv.clock=null; }
   clearVisualQ();
@@ -7918,11 +7923,11 @@ function ivStop(){
   iv.bar=0; iv.barN=0;
   renderImprov();
 }
-function ivMidis(){
-  if(!iv.grips || iv.grips.bars!==iv.bars){ iv.grips=gripsFor(iv.bars); iv.grips.bars=iv.bars; }
-  return iv.grips[iv.bar] || [];
+function ivMidis()           {
+  if(!iv .grips || iv .grips.bars!==iv .bars){ iv .grips=gripsFor(iv .bars); iv .grips.bars=iv .bars; }
+  return iv .grips[iv .bar] || [];
 }
-function ivBand(time, pulse, n, ch, midis, micOn){
+function ivBand(time        , pulse        , n        , ch                            , midis                , micOn         )       {
   const p=pulseSec(), mid=Math.floor(n/2);
   if(!micOn){
     if(pulse===0) strumMidi(midis(), time, 0.62, 0.026, +1);
@@ -7940,7 +7945,7 @@ function ivBand(time, pulse, n, ch, midis, micOn){
   }
   if((clickOn || (!bassOn && !grooveOn && micOn))) metroClick(time, pulse===0);
 }
-function ivTick(time, count){
+function ivTick(time        , count        )       {
   if(!iv) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0){ iv.bar=(iv.bar+1)%iv.bars.length; iv.barN++; }
@@ -7956,15 +7961,15 @@ function ivTick(time, count){
     ivPaintStage(ch, nxt, pulse, rest);
   });
 }
-function ivRestBar(n){ return ivRest && Math.floor(n/2)%2===1; }
-function ivNextChord(bar){
-  const bs=iv.bars, cur=bs[bar];
+function ivRestBar(n        )          { return ivRest && Math.floor(n/2)%2===1; }
+function ivNextChord(bar        )                  {
+  const bs=iv .bars, cur=bs[bar];
   for(let k=1;k<bs.length;k++){ const c=bs[(bar+k)%bs.length]; if(c.pc!==cur.pc || c.qi!==cur.qi) return c; }
   return null;
 }
-function ivChangesNext(bar){ const bs=iv.bars, a=bs[bar], b=bs[(bar+1)%bs.length]; return a.pc!==b.pc || a.qi!==b.qi; }
-function ivMicToggle(){ if(ivMic.on) ivMicStop(); else ivMicStart(); if(iv) renderImprov(); }
-function ivMicStart(){
+function ivChangesNext(bar        )          { const bs=iv .bars, a=bs[bar], b=bs[(bar+1)%bs.length]; return a.pc!==b.pc || a.qi!==b.qi; }
+function ivMicToggle()       { if(ivMic.on) ivMicStop(); else ivMicStart(); if(iv) renderImprov(); }
+function ivMicStart()       {
   if(ivMic.on || ivMic.starting) return;
   ivMic.on=true; ivMic.starting=true;
   ivStatus('mic_asking');
@@ -7977,17 +7982,17 @@ function ivMicStart(){
     ivMic.live=r; ivStatus(null); renderImprov();
   });
 }
-function ivMicStop(){
+function ivMicStop()       {
   ivMic.on=false; ivMic.starting=false; ivMic.locker=null;
   if(ivMic.live){ ivMic.live.stop(); ivMic.live=null; }
   ivStatus(null);
 }
-function ivStatus(key){
+function ivStatus(key               )       {
   const el=document.getElementById('iv-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : ''; el.hidden=!key;
 }
-function ivHeard(midi, at){
+function ivHeard(midi        , at         )                         {
   if(!iv) return null;
   if(midi < Math.min(...OPEN_MIDI)) return null;
   const ctx=audio();
@@ -8007,14 +8012,14 @@ function ivHeard(midi, at){
   ivPaintHud();
   return kind;
 }
-function ivWindow(){ return ivPos ? boxWindow(ivPos) : null; }
-function ivPaintBoard(){
+function ivWindow()                          { return ivPos ? boxWindow(ivPos) : null; }
+function ivPaintBoard()       {
   const el=document.getElementById('iv-board'); if(!el || !iv) return;
   const ch=iv.bars[iv.bar], nxt=ivNextChord(iv.bar);
   const cur=ivTones(ch), next=iv.showNext && nxt ? ivTones(nxt) : null, scale=ivScalePcs(), win=ivWindow();
-  const hid = cls => ivHints==='none' || (ivHints==='target' && cls!=='target' && cls!=='next') ? ' iv-hid' : '';
-  const inWin=f=>!win || (f>=win[0] && f<=win[1]);
-  const label=(pc, m, c)=> ivLabels==='names' ? spellNote(c.lbl, pc, m.deg) : m.lab;
+  const hid = (cls        ) => ivHints==='none' || (ivHints==='target' && cls!=='target' && cls!=='next') ? ' iv-hid' : '';
+  const inWin=(f        )=>!win || (f>=win[0] && f<=win[1]);
+  const label=(pc        , m                              , c          )=> ivLabels==='names' ? spellNote(c.lbl, pc, m.deg) : m.lab;
   withFretsFor(win, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(!inWin(f)) return null;
@@ -8023,20 +8028,20 @@ function ivPaintBoard(){
       if(m){
         const tg=ivIsTarget(pc, ch);
         d=makeDot(labClass(m.lab)+' iv-tone'+(tg ? ' iv-target' : '')+hid(tg ? 'target' : 'chord'), label(pc, m, ch), OPEN_MIDI[si]+f);
-      } else if(nm && (ivHints==='all' || ivIsTarget(pc, nxt))){
-        d=makeDot('iv-ghost'+hid('next'), label(pc, nm, nxt), OPEN_MIDI[si]+f);
+      } else if(nm && (ivHints==='all' || ivIsTarget(pc, nxt ))){
+        d=makeDot('iv-ghost'+hid('next'), label(pc, nm, nxt ), OPEN_MIDI[si]+f);
       } else if(scale.has(pc)){
         d=makeDot('iv-scale'+hid('scale'), ivLabels==='names' ? simpleName(pc, keyLbl) : '', OPEN_MIDI[si]+f);
       }
-      if(d){ d.dataset.si=si; d.dataset.f=f; if(nm) d.classList.add('iv-next'); if(!d.textContent) d.setAttribute('aria-label', simpleName(pc, keyLbl)); }
+      if(d){ d.dataset.si=String(si); d.dataset.f=String(f); if(nm) d.classList.add('iv-next'); if(!d.textContent) d.setAttribute('aria-label', simpleName(pc, keyLbl)); }
       return d;
     });
-    renderNums(document.getElementById('iv-nums'));
+    renderNums(document.getElementById('iv-nums') );
     if(win) revealFrets(el, win);
   });
 }
-function ivFlash(midi, kind){
-  document.querySelectorAll('#iv-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+function ivFlash(midi        , kind        )       {
+  document.querySelectorAll             ('#iv-board .dot[data-midi="'+midi+'"]').forEach(d=>{
     d.classList.remove('iv-heard-target','iv-heard-chord','iv-heard-scale','iv-heard-out');
     void d.offsetWidth;    
     d.classList.add('iv-heard-'+kind);
@@ -8045,7 +8050,7 @@ function ivFlash(midi, kind){
   const fb=document.getElementById('iv-heard');
   if(fb){ fb.className='iv-heard '+kind; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('iv_kind_'+kind); }
 }
-function ivPaintStage(ch, nxt, pulse, rest){
+function ivPaintStage(ch          , nxt                 , pulse        , rest         )       {
   const now=document.getElementById('iv-now'), nx=document.getElementById('iv-next');
   if(now) now.textContent=ivChordName(ch);
   if(nx) nx.textContent = nxt ? ivChordName(nxt) : '';
@@ -8056,17 +8061,17 @@ function ivPaintStage(ch, nxt, pulse, rest){
   if(bt){
     const n=barBeats();
     if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
-    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+    bt.querySelectorAll             ('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k  ===pulse));
   }
 }
-function ivPaintHud(){
+function ivPaintHud()       {
   const el=document.getElementById('iv-hud'); if(!el || !iv) return;
   const ctx=audio();
   const sc = iv.playing ? ivScore(ctx ? ctx.currentTime : 0) : iv.lastRun;
   const show = ivMic.on && (iv.playing || !!iv.lastRun);
   el.hidden=!show;
   if(!show || !sc) { if(show) el.innerHTML=''; return; }
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v                 ,l        )=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   el.innerHTML='<div class="pp-stats">'+
     stat(sc.landed+' / '+sc.changes, t('iv_landed_'+ivTarget))+
     (ivRest ? stat(sc.restNoise, t('iv_rest_noise')) : '')+
@@ -8078,7 +8083,7 @@ function ivPaintHud(){
       : iv.lvMoved==='top' ? t('lv_top') : iv.lvMoved==='wait' ? t('lv_jam_wait_run') : iv.lvMoved==='miss' ? t('lv_jam_miss').replace('{p}', LV_JAM_PCT)
       : t('lv_jam_count').replace('{k}', stageRec('levels').ok).replace('{n}', ST_PASS_RUNS))+'</p>' : '');
 }
-function renderImprov(){
+function renderImprov()       {
   if(!iv) return;
   renderStageRow('iv-stages', 'iv-stage-desc', 'improv', IV_STAGES.map(s=>({ name:ivStageName(s) })), 'st_how_scored',
     i=>{ ivSet(()=>ivApplyStage(i)); if(iv) iv.fresh=false; }, iv.fresh, ivMatchesStage());
@@ -8111,7 +8116,7 @@ function renderImprov(){
   ivPaintHud();
   applyDrillCtx();
 }
-function ivSet(fn){
+function ivSet(fn            )       {
   fn(); saveState();
   if(iv){
     if(iv.playing){ iv.bars=ivBars(); iv.grips=null; if(iv.bar>=iv.bars.length) iv.bar=0; }
@@ -8347,6 +8352,7 @@ registerDrill({ id:'limits', area:'lm-area', tempo:true, setup:'lm-setup',
   if(!document.getElementById('lm-area')) return;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && lmMic.on){ lmMicStop(); if(lm) renderLimits(); } });
 })();
+;                                                                                   
 const STRUM_PATTERNS = [
   { id:'downs',   en:'Quarter downstrokes', uk:'Чвертки вниз',         seg:['D','','D','','D','','D',''] },
   { id:'eighths', en:'Eighth down-up',      uk:'Вісімки вниз-вгору',   seg:['D','U','D','U','D','U','D','U'] },
@@ -8359,15 +8365,15 @@ const SP_SWINGS = [
   { id:'swing',    amt:0.20, en:'Swing',    uk:'Свінг' },
   { id:'shuffle',  amt:0.33, en:'Shuffle',  uk:'Шафл' },
 ];
-function cmChord(spec, root){ const [pc,qi]=spec, q=QUALITIES[qi]; return { pc, qi, q, short:q.short, lbl:(root||ROOTS[pc])+q.short }; }
-function cmChordBox(c){
-  const q=c.q, funcMap={};
+function cmChord(spec                          , root         )          { const [pc,qi]=spec, q=QUALITIES[qi]; return { pc, qi, q, short:q.short, lbl:(root||ROOTS[pc])+q.short }; }
+function cmChordBox(c         )         {
+  const q=c.q, funcMap                        ={};
   q.iv.forEach((iv,i)=>{ funcMap[mod(c.pc+iv,12)]=labClass(q.lab[i]); });
   const list=chordVoicings(c.pc, c.short, q.iv), v=list[0];
   return `<div class="cm-chordname">${noteTxt(c.lbl)}</div>${v?chordBoxSVG(v, funcMap):''}`;
 }
-function spName(p){ return lang==='en'?p.en:p.uk; }
-function strumArrow(d){ return d==='D'?'↓':d==='U'?'↑':''; }   
+function spName(p                            )         { return lang==='en'?p.en:p.uk; }
+function strumArrow(d        )         { return d==='D'?'↓':d==='U'?'↑':''; }   
 let spIdx = 0;          
 let spOver = 'chord';   
 let spProg = 1;         
@@ -8380,32 +8386,32 @@ const SP_STAGES = [
   { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
   { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },
 ];
-let spDrill = null;
-function spFree(){ return spIdx < 0; }
+let spDrill               = null;
+function spFree()          { return spIdx < 0; }
 const spScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'sp-status', scoreId:'sp-score',
   countKey:()=>spFree() ? 'on_changes' : 'on_played',
   tol:()=>spFree() ? beat()/2 : beat()/4,
   onChange:()=>{ if(spDrill) renderStrum(); },
 });
-function presetBars(preset){
-  const dg=keyDegrees(), out=[];
+function presetBars(preset                          )             {
+  const dg=keyDegrees(), out            =[];
   preset.steps.forEach(([off,qi,b])=>{
     const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc);
     for(let k=0;k<Math.max(1,b);k++) out.push({ pc, qi, lbl:d?d.lbl:ROOTS[pc] });
   });
   return out;
 }
-function spYoursOffered(){ return seq.length>0; }
-function spBars(){
+function spYoursOffered()          { return seq.length>0; }
+function spBars()             {
   if(spOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
   if(spProg<0 && spYoursOffered()){
-    const out=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
+    const out            =[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
     return out;
   }
   return presetBars(SEQ_PRESETS[spProg] || SEQ_PRESETS[1]);
 }
-function spMidis(ch){
+function spMidis(ch          )           {
   if(spDrill && spDrill.over!=='prog') return currentChordVoicing().midis;
   if(spDrill){
     if(!spDrill.grips || spDrill.grips.bars!==spDrill.bars){ spDrill.grips=gripsFor(spDrill.bars); spDrill.grips.bars=spDrill.bars; }
@@ -8413,35 +8419,35 @@ function spMidis(ch){
   }
   return gripsFor([ch])[0];
 }
-function spUnits(bars, over){
+function spUnits(bars            , over        )           {
   if(over!=='prog') return [0];
   const halves=Math.max(1, Math.round(SP_CHANGES[spChange]*2));
-  return [].concat(...bars.map((_,i)=>Array(halves).fill(i)));
+  return ([]            ).concat(...bars.map((_,i)=>Array(halves).fill(i)));
 }
-function spStageNow(){ return stageAt('rhythm-guitar', SP_STAGES.length); }
-function spStageName(st){ return t('sp_st_'+st.id).replace('{b}', st.bpm); }
-function spApplyStage(){
+function spStageNow()         { return stageAt('rhythm-guitar', SP_STAGES.length); }
+function spStageName(st                                         )         { return t('sp_st_'+st.id).replace('{b}', st.bpm); }
+function spApplyStage()       {
   const st=SP_STAGES[spStageNow()];
   spSet(()=>{ spOver='prog'; spChange=st.ch; });
   if(tempo!==st.bpm) setTempo(st.bpm);
 }
-function spSessId(){
-  const d=spDrill, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
+function spSessId()         {
+  const d=spDrill , what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
   return 'rhythm:'+what+':'+(d.patIdx<0 ? 'free' : STRUM_PATTERNS[d.patIdx].id);
 }
-function beginStrum(){
+function beginStrum()       {
   spDrill={ patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, u:0, slot:-1, barsPlayed:0, clock:null, playing:false, fresh:false };
   spDrill.units=spUnits(spDrill.bars, spOver);
   spScore.clearScore();
   renderStrum();
 }
-function endStrum(){
+function endStrum()       {
   spStop();
   spScore.release();     
   spDrill=null;
 }
-function spToggle(){ if(spDrill && spDrill.playing) spStop(); else spPlay(); }
-function spPlay(){
+function spToggle()       { if(spDrill && spDrill.playing) spStop(); else spPlay(); }
+function spPlay()       {
   if(!spDrill || spDrill.playing) return;
   audio();
   stopLoop();   
@@ -8454,7 +8460,7 @@ function spPlay(){
   addClock(spDrill.clock);   
   renderStrum();
 }
-function spStop(){
+function spStop()       {
   if(!spDrill || !spDrill.playing) return;
   if(spDrill.clock){ removeClock(spDrill.clock); spDrill.clock=null; }
   clearVisualQ();
@@ -8470,7 +8476,7 @@ function spStop(){
   }
   renderStrum();
 }
-function spSet(fn){
+function spSet(fn            )       {
   const wasFree=spFree();
   fn();
   if(spDrill && spDrill.playing && wasFree!==spFree()) spStop();
@@ -8482,18 +8488,18 @@ function spSet(fn){
   }
   renderStrum();
 }
-function spStrum(midis, when, vel, dir, muted){
+function spStrum(midis          , when        , vel        , dir        , muted         )       {
   if(!midis.length) return;
   const order = dir<0 ? midis.slice().reverse() : midis.slice();
   const spread = muted?0.012:0.02, dur = muted?0.14:1.6;
   order.forEach((m,i)=>{ const tt=when + i*spread + (Math.random()*0.004-0.002); pluckAt(m, tt, dur, Math.max(0.25, vel - i*0.012)); });
 }
-function spTick(time, count){
+function spTick(time        , count        )       {
   if(!spDrill) return;
   const slot=count%8, half=slot===0 || slot===4;
   const was=spDrill.bar;
-  if(half && count>0){ if(slot===0) spDrill.barsPlayed++; spDrill.u=(spDrill.u+1)%spDrill.units.length; }
-  spDrill.bar=spDrill.units[spDrill.u] || 0;
+  if(half && count>0){ if(slot===0) spDrill.barsPlayed++; spDrill.u=(spDrill.u+1)%spDrill.units .length; }
+  spDrill.bar=spDrill.units [spDrill.u] || 0;
   const change = half && (slot===0 || spDrill.bar!==was);   
   spDrill.slot=slot;
   const ch=spDrill.bars[spDrill.bar], nxt=spDrill.bars[(spDrill.bar+1)%spDrill.bars.length];
@@ -8506,7 +8512,7 @@ function spTick(time, count){
       if(!spScore.on()){
         const m=spMidis(ch);
         strumMidi(m, time, slot===0 ? 0.9 : 0.8, 0.028, +1);
-        if(slot===0 && spDrill.units[(spDrill.u+1)%spDrill.units.length]===spDrill.bar) strumMidi(m, time+2*b, 0.55, 0.022, +1);
+        if(slot===0 && spDrill.units [(spDrill.u+1)%spDrill.units .length]===spDrill.bar) strumMidi(m, time+2*b, 0.55, 0.022, +1);
       }
     }
   } else {
@@ -8538,7 +8544,7 @@ function spTick(time, count){
   }
   enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(change) renderSpStage(ch, nxt); });
 }
-function renderStrum(){
+function renderStrum()       {
   if(!spDrill) return;
   renderStageRow('sp-stages', 'sp-stage-desc', 'rhythm-guitar', SP_STAGES.map(st=>({ name:spStageName(st) })), 'st_how_scored',
     ()=>{ if(!spDrill) return; if(spDrill.playing) spStop(); spDrill.fresh=false; spApplyStage(); }, spDrill.fresh,
@@ -8569,7 +8575,7 @@ function renderStrum(){
   const bt=document.getElementById('sp-beats');
   if(bt){ bt.hidden=!spFree(); bt.innerHTML=Array.from({length:4},(_,k)=>`<span class="co-beat" data-k="${k}"></span>`).join(''); }
   renderStrumGrid();
-  const toggle=(id,on,label)=>{ const el=document.getElementById(id); if(!el) return;
+  const toggle=(id        ,on         ,label        )=>{ const el=document.getElementById(id); if(!el) return;
     el.textContent=t(label); el.classList.toggle('active', on); el.setAttribute('aria-pressed', on?'true':'false'); };
   toggle('sp-accent', spAccent, 'sp_accent');
   toggle('sp-mute',   spMute,   'sp_mute');
@@ -8580,30 +8586,30 @@ function renderStrum(){
   spScore.render();
   applyDrillCtx();     
 }
-function renderStrumGrid(){
+function renderStrumGrid()       {
   const g=document.getElementById('sp-grid'); if(!g) return;
   if(spFree()){ g.innerHTML=''; return; }
   const seg=STRUM_PATTERNS[spIdx].seg;
   g.innerHTML=seg.map((d,i)=>{
     const isBeat=i%2===0, accent=spAccent&&(i===2||i===6);
-    return `<div class="sp-cell${isBeat?' beat':''}${accent?' accent':''}${i===spDrill.slot?' on':''}" data-i="${i}">`+
+    return `<div class="sp-cell${isBeat?' beat':''}${accent?' accent':''}${i===spDrill .slot?' on':''}" data-i="${i}">`+
       `<span class="sp-dir ${d?'has':'none'}">${d?strumArrow(d):''}</span>`+
       `<span class="sp-beat">${isBeat?(i/2+1):'&'}</span></div>`;
   }).join('');
 }
-function renderSpStage(cur, nxt){
-  const paint=(id, st)=>{ const el=document.getElementById(id); if(el) el.innerHTML = st ? cmChordBox(cmChord([st.pc, st.qi], st.lbl)) : ''; };
+function renderSpStage(cur          , nxt          )       {
+  const paint=(id        , st                             )=>{ const el=document.getElementById(id); if(el) el.innerHTML = st ? cmChordBox(cmChord([st.pc, st.qi], st.lbl)) : ''; };
   paint('sp-now', cur); paint('sp-next', nxt);
   const nl=document.getElementById('sp-now-lab'); if(nl) nl.textContent=t('co_now');
   const xl=document.getElementById('sp-next-lab'); if(xl) xl.textContent=t('co_next');
 }
-function spHighlightSlot(slot){
-  document.querySelectorAll('#sp-grid .sp-cell').forEach(c=>c.classList.toggle('on', +c.dataset.i===slot));
+function spHighlightSlot(slot        )       {
+  document.querySelectorAll             ('#sp-grid .sp-cell').forEach(c=>c.classList.toggle('on', +c.dataset.i  ===slot));
 }
-function spPulseBeat(k){
-  document.querySelectorAll('#sp-beats .co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===k));
+function spPulseBeat(k        )       {
+  document.querySelectorAll             ('#sp-beats .co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k  ===k));
 }
-function refreshStrumLang(){ if(spDrill){ renderStrum(); spScore.refreshLang(); } }
+function refreshStrumLang()       { if(spDrill){ renderStrum(); spScore.refreshLang(); } }
 registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup',   
                 chord:()=>spOver!=='prog', key:()=>spOver==='prog',
                 play:spToggle, playing:()=>!!(spDrill && spDrill.playing),
@@ -8617,20 +8623,20 @@ registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup'
                 onKey:()=>{ if(!spDrill) return; spSet(()=>{}); } });
 (function initStrum(){
   const area=document.getElementById('sp-area'); if(!area) return;
-  const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  const wire=(id        ,fn            )=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('sp-accent', ()=>{ spAccent=!spAccent; renderStrum(); });
   wire('sp-mute',   ()=>{ spMute=!spMute;     renderStrum(); });
   wire('sp-bass',   ()=>{ bassToggle();  renderStrum(); });
   wire('sp-drums',  ()=>{ drumsToggle(); renderStrum(); });
-  const pick=(hostId, cls, set)=>{ const h=document.getElementById(hostId); if(!h) return;
-    h.addEventListener('click', e=>{ const btn=e.target.closest('.'+cls); if(btn) spSet(()=>set(+btn.dataset.i)); }); };
+  const pick=(hostId        , cls        , set                     )=>{ const h=document.getElementById(hostId); if(!h) return;
+    h.addEventListener('click', e=>{ const btn=(e.target           ).closest             ('.'+cls); if(btn) spSet(()=>set(+btn.dataset.i )); }); };
   pick('sp-patterns', 'sp-pat',   i=>{ spIdx=i; });
   pick('sp-swings',   'sp-swing', i=>{ spSwing=i; });
   pick('sp-progs',    'sp-prog',  i=>{ spProg=i; });
 })();
 const SCH_LEN = 6;              
 const SCH_CHORD_SEC = 1.15;     
-const SCH_STAGES = {
+const SCH_STAGES                                    = {
   maj: [
     { id:'145',  degs:[0,3,4],         progs:[[0,3,4,0],[0,4,3,0],[0,3,0,4],[0,4,0,3],[0,3,4,3],[0,0,3,4]] },
     { id:'vi',   degs:[0,3,4,5],       progs:[[0,5,3,4],[0,4,5,3],[0,3,5,4],[0,5,4,3],[0,3,4,5],[0,5,3,0]] },
@@ -8647,13 +8653,13 @@ const SCH_STAGES = {
   ],
 };
 const QI_MAJ=0, QI_MIN=1, QI_DOM7=6, QI_MAJ7=7, QI_MIN7=8, QI_HDIM7=9, QI_DIM=10;
-let sch = null;
-function schMode(){ return isMajorFamily(scIdx) ? 'maj' : 'min'; }
-function schStages(){ return SCH_STAGES[schMode()]; }
-function schStageId(){ return 'songchords-'+schMode(); }
-function schStageNow(){ return stageAt(schStageId(), schStages().length); }
-function schStageName(st){ return t('sch_st_'+schMode()+'_'+st.id); }
-function schDegrees(){
+let sch                  = null;
+function schMode()                { return isMajorFamily(scIdx) ? 'maj' : 'min'; }
+function schStages()             { return SCH_STAGES[schMode()]; }
+function schStageId()         { return 'songchords-'+schMode(); }
+function schStageNow()         { return stageAt(schStageId(), schStages().length); }
+function schStageName(st          )         { return t('sch_st_'+schMode()+'_'+st.id); }
+function schDegrees()                                                                            {
   const sc=schMode()==='maj' ? MAJ_IV : MIN_IV;
   return diatonicTriads(keyRoot, sc).map(c=>{
     const off=sc[c.deg]-MAJ_IV[c.deg];
@@ -8664,27 +8670,27 @@ function schDegrees(){
     return { deg:c.deg, roman:r, rootPc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), qi };
   });
 }
-function schKeyName(){ return noteTxt(keyLbl)+' '+t(schMode()==='maj' ? 'sch_key_maj' : 'sch_key_min'); }
-function schSeventh(deg, qi){
+function schKeyName()         { return noteTxt(keyLbl)+' '+t(schMode()==='maj' ? 'sch_key_maj' : 'sch_key_min'); }
+function schSeventh(deg        , qi        )         {
   if(qi===QI_DIM) return QI_HDIM7;
   if(qi===QI_MIN) return QI_MIN7;
   if(qi===QI_MAJ) return (deg===4 || (schMode()==='min' && deg===6)) ? QI_DOM7 : QI_MAJ7;
   return qi;
 }
-function schChord(deg, sev){
+function schChord(deg        , sev          )           {
   const d=schDegrees()[deg]; const qi=sev ? schSeventh(deg, d.qi) : d.qi;
   return { deg, pc:d.rootPc, lbl:d.lbl, qi, roman:d.roman };
 }
-function schItemId(deg){ return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
-function schChordTxt(c){ return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
-function schRomanTxt(c){
+function schItemId(deg        )         { return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
+function schChordTxt(c          )         { return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
+function schRomanTxt(c          )         {
   const s=QUALITIES[c.qi].short;
   if(QUALITIES[c.qi].grp!=='seventh') return c.roman;
   if(s==='m7♭5') return c.roman.replace('°','')+'ø7';
   return c.roman+(s==='m7' ? '7' : s);
 }
-function schBuildQueue(st){
-  const out=[]; let last=null;
+function schBuildQueue(st          )             {
+  const out            =[]; let last                 =null;
   while(out.length<SCH_LEN){
     let deal=earShuffle(st.progs);
     if(last && deal[0]===last && deal.length>1) deal=deal.slice(1).concat(deal[0]);
@@ -8693,14 +8699,14 @@ function schBuildQueue(st){
   }
   return out;
 }
-function schBegin(){
+function schBegin()       {
   sch={ stage:schStageNow(), queue:[], total:0, done:0, cur:null, answered:false, right:0, slots:0, wrong:{}, finished:false, fresh:false };
   const act=document.getElementById('sch-active'), sum=document.getElementById('sch-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   schStart();
 }
-function schEnd(){ sch=null; }
-function schStart(){
+function schEnd()       { sch=null; }
+function schStart()       {
   if(!sch) return;
   const st=schStages()[schStageNow()];
   Object.assign(sch, { stage:schStageNow(), queue:schBuildQueue(st), done:0, right:0, slots:0, wrong:{}, finished:false, cur:null });
@@ -8709,16 +8715,16 @@ function schStart(){
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   schNext();
 }
-function schNext(){
+function schNext()       {
   if(!sch) return;
   if(!sch.queue.length){ schFinish(); return; }
-  sch.cur={ prog:sch.queue.shift(), slot:1, picks:[] };
+  sch.cur={ prog:sch.queue.shift() , slot:1, picks:[] };
   sch.cur.picks[0]=0;           
   sch.answered=false;
   schRender();
   schReplay();
 }
-function schReplay(){
+function schReplay()       {
   if(!sch || !sch.cur) return;
   const ctx=audio(); if(!ctx) return;
   const st=schStages()[sch.stage], chords=sch.cur.prog.map(d=>schChord(d, st.sev));
@@ -8731,7 +8737,7 @@ function schReplay(){
     pluckAt(36+chords[i].pc+(chords[i].pc<4 ? 12 : 0), t0, L*0.95, 0.7);
   });
 }
-function schPick(deg){
+function schPick(deg        )       {
   if(!sch || !sch.cur || sch.answered) return;
   const c=sch.cur, want=c.prog[c.slot], ok=deg===want;
   recordAttempt(schItemId(want), ok);
@@ -8742,17 +8748,17 @@ function schPick(deg){
   if(c.slot>=c.prog.length){ sch.answered=true; sch.done++; }
   schRender();
 }
-function schFinish(){
-  sch.finished=true; sch.cur=null;
-  const pct=sch.slots ? Math.round(sch.right/sch.slots*100) : 0;
-  const st=schStages()[sch.stage];
+function schFinish()       {
+  sch .finished=true; sch .cur=null;
+  const pct=sch .slots ? Math.round(sch .right/sch .slots*100) : 0;
+  const st=schStages()[sch .stage];
   drillRecord('songchords:'+schMode()+'-'+st.id, pct);
   const moved=stageRun(schStageId(), pct>=ST_PASS_PCT, schStages().length);
   saveState();
-  sch.fresh = moved==='up';
+  sch .fresh = moved==='up';
   schRenderSummary(pct);
 }
-function schRender(){
+function schRender()       {
   if(!sch) return;
   const stages=schStages(), st=stages[sch.stage];
   renderStageRow('sch-stages', 'sch-stage-desc', schStageId(), stages.map(s=>({ name:schStageName(s) })), 'st_how_round',
@@ -8771,8 +8777,8 @@ function schRender(){
       if(i===0){ cls+=' given'; txt=schRomanTxt(real); }
       else if(picked!=null){ cls+=picked===d ? ' right' : ' wrong'; txt=schRomanTxt(schChord(picked, st.sev)); }
       else if(i===c.slot) cls+=' now';
-      const under = (i===0 || picked!=null) ? '<span class="sch-name">'+(sch.answered || i===0 ? schChordTxt(real) : '')+'</span>' : '<span class="sch-name"></span>';
-      const fix = sch.answered && picked!=null && picked!==d ? '<span class="sch-fix">'+schRomanTxt(real)+'</span>' : '';
+      const under = (i===0 || picked!=null) ? '<span class="sch-name">'+(sch .answered || i===0 ? schChordTxt(real) : '')+'</span>' : '<span class="sch-name"></span>';
+      const fix = sch .answered && picked!=null && picked!==d ? '<span class="sch-fix">'+schRomanTxt(real)+'</span>' : '';
       return '<div class="'+cls+'" aria-label="'+t('sch_slot').replace('{n}', i+1)+'"><b>'+txt+'</b>'+fix+under+'</div>';
     }).join('<span class="sch-dash" aria-hidden="true">–</span>');
   }
@@ -8780,14 +8786,14 @@ function schRender(){
   if(host){
     host.innerHTML=st.degs.filter(d=>d!==0 || st.progs.some(pr=>pr.slice(1).includes(0))).map(d=>{
       const c=schChord(d, st.sev);
-      return '<button type="button" class="btn ear-choice sch-choice" data-deg="'+d+'"'+(sch.answered||!sch.cur?' disabled':'')+
+      return '<button type="button" class="btn ear-choice sch-choice" data-deg="'+d+'"'+(sch .answered||!sch .cur?' disabled':'')+
         ' aria-label="'+schRomanTxt(c)+' ('+schChordTxt(c)+')"><b>'+schRomanTxt(c)+'</b><small>'+schChordTxt(c)+'</small></button>';
     }).join('');
   }
   const fb=document.getElementById('sch-feedback');
   if(fb){
     if(sch.answered && sch.cur){
-      const ok=sch.cur.prog.every((d,i)=>sch.cur.picks[i]===d);
+      const ok=sch.cur.prog.every((d,i)=>sch .cur .picks[i]===d);
       fb.textContent=(ok ? t('ear_right') : t('ear_wrong'))+' · '+sch.cur.prog.map(d=>schChordTxt(schChord(d, st.sev))).join(' – ');
       fb.className='ear-feedback '+(ok ? 'good' : 'bad');
     } else { fb.textContent=''; fb.className='ear-feedback'; }
@@ -8796,17 +8802,17 @@ function schRender(){
   if(nx){ nx.hidden=!sch.answered; nx.innerHTML=sch.queue.length ? t('ear_next')+' &rarr;' : t('drill_done'); }
   applyDrillCtx();
 }
-function schRenderSummary(pct){
-  const missed=Object.keys(sch.wrong).map(Number);
-  const st=schStages()[sch.stage];
+function schRenderSummary(pct        )       {
+  const missed=Object.keys(sch .wrong).map(Number);
+  const st=schStages()[sch .stage];
   const review=missed.length ? missed.map(d=>{ const c=schChord(d, st.sev);
     return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ chVoicing=0; chTriads=false; setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
   renderDrillSummary('sch-summary', 'sch-active', { review, again:schStart, stats:[
     [pct+'%', t('drill_score')],
-    [sch.right+' / '+sch.slots, t('sch_named')],
-    [t('st_n').replace('{n}', schStageNow()+1).replace('{m}', schStages().length), sch.fresh ? t('st_new') : schStageName(schStages()[schStageNow()])] ] });
+    [sch .right+' / '+sch .slots, t('sch_named')],
+    [t('st_n').replace('{n}', schStageNow()+1).replace('{m}', schStages().length), sch .fresh ? t('st_new') : schStageName(schStages()[schStageNow()])] ] });
 }
-function schRefreshLang(){ if(sch && !sch.finished) schRender(); }
+function schRefreshLang()       { if(sch && !sch.finished) schRender(); }
 registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
                 begin:schBegin, end:schEnd, isActive:()=>!!sch, refreshLang:schRefreshLang,
                 play:schReplay, playKey:()=>'ear_replay',
@@ -8815,7 +8821,7 @@ registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
 (function initSongChords(){
   const area=document.getElementById('sch-area'); if(!area) return;
   const ch=document.getElementById('sch-choices');
-  if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg); });
+  if(ch) ch.addEventListener('click', e=>{ const b=(e.target           ).closest                   ('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg ); });
   const nx=document.getElementById('sch-next'); if(nx) nx.onclick=()=>{ if(sch && sch.answered) schNext(); };
 })();
 ;                                                                   
@@ -9052,34 +9058,34 @@ const TS_NEAR = 3;
 const TS_NEXT_MS = 1100;
 const TS_DEAF_MS = 450;
 const TS_QUALS = [{ id:'maj', tri:0 }, { id:'m', tri:1 }, { id:'dim', tri:2 }];   
-const TS_STAGES = [
+const TS_STAGES            = [
   { id:'maj-top', quals:['maj'],          sets:[0] },
   { id:'maj-all', quals:['maj'],          sets:[0,1,2,3] },
   { id:'min',     quals:['maj','m'],      sets:[0,1,2,3] },
   { id:'dim',     quals:['maj','m','dim'], sets:[0,1,2,3] },
   { id:'prog',    prog:true,              sets:[0,1,2,3] },
 ];
-const TS_PROGS = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
-let ts = null;
-const tsMic = { on:false, live:null, starting:false, locker:null, heard:[] };
-function tsStageId(){ return 'triads'; }
-function tsStageNow(){ return stageAt(tsStageId(), TS_STAGES.length); }
-function tsStageName(st){ return t('ts_st_'+st.id.replace('-','_')); }
-function tsItemId(p){ return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri).id+'-'+p.inv; }
-function tsOrder(p){ const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
-function tsInvName(inv){ return t('ts_inv_'+inv); }
-function tsSetStrings(set){ return STRING_SETS[set].idx; }    
-function tsRandomPrompt(st, last){
+const TS_PROGS                                    = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
+let ts                 = null;
+const tsMic                                 = { on:false, live:null, starting:false, locker:null, heard:[] };
+function tsStageId()         { return 'triads'; }
+function tsStageNow()         { return stageAt(tsStageId(), TS_STAGES.length); }
+function tsStageName(st         )         { return t('ts_st_'+st.id.replace('-','_')); }
+function tsItemId(p          )         { return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri) .id+'-'+p.inv; }
+function tsOrder(p          )           { const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
+function tsInvName(inv        )         { return t('ts_inv_'+inv); }
+function tsSetStrings(set        )           { return STRING_SETS[set].idx; }    
+function tsRandomPrompt(st         , last                      )           {
   for(let k=0; k<20; k++){
-    const q=TS_QUALS.find(x=>x.id===st.quals[Math.floor(Math.random()*st.quals.length)]);
+    const q=TS_QUALS.find(x=>x.id===st.quals [Math.floor(Math.random()*st.quals .length)]) ;
     const pc=Math.floor(Math.random()*12), inv=Math.floor(Math.random()*3), set=st.sets[Math.floor(Math.random()*st.sets.length)];
-    const p={ pc, lbl:ROOTS[pc], tri:q.tri, inv, set, prog:false };
+    const p          ={ pc, lbl:ROOTS[pc], tri:q.tri, inv, set, prog:false };
     if(last && last.pc===pc && last.tri===p.tri && last.inv===inv && last.set===set) continue;
     return p;
   }
   return { pc:0, lbl:'C', tri:0, inv:0, set:0, prog:false };
 }
-function tsProgPrompts(){
+function tsProgPrompts()             {
   const mode=isMajorFamily(scIdx) ? 'maj' : 'min', sc=mode==='maj' ? MAJ_IV : MIN_IV;
   const degs=diatonicTriads(keyRoot, sc).map(c=>{
     let tri=TRIADS.findIndex(x=>x.iv[1]===c.iv[1] && x.iv[2]===c.iv[2]);
@@ -9088,30 +9094,31 @@ function tsProgPrompts(){
     if(mode==='min' && c.deg===4 && tri===1){ tri=0; r='V'; }
     return { pc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), tri, roman:r };
   });
-  const progs=TS_PROGS[mode], out=[];
+  const progs=TS_PROGS[mode], out            =[];
   while(out.length<TS_LEN){
     const pr=progs[Math.floor(Math.random()*progs.length)], set=TS_STAGES[4].sets[Math.floor(Math.random()*4)];
     pr.forEach((d,i)=>{ if(out.length<TS_LEN) out.push(Object.assign({}, degs[d], { inv:-1, set, prog:true, first:i===0 })); });
   }
   return out;
 }
-function tsBuildQueue(st){
+function tsBuildQueue(st         )             {
   if(st.prog) return tsProgPrompts();
-  const out=[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
+  const out            =[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
   return out;
 }
-function tsShapeInv(p, frets){
+function tsShapeInv(p          , frets                               )         {
   const strs=tsSetStrings(p.set);
   if(frets.some(f=>f==null)) return -1;
-  if(Math.max(...frets)-Math.min(...frets)>TS_SPAN) return -1;
-  const pcs=frets.map((f,i)=>mod(OPEN_MIDI[strs[i]]+f,12));
+  const fr=frets            ;
+  if(Math.max(...fr)-Math.min(...fr)>TS_SPAN) return -1;
+  const pcs=fr.map((f,i)=>mod(OPEN_MIDI[strs[i]]+f,12));
   for(let inv=0; inv<3; inv++){
     const want=tsOrder(Object.assign({}, p, { inv }));
     if(want.every((x,i)=>x===pcs[i])) return inv;
   }
   return -1;
 }
-function tsShapes(p){
+function tsShapes(p          )                                     {
   const strs=tsSetStrings(p.set), out=[];
   for(let inv=0; inv<3; inv++){
     if(p.inv>=0 && inv!==p.inv) continue;
@@ -9126,18 +9133,18 @@ function tsShapes(p){
   }
   return out;
 }
-function tsFuncTxt(p, pc){ const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
-function tsCentre(fr){ return (Math.min(...fr)+Math.max(...fr))/2; }
-function tsNearOk(frets){ return !ts.prev || Math.abs(tsCentre(frets)-ts.prev)<=TS_NEAR; }
-function tsBegin(){
+function tsFuncTxt(p          , pc        )         { const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
+function tsCentre(fr          )         { return (Math.min(...fr)+Math.max(...fr))/2; }
+function tsNearOk(frets          )          { return !ts .prev || Math.abs(tsCentre(frets)-ts .prev)<=TS_NEAR; }
+function tsBegin()       {
   ts={ stage:tsStageNow(), queue:[], total:0, done:0, right:0, cur:null, picks:{}, answered:false, prev:null, missed:{}, timer:null, finished:false, fresh:false, running:false };
   const act=document.getElementById('ts-active'), sum=document.getElementById('ts-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   tsRender();
 }
-function tsEnd(){ if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
-function tsToggle(){ if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
-function tsStart(){
+function tsEnd()       { if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
+function tsToggle()       { if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
+function tsStart()       {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   const st=TS_STAGES[tsStageNow()];
@@ -9148,36 +9155,36 @@ function tsStart(){
   drillRunStarted();
   tsNext();
 }
-function tsStop(){
+function tsStop()       {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   ts.running=false; ts.cur=null;
   tsRender();
 }
-function tsNext(){
+function tsNext()       {
   if(!ts || !ts.running) return;
   ts.timer=null;
   if(!ts.queue.length){ tsFinish(); return; }
-  ts.cur=ts.queue.shift(); ts.picks={}; ts.answered=false;
+  ts.cur=ts.queue.shift() ; ts.picks={}; ts.answered=false;
   if(ts.cur.prog && ts.cur.first) ts.prev=null;
   tsMic.heard=[]; if(tsMic.locker) tsMic.locker.reset();
   tsRender();
 }
-function tsTap(si, f){
+function tsTap(si        , f        )       {
   if(!ts || !ts.cur || ts.answered) return;
   const strs=tsSetStrings(ts.cur.set);
   if(!strs.includes(si)) return;
   ts.picks[si]=f;
   if(!tsMic.on) pluck(OPEN_MIDI[si]+f, 0, 0.9, 0.8);
-  if(strs.every(s=>ts.picks[s]!=null)) tsJudge(strs.map(s=>ts.picks[s]));
+  if(strs.every(s=>ts .picks[s]!=null)) tsJudge(strs.map(s=>ts .picks[s]));
   else tsRenderBoard();
 }
-function tsMicFrets(p, midis){
+function tsMicFrets(p          , midis          )                  {
   const strs=tsSetStrings(p.set);
   const frets=midis.map((m,i)=>m-OPEN_MIDI[strs[i]]);
   return frets.every(f=>f>=capo && f<=capo+TS_TOP_FRET) ? frets : null;
 }
-function tsPcsOk(p, midis){
+function tsPcsOk(p          , midis          )          {
   const pcs=midis.map(m=>mod(m,12));
   for(let k=0; k<3; k++){
     if(p.inv>=0 && k!==p.inv) continue;
@@ -9185,7 +9192,7 @@ function tsPcsOk(p, midis){
   }
   return false;
 }
-function tsHeard(midi){
+function tsHeard(midi        )       {
   if(!ts || !ts.cur || ts.answered) return;
   const h=tsMic.heard;
   if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   
@@ -9195,48 +9202,48 @@ function tsHeard(midi){
   if(frets){ tsResolve(tsShapeOk(p, frets), frets, { heard }); return; }
   tsResolve(false, null, { heard, offSet:tsPcsOk(p, heard) });
 }
-function tsShapeOk(p, frets){
+function tsShapeOk(p          , frets          )          {
   const inv=tsShapeInv(p, frets);
   let ok=inv>=0 && (p.inv<0 || inv===p.inv);
   if(ok && p.prog && !p.first && !tsNearOk(frets)) ok=false;
   return ok;
 }
-function tsJudge(frets){ tsResolve(tsShapeOk(ts.cur, frets), frets); }
-function tsResolve(ok, frets, mic){
-  const p=ts.cur;
-  ts.answered=true; ts.done++;
-  ts.micAns=mic || null;
-  ts.far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
-  if(ok) ts.right++; else ts.missed[p.prog ? p.roman : tsItemId(p)]=p;
+function tsJudge(frets          )       { tsResolve(tsShapeOk(ts .cur , frets), frets); }
+function tsResolve(ok         , frets                 , mic              )       {
+  const p=ts .cur ;
+  ts .answered=true; ts .done++;
+  ts .micAns=mic || null;
+  ts .far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
+  if(ok) ts .right++; else ts .missed[p.prog ? p.roman  : tsItemId(p)]=p;
   recordAttempt(p.prog ? 'tri:prog' : tsItemId(p), ok);
   if(tsMic.locker) tsMic.locker.deafen(TS_DEAF_MS);
   playCue(ok ? 'correct' : 'wrong');
   let shape=null;
   if(ok && frets) shape={ frets };
   else {
-    const all=tsShapes(p), ref=frets ? tsCentre(frets) : (ts.prev!=null ? ts.prev : 5);
+    const all=tsShapes(p), ref=frets ? tsCentre(frets) : (ts .prev!=null ? ts .prev : 5);
     if(all.length) shape=all.reduce((a,b)=>Math.abs(tsCentre(b.frets)-ref)<Math.abs(tsCentre(a.frets)-ref) ? b : a);
   }
-  if(shape){ ts.prev=tsCentre(shape.frets); ts.shown=shape.frets; } else ts.shown=null;
+  if(shape){ ts .prev=tsCentre(shape.frets); ts .shown=shape.frets; } else ts .shown=null;
   if(shape && !tsMic.on){ const strs=tsSetStrings(p.set); shape.frets.forEach((f,i)=>pluck(OPEN_MIDI[strs[i]]+f, 0.05+i*0.12, 1.2, 0.8)); }
-  ts.lastOk=ok;
+  ts .lastOk=ok;
   tsRender();
-  ts.timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
+  ts .timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
 }
-function tsSkip(){ if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
-function tsFinish(){
-  ts.running=false; ts.finished=true; ts.cur=null;
-  const pct=ts.total ? Math.round(ts.right/ts.total*100) : 0;
-  const st=TS_STAGES[ts.stage];
+function tsSkip()       { if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
+function tsFinish()       {
+  ts .running=false; ts .finished=true; ts .cur=null;
+  const pct=ts .total ? Math.round(ts .right/ts .total*100) : 0;
+  const st=TS_STAGES[ts .stage];
   drillRecord('triads:'+st.id, pct);
   const moved=stageRun(tsStageId(), pct>=ST_PASS_PCT, TS_STAGES.length);
   saveState();
-  ts.fresh = moved==='up';
+  ts .fresh = moved==='up';
   tsRenderSummary(pct);
   tsRender();
 }
-function tsMicToggle(){ if(tsMic.on) tsMicStop(); else tsMicStart(); }
-function tsMicStart(){
+function tsMicToggle()       { if(tsMic.on) tsMicStop(); else tsMicStart(); }
+function tsMicStart()       {
   if(tsMic.on || tsMic.starting) return;
   tsMic.starting=true; tsMic.on=true; tsMic.heard=[];
   tsStatus('mic_asking');
@@ -9250,28 +9257,28 @@ function tsMicStart(){
   });
   tsRender();
 }
-function tsMicStop(){
+function tsMicStop()       {
   tsMic.on=false; tsMic.starting=false; tsMic.locker=null; tsMic.heard=[];
   if(tsMic.live){ tsMic.live.stop(); tsMic.live=null; }
   tsStatus(null);
   if(ts) tsRender();
 }
-function tsStatus(key){
+function tsStatus(key               )       {
   const el=document.getElementById('ts-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : '';
   el.hidden=!key;
 }
-function tsNotesTxt(midis){ return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
-function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
-function tsPromptText(p){
+function tsNotesTxt(midis          )         { return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
+function tsQualTxt(p          )         { return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri) .id); }
+function tsPromptText(p          )         {
   const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
   const where=t('ts_on_set').replace('{s}', STRING_SETS[p.set].label);
   if(p.prog) return '<span class="drill-target">'+p.roman+' · '+name+'</span> <span class="dg-on">'+
     (p.first ? t('ts_any_inv') : t('ts_nearest'))+' · '+where+'</span>';
   return '<span class="drill-target">'+name+'</span> <span class="dg-on">'+tsInvName(p.inv)+' · '+where+'</span>';
 }
-function tsRenderBoard(){
+function tsRenderBoard()       {
   const el=document.getElementById('ts-board'); if(!el) return;
   const p=ts && ts.cur, strs=p ? tsSetStrings(p.set) : [];
   const shownStrs=p ? strs : [];
@@ -9284,18 +9291,18 @@ function tsRenderBoard(){
       d.className='dot quiz'+(on ? ' ts-on' : ' ts-off');
       d.dataset.si=String(si); d.dataset.f=String(f); d.tabIndex=on ? 0 : -1; d.setAttribute('role','button');
       d.setAttribute('aria-label', dgStringLabel(si)+', '+t('dg_fret_n').replace('{n}', f));
-      if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
-      if(p && ts.answered && ts.shown){
+      if(p && ts .picks[si]===f && !ts .answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
+      if(p && ts .answered && ts .shown){
         const k=strs.indexOf(si);
-        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
-        else if(ts.picks[si]===f && !ts.lastOk) d.classList.add('ts-wrong');
+        if(k>=0 && ts .shown[k]===f){ d.classList.add(ts .lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
+        else if(ts .picks[si]===f && !ts .lastOk) d.classList.add('ts-wrong');
       }
       return d;
     });
-    renderNums(document.getElementById('ts-nums'));
+    renderNums(document.getElementById('ts-nums') );
   }); } finally{ fretZoomOff=was; }
 }
-function tsRender(){
+function tsRender()       {
   if(!ts) return;
   const st=TS_STAGES[ts.stage];
   renderStageRow('ts-stages', 'ts-stage-desc', tsStageId(), TS_STAGES.map(s=>({ name:tsStageName(s) })), 'st_how_round',
@@ -9324,13 +9331,13 @@ function tsRender(){
   tsRenderBoard();
   applyDrillCtx();
 }
-function tsRenderSummary(pct){
-  const review=Object.values(ts.missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
+function tsRenderSummary(pct        )       {
+  const review=Object.values(ts .missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
     open:()=>{ const qi=[0,1,10][p.tri]; chVoicing=0; chTriads=true; trSet=p.set; trInv=p.inv>=0 ? p.inv+1 : 0; setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
   renderDrillSummary('ts-summary', 'ts-active', { review, again:tsStart, stats:[
     [pct+'%', t('drill_score')],
-    [ts.right+' / '+ts.total, t('ts_played')],
-    [t('st_n').replace('{n}', tsStageNow()+1).replace('{m}', TS_STAGES.length), ts.fresh ? t('st_new') : tsStageName(TS_STAGES[tsStageNow()])] ] });
+    [ts .right+' / '+ts .total, t('ts_played')],
+    [t('st_n').replace('{n}', tsStageNow()+1).replace('{m}', TS_STAGES.length), ts .fresh ? t('st_new') : tsStageName(TS_STAGES[tsStageNow()])] ] });
 }
 registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
                 play:tsToggle, playing:()=>!!(ts && ts.running), playKey:()=>(ts && ts.running) ? 'cm_stop' : 'cm_start',
@@ -9342,15 +9349,15 @@ registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
                 tracks:[{ id:'triads', kind:'recall', items:'tri', sess:'triads', label:'ts_title', scored:'mic' }] });
 (function initTriads(){
   const b=document.getElementById('ts-board'); if(!b) return;
-  const fire=d=>{ if(d) tsTap(parseInt(d.dataset.si,10), parseInt(d.dataset.f,10)); };
-  b.addEventListener('click', e=>fire(e.target.closest('.dot.quiz')));
-  b.addEventListener('keydown', e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=e.target.closest('.dot.quiz'); if(!d) return; e.preventDefault(); fire(d); });
+  const fire=(d                    )=>{ if(d) tsTap(parseInt(d.dataset.si ,10), parseInt(d.dataset.f ,10)); };
+  b.addEventListener('click', e=>fire((e.target           ).closest             ('.dot.quiz')));
+  b.addEventListener('keydown', e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=(e.target           ).closest             ('.dot.quiz'); if(!d) return; e.preventDefault(); fire(d); });
   const sk=document.getElementById('ts-skip'); if(sk) sk.onclick=tsSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tsMic.on) tsMicStop(); });
 })();
 const LV_JAM_PCT = 75;          
-const LV_KEYS_CYCLE = [[0,'C'],[5,'F'],[10,'Bb'],[3,'Eb'],[8,'Ab'],[1,'Db'],[6,'Gb'],[11,'B'],[4,'E'],[9,'A'],[2,'D'],[7,'G']];
-const LEVELS = [
+const LV_KEYS_CYCLE                              = [[0,'C'],[5,'F'],[10,'Bb'],[3,'Eb'],[8,'Ab'],[1,'Db'],[6,'Gb'],[11,'B'],[4,'E'],[9,'A'],[2,'D'],[7,'G']];
+const LEVELS          = [
   { id:'vamp',  pc:9, lbl:'A', sc:7, bpm:70, jam:0, steps:[
       { cat:'fret',   track:'fretfind', best:'fretfind:string', set:{ mode:'string', strings:[false,false,false,false,true,true], notes:'nat' } },
       { cat:'fret',   track:'degfind',  sets:1 },
@@ -9411,73 +9418,73 @@ const LEVELS = [
       { cat:'fret',   track:'degfind',  sets:5 },
       { cat:'fret',   track:'fretrun',  stage:2 } ] },
 ];
-function lvNow(){ return stageAt('levels', LEVELS.length); }
-function lvPassed(){ return stageRec('levels').top; }
-function lvName(i){ return t('lv_'+LEVELS[i].id); }
-function lvGoal(i){ return t('lv_'+LEVELS[i].id+'_goal'); }
-function lvKey(i, now){
+function lvNow()         { return stageAt('levels', LEVELS.length); }
+function lvPassed()         { return stageRec('levels').top; }
+function lvName(i        )         { return t('lv_'+LEVELS[i].id); }
+function lvGoal(i        )         { return t('lv_'+LEVELS[i].id+'_goal'); }
+function lvKey(i        , now         )                                          {
   const L=LEVELS[i];
-  if(!L.cycle) return { pc:L.pc, lbl:L.lbl, sc:L.sc };
+  if(!L.cycle) return { pc:L.pc , lbl:L.lbl , sc:L.sc };
   now=(typeof now==='number') ? now : Date.now();
   const k=LV_KEYS_CYCLE[mod(Math.floor(now/DAY_MS), 12)];
   return { pc:k[0], lbl:k[1], sc:L.sc };
 }
-function lvKeyTxt(i){ const k=lvKey(i); return noteTxt(k.lbl)+' '+sKeyName(SCALES[k.sc]); }
-function lvStageId(s){ return s.sid || s.track; }
-function lvSetsDone(track){
+function lvKeyTxt(i        )         { const k=lvKey(i); return noteTxt(k.lbl)+' '+sKeyName(SCALES[k.sc]); }
+function lvStageId(s        )         { return s.sid || s.track; }
+function lvSetsDone(track        )         {
   const sets = track==='degfind' ? DG_LEVELS.map(l=>l.map(dgItemId)) : earLevels();
   let k=0; while(k<sets.length && sets[k].every(id=>itemTop(id)>=EAR_MASTERED)) k++;
   return k;
 }
-function lvBest(sess){ const b=learner.best[sess]; return b ? b.score : 0; }
-function lvStepDone(s){
+function lvBest(sess        )         { const b=learner.best[sess]; return b ? b.score : 0; }
+function lvStepDone(s        )          {
   if(s.stage!=null) return stageRec(lvStageId(s)).top > s.stage;
   if(s.sets!=null) return lvSetsDone(s.track) >= s.sets;
   if(s.best) return lvBest(s.best) >= ST_PASS_PCT;
   return false;
 }
-function lvStepsDone(i){ return LEVELS[i].steps.filter(lvStepDone).length; }
-function lvAllDone(i){ return LEVELS[i].steps.every(lvStepDone); }
-function lvStepTxt(s){
+function lvStepsDone(i        )         { return LEVELS[i].steps.filter(lvStepDone).length; }
+function lvAllDone(i        )          { return LEVELS[i].steps.every(lvStepDone); }
+function lvStepTxt(s        )         {
   const tr=trackById(s.track); if(!tr) return '';
   let what='';
   if(s.stage!=null){
-    const name={ timing:()=>sdStageName(SD_STAGES[s.stage]), 'rhythm-guitar':()=>spStageName(SP_STAGES[s.stage]),
-      triads:()=>tsStageName(TS_STAGES[s.stage]), fretrun:()=>rnStageName(RN_STAGES[s.stage]),
-      limits:()=>lmStageName(LM_STAGES[s.stage]), improv:()=>ivStageName(IV_STAGES[s.stage]),
-      songchords:()=>{ const m=s.sid.slice(-3); return t('sch_st_'+m+'_'+SCH_STAGES[m][s.stage].id); } }[s.track];
+    const name=({ timing:()=>sdStageName(SD_STAGES[s.stage ]), 'rhythm-guitar':()=>spStageName(SP_STAGES[s.stage ]),
+      triads:()=>tsStageName(TS_STAGES[s.stage ]), fretrun:()=>rnStageName(RN_STAGES[s.stage ]),
+      limits:()=>lmStageName(LM_STAGES[s.stage ]), improv:()=>ivStageName(IV_STAGES[s.stage ]),
+      songchords:()=>{ const m=s.sid .slice(-3); return t('sch_st_'+m+'_'+(SCH_STAGES                                    )[m][s.stage ].id); } }                                )[s.track];
     what=t('st_n').replace('{n}', s.stage+1).replace('{m}', lvStageCount(s))+' · '+name();
   } else if(s.sets!=null){
-    what = s.track==='degfind' ? t('lv_sets_deg').replace('{d}', [].concat(...DG_LEVELS.slice(0, s.sets)).map(dgTxt).join(' '))
+    what = s.track==='degfind' ? t('lv_sets_deg').replace('{d}', ([]            ).concat(...DG_LEVELS.slice(0, s.sets)).map(dgTxt).join(' '))
                                : t('lv_sets_ear').replace('{n}', s.sets).replace('{m}', earLevels().length);
-  } else if(s.track==='fretfind') what=t('ff_mode_'+s.set.mode)+(s.set.notes==='all' ? ' · '+t('lv_all12') : '');
-  else if(s.track==='echo') what=t('lv_echo_n').replace('{n}', ECHO_SIZES[s.set.size])+' · '+t('ec_motion_'+s.set.motion);
-  return t(tr.label)+' · '+what;
+  } else if(s.track==='fretfind') what=t('ff_mode_'+s.set .mode)+(s.set .notes==='all' ? ' · '+t('lv_all12') : '');
+  else if(s.track==='echo') what=t('lv_echo_n').replace('{n}', ECHO_SIZES[s.set .size ])+' · '+t('ec_motion_'+s.set .motion);
+  return t(tr.label )+' · '+what;
 }
-function lvStageCount(s){
-  if(s.track==='songchords') return SCH_STAGES[s.sid.slice(-3)].length;
-  return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES })[s.track].length;
+function lvStageCount(s        )         {
+  if(s.track==='songchords') return (SCH_STAGES                             )[s.sid .slice(-3)].length;
+  return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES }                             )[s.track].length;
 }
-let lvJamFor = null;            
-function lvApplyKey(i){
+let lvJamFor                = null;            
+function lvApplyKey(i        )       {
   const k=lvKey(i);
   if(keyRoot!==k.pc || scIdx!==k.sc) setKey(k.pc, k.lbl, k.sc);
   if(tempo!==LEVELS[i].bpm) setTempo(LEVELS[i].bpm);
 }
-function lvPickStage(id, n, k){ if(stageAt(id, n)!==k || !stageProg[id]) stagePick(id, k); }
-function lvOpenStep(i, s){
+function lvPickStage(id        , n        , k        )       { if(stageAt(id, n)!==k || !stageProg[id]) stagePick(id, k); }
+function lvOpenStep(i        , s        )       {
   lvJamFor=null;
   lvApplyKey(i);
   if(s.stage!=null) lvPickStage(lvStageId(s), lvStageCount(s), s.stage);
-  if(s.track==='fretfind'){ ffMode=s.set.mode; ffNotes=s.set.notes; if(s.set.strings) ffStrings=s.set.strings.slice(); }
-  if(s.track==='echo'){ echoSize=s.set.size; echoMotion=s.set.motion; }
+  if(s.track==='fretfind'){ ffMode=s.set .mode ; ffNotes=s.set .notes ; if(s.set .strings) ffStrings=s.set .strings.slice(); }
+  if(s.track==='echo'){ echoSize=s.set .size ; echoMotion=s.set .motion ; }
   if(s.track==='degfind') dgSet='grow';
   saveState();
   startTrack(s.track);
   if(s.track==='timing' && sd){ sdApplyStage(); renderTiming(); }
   if(s.track==='rhythm-guitar' && spDrill) spApplyStage();
 }
-function lvOpenJam(i){
+function lvOpenJam(i        )       {
   lvApplyKey(i);
   const k=LEVELS[i].jam;
   lvPickStage('improv', IV_STAGES.length, k);
@@ -9487,7 +9494,7 @@ function lvOpenJam(i){
   lvJamFor=i;
   if(iv) renderImprov();
 }
-function lvAfterJam(run){
+function lvAfterJam(run                                                                                         )                                                    {
   const i=lvJamFor;
   if(i==null || !run || run.short || i!==lvNow()) return null;
   if(ivStageNow()!==LEVELS[i].jam || !ivMatchesStage() || run.changes<IV_STAGE_MIN) return null;
@@ -9498,16 +9505,16 @@ function lvAfterJam(run){
   if(moved==='up') lvJamFor=null;
   return moved || (pass ? 'counted' : 'miss');
 }
-function lvLastPlayed(track){
+function lvLastPlayed(track        )         {
   const tr=trackById(track); if(!tr || !tr.sess) return 0;
   const fam=sessFamily(tr.sess); let t0=0;
   learner.sessions.forEach(s=>{ if(fam.includes(sessNs(s.drill)) && s.t>t0) t0=s.t; });
   return t0;
 }
-function lvPlan(now){
+function lvPlan(now         )          {
   now=(typeof now==='number')?now:Date.now();
-  const i=lvNow(), L=LEVELS[i], today=localDay(now), out=[], used=new Set();
-  const row=(kind, track, step)=>{ const tr=trackById(track); if(!tr || used.has(track)) return;
+  const i=lvNow(), L=LEVELS[i], today=localDay(now), out         =[], used=new Set        ();
+  const row=(kind               , track        , step               )=>{ const tr=trackById(track); if(!tr || used.has(track)) return;
     used.add(track); out.push({ kind, track, step, done:trackRunOn(tr, today) }); };
   const open=L.steps.map((s,k)=>({ s, k })).filter(x=>!lvStepDone(x.s));
   const warm=open.find(x=>x.s.cat==='rhythm') || L.steps.map((s,k)=>({ s, k })).find(x=>x.s.cat==='rhythm');
@@ -9522,24 +9529,24 @@ function lvPlan(now){
   out.push({ kind:'jam', track:'improv', step:null, done:lvJamDoneToday(today), ready:lvAllDone(i) });
   return out;
 }
-function lvJamDoneToday(day){
+function lvJamDoneToday(day        )          {
   return learner.sessions.some(s=>localDay(s.t)===day && /^improv:stage-/.test(s.drill));
 }
-function lvRowWhy(r){
+function lvRowWhy(r       )         {
   if(r.done) return t('td_done_row');
   if(r.kind==='jam') return r.ready ? t('lv_jam_counts').replace('{p}', LV_JAM_PCT) : t('lv_jam_wait');
-  if(r.kind==='review') return t('lv_review')+' · '+(r.reason==='due' ? t('next_due').replace('{n}', r.n) : t('next_'+r.reason));
-  const s=LEVELS[lvNow()].steps[r.step];
+  if(r.kind==='review') return t('lv_review')+' · '+(r.reason==='due' ? t('next_due').replace('{n}', r.n ) : t('next_'+r.reason));
+  const s=LEVELS[lvNow()].steps[r.step ];
   return (r.kind==='warm' ? t('lv_warm')+' · ' : '')+lvStepTxt(s).split(' · ').slice(1).join(' · ');
 }
-function lvOpenRow(code){
+function lvOpenRow(code        )       {
   const i=lvNow(), L=LEVELS[i];
   if(code==='jam'){ lvOpenJam(i); return; }
   const m=/^step:(\d+)$/.exec(code);
   if(m && L.steps[+m[1]]){ lvOpenStep(i, L.steps[+m[1]]); return; }
   lvJamFor=null;
 }
-function lvPick(i){ stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i))); lvJamFor=null; }
+function lvPick(i        )       { stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i))); lvJamFor=null; }
 const MT_FFT = 2048;
 const MT_CLARITY = 0.9, MT_RMS = 0.008;
 const MT_HZ_LO = 60, MT_HZ_HI = 1400;

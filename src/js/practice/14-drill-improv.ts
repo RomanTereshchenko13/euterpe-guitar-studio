@@ -42,65 +42,75 @@ let ivLabels = 'deg';           // 'deg' (against the chord) | 'names'
 let ivHints = 'all';            // what the neck shows: 'all' · 'target' (only the targets) · 'none'
 let ivRest = false;             // play two bars, rest two
 
-let iv = null;
-// iv = { bars, bar, barN, pulse, playing, clock, changes:[{t,bar,ch,judged,landed,rest}], notes, chordN, scaleN,
-//        restNoise, grips, showNext, lastRun, fresh }
-const ivMic = { on:false, live:null, starting:false, locker:null };
+/** what a heard note is against the chord */
+type IvKind = 'target' | 'chord' | 'scale' | 'out';
+/** a chord change of the run: when, which bar, and whether a target landed on it */
+interface IvChange { t: number; bar: number; ch: BarChord; judged: boolean; landed: boolean; rest: boolean }
+interface IvScore { changes: number; landed: number; pct: number; restNoise: number; notes: number; chordPct: number; scalePct: number; short?: boolean }
+interface IvStage { id: string; target: string; hints: string; rest: boolean; penta: boolean; maj: SeqPreset['steps']; min: SeqPreset['steps'] }
+interface IvRun {
+  bars: BarChord[]; bar: number; barN: number; pulse: number; playing: boolean; clock: ClockSpec | null;
+  changes: IvChange[]; notes: number; chordN: number; scaleN: number; restNoise: number;
+  grips: (number[][] & { bars?: BarChord[] }) | null; showNext: boolean; lastRun: IvScore | null; fresh: boolean;
+  lvMoved?: ReturnType<typeof lvAfterJam>;
+}
+let iv: IvRun | null = null;
+const ivMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- what it is played over ----
    A major key takes the band's presets; a minor key gets its own, so a ii–V–I in A minor
    is Bm7♭5 · E7 · Am7 and not a major I that clashes with the scale. Same count, so the
    saved index means "the n-th progression of the key's family". */
-const IV_MINOR_PRESETS = [
+const IV_MINOR_PRESETS: SeqPreset[] = [
   { name:'iiø–V–i',      steps:[[2,9,1],[7,6,1],[0,8,2]] },
   { name:'i–VI–III–VII', steps:[[0,1,1],[8,0,1],[3,0,1],[10,0,1]] },
   { name:'i–iv–v',       steps:[[0,1,1],[5,1,1],[7,1,1]] },
   { name:'i–iv–V',       steps:[[0,1,1],[5,1,1],[7,6,1]] },
   { name:'Minor blues',  steps:[[0,8,1],[0,8,1],[0,8,1],[0,8,1],[5,8,1],[5,8,1],[0,8,1],[0,8,1],[8,6,1],[7,6,1],[0,8,1],[7,6,1]] },
 ];
-function ivPresets(){ return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
+function ivPresets(): SeqPreset[] { return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
 /* the stages: harmony in the key's family, the target, how much the neck shows, rests */
-const IV_STAGES = [
+const IV_STAGES: IvStage[] = [
   { id:'root',  target:'root',  hints:'all',    rest:true,  penta:true,  maj:[[0,0,4]],          min:[[0,1,4]] },
   { id:'two',   target:'chord', hints:'target', rest:false, penta:true,  maj:[[0,0,2],[5,0,2]],  min:[[0,1,2],[5,1,2]] },
   { id:'blues', target:'chord', hints:'target', rest:false, penta:true,  maj:SEQ_PRESETS[4].steps, min:IV_MINOR_PRESETS[4].steps },
   { id:'third', target:'third', hints:'target', rest:false, penta:false, maj:SEQ_PRESETS[1].steps, min:IV_MINOR_PRESETS[1].steps },
   { id:'guide', target:'guide', hints:'none',   rest:false, penta:false, maj:SEQ_PRESETS[0].steps, min:IV_MINOR_PRESETS[0].steps },
 ];
-function ivStageNow(){ return stageAt('improv', IV_STAGES.length); }
-function ivStage(){ return IV_STAGES[ivStageNow()]; }
-function ivStageName(st){ return t('iv_st_'+st.id); }
+function ivStageNow(): number { return stageAt('improv', IV_STAGES.length); }
+function ivStage(): IvStage { return IV_STAGES[ivStageNow()]; }
+function ivStageName(st: IvStage): string { return t('iv_st_'+st.id); }
 /* picking a stage sets the drill up as the stage asks */
-function ivApplyStage(i){
+function ivApplyStage(i: number): void {
   const st=IV_STAGES[i];
   ivOver='stage'; ivTarget=st.target; ivHints=st.hints; ivRest=st.rest;
 }
 /* a run counts toward the stage only when the drill is set up as the stage (fewer hints
    than it shows are fine) */
-function ivMatchesStage(){
+function ivMatchesStage(): boolean {
   const st=ivStage();
   return ivOver==='stage' && ivTarget===st.target && ivRest===st.rest && IV_HINTS.indexOf(ivHints)>=IV_HINTS.indexOf(st.hints);
 }
-function ivYoursOffered(){ return seq.length>0; }
-function ivBars(){
+function ivYoursOffered(): boolean { return seq.length>0; }
+function ivBars(): BarChord[] {
   if(ivOver==='stage'){ const st=ivStage(); return presetBars({ steps: isMajorFamily(scIdx) ? st.maj : st.min }); }
   if(ivOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
   if(ivProg<0 && ivYoursOffered()){
-    const out=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
+    const out: BarChord[]=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
     return out;
   }
   const ps=ivPresets();
   return presetBars(ps[ivProg] || ps[0]);
 }
-function ivChordName(ch){ return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
+function ivChordName(ch: BarChord | null | undefined): string { return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
 /* the chord's tones as pc → { lab, deg } */
-function ivTones(ch){
-  const q=QUALITIES[ch.qi], m={};
+function ivTones(ch: { pc: number; qi: number }): Record<number, { lab: string; deg: number }> {
+  const q=QUALITIES[ch.qi], m: Record<number, { lab: string; deg: number }>={};
   q.iv.forEach((x,i)=>{ m[mod(ch.pc+x,12)]={ lab:q.lab[i], deg:q.deg[i] }; });
   return m;
 }
 /* is pc a target of chord ch under the current setting? */
-function ivIsTarget(pc, ch, target){
+function ivIsTarget(pc: number, ch: { pc: number; qi: number }, target?: string): boolean {
   const m=ivTones(ch)[pc]; if(!m) return false;
   target=target||ivTarget;
   if(target==='root') return m.deg===1;
@@ -109,13 +119,13 @@ function ivIsTarget(pc, ch, target){
   return true;
 }
 /* the scale the neck shows: the key's, or on the early stages its pentatonic */
-function ivPenta(){ return ivOver==='stage' && ivStage().penta; }
-function ivScalePcs(){
+function ivPenta(): boolean { return ivOver==='stage' && ivStage().penta; }
+function ivScalePcs(): Set<number> {
   const iv = ivPenta() ? (isMajorFamily(scIdx) ? [0,2,4,7,9] : [0,3,5,7,10]) : SCALES[scIdx].iv;
   return new Set(iv.map(x=>mod(keyRoot+x,12)));
 }
 /* what a heard note is against the chord: 'target' · 'chord' · 'scale' · 'out' */
-function ivClassify(pc, ch){
+function ivClassify(pc: number, ch: { pc: number; qi: number }): IvKind {
   if(ivIsTarget(pc, ch)) return 'target';
   if(ivTones(ch)[pc]) return 'chord';
   if(ivScalePcs().has(pc)) return 'scale';
@@ -123,7 +133,7 @@ function ivClassify(pc, ch){
 }
 /* the change a note heard at audio time `tt` belongs to: the last one begun, or the next
    one if it is only a little away (an anticipated landing) */
-function ivChangeAt(tt){
+function ivChangeAt(tt: number): IvChange | null {
   if(!iv || !iv.changes.length) return null;
   const early=IV_EARLY_BEATS*pulseSec();
   let c=null;
@@ -131,28 +141,28 @@ function ivChangeAt(tt){
   return c;
 }
 /* changes whose landing window has closed by audio time `now` */
-function ivClosed(now){ const w=IV_LAND_BEATS*pulseSec(); return iv.changes.filter(c=>!c.rest && c.t+w < now); }
-function ivScore(now){
+function ivClosed(now: number): IvChange[] { const w=IV_LAND_BEATS*pulseSec(); return iv!.changes.filter(c=>!c.rest && c.t+w < now); }
+function ivScore(now: number): IvScore {
   const closed=ivClosed(now), landed=closed.filter(c=>c.landed).length;
-  return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0, restNoise:iv.restNoise,
-           notes:iv.notes, chordPct: iv.notes ? Math.round(iv.chordN/iv.notes*100) : 0,
-           scalePct: iv.notes ? Math.round(iv.scaleN/iv.notes*100) : 0 };
+  return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0, restNoise:iv!.restNoise,
+           notes:iv!.notes, chordPct: iv!.notes ? Math.round(iv!.chordN/iv!.notes*100) : 0,
+           scalePct: iv!.notes ? Math.round(iv!.scaleN/iv!.notes*100) : 0 };
 }
 
 /* ---- lifecycle ---- */
-function beginImprov(){
+function beginImprov(): void {
   // a first visit on the stages starts set up as the stage
   if(ivOver==='stage' && !stageProg.improv) ivApplyStage(ivStageNow());
   iv={ bars:ivBars(), bar:0, barN:0, pulse:-1, playing:false, clock:null, changes:[], notes:0, chordN:0, scaleN:0, restNoise:0, grips:null, showNext:false, lastRun:null, fresh:false };
   renderImprov();
 }
-function endImprov(){
+function endImprov(): void {
   ivStop();
   ivMicStop();
   iv=null;
 }
-function ivToggle(){ if(iv && iv.playing) ivStop(); else ivPlay(); }
-function ivPlay(){
+function ivToggle(): void { if(iv && iv.playing) ivStop(); else ivPlay(); }
+function ivPlay(): void {
   if(!iv || iv.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -162,7 +172,7 @@ function ivPlay(){
   addClock(iv.clock);
   renderImprov();
 }
-function ivStop(){
+function ivStop(): void {
   if(!iv || !iv.playing) return;
   if(iv.clock){ removeClock(iv.clock); iv.clock=null; }
   clearVisualQ();
@@ -185,16 +195,16 @@ function ivStop(){
   iv.bar=0; iv.barN=0;
   renderImprov();
 }
-function ivMidis(){
-  if(!iv.grips || iv.grips.bars!==iv.bars){ iv.grips=gripsFor(iv.bars); iv.grips.bars=iv.bars; }
-  return iv.grips[iv.bar] || [];
+function ivMidis(): number[] {
+  if(!iv!.grips || iv!.grips.bars!==iv!.bars){ iv!.grips=gripsFor(iv!.bars); iv!.grips.bars=iv!.bars; }
+  return iv!.grips[iv!.bar] || [];
 }
 /* The band under an improvisation, one pulse: the guide guitar strums on the change and
    softer mid-bar (quiet while the mic listens: it plays chord tones and would score
    itself), the drawer's Bass and Drums, the bass an octave down while the mic listens
    (below where the pitch detector hears), and the click when asked — or when the mic
    listens with no band, so there is still a beat. Shared by Improvise within limits. */
-function ivBand(time, pulse, n, ch, midis, micOn){
+function ivBand(time: number, pulse: number, n: number, ch: { pc: number; qi: number }, midis: () => number[], micOn: boolean): void {
   const p=pulseSec(), mid=Math.floor(n/2);
   if(!micOn){
     if(pulse===0) strumMidi(midis(), time, 0.62, 0.026, +1);
@@ -212,7 +222,7 @@ function ivBand(time, pulse, n, ch, midis, micOn){
   }
   if((clickOn || (!bassOn && !grooveOn && micOn))) metroClick(time, pulse===0);
 }
-function ivTick(time, count){
+function ivTick(time: number, count: number): void {
   if(!iv) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0){ iv.bar=(iv.bar+1)%iv.bars.length; iv.barN++; }
@@ -229,20 +239,20 @@ function ivTick(time, count){
   });
 }
 /* play two bars, rest two: is bar n (counted from the start) a rest? */
-function ivRestBar(n){ return ivRest && Math.floor(n/2)%2===1; }
+function ivRestBar(n: number): boolean { return ivRest && Math.floor(n/2)%2===1; }
 /* the chord the next change brings (the next bar with a different chord), or none when
    the whole loop is one chord */
-function ivNextChord(bar){
-  const bs=iv.bars, cur=bs[bar];
+function ivNextChord(bar: number): BarChord | null {
+  const bs=iv!.bars, cur=bs[bar];
   for(let k=1;k<bs.length;k++){ const c=bs[(bar+k)%bs.length]; if(c.pc!==cur.pc || c.qi!==cur.qi) return c; }
   return null;
 }
 /* does the chord change at the next bar line? */
-function ivChangesNext(bar){ const bs=iv.bars, a=bs[bar], b=bs[(bar+1)%bs.length]; return a.pc!==b.pc || a.qi!==b.qi; }
+function ivChangesNext(bar: number): boolean { const bs=iv!.bars, a=bs[bar], b=bs[(bar+1)%bs.length]; return a.pc!==b.pc || a.qi!==b.qi; }
 
 /* ---- the mic ---- */
-function ivMicToggle(){ if(ivMic.on) ivMicStop(); else ivMicStart(); if(iv) renderImprov(); }
-function ivMicStart(){
+function ivMicToggle(): void { if(ivMic.on) ivMicStop(); else ivMicStart(); if(iv) renderImprov(); }
+function ivMicStart(): void {
   if(ivMic.on || ivMic.starting) return;
   ivMic.on=true; ivMic.starting=true;
   ivStatus('mic_asking');
@@ -255,19 +265,19 @@ function ivMicStart(){
     ivMic.live=r; ivStatus(null); renderImprov();
   });
 }
-function ivMicStop(){
+function ivMicStop(): void {
   ivMic.on=false; ivMic.starting=false; ivMic.locker=null;
   if(ivMic.live){ ivMic.live.stop(); ivMic.live=null; }
   ivStatus(null);
 }
-function ivStatus(key){
+function ivStatus(key: string | null): void {
   const el=document.getElementById('iv-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : ''; el.hidden=!key;
 }
 /* One note heard. `at` is the audio time the note began (tests pass it; live it is now,
    less the lock's own delay and the measured round trip). */
-function ivHeard(midi, at){
+function ivHeard(midi: number, at?: number): IvKind | 'rest' | null {
   if(!iv) return null;
   // below the lowest open string is the bass bleeding in, not the guitar
   if(midi < Math.min(...OPEN_MIDI)) return null;
@@ -291,16 +301,16 @@ function ivHeard(midi, at){
 }
 
 /* ---- DOM paint ---- */
-function ivWindow(){ return ivPos ? boxWindow(ivPos) : null; }
-function ivPaintBoard(){
+function ivWindow(): [number, number] | null { return ivPos ? boxWindow(ivPos) : null; }
+function ivPaintBoard(): void {
   const el=document.getElementById('iv-board'); if(!el || !iv) return;
   const ch=iv.bars[iv.bar], nxt=ivNextChord(iv.bar);
   const cur=ivTones(ch), next=iv.showNext && nxt ? ivTones(nxt) : null, scale=ivScalePcs(), win=ivWindow();
   // the hints: every dot is drawn, so what you play still lights up; the ones the
   // setting hides are invisible until heard
-  const hid = cls => ivHints==='none' || (ivHints==='target' && cls!=='target' && cls!=='next') ? ' iv-hid' : '';
-  const inWin=f=>!win || (f>=win[0] && f<=win[1]);
-  const label=(pc, m, c)=> ivLabels==='names' ? spellNote(c.lbl, pc, m.deg) : m.lab;
+  const hid = (cls: string) => ivHints==='none' || (ivHints==='target' && cls!=='target' && cls!=='next') ? ' iv-hid' : '';
+  const inWin=(f: number)=>!win || (f>=win[0] && f<=win[1]);
+  const label=(pc: number, m: { lab: string; deg: number }, c: BarChord)=> ivLabels==='names' ? spellNote(c.lbl, pc, m.deg) : m.lab;
   withFretsFor(win, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(!inWin(f)) return null;
@@ -309,21 +319,21 @@ function ivPaintBoard(){
       if(m){
         const tg=ivIsTarget(pc, ch);
         d=makeDot(labClass(m.lab)+' iv-tone'+(tg ? ' iv-target' : '')+hid(tg ? 'target' : 'chord'), label(pc, m, ch), OPEN_MIDI[si]+f);
-      } else if(nm && (ivHints==='all' || ivIsTarget(pc, nxt))){
-        d=makeDot('iv-ghost'+hid('next'), label(pc, nm, nxt), OPEN_MIDI[si]+f);
+      } else if(nm && (ivHints==='all' || ivIsTarget(pc, nxt!))){
+        d=makeDot('iv-ghost'+hid('next'), label(pc, nm, nxt!), OPEN_MIDI[si]+f);
       } else if(scale.has(pc)){
         // unlabelled in degree mode: their degrees would be the key's, the bright ones' the chord's
         d=makeDot('iv-scale'+hid('scale'), ivLabels==='names' ? simpleName(pc, keyLbl) : '', OPEN_MIDI[si]+f);
       }
-      if(d){ d.dataset.si=si; d.dataset.f=f; if(nm) d.classList.add('iv-next'); if(!d.textContent) d.setAttribute('aria-label', simpleName(pc, keyLbl)); }
+      if(d){ d.dataset.si=String(si); d.dataset.f=String(f); if(nm) d.classList.add('iv-next'); if(!d.textContent) d.setAttribute('aria-label', simpleName(pc, keyLbl)); }
       return d;
     });
-    renderNums(document.getElementById('iv-nums'));
+    renderNums(document.getElementById('iv-nums')!);
     if(win) revealFrets(el, win);
   });
 }
-function ivFlash(midi, kind){
-  document.querySelectorAll('#iv-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+function ivFlash(midi: number, kind: IvKind): void {
+  document.querySelectorAll<HTMLElement>('#iv-board .dot[data-midi="'+midi+'"]').forEach(d=>{
     d.classList.remove('iv-heard-target','iv-heard-chord','iv-heard-scale','iv-heard-out');
     void d.offsetWidth;    // restart the animation on a repeated note
     d.classList.add('iv-heard-'+kind);
@@ -332,7 +342,7 @@ function ivFlash(midi, kind){
   const fb=document.getElementById('iv-heard');
   if(fb){ fb.className='iv-heard '+kind; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('iv_kind_'+kind); }
 }
-function ivPaintStage(ch, nxt, pulse, rest){
+function ivPaintStage(ch: BarChord, nxt: BarChord | null, pulse: number, rest: boolean): void {
   const now=document.getElementById('iv-now'), nx=document.getElementById('iv-next');
   if(now) now.textContent=ivChordName(ch);
   if(nx) nx.textContent = nxt ? ivChordName(nxt) : '';
@@ -343,17 +353,17 @@ function ivPaintStage(ch, nxt, pulse, rest){
   if(bt){
     const n=barBeats();
     if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
-    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+    bt.querySelectorAll<HTMLElement>('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k! ===pulse));
   }
 }
-function ivPaintHud(){
+function ivPaintHud(): void {
   const el=document.getElementById('iv-hud'); if(!el || !iv) return;
   const ctx=audio();
   const sc = iv.playing ? ivScore(ctx ? ctx.currentTime : 0) : iv.lastRun;
   const show = ivMic.on && (iv.playing || !!iv.lastRun);
   el.hidden=!show;
   if(!show || !sc) { if(show) el.innerHTML=''; return; }
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v: string | number,l: string)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   el.innerHTML='<div class="pp-stats">'+
     stat(sc.landed+' / '+sc.changes, t('iv_landed_'+ivTarget))+
     (ivRest ? stat(sc.restNoise, t('iv_rest_noise')) : '')+
@@ -365,7 +375,7 @@ function ivPaintHud(){
       : iv.lvMoved==='top' ? t('lv_top') : iv.lvMoved==='wait' ? t('lv_jam_wait_run') : iv.lvMoved==='miss' ? t('lv_jam_miss').replace('{p}', LV_JAM_PCT)
       : t('lv_jam_count').replace('{k}', stageRec('levels').ok).replace('{n}', ST_PASS_RUNS))+'</p>' : '');
 }
-function renderImprov(){
+function renderImprov(): void {
   if(!iv) return;
   renderStageRow('iv-stages', 'iv-stage-desc', 'improv', IV_STAGES.map(s=>({ name:ivStageName(s) })), 'st_how_scored',
     i=>{ ivSet(()=>ivApplyStage(i)); if(iv) iv.fresh=false; }, iv.fresh, ivMatchesStage());
@@ -400,7 +410,7 @@ function renderImprov(){
 }
 /* a setup change: saved; a run in progress follows along (the score is kept — the
    target is per change, judged when it happens) */
-function ivSet(fn){
+function ivSet(fn: () => void): void {
   fn(); saveState();
   if(iv){
     if(iv.playing){ iv.bars=ivBars(); iv.grips=null; if(iv.bar>=iv.bars.length) iv.bar=0; }

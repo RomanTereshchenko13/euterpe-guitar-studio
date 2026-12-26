@@ -17,7 +17,15 @@
 const SCH_LEN = 6;              // progressions in a round
 const SCH_CHORD_SEC = 1.15;     // each chord sounds this long (two strums)
 /* by scale degree (0-based); the minor V is the major one, as songs play it */
-const SCH_STAGES = {
+interface SchStage { id: string; degs: number[]; progs: number[][]; sev?: boolean }
+/** a degree as a stage plays it */
+interface SchChord { deg: number; pc: number; lbl: string; qi: number; roman: string }
+interface SchRound {
+  stage: number; queue: number[][]; total: number; done: number;
+  cur: { prog: number[]; slot: number; picks: number[] } | null;
+  answered: boolean; right: number; slots: number; wrong: Record<number, 1>; finished: boolean; fresh: boolean;
+}
+const SCH_STAGES: Record<'maj' | 'min', SchStage[]> = {
   maj: [
     { id:'145',  degs:[0,3,4],         progs:[[0,3,4,0],[0,4,3,0],[0,3,0,4],[0,4,0,3],[0,3,4,3],[0,0,3,4]] },
     { id:'vi',   degs:[0,3,4,5],       progs:[[0,5,3,4],[0,4,5,3],[0,3,5,4],[0,5,4,3],[0,3,4,5],[0,5,3,0]] },
@@ -36,19 +44,17 @@ const SCH_STAGES = {
 /* a triad's seventh chord: major → maj7 (the dominant → 7), minor → m7, dim → m7♭5 */
 const QI_MAJ=0, QI_MIN=1, QI_DOM7=6, QI_MAJ7=7, QI_MIN7=8, QI_HDIM7=9, QI_DIM=10;
 
-let sch = null;
-// sch = { stage, queue:[[deg…]…], total, done, cur:{prog, slot, picks:[deg|null]}, answered,
-//         right, slots, wrong:{}, finished, fresh }
+let sch: SchRound | null = null;
 
-function schMode(){ return isMajorFamily(scIdx) ? 'maj' : 'min'; }
-function schStages(){ return SCH_STAGES[schMode()]; }
-function schStageId(){ return 'songchords-'+schMode(); }
-function schStageNow(){ return stageAt(schStageId(), schStages().length); }
-function schStageName(st){ return t('sch_st_'+schMode()+'_'+st.id); }
+function schMode(): 'maj' | 'min' { return isMajorFamily(scIdx) ? 'maj' : 'min'; }
+function schStages(): SchStage[] { return SCH_STAGES[schMode()]; }
+function schStageId(): string { return 'songchords-'+schMode(); }
+function schStageNow(): number { return stageAt(schStageId(), schStages().length); }
+function schStageName(st: SchStage): string { return t('sch_st_'+schMode()+'_'+st.id); }
 /* The key's chords by degree, from its plain major or natural minor (a mode is heard as
    its family: songs in Dorian or Mixolydian are still worked out against I or i), with a
    minor key's v made the major V. */
-function schDegrees(){
+function schDegrees(): { deg: number; roman: string; rootPc: number; lbl: string; qi: number }[] {
   const sc=schMode()==='maj' ? MAJ_IV : MIN_IV;
   return diatonicTriads(keyRoot, sc).map(c=>{
     const off=sc[c.deg]-MAJ_IV[c.deg];
@@ -59,30 +65,30 @@ function schDegrees(){
     return { deg:c.deg, roman:r, rootPc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), qi };
   });
 }
-function schKeyName(){ return noteTxt(keyLbl)+' '+t(schMode()==='maj' ? 'sch_key_maj' : 'sch_key_min'); }
-function schSeventh(deg, qi){
+function schKeyName(): string { return noteTxt(keyLbl)+' '+t(schMode()==='maj' ? 'sch_key_maj' : 'sch_key_min'); }
+function schSeventh(deg: number, qi: number): number {
   if(qi===QI_DIM) return QI_HDIM7;
   if(qi===QI_MIN) return QI_MIN7;
   if(qi===QI_MAJ) return (deg===4 || (schMode()==='min' && deg===6)) ? QI_DOM7 : QI_MAJ7;
   return qi;
 }
 /* the chord a degree is played as at this stage */
-function schChord(deg, sev){
+function schChord(deg: number, sev?: boolean): SchChord {
   const d=schDegrees()[deg]; const qi=sev ? schSeventh(deg, d.qi) : d.qi;
   return { deg, pc:d.rootPc, lbl:d.lbl, qi, roman:d.roman };
 }
 /* an item id is the roman numeral in ASCII ("sch:bVI", "sch:iio") */
-function schItemId(deg){ return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
-function schChordTxt(c){ return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
+function schItemId(deg: number): string { return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
+function schChordTxt(c: SchChord): string { return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
 /* the numeral as it is written: V7, Imaj7, ii7 (lower case already says minor), iiø7 */
-function schRomanTxt(c){
+function schRomanTxt(c: SchChord): string {
   const s=QUALITIES[c.qi].short;
   if(QUALITIES[c.qi].grp!=='seventh') return c.roman;
   if(s==='m7♭5') return c.roman.replace('°','')+'ø7';
   return c.roman+(s==='m7' ? '7' : s);
 }
-function schBuildQueue(st){
-  const out=[]; let last=null;
+function schBuildQueue(st: SchStage): number[][] {
+  const out: number[][]=[]; let last: number[] | null=null;
   while(out.length<SCH_LEN){
     let deal=earShuffle(st.progs);
     if(last && deal[0]===last && deal.length>1) deal=deal.slice(1).concat(deal[0]);
@@ -93,14 +99,14 @@ function schBuildQueue(st){
 }
 
 /* ---- the round ---- */
-function schBegin(){
+function schBegin(): void {
   sch={ stage:schStageNow(), queue:[], total:0, done:0, cur:null, answered:false, right:0, slots:0, wrong:{}, finished:false, fresh:false };
   const act=document.getElementById('sch-active'), sum=document.getElementById('sch-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   schStart();
 }
-function schEnd(){ sch=null; }
-function schStart(){
+function schEnd(): void { sch=null; }
+function schStart(): void {
   if(!sch) return;
   const st=schStages()[schStageNow()];
   Object.assign(sch, { stage:schStageNow(), queue:schBuildQueue(st), done:0, right:0, slots:0, wrong:{}, finished:false, cur:null });
@@ -109,10 +115,10 @@ function schStart(){
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   schNext();
 }
-function schNext(){
+function schNext(): void {
   if(!sch) return;
   if(!sch.queue.length){ schFinish(); return; }
-  sch.cur={ prog:sch.queue.shift(), slot:1, picks:[] };
+  sch.cur={ prog:sch.queue.shift()!, slot:1, picks:[] };
   sch.cur.picks[0]=0;           // the tonic is given: it is how you hear the key
   sch.answered=false;
   schRender();
@@ -120,7 +126,7 @@ function schNext(){
 }
 /* the progression on real grips that stay near each other, two strums a chord, and a
    bass root under each so the function is heard, not only the top note */
-function schReplay(){
+function schReplay(): void {
   if(!sch || !sch.cur) return;
   const ctx=audio(); if(!ctx) return;
   const st=schStages()[sch.stage], chords=sch.cur.prog.map(d=>schChord(d, st.sev));
@@ -133,7 +139,7 @@ function schReplay(){
     pluckAt(36+chords[i].pc+(chords[i].pc<4 ? 12 : 0), t0, L*0.95, 0.7);
   });
 }
-function schPick(deg){
+function schPick(deg: number): void {
   if(!sch || !sch.cur || sch.answered) return;
   const c=sch.cur, want=c.prog[c.slot], ok=deg===want;
   recordAttempt(schItemId(want), ok);
@@ -144,19 +150,19 @@ function schPick(deg){
   if(c.slot>=c.prog.length){ sch.answered=true; sch.done++; }
   schRender();
 }
-function schFinish(){
-  sch.finished=true; sch.cur=null;
-  const pct=sch.slots ? Math.round(sch.right/sch.slots*100) : 0;
-  const st=schStages()[sch.stage];
+function schFinish(): void {
+  sch!.finished=true; sch!.cur=null;
+  const pct=sch!.slots ? Math.round(sch!.right/sch!.slots*100) : 0;
+  const st=schStages()[sch!.stage];
   drillRecord('songchords:'+schMode()+'-'+st.id, pct);
   const moved=stageRun(schStageId(), pct>=ST_PASS_PCT, schStages().length);
   saveState();
-  sch.fresh = moved==='up';
+  sch!.fresh = moved==='up';
   schRenderSummary(pct);
 }
 
 /* ---- DOM paint ---- */
-function schRender(){
+function schRender(): void {
   if(!sch) return;
   const stages=schStages(), st=stages[sch.stage];
   renderStageRow('sch-stages', 'sch-stage-desc', schStageId(), stages.map(s=>({ name:schStageName(s) })), 'st_how_round',
@@ -176,8 +182,8 @@ function schRender(){
       if(i===0){ cls+=' given'; txt=schRomanTxt(real); }
       else if(picked!=null){ cls+=picked===d ? ' right' : ' wrong'; txt=schRomanTxt(schChord(picked, st.sev)); }
       else if(i===c.slot) cls+=' now';
-      const under = (i===0 || picked!=null) ? '<span class="sch-name">'+(sch.answered || i===0 ? schChordTxt(real) : '')+'</span>' : '<span class="sch-name"></span>';
-      const fix = sch.answered && picked!=null && picked!==d ? '<span class="sch-fix">'+schRomanTxt(real)+'</span>' : '';
+      const under = (i===0 || picked!=null) ? '<span class="sch-name">'+(sch!.answered || i===0 ? schChordTxt(real) : '')+'</span>' : '<span class="sch-name"></span>';
+      const fix = sch!.answered && picked!=null && picked!==d ? '<span class="sch-fix">'+schRomanTxt(real)+'</span>' : '';
       return '<div class="'+cls+'" aria-label="'+t('sch_slot').replace('{n}', i+1)+'"><b>'+txt+'</b>'+fix+under+'</div>';
     }).join('<span class="sch-dash" aria-hidden="true">–</span>');
   }
@@ -186,14 +192,14 @@ function schRender(){
   if(host){
     host.innerHTML=st.degs.filter(d=>d!==0 || st.progs.some(pr=>pr.slice(1).includes(0))).map(d=>{
       const c=schChord(d, st.sev);
-      return '<button type="button" class="btn ear-choice sch-choice" data-deg="'+d+'"'+(sch.answered||!sch.cur?' disabled':'')+
+      return '<button type="button" class="btn ear-choice sch-choice" data-deg="'+d+'"'+(sch!.answered||!sch!.cur?' disabled':'')+
         ' aria-label="'+schRomanTxt(c)+' ('+schChordTxt(c)+')"><b>'+schRomanTxt(c)+'</b><small>'+schChordTxt(c)+'</small></button>';
     }).join('');
   }
   const fb=document.getElementById('sch-feedback');
   if(fb){
     if(sch.answered && sch.cur){
-      const ok=sch.cur.prog.every((d,i)=>sch.cur.picks[i]===d);
+      const ok=sch.cur.prog.every((d,i)=>sch!.cur!.picks[i]===d);
       fb.textContent=(ok ? t('ear_right') : t('ear_wrong'))+' · '+sch.cur.prog.map(d=>schChordTxt(schChord(d, st.sev))).join(' – ');
       fb.className='ear-feedback '+(ok ? 'good' : 'bad');
     } else { fb.textContent=''; fb.className='ear-feedback'; }
@@ -202,17 +208,17 @@ function schRender(){
   if(nx){ nx.hidden=!sch.answered; nx.innerHTML=sch.queue.length ? t('ear_next')+' &rarr;' : t('drill_done'); }
   applyDrillCtx();
 }
-function schRenderSummary(pct){
-  const missed=Object.keys(sch.wrong).map(Number);
-  const st=schStages()[sch.stage];
+function schRenderSummary(pct: number): void {
+  const missed=Object.keys(sch!.wrong).map(Number);
+  const st=schStages()[sch!.stage];
   const review=missed.length ? missed.map(d=>{ const c=schChord(d, st.sev);
     return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ chVoicing=0; chTriads=false; setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
   renderDrillSummary('sch-summary', 'sch-active', { review, again:schStart, stats:[
     [pct+'%', t('drill_score')],
-    [sch.right+' / '+sch.slots, t('sch_named')],
-    [t('st_n').replace('{n}', schStageNow()+1).replace('{m}', schStages().length), sch.fresh ? t('st_new') : schStageName(schStages()[schStageNow()])] ] });
+    [sch!.right+' / '+sch!.slots, t('sch_named')],
+    [t('st_n').replace('{n}', schStageNow()+1).replace('{m}', schStages().length), sch!.fresh ? t('st_new') : schStageName(schStages()[schStageNow()])] ] });
 }
-function schRefreshLang(){ if(sch && !sch.finished) schRender(); }
+function schRefreshLang(): void { if(sch && !sch.finished) schRender(); }
 
 registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
                 begin:schBegin, end:schEnd, isActive:()=>!!sch, refreshLang:schRefreshLang,
@@ -225,6 +231,6 @@ registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
 (function initSongChords(){
   const area=document.getElementById('sch-area'); if(!area) return;
   const ch=document.getElementById('sch-choices');
-  if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg); });
+  if(ch) ch.addEventListener('click', e=>{ const b=(e.target as Element).closest<HTMLButtonElement>('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg!); });
   const nx=document.getElementById('sch-next'); if(nx) nx.onclick=()=>{ if(sch && sch.answered) schNext(); };
 })();
