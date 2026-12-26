@@ -715,7 +715,7 @@
     --mono: 'JetBrains Mono', ui-monospace, monospace;
   }
   header { background: var(--bg); border-bottom-color: transparent; }
-  .ctrl-label, .tbc-label, .pp-lab, .pp-sec, .aside-head span, .sheet-h, .co-lab, .iv-lab {
+  .ctrl-label, .tbc-label, .pp-lab, .pp-sec, .aside-head span, .sheet-h, .co-lab {
     text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--text-dim);
   }
   .sheet-h { font-size: 15px; font-weight: 600; color: var(--text); }
@@ -840,6 +840,34 @@
   .drill-card .dc-meta, .drill-card .dc-last { grid-column: 2 / -1; }
   .dc-dur { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-dim); font-family: var(--mono); }
   .dc-dur .ico { font-size: 13px; }
+  .board {
+    background: repeating-linear-gradient(180deg, rgba(255, 230, 190, 0.03) 0 1px, rgba(0, 0, 0, 0) 1px 5px, rgba(0, 0, 0, 0.05) 5px 6px, rgba(0, 0, 0, 0) 6px 9px),
+                linear-gradient(180deg, #503524, #3A2616);
+    border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 230, 190, 0.1);
+  }
+  .nut { width: 8px; background: linear-gradient(90deg, #C9BD9C, #F4EBD3 50%, #C9BD9C); box-shadow: 2px 0 3px rgba(0, 0, 0, 0.5); }
+  .cell { border-right-width: 3px; border-image: linear-gradient(180deg, #F1ECE2 0%, #9C968A 60%, #6E6A62 100%) 1; }
+  .cell::before, .ocell::before { background: linear-gradient(180deg, #8A8479, #F3EEE2 45%, #7C766B); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); }
+  .cell.inlay::after { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #FFFDF6, #D9D2C2 55%, #A79F8E); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+  .board .dot { box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.28), 0 3px 6px rgba(0, 0, 0, 0.5); }
+  .board .dot.in-shape { box-shadow: 0 0 0 2px #1A120A, 0 0 0 4px var(--text), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.5); }
+  .board .dot.playing { box-shadow: 0 0 0 3px #1A120A, 0 0 0 5px #fff, 0 0 18px 4px rgba(255, 255, 255, 0.45); }
+  .board .dot.d-dim, .board .dot.quiz { box-shadow: none; }
+  .board .dot.quiz.hit { box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5); }
+  .neck-focus-btn { margin-left: auto; width: 36px; height: 36px; border: none; border-radius: 12px; background: var(--bg-panel-2); color: var(--text); font-size: 17px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .neck-focus-btn:hover { background: var(--bg-raise); }
+  .neck-focus-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  body.mode-practice .neck-focus-btn { display: none; }
+  body.neck-focus header, body.neck-focus #strip-ref, body.neck-focus .board-meta, body.neck-focus .main,
+  body.neck-focus .aside, body.neck-focus #shapes-card, body.neck-focus footer, body.neck-focus .mainnav { display: none !important; }
+  body.neck-focus { padding-bottom: 0; }
+  body.neck-focus #board-region {
+    position: fixed; inset: 0; z-index: 50; margin: 0; box-shadow: none; background: var(--bg);
+    display: flex; flex-direction: column; justify-content: center; gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  body.neck-focus .srow { height: clamp(38px, calc((100dvh - 130px) / 6), 72px); }
+  body.neck-focus .dot { width: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); height: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -1037,6 +1065,7 @@
       <button class="btn" id="g-deg"><span class="lens-long" data-i18n="b_intervals">Інтервали</span><span class="lens-short" aria-hidden="true">♭3</span></button>
     </div>
     <button class="ph-help" id="view-help" type="button" aria-expanded="false" aria-controls="view-desc">?</button>
+    <button class="neck-focus-btn" id="neck-focus" type="button" aria-pressed="false"></button>
   </div>
   <div class="scroll"><div class="board"><div class="fretboard" id="board"></div></div><div class="fretnums" id="nums"></div></div>
 </div>
@@ -2083,9 +2112,10 @@ const I18N = {
       prog_active:'Активних днів', prog_due:'До повтору',
       td_goal:'Ціль дня · {n} вправи', td_left_1:'Ще 1 вправа', td_left_n:'Ще {n} вправи', td_reached:'Ціль дня виконано',
       td_streak:'{n} дн. поспіль', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
-      td_ring:'{d} з {g}', td_all:'Усі вправи',
+      td_ring:'{d} з {g}',
       pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
-      prog_next:'Наступне', next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
+      neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
+      next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
     bk_exported:'Збережено:', bk_err_export:'Не вдалося створити файл.',
     bk_err_parse:'Це не файл JSON.', bk_err_notours:'Це не файл прогресу Euterpe.',
@@ -2234,9 +2264,10 @@ const I18N = {
       prog_active:'Active days', prog_due:'Due to review',
       td_goal:'Daily goal · {n} drills', td_left_1:'1 drill to go', td_left_n:'{n} drills to go', td_reached:'Daily goal reached',
       td_streak:'{n}-day streak', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
-      td_ring:'{d} of {g}', td_all:'All drills',
+      td_ring:'{d} of {g}',
       pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
-      prog_next:'Practise next', next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
+      neck_full:'Full-screen neck', neck_exit:'Exit full screen',
+      next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
     bk_exported:'Saved:', bk_err_export:'Could not create the file.',
     bk_err_parse:"That isn't a JSON file.", bk_err_notours:"That isn't a Euterpe progress file.",
@@ -3772,6 +3803,7 @@ function applyLang(){
   applyDrillCtx();
   setHView(hView); setScView(scView);
   renderStrip();   
+  paintNeckFocus();
   applyAudioAvailability();
   micRefreshLang();
   calRefreshLang();
@@ -6758,6 +6790,30 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
                  cbPalette, fnShapes, welcomeSeen })
   };
 }
+let neckFocus = false;
+function paintNeckFocus(){
+  const b = document.getElementById('neck-focus'); if(!b) return;
+  b.innerHTML = ico(neckFocus ? 'shrink' : 'expand');
+  const lab = t(neckFocus ? 'neck_exit' : 'neck_full');
+  b.setAttribute('aria-label', lab); b.title = lab;
+  b.setAttribute('aria-pressed', neckFocus ? 'true' : 'false');
+}
+function setNeckFocus(on){
+  neckFocus = !!on;
+  document.body.classList.toggle('neck-focus', neckFocus);
+  const fsEl = document.fullscreenElement;
+  if(neckFocus && !fsEl && document.documentElement.requestFullscreen){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else if(!neckFocus && fsEl && document.exitFullscreen){
+    document.exitFullscreen().catch(()=>{});
+  }
+  paintNeckFocus();
+}
+{ const b = document.getElementById('neck-focus');
+  if(b) b.addEventListener('click', ()=>setNeckFocus(!neckFocus));
+  document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && neckFocus) setNeckFocus(false); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && neckFocus) setNeckFocus(false); });
+  paintNeckFocus(); }
 (function () {
   function showUpdateToast(worker) {
     var toast = document.getElementById('pwa-toast');

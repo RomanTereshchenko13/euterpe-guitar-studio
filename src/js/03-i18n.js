@@ -117,6 +117,7 @@ const I18N = {
       td_streak:'{n} дн. поспіль', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
       td_ring:'{d} з {g}',
       pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
+      neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
       next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
     // progress backup (13-backup.js)
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
@@ -270,6 +271,7 @@ const I18N = {
       td_streak:'{n}-day streak', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
       td_ring:'{d} of {g}',
       pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
+      neck_full:'Full-screen neck', neck_exit:'Exit full screen',
       next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
     // progress backup (13-backup.js)
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
