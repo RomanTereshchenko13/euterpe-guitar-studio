@@ -27,10 +27,11 @@ document.getElementById('tb-tuning').onchange=function(){
 /* the three part volumes: same click-free ramp, each on its own bus */
 function partVolGet(part){ return part==='guitar' ? guitarVol : part==='click' ? clickVol : fxVol; }
 function partVolSet(part, v){ if(part==='guitar') guitarVol=v; else if(part==='click') clickVol=v; else fxVol=v; }
-/* say which guitar plays: the recordings once any decoded, else the synthesized string */
+/* say which guitar plays: the recordings once any decoded; before the first sound they
+   are still waiting; where they cannot decode, the synthesized string */
 function paintGuitarSource(){
   const el=document.getElementById('tb-gtr-src'); if(!el) return;
-  el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : 'gtr_syn');
+  el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : samplesState==='off' ? 'gtr_syn' : 'gtr_wait');
 }
 function paintPartVolumes(){
   ['guitar','click','fx'].forEach(part=>{

@@ -6,6 +6,9 @@ if(!hadState){
   // toggle takes over from the next visit on.
   try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; lang = /^uk\b/i.test(nav) ? 'uk' : 'en'; }catch(_){ /* keep the 'uk' default */ }
 }
+// On a phone the sheets are overlays over the page, so a sheet left open last time
+// would greet the next visit with the page covered: start with them shut there.
+try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ toolbarOpen=false; backingOpen=false; keySheetOpen=false; chordSheetOpen=false; tempoSheetOpen=false; } }catch(_){ /* no matchMedia: keep what was saved */ }
 ntRoot=keyLbl;   // Notes follows the shared root from the first paint
 applyTuning();
 applyLang();

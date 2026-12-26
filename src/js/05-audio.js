@@ -150,10 +150,10 @@ function loadSamples(){
     try{
       const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-      const done=()=>{ if(--left===0){ samplesState='ready'; paintGuitarSource(); } };
+      const done=()=>{ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } };
       const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
       if(p && p.catch) p.catch(()=>{});
-    }catch(e){ if(--left===0) samplesState='ready'; }
+    }catch(e){ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } }
   });
 }
 function nearestSample(midi){
