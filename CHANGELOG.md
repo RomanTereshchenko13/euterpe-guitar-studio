@@ -6,7 +6,13 @@ _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by 
 
 - Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar, and with the mic on every note you play lights up and each chord change counts whether you landed on a chord tone, the 3rd or the guide tones.
 - Find the note on the guitar replaces Name notes: a note and a string, played into the mic or tapped, one string at a time or on all six, with a fretboard map of what you know; and Echo the phrase plays a short line in one position for you to play back.
-- Degrees on the neck and Scale degrees by ear join Practice, the timing drill walks scales in 3rds or groups and can speed up by itself, One-minute changes is retired, and there are new tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant).
+- Every drill has stages, and the next one opens after two runs in a row at 85% or better; Triads on the strings, Fretboard run and Song chords by ear are new (Chord quality and Intervals by ear are gone), Degrees on the neck starts with octaves, Scale degrees by ear can be answered on the guitar, and there are new tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant).
+
+## v3.0.2 — 2026-12-26
+
+- The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.
+- Switching the mic on asks for it right away and says "Listening" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.
+- Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off.
 
 ## v3.0.1 — 2026-12-26
 

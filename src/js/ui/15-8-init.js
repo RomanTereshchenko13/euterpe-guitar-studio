@@ -95,7 +95,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
-    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit }),
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
     // echo the phrase
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
     echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
@@ -109,12 +109,12 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setIv:(o)=>{ if(o.over) ivOver=o.over; if(o.prog!=null) ivProg=o.prog; if(o.target) ivTarget=o.target; if(o.pos!=null) ivPos=o.pos; if(o.labels) ivLabels=o.labels; if(iv) renderImprov(); },
     // find the note on the guitar (pitch lock is pure; the mic loop needs a browser)
     startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
-    getFx:()=>ffx, FF_LEN, FF_LIMITS, pitchLocker, PL_LOCK_FRAMES, PL_RELEASE_FRAMES,
+    getFx:()=>ffx, FF_LEN, FF_LIMITS,
     setFf:(o)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
     getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     // ear-training drills
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
-    earChoices:()=>(ear?ear.cfg.choices():[]), INTERVALS, EAR_QUAL_IDX,
+    earChoices:()=>(ear?ear.cfg.choices():[]), earHeard, earMicOn:()=>earMic.on, earCadence, earPromptSec,
     // chord-change fluency drill
     // rhythm guitar (strumming & comping as one drill)
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
@@ -122,13 +122,24 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setSpOver:(v)=>spSet(()=>{ spOver=v; }), setSpProg:(i)=>spSet(()=>{ spProg=i; }),
     SP_SWINGS, setSpSwing:(i)=>{ spSwing=i; }, setSpAccent:(v)=>{ spAccent=!!v; },
     setSpMute:(v)=>{ spMute=!!v; }, setSpBand:(v)=>{ bassOn=!!v; grooveOn=!!v; },
-    spTickNow:(t,c)=>spTick(t,c),
+    spTickNow:(t,c)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i)=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
     // ear levels
-    EAR_LEVELS, earLevel, earPool,
+    earLevels, earLevel, earPool,
+    // drill stages (13-stages.js)
+    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v)=>{ stageProg=v; },
+    ST_PASS_PCT, ST_PASS_RUNS,
+    // song chords by ear
+    startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
+    // triads on strings
+    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
+    // fretboard run
+    startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
+    setRn:(o)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t,c)=>rnTick(t,c),
     // subdivision & timing drill
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
     setSdSeq:(i,r)=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
     setSdSub:(i)=>{ sdSub=i; }, setSdPos:(i)=>{ sdPos=i; }, setSdNotes:(v)=>{ sdNotes=!!v; },
+    setSdGroup:(g)=>{ sdGroup=g; }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
     sdTickNow:(t,c)=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,
     setFret:(i)=>{ fretRangeIdx=i; },
@@ -152,6 +163,14 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // is driven end to end with no microphone
     scoredRun, SC_TOL_MAX,
     sdScore, spScore,
+    // scoring honesty and the fixes around it (v3.0.2)
+    pitchLocker, pitchDetectorFor, frameRms, MT_RMS, PL_LOCK_FRAMES, PL_RELEASE_FRAMES, PL_REATTACK,
+    scoredSlots, calVerdict, CAL_MAX_MAD, calDevicesChanged, calOutNow,
+    getCalOut:()=>calOutMs, setCalOut:(v)=>{ calOutMs=v; }, setCalDevSig:(v)=>{ calDevSig=v; }, setCalStale:(v)=>{ calStale=!!v; }, getCalStale:()=>calStale,
+    onsetStart, onsetStop, getOnsetUsers:()=>onsetUsers,
+    addClock, removeClock, getBuses:()=>({ backing, cue, fx, sampleBus, bass, groove, leadTarget }), wakeWanted,
+    lblSpells, sessCounts, learnerToday, GOAL_MIN_BARS, shortcutKey,
+    getKbdOn:()=>kbdOn, setKbdOn:(v)=>{ kbdOn=!!v; },
     // accessibility + onboarding
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v)=>{ cbPalette=!!v; }, setFnShapes:(v)=>{ fnShapes=!!v; }, setWelcomeSeen:(v)=>{ welcomeSeen=!!v; },

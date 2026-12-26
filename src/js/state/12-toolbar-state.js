@@ -154,6 +154,23 @@ const svOneOf = (...xs) => v => xs.includes(v) ? v : undefined;
 const svInt = (lo, hi) => v => Number.isInteger(v) && v>=lo && v<=hi ? v : undefined;
 const svNum = (lo, hi) => v => typeof v==='number' && v>=lo && v<=hi ? v : undefined;
 const svIdx = arr => v => Number.isInteger(v) && arr[v]!==undefined ? v : undefined;
+/* A saved note label is data, and goes on screen through innerHTML (the strip's chips, the
+   chord box, the progression drawer). Only a real spelling of its own root is taken —
+   a letter and up to two ♯ or ♭, naming that pitch class; anything else (an old bug, a
+   hand-edited or hostile backup file) falls back to the root's plain spelling, so the
+   save still opens on the right root. */
+const LBL_RE = /^[A-G](?:#{1,2}|b{1,2})?$/;
+const LBL_LETTER = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+function lblSpells(v, pc){
+  if(typeof v!=='string' || !LBL_RE.test(v)) return false;
+  const acc=v.slice(1), shift=acc[0]==='#' ? acc.length : -acc.length;
+  return mod(LBL_LETTER[v[0]]+shift, 12)===pc;
+}
+const svLbl = rootKey => (v, s) => {
+  const pc=svInt(0, 11)(s[rootKey]);
+  if(typeof v!=='string' || pc===undefined) return undefined;
+  return lblSpells(v, pc) ? v : ROOTS[pc];
+};
 function savedFields(){ return [
   ['lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ lang=v; }],
   ['mode',         svOneOf('reference','practice'),       ()=>currentMode,  v=>{ currentMode=v; }],
@@ -178,13 +195,15 @@ function savedFields(){ return [
   ['cbPalette',    svBool,                                ()=>cbPalette,    v=>{ cbPalette=v; }],
   ['fnShapes',     svBool,                                ()=>fnShapes,     v=>{ fnShapes=v; }],
   ['welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ welcomeSeen=v; }],
+  // single-key shortcuts (new in v3.0.2; absent = on)
+  ['kbdOn',        svBool,                                ()=>kbdOn,        v=>{ kbdOn=v; }],
   // the key keeps the save names it had when it was the only root ('gRoot', 'gRootLbl');
   // a label only means something next to the root it spells
   ['gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ keyRoot=v; }],
-  ['gRootLbl',     (v,s)=>typeof v==='string' && svInt(0, 11)(s.gRoot)!==undefined ? v : undefined,
+  ['gRootLbl',     svLbl('gRoot'),
                                                           ()=>keyLbl,       v=>{ keyLbl=v; }],
   ['chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ chRoot=v; }],
-  ['chLbl',        (v,s)=>typeof v==='string' && svInt(0, 11)(s.chRoot)!==undefined ? v : undefined,
+  ['chLbl',        svLbl('chRoot'),
                                                           ()=>chLbl,        v=>{ chLbl=v; }],
   ['gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ gMode=v; }],
   ['hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ hView=v; }],
@@ -203,7 +222,7 @@ function savedFields(){ return [
   ['ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ ntFilter=v; }],
   ['seq',          v=>Array.isArray(v) ? v
                        .filter(st=>st && svInt(0, 11)(st.pc)!==undefined && svIdx(QUALITIES)(st.qi)!==undefined)
-                       .map(st=>({pc:st.pc, lbl:(typeof st.lbl==='string'?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
+                       .map(st=>({pc:st.pc, lbl:(lblSpells(st.lbl, st.pc)?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
                        : undefined,                       ()=>seq,          v=>{ seq=v; }],
   ['seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ seqLoopOn=v; }],
   ['playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ playSrc=v; }],
@@ -214,6 +233,8 @@ function savedFields(){ return [
   // round-trip latency, bounded by the measurement's own ceiling so a bad save can't skew every score
   ['calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ calMs=v; }],
   ['calKnown',     svBool,                                ()=>calKnown,     v=>{ calKnown=v; }],
+  // the output latency the browser reported when it was measured (new in v3.0.2; absent = not reported)
+  ['calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ calOutMs=v; }],
   // tracks already run once (the first-run hint); rebuilt key by key and bounded
   ['drillSeen',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out={}; let n=0;
@@ -241,7 +262,24 @@ function savedFields(){ return [
   // echo the phrase (new in v3.1.0)
   ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
   ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
-  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }]
+  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }],
+  // the 3.1 exercise set (absent = the defaults): where the degrees' root sits, and each
+  // staged drill's stage, rebuilt key by key and bounded
+  ['dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }],
+  ['sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ sdGroup=v; }],
+  ['rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ rnPos=v; }],
+  ['rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ rnStr=v; }],
+  ['spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ spChange=v; }],
+  ['stageProg',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
+                        const out={}; let n=0;
+                        for(const k of Object.keys(v)){
+                          const r=v[k];
+                          if(!k.length || k.length>32 || ++n>32 || !r || typeof r!=='object') continue;
+                          const at=svInt(0, 19)(r.at), ok=svInt(0, 9)(r.ok), top=svInt(0, 20)(r.top);
+                          if(at===undefined || ok===undefined || top===undefined) continue;
+                          out[k]={ at, ok, top };
+                        }
+                        return out; },                    ()=>stageProg,    v=>{ stageProg=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule

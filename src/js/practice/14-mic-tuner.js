@@ -147,8 +147,7 @@ async function micStart(){
   analyser.fftSize=band.fft;
   // NOT connected to the speakers: that would be a feedback loop, not a monitor
   got.src.connect(analyser);
-  const detector=PitchDetector.forFloat32Array(analyser.fftSize);
-  detector.minVolumeDecibels = 20*Math.log10(MT_RMS);
+  const detector=pitchDetectorFor(analyser.fftSize);
   mt={ src:got.src, analyser, detector,
        buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate, lo:band.lo,
        raf:null, hist:[], quiet:0 };

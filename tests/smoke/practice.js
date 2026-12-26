@@ -181,10 +181,11 @@ module.exports = function (ctx) {
     ok('B1: every performance track declares its direction and unit',
        tracks.filter(tr => tr.kind === 'perf').every(tr => (tr.better === 'high' || tr.better === 'low') && tr.unit));
     ok('B1: track ids are unique', new Set(tracks.map(tr => tr.id)).size === tracks.length);
-    // the entry that carries more than one skill
-    ok('B1: ear declares its two skills separately',
-       ['interval', 'chordq'].every(id => T.trackById(id) && T.trackById(id).kind === 'recall')
-       && T.trackById('interval').drill === T.trackById('chordq').drill);
+    // v3.1: the two retired ear tracks are gone; scale degrees by ear stays, and chord
+    // quality grew into song chords by ear, a drill of its own
+    ok('v3.1: Intervals by ear and Chord quality by ear are retired from the registry',
+       ['interval', 'chordq'].every(id => !T.trackById(id)) && T.trackById('scaledeg').kind === 'recall'
+       && T.trackById('songchords').kind === 'recall' && T.trackById('songchords').drill !== T.trackById('scaledeg').drill);
     ok('step 1: the cut tracks are gone from the registry',
        ['rhythm', 'target', 'callresp'].every(id => !T.trackById(id)));
     // and the lookups the model actually uses
@@ -358,12 +359,11 @@ module.exports = function (ctx) {
     ok('B2: ...and the header finally says which drill it is',
        doc.getElementById('drill-ctx-name').textContent === T.I18N[T.state().lang].drill_timing,
        doc.getElementById('drill-ctx-name').textContent);
-    /* It is the TRACK, not the drill: ear hosts two, and "Ear" is not what the player
-       pressed. */
+    /* It is the TRACK, not the drill: "Ear" is not what the player pressed. */
     T.exitAllDrills();
-    doc.getElementById('start-chordq').click();
-    ok('B2: two tracks behind one drill are named apart',
-       doc.getElementById('drill-ctx-name').textContent === T.I18N[T.state().lang].ear_chords);
+    doc.getElementById('start-songchords').click();
+    ok('B2: the header names the track the card opened',
+       doc.getElementById('drill-ctx-name').textContent === T.I18N[T.state().lang].sch_title);
     T.exitAllDrills();
     ok('B2: leaving a drill clears the name', T.getCurTrack() === null);
 
@@ -379,7 +379,7 @@ module.exports = function (ctx) {
     T.exitAllDrills();
     /* A drill that configures nothing gets no handle: a disclosure over an empty box is
        worse than no disclosure. */
-    doc.getElementById('start-interval').click();
+    doc.getElementById('start-scaledeg').click();
     ok('B2: a drill with nothing to set up gets no setup handle', !vis('drill-ctx-setup'));
     ok('B2: ...and no open-setup class to hide behind', !bodyHas('drill-setup-open'));
     T.exitAllDrills();
@@ -397,11 +397,10 @@ module.exports = function (ctx) {
     ok('B2: the second time, the hint is folded behind the ?', !bodyHas('drill-help-open'));
     T.drillHintToggle();
     ok('B2: ...and the ? brings it back', bodyHas('drill-help-open'));
-    /* per TRACK, not per drill: meeting one ear skill does not mean you have met the
-       other, and they are two different exercises behind one area. */
+    /* per TRACK: meeting one drill does not mean you have met another */
     T.exitAllDrills();
-    doc.getElementById('start-chordq').click();
-    ok('B2: a sibling track is still a first meeting', bodyHas('drill-help-open'));
+    doc.getElementById('start-songchords').click();
+    ok('B2: another track is still a first meeting', bodyHas('drill-help-open'));
     T.exitAllDrills();
     T.setDrillSeen({});
 
@@ -414,7 +413,7 @@ module.exports = function (ctx) {
     ok('B2: the mic is offered in rhythm guitar', T.DRILLS.find(d => d.id === 'rhythm-guitar').mic() === T.spScore.available());
     T.exitAllDrills();
     /* ...and it is hidden where the running drill has no tier at all */
-    doc.getElementById('start-interval').click();
+    doc.getElementById('start-songchords').click();
     T.applyDrillCtx();
     ok('B2: the mic is not offered by a drill with no mic tier', !vis('drill-ctx-mic'));
     T.exitAllDrills();
@@ -461,7 +460,7 @@ module.exports = function (ctx) {
 
     /* --- the queue is learnerReview's, not a second ranking --- */
     T.resetLearner();
-    T.recordAttempt('interval:P5', false, T0);        // one overdue recall item
+    T.recordAttempt('sdeg:5', false, T0);             // one overdue recall item
     const due = T.learnerReview(T0 + 120000).due;
     const nx = T.nextUp(T0 + 120000);
     ok('step 12: Next up is whatever the review queue ranked first',
@@ -473,18 +472,18 @@ module.exports = function (ctx) {
 
     /* --- the card: the drill's name, why, and one press in --- */
     T.setMode('practice');
-    T.recordAttempt('interval:P5', false, Date.now() - 600000);
+    T.recordAttempt('sdeg:5', false, Date.now() - 600000);
     T.renderPractice();
     const go = doc.querySelector('#next-up .next-go');
     ok('step 12: the home leads with the Next-up card', vis('next-up') && !!go
        && doc.getElementById('ph-top-block').firstElementChild.id === 'next-up');
-    ok('step 12: ...naming the drill', go.textContent.includes(L.ear_intervals), go.textContent);
+    ok('step 12: ...naming the drill', go.textContent.includes(L.ear_degrees), go.textContent);
     const why = doc.querySelector('#next-up .td-row.next .td-why');
     ok('step 12: ...and why, once (on its plan row, not again under Start)',
        !!why && why.textContent === L.next_due.replace('{n}', 1) && !doc.querySelector('#next-up .next-why'), why && why.textContent);
     ok('step 12: the progress card no longer repeats what is next', !doc.querySelector('#practice-progress .pp-review'));
     go.click();
-    ok('step 12: one press opens it through the one door', T.getCurTrack() === 'interval' && !!T.activeDrill());
+    ok('step 12: one press opens it through the one door', T.getCurTrack() === 'scaledeg' && !!T.activeDrill());
     T.quitDrill();
     T.resetLearner();
     T.setMode('reference');
@@ -536,11 +535,11 @@ module.exports = function (ctx) {
     /* --- the badge is DERIVED, so a card cannot drift from its drill --- */
     T.setMode('practice');
     const cards = [...doc.querySelectorAll('#practice-home .drill-card[data-track]')];
-    ok('step 9: nine practice cards, each with a tag slot and a last-result line',
-       cards.length === 9 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
+    ok('step 9: ten practice cards (the 3.1 set), each with a tag slot and a last-result line',
+       cards.length === 10 && cards.every(c => !!c.querySelector('.dc-tags') && !!c.querySelector('.dc-last')));
     ok('step 9: one 🎤 where the drill listens — from the registry, not the markup',
-       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'degfind,echo,fretfind,improv,rhythm-guitar,timing'
-       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'degfind,echo,fretfind,improv,rhythm-guitar,timing');
+       cards.filter(c => !!c.querySelector('.dc-mic')).map(c => c.dataset.track).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,rhythm-guitar,scaledeg,timing,triads'
+       && T.drillTracks().filter(T.trackMic).map(tr => tr.id).sort().join(',') === 'degfind,echo,fretfind,fretrun,improv,rhythm-guitar,scaledeg,timing,triads');
     ok('step 9: the three badge kinds are gone', !doc.querySelector('.dc-badge') && T.I18N.en.badge_acc === undefined && T.I18N.en.badge_coach === undefined);
 
     /* --- the narrative: a row per drill you have run --- */

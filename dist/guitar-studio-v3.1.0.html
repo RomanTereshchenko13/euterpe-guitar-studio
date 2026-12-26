@@ -283,8 +283,7 @@
   .drill-review { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 16px; }
   .ear-prompt { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; }
   .ear-choices { display: grid; gap: 10px; max-width: 620px; margin: 0 auto; }
-  .ear-choices.ear-interval { grid-template-columns: repeat(4, 1fr); }
-  .ear-choices.ear-chordq, .ear-choices.ear-degree { grid-template-columns: repeat(4, 1fr); }
+  .ear-choices.ear-degree { grid-template-columns: repeat(4, 1fr); }
   .ear-choice { font-size: 15px; font-weight: 600; padding: 16px 8px; min-height: 52px; display: flex; align-items: center; justify-content: center; }
   .ear-choice:disabled { cursor: default; opacity: 0.85; }
   .ear-choice.correct { background: var(--root); border-color: var(--root); color: #0e1408; opacity: 1; font-weight: 700; }
@@ -360,6 +359,28 @@
   .deg-rn { font-size: 0.85em; opacity: 0.7; }
   .btn.play { background: transparent; border-color: var(--root); color: var(--root); }
   .btn.play:hover { background: rgba(107,165,58,0.14); }
+  .stage-desc { margin: -2px 0 10px; font-size: 13px; line-height: 1.45; color: var(--text-dim); }
+  .stage-desc b { color: var(--text); font-weight: 600; margin-right: 4px; }
+  .sch-slots { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; }
+  .sch-slot { min-width: 64px; padding: 8px 10px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-panel); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sch-slot b { font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .sch-slot .sch-name { font-size: 12px; color: var(--text-dim); min-height: 15px; }
+  .sch-slot .sch-fix { font-size: 12px; color: var(--root); font-weight: 700; }
+  .sch-slot.given { background: var(--bg-panel-2); }
+  .sch-slot.now { border-color: var(--root); box-shadow: 0 0 0 2px rgba(107,165,58,0.35); }
+  .sch-slot.right { border-color: var(--root); }
+  .sch-slot.right b { color: var(--root); }
+  .sch-slot.wrong { border-color: #d64a4a; }
+  .sch-slot.wrong b { color: #e07a7a; text-decoration: line-through; }
+  .sch-dash { color: var(--text-faint); }
+  .ear-choices.sch-choices { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .sch-choice { flex-direction: column; gap: 2px; }
+  .sch-choice small { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+  #ts-board .dot.quiz.ts-off { visibility: hidden; }
+  .dot.quiz.ts-pick { background: var(--sc-other); border-color: var(--sc-other); color: #0e1408; font-weight: 700; }
+  .dot.quiz.ts-wrong { background: #d64a4a; border-color: #d64a4a; }
+  .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
+  .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
   .seq { margin: 14px 0 6px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
   .seq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .seq-presets { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -700,6 +721,7 @@
   .kbd-overlay.open { display: flex; animation: fade 0.18s ease; }
   .kbd-modal { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 14px; max-width: 430px; width: 100%; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
   .kbd-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 11px; }
+  .kbd-note { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-dim); }
   .kbd-row { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-dim); }
   .kbd-keys { display: flex; align-items: center; gap: 4px; flex: 0 0 104px; }
   .kbd-row kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text); background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px; min-width: 22px; text-align: center; line-height: 1.2; }
@@ -756,6 +778,7 @@
   .tb-cal input[type="range"] { width: 96px; }
   .cal-status, .bk-status { font-size: 11px; line-height: 1.45; color: var(--text-dim); max-width: 260px; }
   .scored-status { font-size: 12px; line-height: 1.5; color: var(--seventh); margin-top: 10px; }
+  .scored-status.is-err { font-size: 14px; color: var(--text); padding: 10px 12px; border: 1px solid var(--seventh); border-left-width: 4px; border-radius: 10px; background: var(--bg-panel); }
   .scored-panel { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 5px; }
   .sc-main { font-family: 'JetBrains Mono', monospace; }
   .sc-main b { font-size: 30px; color: var(--text); }
@@ -1214,6 +1237,7 @@
           <div class="tbc-items">
             <button class="btn" id="tb-cbpalette" aria-pressed="false" data-i18n="a11y_palette">Палітра для дальтоніків</button>
             <button class="btn" id="tb-shapes" aria-pressed="false" data-i18n="a11y_shapes">Форми на нотах</button>
+            <button class="btn active" id="tb-kbd" aria-pressed="true" data-i18n="a11y_kbd">Клавіатурні скорочення</button>
             <div class="tb-group">
               <span class="tb-label" data-i18n="tb_lang">Мова</span>
               <div class="lang" id="lang-switch">
@@ -1357,14 +1381,24 @@
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-degfind" data-track="degfind">
-          <span class="dc-name" data-i18n="dg_title">Ступені на грифі</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="dg_meta">Корінь на грифі · знайди 3-тю, 5-ту, ♭7 поруч</span>
+          <span class="dc-name" data-i18n="dg_title">Ступені й октави</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="dg_meta">Від тоніки на грифі · октава, 5-та, 3-тя, ♭7 поруч</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-triads" data-track="triads">
+          <span class="dc-name" data-i18n="ts_title">Тризвуки на струнах</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ts_meta">Мажор, мінор, зменшений · 3 обернення на 4 групах струн</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-fretrun" data-track="fretrun">
+          <span class="dc-name" data-i18n="rn_title">Пробіжка грифом</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="rn_meta">Гама під метроном · від однієї позиції до всього грифа</span>
           <span class="dc-last"></span>
         </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · секвенції гами · темп росте</span>
+          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · групи через тактову риску · темп росте</span>
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-rhythm-guitar" data-track="rhythm-guitar">
@@ -1378,14 +1412,9 @@
           <span class="dc-meta" data-i18n="ear_degrees_meta">Каденція задає тоніку · назви ступінь ноти</span>
           <span class="dc-last"></span>
         </button></li>
-        <li><button type="button" class="drill-card" id="start-interval" data-track="interval">
-          <span class="dc-name" data-i18n="ear_intervals">Інтервали на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ear_intervals_meta">Почуй дві ноти · назви інтервал</span>
-          <span class="dc-last"></span>
-        </button></li>
-        <li><button type="button" class="drill-card" id="start-chordq" data-track="chordq">
-          <span class="dc-name" data-i18n="ear_chords">Якість акорду на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ear_chords_meta">Почуй акорд · визнач його тип</span>
+        <li><button type="button" class="drill-card" id="start-songchords" data-track="songchords">
+          <span class="dc-name" data-i18n="sch_title">Акорди пісні на слух</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="sch_meta">Почуй прогресію · назви її акорди за ступенями</span>
           <span class="dc-last"></span>
         </button></li>
       </ul>
@@ -1394,8 +1423,11 @@
 
     <div id="sp-area" hidden>
       <div class="drill-setup" id="sp-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sp-stages"></div></div>
+        <p class="stage-desc" id="sp-stage-desc"></p>
         <div class="row"><span class="ctrl-label" data-i18n="sp_over">Грати над</span><div class="group" id="sp-over"></div></div>
         <div class="row" id="sp-progs-row" hidden><span class="ctrl-label" data-i18n="tg_prog">Прогресія</span><div class="group" id="sp-progs"></div></div>
+        <div class="row" id="sp-changes-row" hidden><span class="ctrl-label" data-i18n="sp_change">Акорд змінюється</span><div class="group" id="sp-changes"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="sp_pattern">Малюнок</span><div class="group" id="sp-patterns"></div></div>
         <div class="row">
           <span class="ctrl-label" data-i18n="sp_swing">Свінг</span><div class="group" id="sp-swings"></div>
@@ -1428,9 +1460,12 @@
 
     <div id="sd-area" hidden>
       <div class="drill-setup" id="sd-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sd-stages"></div></div>
+        <p class="stage-desc" id="sd-stage-desc"></p>
         <div class="row"><span class="ctrl-label" data-i18n="sd_subdiv">Поділ</span><div class="group" id="sd-subs"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="sd_accent">Акценти</span><div class="group" id="sd-groups"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="sd-pos"></div></div>
-        <div class="row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
+        <div class="row" id="sd-seqs-row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
         <div class="row">
           <button type="button" class="btn" id="sd-notes" aria-pressed="true"></button>
           <button type="button" class="btn" id="sd-ramp" aria-pressed="false"></button>
@@ -1511,6 +1546,7 @@
       <div class="drill-setup" id="dg-setup">
         <div class="row"><span class="ctrl-label" data-i18n="dg_set">Ступені</span><div class="group" id="dg-sets"></div></div>
         <p class="dg-pool" id="dg-pool"></p>
+        <div class="row"><span class="ctrl-label" data-i18n="dg_rootpc">Корінь</span><div class="group" id="dg-rootpcs"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="dg_roots">Корінь на</span><div class="group" id="dg-roots"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="dg_limit">Час на ноту</span><div class="group" id="dg-limits"></div></div>
       </div>
@@ -1528,9 +1564,61 @@
       <div class="drill-summary" id="dg-summary" hidden></div>
     </div>
 
+    <div id="ts-area" hidden>
+      <div class="drill-setup" id="ts-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="ts-stages"></div></div>
+        <p class="stage-desc" id="ts-stage-desc"></p>
+      </div>
+      <div id="ts-active">
+        <p class="drill-hint" id="ts-hint"></p>
+        <p class="scored-status" id="ts-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ts-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ts-count"></span>
+        </div>
+        <div class="dg-row"><div class="dg-feedback" id="ts-feedback" role="status"></div><button type="button" class="btn" id="ts-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ts-board"></div></div><div class="fretnums" id="ts-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ts-summary" hidden></div>
+    </div>
+
+    <div id="rn-area" hidden>
+      <div class="drill-setup" id="rn-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="rn-stages"></div></div>
+        <p class="stage-desc" id="rn-stage-desc"></p>
+        <div class="row" id="rn-pos-row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="rn-pos"></div></div>
+        <div class="row" id="rn-str-row" hidden><span class="ctrl-label" data-i18n="rn_string">Струна</span><div class="group" id="rn-strs"></div></div>
+      </div>
+      <p class="drill-hint" id="rn-hint"></p>
+      <div class="drill-count" id="rn-title"></div>
+      <div class="scroll"><div class="board"><div class="fretboard" id="rn-board"></div></div><div class="fretnums" id="rn-nums"></div></div>
+      <p class="scored-status" id="rn-status" role="status" hidden></p>
+      <div class="scored-panel" id="rn-score" hidden></div>
+    </div>
+
+    <div id="sch-area" hidden>
+      <div class="drill-setup" id="sch-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sch-stages"></div></div>
+        <p class="stage-desc" id="sch-stage-desc"></p>
+      </div>
+      <div id="sch-active">
+        <p class="drill-hint" id="sch-hint"></p>
+        <div class="drill-stage-head">
+          <div class="ear-prompt" id="sch-prompt"></div>
+          <span class="drill-count" id="sch-count"></span>
+        </div>
+        <div class="sch-slots" id="sch-slots"></div>
+        <div class="ear-choices sch-choices" id="sch-choices"></div>
+        <div class="ear-feedback" id="sch-feedback"></div>
+        <div class="ear-next-row"><button type="button" class="btn play" id="sch-next" hidden></button></div>
+      </div>
+      <div class="drill-summary" id="sch-summary" hidden></div>
+    </div>
+
     <div id="ear-area" hidden>
       <div id="ear-active">
         <p class="drill-hint" id="ear-hint"></p>
+        <p class="scored-status" id="ear-status" role="status" hidden></p>
         <div class="drill-stage-head">
           <div class="ear-prompt" id="ear-prompt"></div>
           <span class="drill-count" id="ear-count"></span>
@@ -1619,6 +1707,7 @@
       <div class="kbd-row"><span class="kbd-keys"><kbd>K</kbd></span><span data-i18n="kbd_key">Вибір тональності</span></div>
       <div class="kbd-row"><span class="kbd-keys"><kbd>A</kbd>–<kbd>G</kbd></span><span data-i18n="kbd_root">Задати тоніку</span></div>
       <div class="kbd-row"><span class="kbd-keys"><kbd>[</kbd><kbd>]</kbd></span><span data-i18n="kbd_transpose">Транспонувати на півтон</span></div>
+      <p class="kbd-note" data-i18n="kbd_drill_note">Під час вправи діють лише Пробіл і M, щоб випадкова клавіша не перервала її. Вимкнути скорочення можна в Налаштуваннях → Показ.</p>
     </div>
   </div>
 </div>
@@ -2249,21 +2338,18 @@ function ceilPow2(v) {
 return PitchDetector;
 })();
 const APP_VERSION = '3.1.0';
-const CHANGELOG = [{"v":"3.1.0","date":"2026-12-26","en":["Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar, and with the mic on every note you play lights up and each chord change counts whether you landed on a chord tone, the 3rd or the guide tones.","Find the note on the guitar replaces Name notes: a note and a string, played into the mic or tapped, one string at a time or on all six, with a fretboard map of what you know; and Echo the phrase plays a short line in one position for you to play back.","Degrees on the neck and Scale degrees by ear join Practice, the timing drill walks scales in 3rds or groups and can speed up by itself, One-minute changes is retired, and there are new tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant)."],"uk":["«Імпровізація над гармонією»: гурт грає акорд або прогресію, а гриф іде за ним такт за тактом; з мікрофоном кожна зіграна нота спалахує, а кожна зміна акорду рахує, чи влучив ти в тон акорду, терцію або терцію чи септиму.","«Знайди ноту на гітарі» замінює «Назви ноти»: нота й струна, зіграна в мікрофон або торкнута, по одній струні або на всіх шести, з картою грифа — що ти вже знаєш; а «Повтори фразу» грає коротку фразу в одній позиції, щоб ти зіграв її у відповідь.","«Ступені на грифі» і «Ступені на слух» з'явились у «Практиці», вправа на таймінг грає гаму терціями чи групами й може сама пришвидшуватись, «Зміни за хвилину» прибрано, а ще є нові строї (E♭ стандарт, D стандарт, Drop C) і гами (фригійська та лідійська домінантові)."]},{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]},{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]},{"v":"2.19.0","date":"2026-10-13","en":["The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.","One metronome: \"Click with ▶\" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a \"Next up\" card in place of timed sessions.","The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck."],"uk":["Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.","Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.","Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф."]}];
+const CHANGELOG = [{"v":"3.1.0","date":"2026-12-26","en":["Improvise over the changes: the band plays a chord or a progression while the neck follows it bar by bar, and with the mic on every note you play lights up and each chord change counts whether you landed on a chord tone, the 3rd or the guide tones.","Find the note on the guitar replaces Name notes: a note and a string, played into the mic or tapped, one string at a time or on all six, with a fretboard map of what you know; and Echo the phrase plays a short line in one position for you to play back.","Every drill has stages, and the next one opens after two runs in a row at 85% or better; Triads on the strings, Fretboard run and Song chords by ear are new (Chord quality and Intervals by ear are gone), Degrees on the neck starts with octaves, Scale degrees by ear can be answered on the guitar, and there are new tunings (E♭ standard, D standard, Drop C) and scales (Phrygian dominant, Lydian dominant)."],"uk":["«Імпровізація над гармонією»: гурт грає акорд або прогресію, а гриф іде за ним такт за тактом; з мікрофоном кожна зіграна нота спалахує, а кожна зміна акорду рахує, чи влучив ти в тон акорду, терцію або терцію чи септиму.","«Знайди ноту на гітарі» замінює «Назви ноти»: нота й струна, зіграна в мікрофон або торкнута, по одній струні або на всіх шести, з картою грифа — що ти вже знаєш; а «Повтори фразу» грає коротку фразу в одній позиції, щоб ти зіграв її у відповідь.","Кожна вправа має етапи, і наступний відкривається після двох прогонів поспіль від 85%; нові вправи «Тризвуки на струнах», «Пробіжка грифом» і «Акорди пісні на слух» (замість «Якості акорду» та «Інтервалів на слух»), «Ступені на грифі» починаються з октав, на «Ступені на слух» можна відповідати на гітарі, а ще є нові строї (E♭ стандарт, D стандарт, Drop C) і гами (фригійська та лідійська домінантові)."]},{"v":"3.0.2","date":"2026-12-26","en":["The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.","Switching the mic on asks for it right away and says \"Listening\" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.","Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off."],"uk":["Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.","Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.","«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути."]},{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]},{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]}];
 const I18N = {
   uk: {
     brand:'Euterpe', brand_desc:'гітарна студія',
     tab_scales:'Гами', mode_practice:'Сьогодні',
     practice_h:'Сьогодні',
-    ear_intervals:'Інтервали на слух', ear_intervals_meta:'Почуй дві ноти · назви інтервал',
-    ear_chords:'Якість акорду на слух', ear_chords_meta:'Почуй акорд · визнач його тип',
-    ear_degrees:'Ступені на слух', ear_degrees_meta:'Каденція задає тоніку · назви ступінь ноти',
+    ear_degrees:'Ступені на слух', ear_degrees_meta:'Каденція задає тоніку · назви або зіграй ступінь ноти',
     ear_deg_prompt:'Який це ступінь у {k}?', ear_deg_n:'ступінь {d}',
-    ear_int_prompt:'Який це інтервал?', ear_chord_prompt:'Який це акорд?',
-    ear_level:'Рівень {n}/{m}', ear_dir_down:'вниз', ear_dir_harm:'разом',
+    ear_level:'Рівень {n}/{m}',
     ear_replay:'Ще раз', ear_next:'Далі', ear_right:'Правильно!', ear_wrong:'Не зовсім', ear_got:'Правильно',
     drill_quit:'Вийти', drill_mic:'Мікрофон', drill_mic_on:'Слухаю', drill_help:'Як грати',
-    dg_title:'Ступені на грифі', dg_meta:'Корінь на грифі · знайди 3-тю, 5-ту, ♭7 поруч',
+    dg_title:'Ступені й октави', dg_meta:'Від тоніки на грифі · октава, 5-та, 3-тя, ♭7 поруч',
     dg_set:'Ступені', dg_set_grow:'Поступово ({n}/{m})', dg_set_chord:'Тони акорду', dg_set_all:'Усі 12', dg_pool:'У раунді: {d}',
     dg_roots:'Корінь на', dg_roots_low:'6-й і 5-й струнах', dg_roots_any:'6-й–2-й струнах',
     dg_root_at:'Корінь {n}: {s}-та струна, лад {f}', dg_from:'від {r}', dg_ready:'Обери ступені й натисни ▶',
@@ -2307,7 +2393,41 @@ const I18N = {
     ff_wrong:'Це {x}', ff_octave:'Та сама нота, але в іншій октаві — шукай {x}', ff_reveal:'Ось вона: лад {x}. Зіграй її',
     ff_map:'Твоя карта грифа', ff_map_known:'знаєш {k} з {n}', ff_map_k:'знаєш', ff_map_l:'вчиш', ff_map_w:'пропущена', ff_map_n:'ще не було',
     ff_wrong_notes:'Не ті ноти', ff_known:'Знаєш', ff_in_time:'Вчасно й чисто', ff_median:'Середній час',
-    drill_setup:'Параметри', ear_hint:'Послухай приклад і обери відповідь. «Ще раз» — скільки завгодно; помилка повернеться до тебе раніше.',
+    st_label:'Етап', st_n:'Етап {n}/{m}', st_new:'Новий етап!', st_all:'Усі етапи пройдено — повертайся до будь-якого.', st_off:'Вправа зараз налаштована інакше. Натисни номер етапу — і вона налаштується під нього: етап зараховує лише прогони з його налаштуваннями.',
+    st_how_round:'Далі — після двох раундів поспіль від {p}% (лишилось {k}).',
+    st_how_scored:'Далі — після двох прогонів поспіль від {p}% з мікрофоном (лишилось {k}). Без мікрофона переходь сам.',
+    dg_octave:'октава', dg_rootpc:'Корінь', dg_rootpc_key:'Тоніка ({k})', dg_rootpc_any:'Будь-яка нота',
+    ear_hint_nomic:'Послухай приклад і обери відповідь. «Ще раз» — скільки завгодно; помилка повернеться до тебе раніше.',
+    ear_hint_mic:'Почуй ноту й зіграй її на гітарі, у будь-якій октаві: перша зіграна нота і є відповіддю. Грай у навушниках, щоб мікрофон не чув сам застосунок.',
+    sch_title:'Акорди пісні на слух', sch_meta:'Почуй прогресію · назви її акорди за ступенями',
+    sch_prompt:'Які акорди в цій прогресії? ({k})', sch_slot:'акорд {n}', sch_named:'Названо правильно',
+    sch_key_maj:'мажор', sch_key_min:'мінор',
+    sch_hint:'Перший акорд — тоніка, від нього чути тональність. Назви кожен наступний за ступенем, по черзі; «Ще раз» — скільки завгодно. Потім зіграй цю прогресію на гітарі.',
+    sch_st_maj_145:'I · IV · V', sch_st_maj_vi:'+ vi', sch_st_maj_ii:'+ ii (ii–V–I)', sch_st_maj_iii:'+ iii', sch_st_maj_sev:'Септакорди',
+    sch_st_min_145:'i · iv · V', sch_st_min_67:'+ ♭VI · ♭VII', sch_st_min_III:'+ ♭III', sch_st_min_ii:'+ ii° (ii°–V–i)', sch_st_min_sev:'Септакорди',
+    ts_title:'Тризвуки на струнах', ts_meta:'Мажор, мінор, зменшений · 3 обернення на 4 групах струн',
+    ts_st_maj_top:'Мажор на 1·2·3 струнах', ts_st_maj_all:'Мажор на всіх групах струн', ts_st_min:'+ мінор', ts_st_dim:'+ зменшений', ts_st_prog:'Прогресія найближчими оберненнями',
+    ts_inv_0:'основне положення', ts_inv_1:'перше обернення (секстакорд)', ts_inv_2:'друге обернення (квартсекстакорд)',
+    ts_q_maj:'мажор', ts_q_m:'мінор', ts_q_dim:'зменшений', ts_on_set:'струни {s}', ts_any_inv:'будь-яке обернення', ts_nearest:'найближче обернення',
+    ts_ready:'Натисни ▶ — і грай названий тризвук', ts_right:'Так — ось ця форма', ts_wrong:'Не та форма — ось правильна поруч',
+    ts_wrong_far:'Акорд правильний, але рука стрибнула далеко — ось найближче обернення', ts_heard:'Почуто нот: {n}/3', ts_played:'Зіграно правильно',
+    ts_hint:'Торкнися по одному ладу на кожній із трьох названих струн. Обернення каже, що звучить унизу: в основному положенні — основний тон, у першому оберненні — терція, у другому — квінта. Увімкни мікрофон угорі, щоб грати на гітарі.',
+    ts_hint_mic:'Зіграй три ноти тризвуку по черзі знизу вгору. Мікрофон чує ноти й обернення, але не струни: тримайся названих струн сам.',
+    ts_hint_prog:'Акорди тональності по черзі на одних і тих самих струнах. Перший — у будь-якому оберненні, далі — те, що найближче: рука зсувається не більше ніж на 3 лади.',
+    rn_title:'Пробіжка грифом', rn_meta:'Гама під метроном · від однієї позиції до всього грифа',
+    rn_st_box:'Одна позиція', rn_st_two:'Дві сусідні позиції', rn_st_neck:'По діагоналі через гриф', rn_st_one:'Одна струна', rn_st_pair:'Дві струни',
+    rn_string:'Струна', rn_notes:'нот у колі: {n}',
+    rn_hint:'Грай підсвічену ноту на кожну вісімку, разом із клацанням: угору шляхом, потім униз. Увімкни мікрофон угорі — і застосунок слухатиме й зараховуватиме етапи.',
+    rn_hint_scored:'Грай сам: ноти-підказки вимкнено, щоб оцінювався ти, а клацання лишається тільки на «раз». У навушниках точніше.',
+    sd_st_q:'Чвертки', sd_st_8:'Вісімки', sd_st_3:'Тріолі', sd_st_16:'Шістнадцятки', sd_st_g3:'Групи по 3 через тактову риску', sd_st_g5:'Групи по 5 через тактову риску',
+    sd_accent:'Акценти', sd_group_beat:'На долю', sd_group_3:'Кожна 3-тя нота', sd_group_5:'Кожна 5-та нота',
+    sd_notes_on:'Застосунок грає гаму', sd_notes_off:'Лише клацання',
+    sd_notes_tip:'Увімкнено: застосунок грає ноти гами разом із тобою. Вимкнено: лишаються тільки клацання й сітка, а гаму граєш сам.',
+    sd_hint_nonotes:'Лише клацання й сітка: грай гаму сам, рівно по сітці. Увімкни мікрофон угорі, щоб застосунок слухав і оцінював твій таймінг.',
+    sd_hint_group:'Акцентуй першу ноту кожної групи з {n}: акцент щоразу падає на інше місце долі й повертається на «раз» лише за кілька тактів.',
+    sp_change:'Акорд змінюється', sp_change_4:'Кожні 4 такти', sp_change_2:'Кожні 2 такти', sp_change_1:'Щотакту', sp_change_half:'Двічі на такт',
+    sp_st_4:'Кожні 4 такти · {b} BPM', sp_st_2:'Кожні 2 такти · {b} BPM', sp_st_1:'Щотакту · {b} BPM', sp_st_1f:'Щотакту · {b} BPM', sp_st_half:'Двічі на такт · {b} BPM',
+    drill_setup:'Параметри', ear_hint:'Послухай приклад і обери відповідь. «Ще раз» — скільки завгодно; помилка повернеться до тебе раніше. Увімкни мікрофон угорі — і відповідай нотою на гітарі.',
     drill_complete:'Сесію завершено', drill_score:'Рахунок', drill_time:'Час', drill_again:'Ще раз', drill_done:'Готово',
     sum_review:'Повтори на грифі',
     seam_drill:'Тренувати це →',
@@ -2315,8 +2435,8 @@ const I18N = {
     cm_sec:'с', cm_start:'Почати', cm_stop:'Завершити',
     drill_rhythm:'Ритм-гітара', drill_rhythm_meta:'Малюнок або свій ритм · над акордом чи прогресією',
     sp_over:'Грати над', sp_free:'Свій ритм', sp_yours:'Твоя (▶)',
-    drill_timing:'Поділ і таймінг', drill_timing_meta:'Поділи долі · секвенції гами · темп росте',
-    sd_subdiv:'Поділ', sd_notes:'Ноти', sd_seq:'Малюнок', sd_ramp:'Темп росте (+{n} кожні {b} такти)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'дійшов до {b} BPM',
+    drill_timing:'Поділ і таймінг', drill_timing_meta:'Поділи долі · групи через тактову риску · темп росте',
+    sd_subdiv:'Поділ', sd_seq:'Малюнок', sd_ramp:'Темп росте (+{n} кожні {b} такти)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'дійшов до {b} BPM',
     sd_hint:'Тримайся клацання — акцентований удар це «раз», тихі — поділи долі. Грай підсвічені ноти гами рівно по сітці. Увімкни кнопку мікрофона вгорі, щоб застосунок слухав і оцінював твій таймінг.',
     sp_pattern:'Малюнок', sp_chord:'Акорд', sp_play:'Грати', sp_stop:'Стоп',
     sp_swing:'Свінг', sp_accent:'Бекбіт', sp_mute:'Глушіння',
@@ -2374,33 +2494,37 @@ const I18N = {
     mic_hint:'Звук обробляється лише у твоєму браузері — нічого не надсилається й не записується.',
     mic_asking:'Чекаю на дозвіл до мікрофона…',
     mic_denied:'Немає доступу до мікрофона. Дозволь його в налаштуваннях сайту й спробуй ще раз.',
-    mic_nodev:'Мікрофон не знайдено.',
-    mic_busy:'Мікрофон зайнятий іншим застосунком.',
-    mic_err:'Не вдалося увімкнути мікрофон.',
-    mic_unsupported:'Тюнер з мікрофоном працює лише через захищене зʼєднання (https).',
+    mic_nodev:'Мікрофон не знайдено. Підключи його й натисни «Мікрофон» ще раз.',
+    mic_busy:'Мікрофон зайнятий іншим застосунком. Закрий його й натисни «Мікрофон» ще раз.',
+    mic_err:'Не вдалося увімкнути мікрофон. Натисни «Мікрофон», щоб спробувати ще раз.',
+    mic_unsupported:'Мікрофон тут недоступний: потрібне захищене зʼєднання (https) і браузер, що підтримує запис звуку.',
+    mic_unscored:'Поки що вправа йде без оцінки.',
+    mic_unscored_tap:'Поки що відповідай дотиком до грифа.',
     cal_label:'Затримка', cal_run:'Виміряти',
     cal_running:'Слухаю клацання…',
     cal_done:'Готово — затримка',
     cal_unheard:'Не почув клацання. Якщо ти в навушниках, звук не доходить до мікрофона — постав затримку повзунком вручну.',
     cal_cancelled:'Вимірювання скасовано.',
+    cal_unsteady:'Клацання почуто з різною затримкою, тож число було б неточним. Приглуши шум і ехо в кімнаті й виміряй ще раз.',
+    cal_stale:'Аудіопристрій змінився (навушники чи Bluetooth), тож затримка вже інша. Виміряй її ще раз; доти таймінг не зберігається.',
     cal_busy:'Вимірювання вже триває.',
     cal_offer:'Спершу виміряй затримку звуку — без неї кожен «відстає» на розмір буфера. У навушниках мікрофон клацання не почує: тоді постав її повзунком.',
     cal_later:'Не зараз',
     on_listen:'Слухати й оцінювати',
-    sd_hint_scored:'Грай по сітці — застосунок слухає й оцінює твій таймінг. У навушниках точніше: з колонок мікрофон чує й сам застосунок.',
-    sp_hint_scored:'Грай малюнок сам — гітару-підказку вимкнено, щоб оцінювався ти. У навушниках точніше.',
-    co_hint_scored:'Заходь на кожну зміну акорду вчасно — оцінюється саме це, ритм між змінами твій. У навушниках точніше.',
+    sd_hint_scored:'Грай по сітці, застосунок слухає й оцінює твій таймінг. Щоб оцінювався ти, а не його звук, клацає лише перша доля такту (її не оцінено), а ноти-підказки мовчать.',
+    sp_hint_scored:'Грай малюнок сам. Щоб оцінювався ти, а не звук застосунку, гітара-підказка й гурт мовчать, а клацає лише перша доля такту (її не оцінено).',
+    co_hint_scored:'Заходь на кожну зміну акорду вчасно: оцінюється саме перша доля, ритм між змінами твій. Гурт мовчить, клацають долі 2–4, щоб чути, коли прийде «раз».',
     on_needcal:'Затримку ще не виміряно, тож наскільки ти влучаєш у долю — поки невідомо (без неї будь-хто «відстає» на розмір буфера). Рівність нижче чесна вже зараз. Виміряй затримку над вправою (⏱).',
     on_ms_off:'мс відхилення',
     on_tight:'Чітко', on_close:'Майже', on_loose:'Гуляє', on_none:'Нічого не почув',
     on_rushing:'спішиш', on_dragging:'відстаєш',
     on_evenness:'Рівність', on_played:'Зіграно', on_changes:'Зміни вчасно', on_ms:'мс',
     on_selfheard:'Схоже, мікрофон чув сам застосунок, а не тебе: так рівно людина не грає. Увімкни навушники — або прибери гучність — і спробуй ще раз.',
-    a11y_palette:'Палітра для дальтоніків', a11y_shapes:'Форми на нотах',
+    a11y_palette:'Палітра для дальтоніків', a11y_shapes:'Форми на нотах', a11y_kbd:'Клавіатурні скорочення',
     tun_custom:'Власний стрій',
       prog_active:'Активних днів', prog_due:'До повтору',
       td_goal:'Ціль дня · {n} вправи', td_left_1:'Ще 1 вправа', td_left_n:'Ще {n} вправи', td_reached:'Ціль дня виконано',
-      td_streak:'{n} дн. поспіль', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
+      td_streak:'{n} дн. поспіль', td_too_short:'у ціль дня йде від {n} тактів', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
       td_ring:'{d} з {g}',
       pl_g_fret:'Гриф та імпровізація', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
       neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
@@ -2443,21 +2567,19 @@ const I18N = {
     pwa_update:'Доступна нова версія Euterpe.', pwa_update_btn:'Оновити', pwa_dismiss:'Сховати',
     kbd_title:'Гарячі клавіші', kbd_play:'▶ Грати / Стоп', kbd_key:'Вибір тональності', kbd_metro:'Клік із ▶ — увімк/вимк',
     kbd_tabs:'Перемкнути розділи', kbd_root:'Задати тоніку', kbd_transpose:'Транспонувати на півтон', kbd_hint:'Гарячі клавіші',
+    kbd_drill_note:'Під час вправи діють лише Пробіл і M, щоб випадкова клавіша не перервала її. Вимкнути скорочення можна в Налаштуваннях → Показ.',
     ph_help:'Опис'
   },
   en: {
     brand:'Euterpe', brand_desc:'guitar studio',
     tab_scales:'Scales', mode_practice:'Today',
     practice_h:'Today',
-    ear_intervals:'Intervals by ear', ear_intervals_meta:'Hear two notes · name the interval',
-    ear_chords:'Chord quality by ear', ear_chords_meta:'Hear a chord · name its quality',
-    ear_degrees:'Scale degrees by ear', ear_degrees_meta:'A cadence sets the key · name the note\'s degree',
+    ear_degrees:'Scale degrees by ear', ear_degrees_meta:'A cadence sets the key · name or play the note\'s degree',
     ear_deg_prompt:'Which degree in {k}?', ear_deg_n:'degree {d}',
-    ear_int_prompt:'Which interval?', ear_chord_prompt:'Which chord?',
-    ear_level:'Level {n}/{m}', ear_dir_down:'descending', ear_dir_harm:'together',
+    ear_level:'Level {n}/{m}',
     ear_replay:'Replay', ear_next:'Next', ear_right:'Correct!', ear_wrong:'Not quite', ear_got:'Correct',
     drill_quit:'Quit', drill_mic:'Mic', drill_mic_on:'Listening', drill_help:'How to play',
-    dg_title:'Degrees on the neck', dg_meta:'A root on the neck · find the 3rd, 5th, ♭7 near it',
+    dg_title:'Degrees & octaves', dg_meta:'From the tonic on the neck · the octave, 5th, 3rd, ♭7 near it',
     dg_set:'Degrees', dg_set_grow:'Step by step ({n}/{m})', dg_set_chord:'Chord tones', dg_set_all:'All 12', dg_pool:'In the round: {d}',
     dg_roots:'Root on', dg_roots_low:'6th and 5th strings', dg_roots_any:'6th to 2nd strings',
     dg_root_at:'Root {n}: string {s}, fret {f}', dg_from:'from {r}', dg_ready:'Pick the degrees and press ▶',
@@ -2501,7 +2623,41 @@ const I18N = {
     ff_wrong:'That’s {x}', ff_octave:'Same note, another octave — look {x}', ff_reveal:'Here it is: fret {x}. Play it',
     ff_map:'Your fretboard map', ff_map_known:'{k} of {n} known', ff_map_k:'known', ff_map_l:'learning', ff_map_w:'missed', ff_map_n:'not yet',
     ff_wrong_notes:'Wrong notes', ff_known:'Known', ff_in_time:'Clean and in time', ff_median:'Median time',
-    drill_setup:'Setup', ear_hint:'Listen to the prompt, then pick the answer. Replay as often as you like; a wrong answer comes back sooner.',
+    st_label:'Stage', st_n:'Stage {n}/{m}', st_new:'New stage!', st_all:'Every stage passed — come back to any of them.', st_off:'The drill is set up differently right now. Press the stage\'s number and it sets itself up for it: a stage counts only runs at its own settings.',
+    st_how_round:'Two rounds in a row at {p}% or better move you on ({k} to go).',
+    st_how_scored:'Two mic-scored runs in a row at {p}% or better move you on ({k} to go). Without the mic, move on yourself.',
+    dg_octave:'octave', dg_rootpc:'Root', dg_rootpc_key:'The tonic ({k})', dg_rootpc_any:'Any note',
+    ear_hint_nomic:'Listen to the prompt, then pick the answer. Replay as often as you like; a wrong answer comes back sooner.',
+    ear_hint_mic:'Hear the note and play it on the guitar, any octave: the first note you play is your answer. Use headphones, so the mic does not hear the app itself.',
+    sch_title:'Song chords by ear', sch_meta:'Hear a progression · name its chords by degree',
+    sch_prompt:'Which chords are in this progression? ({k})', sch_slot:'chord {n}', sch_named:'Named right',
+    sch_key_maj:'major', sch_key_min:'minor',
+    sch_hint:'The first chord is the tonic; it gives you the key. Name each chord after it by its degree, in turn; replay as often as you like. Then play the progression on the guitar.',
+    sch_st_maj_145:'I · IV · V', sch_st_maj_vi:'+ vi', sch_st_maj_ii:'+ ii (ii–V–I)', sch_st_maj_iii:'+ iii', sch_st_maj_sev:'Seventh chords',
+    sch_st_min_145:'i · iv · V', sch_st_min_67:'+ ♭VI · ♭VII', sch_st_min_III:'+ ♭III', sch_st_min_ii:'+ ii° (ii°–V–i)', sch_st_min_sev:'Seventh chords',
+    ts_title:'Triads on strings', ts_meta:'Major, minor, diminished · 3 inversions on 4 string sets',
+    ts_st_maj_top:'Major on strings 1·2·3', ts_st_maj_all:'Major on every string set', ts_st_min:'+ minor', ts_st_dim:'+ diminished', ts_st_prog:'A progression in the nearest inversions',
+    ts_inv_0:'root position', ts_inv_1:'first inversion', ts_inv_2:'second inversion',
+    ts_q_maj:'major', ts_q_m:'minor', ts_q_dim:'diminished', ts_on_set:'strings {s}', ts_any_inv:'any inversion', ts_nearest:'the nearest inversion',
+    ts_ready:'Press ▶ and play the named triad', ts_right:'Yes — that is the shape', ts_wrong:'Not that shape — here is the right one nearby',
+    ts_wrong_far:'The right chord, but the hand jumped — here is the nearest inversion', ts_heard:'Notes heard: {n}/3', ts_played:'Played right',
+    ts_hint:'Tap one fret on each of the three named strings. The inversion says what sounds at the bottom: the root in root position, the 3rd in the first inversion, the 5th in the second. Turn on the mic above to play it on the guitar.',
+    ts_hint_mic:'Play the triad\'s three notes one by one, low to high. The mic hears the notes and the inversion, not the strings: keep to the named strings yourself.',
+    ts_hint_prog:'The key\'s chords in turn on the same strings. The first in any inversion, then each in the one nearest it: the hand moves 3 frets at most.',
+    rn_title:'Fretboard run', rn_meta:'The scale to the metronome · from one position to the whole neck',
+    rn_st_box:'One position', rn_st_two:'Two neighbouring positions', rn_st_neck:'Diagonally across the neck', rn_st_one:'One string', rn_st_pair:'Two strings',
+    rn_string:'String', rn_notes:'notes a lap: {n}',
+    rn_hint:'Play the lit note on every 8th, with the click: up the path, then back down. Turn on the mic above and the app listens and counts your stages.',
+    rn_hint_scored:'Play it yourself: the guide notes are off so it scores you, and the click stays on beat 1 only. Headphones are more accurate.',
+    sd_st_q:'Quarter notes', sd_st_8:'Eighth notes', sd_st_3:'Triplets', sd_st_16:'Sixteenths', sd_st_g3:'Groups of 3 across the barline', sd_st_g5:'Groups of 5 across the barline',
+    sd_accent:'Accents', sd_group_beat:'On the beat', sd_group_3:'Every 3rd note', sd_group_5:'Every 5th note',
+    sd_notes_on:'The app plays the scale', sd_notes_off:'Click only',
+    sd_notes_tip:'On: the app plays the scale notes with you. Off: only the click and the grid stay, and you play the scale yourself.',
+    sd_hint_nonotes:'Only the click and the grid: play the scale yourself, evenly across the grid. Turn on the mic button above and the app listens and scores your timing.',
+    sd_hint_group:'Accent the first note of each group of {n}: the accent lands on a different part of the beat each time and only comes back to beat 1 after a few bars.',
+    sp_change:'Chord changes', sp_change_4:'Every 4 bars', sp_change_2:'Every 2 bars', sp_change_1:'Every bar', sp_change_half:'Twice a bar',
+    sp_st_4:'Every 4 bars · {b} BPM', sp_st_2:'Every 2 bars · {b} BPM', sp_st_1:'Every bar · {b} BPM', sp_st_1f:'Every bar · {b} BPM', sp_st_half:'Twice a bar · {b} BPM',
+    drill_setup:'Setup', ear_hint:'Listen to the prompt, then pick the answer. Replay as often as you like; a wrong answer comes back sooner. Turn on the mic above to answer with a note on the guitar.',
     drill_complete:'Session complete', drill_score:'Score', drill_time:'Time', drill_again:'Again', drill_done:'Done',
     sum_review:'Review on the neck',
     seam_drill:'Drill this →',
@@ -2509,8 +2665,8 @@ const I18N = {
     cm_sec:'s', cm_start:'Start', cm_stop:'Finish',
     drill_rhythm:'Rhythm guitar', drill_rhythm_meta:'A pattern or your own rhythm · over a chord or a progression',
     sp_over:'Over', sp_free:'Your own', sp_yours:'Yours (▶)',
-    drill_timing:'Subdivision & timing', drill_timing_meta:'Subdivisions · scale sequences · speed trainer',
-    sd_subdiv:'Subdivision', sd_notes:'Notes', sd_seq:'Pattern', sd_ramp:'Speed up (+{n} every {b} bars)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'reached {b} BPM',
+    drill_timing:'Subdivision & timing', drill_timing_meta:'Subdivisions · groups across the barline · speed trainer',
+    sd_subdiv:'Subdivision', sd_seq:'Pattern', sd_ramp:'Speed up (+{n} every {b} bars)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'reached {b} BPM',
     sd_hint:'Lock to the click — the accented tick is beat 1, the soft ticks are the subdivisions. Play the lit scale notes evenly across the grid. Turn on the mic button above and the app listens and scores your timing.',
     sp_pattern:'Pattern', sp_chord:'Chord', sp_play:'Play', sp_stop:'Stop',
     sp_swing:'Swing', sp_accent:'Backbeat', sp_mute:'Palm mute',
@@ -2568,33 +2724,37 @@ const I18N = {
     mic_hint:'Audio is processed only in your browser — nothing is sent anywhere or recorded.',
     mic_asking:'Waiting for microphone permission…',
     mic_denied:'Microphone access was denied. Allow it in your browser\'s site settings and try again.',
-    mic_nodev:'No microphone found.',
-    mic_busy:'The microphone is being used by another app.',
-    mic_err:'Could not start the microphone.',
-    mic_unsupported:'The mic tuner only works over a secure (https) connection.',
+    mic_nodev:'No microphone found. Plug one in and press Mic again.',
+    mic_busy:'The microphone is being used by another app. Close it and press Mic again.',
+    mic_err:'Could not start the microphone. Press Mic to try again.',
+    mic_unsupported:'The microphone isn\'t available here: it needs a secure (https) connection and a browser that can record sound.',
+    mic_unscored:'For now the drill runs unscored.',
+    mic_unscored_tap:'For now, answer by tapping the neck.',
     cal_label:'Latency', cal_run:'Measure',
     cal_running:'Listening for the click…',
     cal_done:'Done — latency',
     cal_unheard:'Could not hear the click. On headphones the sound never reaches the mic — set the latency by hand with the slider.',
     cal_cancelled:'Measurement cancelled.',
+    cal_unsteady:'The clicks came back with different delays, so the number would be wrong. Cut the noise and echo in the room and measure again.',
+    cal_stale:'The audio device changed (headphones or Bluetooth), so the latency is different now. Measure it again; until then timing isn\'t saved.',
     cal_busy:'A measurement is already running.',
     cal_offer:'Measure the audio latency first — without it everyone reads as dragging by the buffer size. On headphones the mic never hears the click: set it with the slider instead.',
     cal_later:'Not now',
     on_listen:'Listen & score',
-    sd_hint_scored:'Play along with the grid — the app is listening and scoring your timing. Headphones are more accurate: on speakers the mic also hears the app.',
-    sp_hint_scored:'Play the pattern yourself — the guide guitar is muted so it scores you, not the app. Headphones are more accurate.',
-    co_hint_scored:'Land each chord change in time — that is what is scored; your rhythm in between is your own. Headphones are more accurate.',
+    sd_hint_scored:'Play along with the grid; the app is listening and scoring your timing. So that it scores you and not its own sound, only the bar\'s downbeat clicks (that beat isn\'t scored) and the guide notes are silent.',
+    sp_hint_scored:'Play the pattern yourself. So that it scores you and not the app\'s sound, the guide guitar and the band are silent and only the bar\'s downbeat clicks (that beat isn\'t scored).',
+    co_hint_scored:'Land each chord change in time: the downbeat is what is scored, your rhythm in between is your own. The band is silent and beats 2–4 click, so you hear the "one" coming.',
     on_needcal:'Latency has not been measured, so how close you land on the beat is still unknown (without it everyone reads as dragging by the buffer size). The evenness below is honest already. Measure the latency above the drill (⏱).',
     on_ms_off:'ms off',
     on_tight:'Tight', on_close:'Close', on_loose:'Loose', on_none:'Heard nothing',
     on_rushing:'rushing', on_dragging:'dragging',
     on_evenness:'Evenness', on_played:'Played', on_changes:'Changes landed', on_ms:'ms',
     on_selfheard:'That reading looks like the mic hearing the app rather than you — nobody plays that evenly. Switch to headphones (or turn the volume down) and run it again.',
-    a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots',
+    a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots', a11y_kbd:'Keyboard shortcuts',
     tun_custom:'Custom tuning',
       prog_active:'Active days', prog_due:'Due to review',
       td_goal:'Daily goal · {n} drills', td_left_1:'1 drill to go', td_left_n:'{n} drills to go', td_reached:'Daily goal reached',
-      td_streak:'{n}-day streak', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
+      td_streak:'{n}-day streak', td_too_short:'counts toward today\'s goal from {n} bars', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
       td_ring:'{d} of {g}',
       pl_g_fret:'Fretboard & improvisation', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
       neck_full:'Full-screen neck', neck_exit:'Exit full screen',
@@ -2637,6 +2797,7 @@ const I18N = {
     pwa_update:'A new version of Euterpe is available.', pwa_update_btn:'Reload', pwa_dismiss:'Dismiss',
     kbd_title:'Keyboard shortcuts', kbd_play:'▶ Play / Stop', kbd_key:'Key picker', kbd_metro:'Click with ▶ on/off',
     kbd_tabs:'Switch section', kbd_root:'Set the key (root)', kbd_transpose:'Transpose by a semitone', kbd_hint:'Keyboard shortcuts',
+    kbd_drill_note:'During a drill only Space and M work, so a stray key can\'t break it off. Settings → Display turns the shortcuts off.',
     ph_help:'Description'
   }
 };
@@ -2709,6 +2870,7 @@ let backingOpen = false;
 let keySheetOpen = false, chordSheetOpen = false, tempoSheetOpen = false;
 let shapesOpen = true;
 let cbPalette = false, fnShapes = false;
+let kbdOn = true;
 let welcomeSeen = false;
 const ASIDE_TABS = ['harmony'];
 function mod(n,m){ return ((n%m)+m)%m; }
@@ -2791,9 +2953,24 @@ function applyPartVolumes(){
   fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
 }
 function audio(){
-  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); loadSamples(); }
-  if(actx && actx.state==='suspended'){ actx.resume(); }
+  if(!actx){
+    try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+    setupBus(); loadSamples();
+    audioSessionType('playback');
+    actx.onstatechange=()=>updateGlobalTransport();
+  }
+  audioResume();
   return actx;
+}
+function audioResume(){
+  if(actx && (actx.state==='suspended' || actx.state==='interrupted')){ try{ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
+}
+function audioSessionType(type){
+  try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
+}
+if(typeof document!=='undefined'){
+  ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, audioResume, { capture:true, passive:true }));
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') audioResume(); });
 }
 function makeIR(dur, decay){
   const rate=actx.sampleRate, len=Math.max(1,Math.floor(rate*dur));
@@ -2992,7 +3169,7 @@ function schedAdvance(){
   if(!actx) return;
   const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
   const horizon=actx.currentTime+ahead;
-  clocks.forEach(c=>{ while(c.next<horizon){ c.tick(c.next, c.count); c.count++; c.next+=Math.max(0.02, c.interval()); } });
+  clocks.forEach(c=>{ while(c.next<horizon){ clockTick(c); c.count++; c.next+=Math.max(0.02, c.interval()); } });
 }
 function schedStart(){
   if(schedTimer || schedWorker && schedWorker.running) return;
@@ -3016,8 +3193,34 @@ function schedStop(){
   if(schedWorker && schedWorker.running){ schedWorker.postMessage(0); schedWorker.running=false; }
   if(schedTimer){ clearInterval(schedTimer); schedTimer=null; }
 }
-function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; clocks.add(c); schedStart(); schedAdvance(); }
-function removeClock(c){ clocks.delete(c); if(clocks.size===0) schedStop(); }
+function clockGates(){
+  const g=bus=>{ const n=actx.createGain(); n.gain.value=1; n.connect(bus); return n; };
+  return { backing:g(backing), leadTarget:g(leadTarget), cue:g(cue), fx:g(fx), sampleBus:g(sampleBus), bass:g(bass), groove:g(groove) };
+}
+function clockTick(c){
+  const gt=c.gates;
+  if(!gt){ c.tick(c.next, c.count); return; }
+  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
+  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
+  try{ c.tick(c.next, c.count); }
+  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; }
+}
+const GATE_FADE=0.03;   
+function closeGates(gt, hush){
+  if(!gt) return;
+  const now=actx.currentTime, nodes=Object.values(gt);
+  if(hush) nodes.forEach(n=>{ try{
+    n.gain.cancelScheduledValues(now); n.gain.setValueAtTime(n.gain.value, now); n.gain.linearRampToValueAtTime(0, now+GATE_FADE);
+  }catch(_){} });
+  setTimeout(()=>nodes.forEach(n=>{ try{ n.disconnect(); }catch(_){} }), hush ? 200 : 12000);
+}
+function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; c.gates=busReady ? clockGates() : null; clocks.add(c); schedStart(); schedAdvance(); syncWakeLock(); }
+function removeClock(c, keepTail){
+  clocks.delete(c);
+  if(c.gates){ closeGates(c.gates, !keepTail); c.gates=null; }
+  if(clocks.size===0) schedStop();
+  syncWakeLock();
+}
 const visualQ=[]; let visRAF=null;
 function enqueueVisual(time, fn){ visualQ.push({time, fn}); if(!visRAF) visRAF=requestAnimationFrame(visualDrain); }
 function clearVisualQ(){ visualQ.length=0; }
@@ -3263,14 +3466,15 @@ function updateGlobalTransport(){
 }
 let _wakeLock=null, _wakeReq=false;
 function transportActive(){ return !!(loopClock || seqClock); }
+function wakeWanted(){ return clocks.size>0 || micLive(); }
 function syncWakeLock(){
   if(typeof navigator==='undefined' || !navigator.wakeLock) return;
-  const want=transportActive();
+  const want=wakeWanted();
   if(want && !_wakeLock && !_wakeReq){
     _wakeReq=true;
     navigator.wakeLock.request('screen').then(wl=>{
       _wakeReq=false;
-      if(!transportActive()){ wl.release().catch(()=>{}); return; }   
+      if(!wakeWanted()){ wl.release().catch(()=>{}); return; }   
       _wakeLock=wl; wl.addEventListener('release', ()=>{ _wakeLock=null; });
     }).catch(()=>{ _wakeReq=false; });                                 
   } else if(!want && _wakeLock){
@@ -3323,7 +3527,7 @@ function seqTick(when){
   seqBar++;
   if(seqBar>=seqBarMap.length){
     if(seqLoopOn){ seqBar=0; }
-    else { removeClock(seqClock); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  
+    else { removeClock(seqClock, true); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  
   }
 }
 function seqPlay(){
@@ -4385,6 +4589,18 @@ const svOneOf = (...xs) => v => xs.includes(v) ? v : undefined;
 const svInt = (lo, hi) => v => Number.isInteger(v) && v>=lo && v<=hi ? v : undefined;
 const svNum = (lo, hi) => v => typeof v==='number' && v>=lo && v<=hi ? v : undefined;
 const svIdx = arr => v => Number.isInteger(v) && arr[v]!==undefined ? v : undefined;
+const LBL_RE = /^[A-G](?:#{1,2}|b{1,2})?$/;
+const LBL_LETTER = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
+function lblSpells(v, pc){
+  if(typeof v!=='string' || !LBL_RE.test(v)) return false;
+  const acc=v.slice(1), shift=acc[0]==='#' ? acc.length : -acc.length;
+  return mod(LBL_LETTER[v[0]]+shift, 12)===pc;
+}
+const svLbl = rootKey => (v, s) => {
+  const pc=svInt(0, 11)(s[rootKey]);
+  if(typeof v!=='string' || pc===undefined) return undefined;
+  return lblSpells(v, pc) ? v : ROOTS[pc];
+};
 function savedFields(){ return [
   ['lang',         svOneOf('uk','en'),                    ()=>lang,         v=>{ lang=v; }],
   ['mode',         svOneOf('reference','practice'),       ()=>currentMode,  v=>{ currentMode=v; }],
@@ -4407,11 +4623,12 @@ function savedFields(){ return [
   ['cbPalette',    svBool,                                ()=>cbPalette,    v=>{ cbPalette=v; }],
   ['fnShapes',     svBool,                                ()=>fnShapes,     v=>{ fnShapes=v; }],
   ['welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ welcomeSeen=v; }],
+  ['kbdOn',        svBool,                                ()=>kbdOn,        v=>{ kbdOn=v; }],
   ['gRoot',        svInt(0, 11),                          ()=>keyRoot,      v=>{ keyRoot=v; }],
-  ['gRootLbl',     (v,s)=>typeof v==='string' && svInt(0, 11)(s.gRoot)!==undefined ? v : undefined,
+  ['gRootLbl',     svLbl('gRoot'),
                                                           ()=>keyLbl,       v=>{ keyLbl=v; }],
   ['chRoot',       svInt(0, 11),                          ()=>chRoot,       v=>{ chRoot=v; }],
-  ['chLbl',        (v,s)=>typeof v==='string' && svInt(0, 11)(s.chRoot)!==undefined ? v : undefined,
+  ['chLbl',        svLbl('chRoot'),
                                                           ()=>chLbl,        v=>{ chLbl=v; }],
   ['gMode',        svOneOf('names','deg'),                ()=>gMode,        v=>{ gMode=v; }],
   ['hView',        svOneOf('chords','arp'),               ()=>hView,        v=>{ hView=v; }],
@@ -4429,7 +4646,7 @@ function savedFields(){ return [
   ['ntFilter',     svOneOf('all','nat'),                  ()=>ntFilter,     v=>{ ntFilter=v; }],
   ['seq',          v=>Array.isArray(v) ? v
                        .filter(st=>st && svInt(0, 11)(st.pc)!==undefined && svIdx(QUALITIES)(st.qi)!==undefined)
-                       .map(st=>({pc:st.pc, lbl:(typeof st.lbl==='string'?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
+                       .map(st=>({pc:st.pc, lbl:(lblSpells(st.lbl, st.pc)?st.lbl:ROOTS[st.pc]), qi:st.qi, bars:([1,2,4].includes(st.bars)?st.bars:1)}))
                        : undefined,                       ()=>seq,          v=>{ seq=v; }],
   ['seqLoopOn',    svBool,                                ()=>seqLoopOn,    v=>{ seqLoopOn=v; }],
   ['playSrc',      svOneOf('chord','prog'),               ()=>playSrc,      v=>{ playSrc=v; }],
@@ -4438,6 +4655,7 @@ function savedFields(){ return [
   ['clickOn',      svBool,                                ()=>clickOn,      v=>{ clickOn=v; }],
   ['calMs',        svNum(0, CAL_MAX_MS),                  ()=>calMs,        v=>{ calMs=v; }],
   ['calKnown',     svBool,                                ()=>calKnown,     v=>{ calKnown=v; }],
+  ['calOutMs',     svNum(-1, 2000),                       ()=>calOutMs,     v=>{ calOutMs=v; }],
   ['drillSeen',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
                         const out={}; let n=0;
                         for(const k of Object.keys(v)){ if(!k.length || k.length>32 || ++n>64) continue; if(v[k]) out[k]=1; }
@@ -4459,7 +4677,22 @@ function savedFields(){ return [
   ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
   ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
   ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
-  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }]
+  ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }],
+  ['dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }],
+  ['sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ sdGroup=v; }],
+  ['rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ rnPos=v; }],
+  ['rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ rnStr=v; }],
+  ['spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ spChange=v; }],
+  ['stageProg',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
+                        const out={}; let n=0;
+                        for(const k of Object.keys(v)){
+                          const r=v[k];
+                          if(!k.length || k.length>32 || ++n>32 || !r || typeof r!=='object') continue;
+                          const at=svInt(0, 19)(r.at), ok=svInt(0, 9)(r.ok), top=svInt(0, 20)(r.top);
+                          if(at===undefined || ok===undefined || top===undefined) continue;
+                          out[k]={ at, ok, top };
+                        }
+                        return out; },                    ()=>stageProg,    v=>{ stageProg=v; }]
 ]; }
 function migrateSave(raw){
   const s=Object.assign({}, raw);
@@ -4698,7 +4931,9 @@ function drillRecord(sessId, score, err){
   const tr=trackBySess(sessNs(sessId));
   const said = tr && tr.metric==='err' && err ? { last:err.err, unit:'ms' } : { last:score, unit:tr ? tr.unit : '' };
   const live=document.getElementById('drill-live');
-  if(live) live.textContent=(tr && tr.label ? t(tr.label)+': ' : '')+trendScore(said);
+  const short = learner.sessions.length && !sessCounts(learner.sessions[learner.sessions.length-1]);
+  if(live) live.textContent=(tr && tr.label ? t(tr.label)+': ' : '')+trendScore(said)+
+    (short ? ' · '+t('td_too_short').replace('{n}', GOAL_MIN_BARS) : '');
 }
 function renderDrillSummary(hostId, activeId, o){
   const el=document.getElementById(hostId); if(!el) return;
@@ -4783,14 +5018,21 @@ function applyDrillCtx(){
     if(d && typeof d.mic==='function'){ try{ on=!!d.mic(); }catch(_){ on=false; } }
     mb.hidden=!on;
     if(on){
-      const live=drillMicOn();
+      const pressed=drillMicOn(), live=pressed && drillMicListening();
       mb.innerHTML=ico('mic')+btnTxt(t(live ? 'drill_mic_on' : 'drill_mic'));
       mb.setAttribute('aria-label', t('on_listen')); mb.title=t('on_listen');
-      mb.classList.toggle('active', live); mb.setAttribute('aria-pressed', live ? 'true' : 'false');
+      mb.classList.toggle('active', pressed); mb.setAttribute('aria-pressed', pressed ? 'true' : 'false');
     }
   }
   applyCalBox(drillMicOn() && !(d && d.latency===false));
   renderStrip();
+}
+function drillMicListening(){
+  const d=activeDrill();
+  if(!d) return false;
+  const f = typeof d.micListening==='function' ? d.micListening : d.micOn;
+  if(typeof f!=='function') return false;
+  try{ return !!f(); }catch(_){ return false; }
 }
 function drillMicOn(){
   const d=activeDrill();
@@ -5047,7 +5289,7 @@ function renderProgressInto(hostId){
   const stat=(val,lab)=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
   const act=learnerActivity();
   html+='<div class="pp-stats">'+
-    stat(Math.round(s.accuracy*100)+'%', t('prog_accuracy'))+
+    stat(s.seen ? Math.round(s.accuracy*100)+'%' : '—', t('prog_accuracy'))+
     stat(s.bestStreak, t('prog_streak'))+
     stat(act.days, t('prog_active'))+
     stat(s.sessions, t('prog_sessions'))+
@@ -5057,21 +5299,28 @@ function renderProgressInto(hostId){
 function learnerActivity(now, win){
   now=(typeof now==='number')?now:Date.now(); win=win||7;
   const cutoff=now-win*DAY_MS, days={};
-  learner.sessions.forEach(s=>{ if(s.t>=cutoff) days[Math.floor(s.t/DAY_MS)]=1; });
+  learner.sessions.forEach(s=>{ if(s.t>=cutoff && sessCounts(s)) days[Math.floor(s.t/DAY_MS)]=1; });
   return { days: Object.keys(days).length, window: win };
 }
 const DAILY_GOAL = 3;          
 const PLAN_LEN = 3;            
+const GOAL_MIN_BARS = 8;
 function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function sessCounts(s){
+  const tr=trackBySess(sessNs(s.drill));
+  if(tr && tr.kind==='perf' && tr.unit==='bars') return s.score >= GOAL_MIN_BARS;
+  return true;
+}
 function trackRunOn(tr, day){
   if(!tr || !tr.sess) return false;
   const fam=sessFamily(tr.sess);
-  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)));
+  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)) && sessCounts(s));
 }
 function learnerToday(now){
   now=(typeof now==='number')?now:Date.now();
-  const today=localDay(now), days=new Set(learner.sessions.map(s=>localDay(s.t)));
-  const done=learner.sessions.filter(s=>localDay(s.t)===today).length;
+  const counted=learner.sessions.filter(sessCounts);
+  const today=localDay(now), days=new Set(counted.map(s=>localDay(s.t)));
+  const done=counted.filter(s=>localDay(s.t)===today).length;
   let streak=0;
   for(let i=days.has(today)?0:1; i<400; i++){
     if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
@@ -5165,6 +5414,7 @@ function micAcquire(){
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   if(micSrc){ micUsers++; return Promise.resolve({ ok:true, src:micSrc }); }
   if(micPending) return micPending.then(r=>{ if(r.ok) micUsers++; return r; });
+  audioSessionType('play-and-record');
   micPending = navigator.mediaDevices.getUserMedia({
     audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
   }).then(stream=>{
@@ -5172,9 +5422,11 @@ function micAcquire(){
     micSrc = ctx.createMediaStreamSource(stream);
     micUsers = 1;
     micPending = null;
+    syncWakeLock();
     return { ok:true, src:micSrc };
   }).catch(err=>{
     micPending = null;
+    audioSessionType('playback');
     devWarn('mic: getUserMedia failed', err);
     return { ok:false, key:micErrKey(err) };
   });
@@ -5186,6 +5438,8 @@ function micRelease(){
   try{ if(micSrc) micSrc.disconnect(); }catch(_){}
   try{ micStream.getTracks().forEach(tr=>tr.stop()); }catch(_){}
   micSrc = null; micStream = null;
+  audioSessionType('playback');
+  syncWakeLock();
 }
 function micReleaseAll(){ micUsers = 0; micRelease(); }
 function micLive(){ return !!micSrc; }
@@ -5194,28 +5448,41 @@ const PL_RELEASE_FRAMES = 6;
 const PL_MAX_DEV = 0.4;
 const PL_CLARITY = 0.85;
 const PL_MEDIAN = 3;
+const PL_REATTACK = 2;
 function pitchLocker(onLock){
-  let cand=null, run=0, held=null, quiet=0, deafUntil=0;
+  let cand=null, run=0, held=null, quiet=0, deafUntil=0, floor=Infinity;
   const hist=[];
-  function reset(){ cand=null; run=0; held=null; quiet=0; hist.length=0; }
-  function feed(midi, now){
+  function reset(){ cand=null; run=0; quiet=0; hist.length=0; }
+  function release(){ held=null; floor=Infinity; quiet=0; }
+  function feed(midi, now, level){
     now = (typeof now==='number') ? now : Date.now();
-    if(now < deafUntil){ reset(); return; }
+    const lv = (typeof level==='number' && isFinite(level)) ? level : null;
+    if(now < deafUntil){ cand=null; run=0; hist.length=0; return; }
     if(midi==null || !isFinite(midi)){
       hist.length=0; cand=null; run=0;
-      if(held!==null && ++quiet>=PL_RELEASE_FRAMES){ held=null; quiet=0; }
+      if(held!==null && ++quiet>=PL_RELEASE_FRAMES) release();
       return;
     }
     quiet=0;
     hist.push(midi); if(hist.length>PL_MEDIAN) hist.shift();
     const m=micMedian(hist), near=Math.round(m);
     if(Math.abs(m-near)>PL_MAX_DEV){ cand=null; run=0; return; }
+    if(held!==null && lv!==null){
+      if(lv > floor*PL_REATTACK){ release(); cand=null; run=0; }
+      else floor=Math.min(floor, lv);
+    }
     if(near!==cand){ cand=near; run=1; } else run++;
-    if(run===PL_LOCK_FRAMES && near!==held){ held=near; onLock(near); }
+    if(run===PL_LOCK_FRAMES && near!==held){ held=near; floor=(lv!==null ? lv : Infinity); onLock(near); }
   }
   function deafen(ms, now){ now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
   return { feed, deafen, reset, held:()=>held };
 }
+function pitchDetectorFor(size){
+  const d=PitchDetector.forFloat32Array(size);
+  d.minVolumeAbsolute=MT_RMS;
+  return d;
+}
+function frameRms(buf){ let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
 function pitchListen(onMidi){
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
@@ -5227,8 +5494,7 @@ function pitchListen(onMidi){
     const analyser=ctx.createAnalyser();
     analyser.fftSize=band.fft;
     got.src.connect(analyser);          
-    const detector=PitchDetector.forFloat32Array(analyser.fftSize);
-    detector.minVolumeDecibels=20*Math.log10(MT_RMS);
+    const detector=pitchDetectorFor(analyser.fftSize);
     const buf=new Float32Array(analyser.fftSize);
     let raf=null;
     const frame=()=>{
@@ -5236,7 +5502,7 @@ function pitchListen(onMidi){
       raf=requestAnimationFrame(frame);
       analyser.getFloatTimeDomainData(buf);
       const [hz, clarity]=detector.findPitch(buf, ctx.sampleRate);
-      onMidi(hz>=band.lo && hz<=MT_HZ_HI && clarity>=PL_CLARITY ? micMidiFromHz(hz) : null);
+      onMidi(hz>=band.lo && hz<=MT_HZ_HI && clarity>=PL_CLARITY ? micMidiFromHz(hz) : null, frameRms(buf));
     };
     raf=requestAnimationFrame(frame);
     return { ok:true, stop(){
@@ -5256,37 +5522,60 @@ function scoredErr(score){
   if(!calMeasured()) return undefined;
   return { err: score.meanAbsMs };
 }
+function scoredSlots(grid, sounds, from, to, tol){
+  return grid.filter(g => g >= from && g <= to && !sounds.some(x => Math.abs(x - g) < tol));
+}
 function scoredRun(cfg){
-  const st = { on:false, live:false, grid:[], heard:[], off:null, score:null };
+  const st = { on:false, ready:false, asking:false, live:false, grid:[], heard:[], sounds:[],
+               off:null, held:false, from:Infinity, to:Infinity, pinned:false, score:null };
   function available(){ return onsetSupported(); }
-  function status(key){
+  function now(){ return actx ? actx.currentTime : 0; }
+  function status(key, err){
     const el = document.getElementById(cfg.statusId); if(!el) return;
     if(key) el.dataset.key = key; else delete el.dataset.key;
-    el.textContent = key ? t(key) : '';
+    if(err) el.dataset.err = '1'; else delete el.dataset.err;
+    el.textContent = key ? statusText(key, err) : '';
+    el.classList.toggle('is-err', !!(key && err));
     el.hidden = !key;
   }
-  function listen(){
-    if(st.off) return;
-    st.off = onOnset(when => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
+  function statusText(key, err){ return t(key) + (err ? ' ' + t('mic_unscored') : ''); }
+  function open(){
+    if(st.held || st.asking) return;
+    st.asking = true;
+    status('mic_asking');
+    if(!st.off) st.off = onOnset(when => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
     onsetStart().then(r => {
-      if(r.ok) return;
-      st.on = false;
-      unlisten();
-      status(r.key);
+      st.asking = false;
+      if(!st.on){ if(r.ok) onsetStop(); return; }   
+      if(!r.ok){
+        st.on = false;
+        if(st.off){ st.off(); st.off = null; }
+        status(r.key, true);
+        if(cfg.onChange) cfg.onChange();
+        return;
+      }
+      st.held = true; st.ready = true;
+      if(!calDevSig) calSnapDevices();     
+      if(st.live && !isFinite(st.from)) st.from = now();   
+      status(calMeasured() ? null : 'on_needcal');
       if(cfg.onChange) cfg.onChange();
     });
   }
-  function unlisten(){
+  function close(){
     if(st.off){ st.off(); st.off = null; }
-    onsetStop();
+    if(st.held){ st.held = false; onsetStop(); }
+    st.ready = false;
   }
   function compute(){
     if(!st.on || !st.grid.length || !st.heard.length) return null;
     const offSec = calOffsetSec();
-    const actual = st.heard.map(x => x - offSec);
     const tol = Math.min(cfg.tol ? cfg.tol() : SC_TOL_MAX, SC_TOL_MAX);
-    return onsetScore(onsetMatch(st.grid, actual, tol));
+    const grid = scoredSlots(st.grid, st.sounds, st.from - offSec, st.to - offSec - tol, tol);
+    if(!grid.length) return null;
+    const actual = st.heard.map(x => x - offSec);
+    return onsetScore(onsetMatch(grid, actual, tol));
   }
+  function countKeyNow(){ const k = typeof cfg.countKey==='function' ? cfg.countKey() : cfg.countKey; return k || 'on_played'; }
   function renderPanel(){
     const box = document.getElementById(cfg.scoreId); if(!box) return;
     const s = st.score;
@@ -5300,7 +5589,7 @@ function scoredRun(cfg){
       box.innerHTML = [
         `<div class="sc-main"><b>±${Math.round(s.spreadMs)}</b> <span>${t('on_ms')}</span></div>`,
         `<div class="sc-verdict">${t('on_evenness')}</div>`,
-        `<div class="sc-row"><span>${t(cfg.countKey || 'on_played')}</span>` +
+        `<div class="sc-row"><span>${t(countKeyNow())}</span>` +
           `<b>${s.n}/${Math.round(s.n / Math.max(s.hitRate, 0.0001))}</b></div>`,
         `<div class="sc-verdict sc-warn">${t('on_needcal')}</div>`,
       ].join('');
@@ -5311,30 +5600,35 @@ function scoredRun(cfg){
       `<div class="sc-main"><b>${Math.round(s.meanAbsMs)}</b> <span>${t('on_ms_off')}</span></div>`,
       `<div class="sc-verdict">${t(onsetVerdict(s))}${feel ? ' · ' + t(feel) : ''}</div>`,
       `<div class="sc-row"><span>${t('on_evenness')}</span><b>±${Math.round(s.spreadMs)} ${t('on_ms')}</b></div>`,
-      `<div class="sc-row"><span>${t(cfg.countKey || 'on_played')}</span>` +
+      `<div class="sc-row"><span>${t(countKeyNow())}</span>` +
         `<b>${s.n}/${Math.round(s.n / Math.max(s.hitRate, 0.0001))}</b></div>`,
     ].join('');
   }
   return {
     on: () => st.on,
+    listening: () => st.on && st.ready,
     available,
     toggle(){
       st.on = !st.on; st.score = null;
-      status(st.on && !calMeasured() ? 'on_needcal' : null);
-      if(st.on && !calMeasured()) calOffer();
-      if(!st.on) unlisten();
+      if(st.on){ open(); if(!calMeasured()) calOffer(); }
+      else { close(); status(null); }
     },
     setOn(v){ st.on = !!v; },
-    begin(){ st.grid = []; st.heard = []; st.score = null; st.live = true; if(st.on){ if(!calMeasured()) calOffer(); listen(); } },
+    begin(){
+      st.grid = []; st.heard = []; st.sounds = []; st.score = null; st.live = true;
+      st.from = st.ready ? now() : Infinity; st.to = Infinity; st.pinned = false;
+      if(st.on){ if(!calMeasured()) calOffer(); if(!st.held) open(); }
+    },
     mark(when){ if(st.on && st.live && st.grid.length < SC_MAX_MARKS) st.grid.push(when); },
-    end(){ st.live = false; unlisten(); st.score = compute(); return st.score; },
-    release(){ st.live = false; unlisten(); },
+    sounded(when){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
+    end(){ st.live = false; if(!st.pinned) st.to = now(); st.score = compute(); return st.score; },
+    release(){ st.live = false; st.on = false; close(); },
     score: () => st.score,
     clearScore(){ st.score = null; status(null); },
     render(){
       const mb = document.getElementById(cfg.micId);
       if(mb){
-        mb.innerHTML = ico('mic')+btnTxt(t(st.on ? 'drill_mic_on' : 'drill_mic'));
+        mb.innerHTML = ico('mic')+btnTxt(t(st.on && st.ready ? 'drill_mic_on' : 'drill_mic'));
         mb.setAttribute('aria-label', t('on_listen')); mb.title = t('on_listen');
         mb.classList.toggle('active', st.on);
         mb.setAttribute('aria-pressed', st.on ? 'true' : 'false');
@@ -5343,23 +5637,109 @@ function scoredRun(cfg){
     },
     refreshLang(){
       const el = document.getElementById(cfg.statusId);
-      if(el && !el.hidden && el.dataset.key) el.textContent = t(el.dataset.key);
+      if(el && !el.hidden && el.dataset.key) el.textContent = statusText(el.dataset.key, !!el.dataset.err);
     },
-    _set(grid, heard){ st.grid = grid.slice(); st.heard = heard.slice(); },
+    _set(grid, heard, win){
+      st.grid = grid.slice(); st.heard = heard.slice();
+      st.sounds = (win && win.sounds) ? win.sounds.slice() : [];
+      st.from = (win && win.from!=null) ? win.from : -Infinity;
+      st.to = (win && win.to!=null) ? win.to : Infinity;
+      st.pinned = true;      
+    },
+    _state: () => ({ on:st.on, ready:st.ready, asking:st.asking }),
     _compute: compute,
   };
+}
+const ST_PASS_PCT = 85;     
+const ST_PASS_RUNS = 2;     
+const ST_MAX_MS = 45;       
+const ST_MIN_BARS = 4;      
+let stageProg = {};
+function stageRec(id){ const r=stageProg[id]; return r ? { at:r.at, ok:r.ok, top:r.top } : { at:0, ok:0, top:0 }; }
+function stageAt(id, n){ return Math.max(0, Math.min(stageRec(id).at, n-1)); }
+function stagePick(id, i){ const r=stageRec(id); r.at=i; r.ok=0; stageProg[id]=r; saveState(); }
+function stageRun(id, pass, n){
+  const r=stageRec(id);
+  r.at=Math.max(0, Math.min(r.at, n-1));
+  if(!pass){ r.ok=0; stageProg[id]=r; return null; }
+  r.ok++;
+  let out=null;
+  if(r.ok>=ST_PASS_RUNS){
+    r.top=Math.max(r.top, r.at+1);
+    r.ok=0;
+    if(r.at<n-1){ r.at++; out='up'; } else out='top';
+  }
+  stageProg[id]=r;
+  return out;
+}
+function stageScoredPass(score, bars){
+  if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
+  return score.hitRate*100>=ST_PASS_PCT && score.meanAbsMs<=ST_MAX_MS;
+}
+function renderStageRow(hostId, descId, id, stages, how, onPick, fresh, matches){
+  const n=stages.length, at=stageAt(id, n), r=stageRec(id);
+  segButtons(hostId, stages.map((s,i)=>({ label:(i<r.top ? '✓ ' : '')+(i+1), title:s.name,
+    aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, i=>{ stagePick(id, i); onPick(i); });
+  const d=document.getElementById(descId); if(!d) return;
+  const head=t('st_n').replace('{n}', at+1).replace('{m}', n)+' · '+stages[at].name;
+  const tail = matches===false ? t('st_off') : r.top>=n && at===n-1 ? t('st_all') : t(how).replace('{p}', ST_PASS_PCT).replace('{k}', ST_PASS_RUNS - r.ok);
+  d.innerHTML='<b>'+(fresh ? t('st_new')+' ' : '')+head+'</b> <span>'+tail+'</span>';
 }
 const CAL_CLICKS = 7;        
 const CAL_SPACING = 0.55;    
 const CAL_WINDOW = 0.45;     
 const CAL_MIN_HITS = 3;      
 const CAL_MAX_MS = 400;      
+const CAL_MAX_MAD = 10;      
 let calMs = 0;               
 let calKnown = false;        
 let calRun = null;           
 let calOpen = false;         
 let calDeclined = false;     
-function calOffsetSec(){ return calMs/1000; }
+let calOutMs = -1;           
+let calDevSig = '';          
+let calStale = false;        
+function calOutNow(){
+  if(!actx) return null;
+  const o=actx.outputLatency, b=actx.baseLatency;
+  if(typeof o!=='number' || !isFinite(o) || o<0) return null;
+  return (o + (typeof b==='number' && isFinite(b) && b>0 ? b : 0))*1000;
+}
+function calOffsetSec(){
+  let ms=calMs;
+  const cur=calOutNow();
+  if(calOutMs>=0 && cur!=null) ms += cur - calOutMs;
+  return Math.max(0, Math.min(CAL_MAX_MS, ms))/1000;
+}
+function calVerdict(deltas){
+  if(!deltas || deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
+  const ms=calMedian(deltas);
+  if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
+  const mad=calMedian(deltas.map(d=>Math.abs(d-ms)));
+  if(mad>CAL_MAX_MAD) return { ok:false, key:'cal_unsteady' };
+  return { ok:true, ms };
+}
+function calDevices(){
+  const md=typeof navigator!=='undefined' && navigator.mediaDevices;
+  if(!md || !md.enumerateDevices) return Promise.resolve('');
+  return md.enumerateDevices().then(list=>{
+    const a=list.filter(d=>d.kind==='audioinput' || d.kind==='audiooutput');
+    if(!a.some(d=>d.label)) return '';
+    return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
+  }).catch(()=>'');
+}
+function calSnapDevices(){ calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+function calDevicesChanged(){
+  if(!calKnown || !calDevSig) return Promise.resolve(false);
+  return calDevices().then(sig=>{
+    if(!sig || sig===calDevSig || calStale) return false;
+    calStale=true;
+    calOpen=true;
+    calStatus('cal_stale');
+    applyDrillCtx();
+    return true;
+  });
+}
 function calClick(when){
   const ctx=audio(); if(!ctx) return;
   const o=ctx.createOscillator(), g=ctx.createGain();
@@ -5404,11 +5784,10 @@ async function calRunTest(onProgress){
     const hit = heard.find(t=> t>=when && t-when<=CAL_WINDOW);
     if(hit!=null) deltas.push((hit-when)*1000);
   });
-  if(deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
-  const ms = calMedian(deltas);
-  if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
-  calSetMs(ms, true);
-  return { ok:true, ms, hits:deltas.length };
+  const v = calVerdict(deltas);
+  if(!v.ok) return v;
+  calSetMs(v.ms, true);
+  return { ok:true, ms:v.ms, hits:deltas.length };
 }
 function calCancel(){ if(calRun) calRun.cancelled=true; }
 function calSleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
@@ -5417,21 +5796,25 @@ function calMedian(a){ const s=a.slice().sort((x,y)=>x-y); const n=s.length;
 function calSetMs(ms, known){
   calMs = Math.max(0, Math.min(CAL_MAX_MS, Math.round(Number(ms)||0)));
   if(known !== undefined) calKnown = !!known;
+  if(calKnown){
+    const cur=calOutNow(); calOutMs = cur!=null ? Math.round(cur) : -1;
+    calStale=false; calSnapDevices();
+  }
   saveState();
   calRender();
 }
-function calMeasured(){ return calKnown; }
+function calMeasured(){ return calKnown && !calStale; }
 function calRender(){
   const v=document.getElementById('cal-val'); if(v) v.textContent=calMs+' '+t('on_ms');
   const s=document.getElementById('cal-slider'); if(s && String(s.value)!==String(calMs)) s.value=calMs;
   const b=document.getElementById('drill-ctx-cal');
-  if(b){ b.textContent='⏱ '+(calKnown ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
-  const c=document.getElementById('cal-close'); if(c) c.textContent=t(calKnown ? 'drill_done' : 'cal_later');
+  if(b){ b.textContent='⏱ '+(calMeasured() ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
+  const c=document.getElementById('cal-close'); if(c) c.textContent=t(calMeasured() ? 'drill_done' : 'cal_later');
 }
-function calOffer(){ if(!calKnown && !calDeclined) calOpen=true; }
+function calOffer(){ if(!calMeasured() && !calDeclined) calOpen=true; }
 function calBoxToggle(){
   calOpen=!calOpen;
-  if(!calOpen && !calKnown) calDeclined=true;
+  if(!calOpen && !calMeasured()) calDeclined=true;
   applyDrillCtx();
 }
 function applyCalBox(micOn){
@@ -5477,25 +5860,29 @@ function calRefreshLang(){
     if(r.ok) calStatus('cal_done', r.ms);
     else calStatus(r.key);
   };
+  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+    navigator.mediaDevices.addEventListener('devicechange', ()=>{ calDevicesChanged(); });
   calRender();
 })();
 const DG_LEN = 12;                  
-const DG_LIMITS = [8, 5, 3];        
+const DG_LIMITS = [5, 3, 2];        
 const DG_BELOW = 3, DG_ABOVE = 4;   
 const DG_ROOT_FRETS = [1, 8];       
 const DG_NEXT_MS = 900;             
-const DG_DEAF_MS = 450;
+const DG_DEAF_MS = 650;           
 const DG_NAMES = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const DG_LEVELS = [['1','5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
+const DG_LEVELS = [['1'], ['5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
 const DG_CHORD = ['1','b3','3','5','b7','7'];
 const DG_SETS = ['grow', 'chord', 'all'];
 const DG_ROOTSETS = ['low', 'any'];   
+const DG_ROOTPCS = ['key', 'any'];    
 let dgSet = 'grow';
 let dgRoots = 'low';
 let dgLimit = 1;
+let dgRootPc = 'key';
 let dg = null;
 const dgMic = { on:false, live:null, starting:false, locker:null };
-function dgTxt(name){ return name==='1' ? '8' : name.replace('b','♭'); }
+function dgTxt(name){ return name==='1' ? t('dg_octave') : name.replace('b','♭'); }
 function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
@@ -5515,15 +5902,23 @@ function dgPlaces(rootSi, rootF, st){
   }
   return { pc, lo, hi, places:out };
 }
+function dgRootSpots(st){
+  const out=[];
+  dgRootStrings().forEach(si=>{
+    for(let f=capo+DG_ROOT_FRETS[0]; f<=capo+DG_ROOT_FRETS[1]; f++){
+      if(dgRootPc==='key' && mod(OPEN_MIDI[si]+f,12)!==keyRoot) continue;
+      if(dgPlaces(si, f, st).places.length) out.push({ rootSi:si, rootF:f });
+    }
+  });
+  return out;
+}
 function dgPickRoot(st, prev){
-  const strs=dgRootStrings();
-  for(let k=0; k<40; k++){
-    const si=strs[Math.floor(Math.random()*strs.length)];
-    const f=capo+DG_ROOT_FRETS[0]+Math.floor(Math.random()*(DG_ROOT_FRETS[1]-DG_ROOT_FRETS[0]+1));
-    if(prev && prev.rootSi===si && prev.rootF===f) continue;
-    if(dgPlaces(si, f, st).places.length) return { rootSi:si, rootF:f };
-  }
-  return { rootSi:strs[0], rootF:capo+3 };
+  let spots=dgRootSpots(st);
+  if(!spots.length && dgRootPc==='key'){ const was=dgRootPc; dgRootPc='any'; spots=dgRootSpots(st); dgRootPc=was; }
+  if(!spots.length) return { rootSi:dgRootStrings()[0], rootF:capo+3 };
+  const fresh=spots.filter(s=>!(prev && prev.rootSi===s.rootSi && prev.rootF===s.rootF));
+  const from=fresh.length ? fresh : spots;
+  return from[Math.floor(Math.random()*from.length)];
 }
 function dgBuildQueue(){ return buildEarQueue(dgPool(), DG_LEN); }
 function dgStringLabel(si){ return t('dg_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
@@ -5651,10 +6046,10 @@ function dgMicStart(){
   dgStatus('mic_asking');
   dgMic.locker=pitchLocker(m=>dgHeard(m));
   const locker=dgMic.locker;
-  pitchListen(m=>locker.feed(m)).then(r=>{
+  pitchListen((m, lv)=>locker.feed(m, undefined, lv)).then(r=>{
     dgMic.starting=false;
     if(!dgMic.on || !dg || dgMic.locker!==locker){ if(r.ok) r.stop(); return; }
-    if(!r.ok){ dgMic.on=false; dgMic.locker=null; dgStatus(r.key); dgRender(); return; }
+    if(!r.ok){ dgMic.on=false; dgMic.locker=null; dgStatus(r.key, true); dgRender(); return; }
     dgMic.live=r;
     dgStatus(null);
     dgRender();
@@ -5667,10 +6062,12 @@ function dgMicStop(){
   dgStatus(null);
   if(dg) dgRender();
 }
-function dgStatus(key){
+function dgStatus(key, err){
   const el=document.getElementById('dg-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
-  el.textContent=key ? t(key) : '';
+  if(err) el.dataset.err='1'; else delete el.dataset.err;
+  el.textContent=key ? t(key)+(err ? ' '+t('mic_unscored_tap') : '') : '';
+  el.classList.toggle('is-err', !!(key && err));
   el.hidden=!key;
 }
 function dgPaint(fn){
@@ -5736,6 +6133,8 @@ function dgRender(){
     DG_SETS.indexOf(dgSet), i=>dgSetup(()=>{ dgSet=DG_SETS[i]; }));
   segButtons('dg-roots', [{label:t('dg_roots_low')}, {label:t('dg_roots_any')}], DG_ROOTSETS.indexOf(dgRoots),
     i=>dgSetup(()=>{ dgRoots=DG_ROOTSETS[i]; }));
+  segButtons('dg-rootpcs', [{label:t('dg_rootpc_key').replace('{k}', noteTxt(keyLbl))}, {label:t('dg_rootpc_any')}], DG_ROOTPCS.indexOf(dgRootPc),
+    i=>dgSetup(()=>{ dgRootPc=DG_ROOTPCS[i]; }));
   segButtons('dg-limits', DG_LIMITS.map(s=>({label:s+' '+t('cm_sec')})), dgLimit, i=>dgSetup(()=>{ dgLimit=i; }));
   const pool=document.getElementById('dg-pool');
   if(pool) pool.textContent=t('dg_pool').replace('{d}', dgPool().map(dgTxt).join(' · '));
@@ -5765,7 +6164,8 @@ registerDrill({ id:'degfind', area:'dg-area', setup:'dg-setup',
                 play:dgToggle, playing:()=>!!(dg && dg.running), playKey:()=>(dg && dg.running) ? 'cm_stop' : 'cm_start',
                 begin:dgBegin, end:dgEnd, isActive:()=>!!dg, refreshLang:dgRender,
                 latency:false,
-                mic:()=>micSupported(), micOn:()=>dgMic.on, onMic:dgMicToggle,
+                key:()=>dgRootPc==='key', onKey:()=>{ if(dg) dgRender(); },
+                mic:()=>micSupported(), micOn:()=>dgMic.on, micListening:()=>!!dgMic.live, onMic:dgMicToggle,
                 tracks:[{ id:'degfind', kind:'recall', items:'deg', sess:'degfind', label:'dg_title',
                           better:'high', unit:'pct', scored:'mic' }] });
 (function initDegrees(){
@@ -5776,87 +6176,45 @@ registerDrill({ id:'degfind', area:'dg-area', setup:'dg-setup',
   const sk=document.getElementById('dg-skip'); if(sk) sk.onclick=dgSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && dgMic.on) dgMicStop(); });
 })();
-const INTERVALS = [
-  {st:1,  name:'m2', en:'Minor 2nd',   uk:'Мала секунда'},
-  {st:2,  name:'M2', en:'Major 2nd',   uk:'Велика секунда'},
-  {st:3,  name:'m3', en:'Minor 3rd',   uk:'Мала терція'},
-  {st:4,  name:'M3', en:'Major 3rd',   uk:'Велика терція'},
-  {st:5,  name:'P4', en:'Perfect 4th', uk:'Чиста кварта'},
-  {st:6,  name:'TT', en:'Tritone',     uk:'Тритон'},
-  {st:7,  name:'P5', en:'Perfect 5th', uk:'Чиста квінта'},
-  {st:8,  name:'m6', en:'Minor 6th',   uk:'Мала секста'},
-  {st:9,  name:'M6', en:'Major 6th',   uk:'Велика секста'},
-  {st:10, name:'m7', en:'Minor 7th',   uk:'Мала септима'},
-  {st:11, name:'M7', en:'Major 7th',   uk:'Велика септима'},
-  {st:12, name:'P8', en:'Octave',      uk:'Октава'},
-];
-function earIvName(iv){ return lang==='en' ? iv.en : iv.uk; }
-const EAR_QUAL_IDX = [0, 1, 10, 12, 6, 7, 8, 9];   
-function earQualKey(qi){ const q=QUALITIES[qi]; return 'chordq:'+(q.short||'maj'); }
-const EAR_LEVELS = {
-  interval: [['M3','P5','P8'], ['m3','P4'], ['M2','M6','m7'], ['m2','m6','M7','TT']].map(l=>l.map(n=>'interval:'+n)),
-  chordq:   [[0,1], [10,12], [6,7,8], [9]].map(l=>l.map(earQualKey)),   
-};
 function earDegScale(){ const s=SCALES[scIdx].iv; return s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV); }
 function earDegKey(st){ return 'sdeg:'+DG_NAMES[st]; }
 function earDegLevels(){
   const sc=earDegScale(), out=[[sc[0],sc[2],sc[4]], [sc[1],sc[3]], [sc[5],sc[6]], [...Array(12).keys()].filter(x=>!sc.includes(x))];
   return out.map(l=>l.map(earDegKey));
 }
-function earLevels(type){ return type==='degree' ? earDegLevels() : EAR_LEVELS[type]; }
+function earLevels(){ return earDegLevels(); }
 const EAR_MASTERED = 2;      
 function earMastered(key){ const it=learner.items[key]; return !!it && it.streak>=EAR_MASTERED; }
-function earLevel(type){
-  const lv=earLevels(type); let k=0;
+function earLevel(){
+  const lv=earLevels(); let k=0;
   while(k<lv.length-1 && lv[k].every(earMastered)) k++;
   return k;
 }
-function earPool(type){ return [].concat(...earLevels(type).slice(0, earLevel(type)+1)); }
+function earPool(){ return [].concat(...earLevels().slice(0, earLevel()+1)); }
 function earKeyName(){ return noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]); }
-const EAR_DIRS = [{ id:'up', from:0 }, { id:'down', from:1 }, { id:'harm', from:2 }];
+function earCadence(){
+  return keyCadence().map((c,i)=>i===2 && QUALITIES[c.qi].iv[1]===3 && !isMajorFamily(scIdx) ? Object.assign({}, c, { qi:0 }) : c);
+}
+const EAR_BEAT = 0.48;       
+function earPromptSec(){ return 4*EAR_BEAT+0.75+2.0; }
 const EAR = {
-  interval: {
-    len:8, sess:'ear-interval',
-    prompt:cur=>t('ear_int_prompt')+(cur && cur.dir!=='up' ? ' · '+t('ear_dir_'+cur.dir) : ''),
-    pool:()=>earPool('interval'),
-    make(key){ const iv=INTERVALS.find(x=>'interval:'+x.name===key);
-      const lv=earLevel('interval'), dirs=EAR_DIRS.filter(d=>d.from<=lv);
-      const dir=dirs[Math.floor(Math.random()*dirs.length)].id;
-      const base=(dir==='down' ? 60 : 48)+Math.floor(Math.random()*13); return {key, iv, base, dir}; },
-    play(cur){
-      const lo=cur.dir==='down' ? cur.base-cur.iv.st : cur.base, hi=lo+cur.iv.st;
-      if(cur.dir==='harm'){ pluck(lo, 0, 1.8); pluck(hi, 0.01, 1.8); }                         
-      else if(cur.dir==='down'){ pluck(hi, 0, 1.5); pluck(lo, 0.6, 1.5); }                    
-      else { pluck(lo, 0, 1.5); pluck(hi, 0.6, 1.5); } },                                       
-    choices(){ const pool=earPool('interval');
-      return INTERVALS.filter(iv=>pool.includes('interval:'+iv.name)).map(iv=>({ key:'interval:'+iv.name, html:iv.name, label:earIvName(iv) })); }
-  },
   degree: {
     len:10, sess:'ear-degree',
     prompt:()=>t('ear_deg_prompt').replace('{k}', earKeyName()),
-    pool:()=>earPool('degree'),
+    pool:()=>earPool(),
     make(key){ return { key, st:DG_NAMES.indexOf(key.slice(5)) }; },
     play(cur){
       const ctx=audio(); if(!ctx) return;
-      const bt=0.48, cad=keyCadence(), now=ctx.currentTime+0.02;
+      const bt=EAR_BEAT, cad=earCadence(), now=ctx.currentTime+0.02;
       gripsFor(cad.map(c=>({ pc:mod(keyRoot+c.off,12), qi:c.qi }))).forEach((m,i)=>strumMidi(m, now+i*bt, i===3?0.8:0.7, 0.018, +1, i===3?1.2:bt*1.3));
       let tonic=48+keyRoot; if(tonic<52) tonic+=12;
       pluck(tonic+cur.st, 4*bt+0.75, 1.8, 1); },
-    choices(){ const pool=earPool('degree');
+    choices(){ const pool=earPool();
       return [...Array(12).keys()].filter(st=>pool.includes(earDegKey(st)))
         .map(st=>({ key:earDegKey(st), html:degTxt(DG_NAMES[st]), label:t('ear_deg_n').replace('{d}', degTxt(DG_NAMES[st])) })); }
-  },
-  chordq: {
-    len:8, sess:'ear-chordq', prompt:()=>t('ear_chord_prompt'),
-    pool:()=>earPool('chordq'),
-    make(key){ const qi=EAR_QUAL_IDX.find(i=>earQualKey(i)===key); const root=Math.floor(Math.random()*12); return {key, qi, root, base:48+root}; },
-    play(cur){ const q=QUALITIES[cur.qi], n=q.iv.length;
-      q.iv.forEach((iv,i)=>pluck(cur.base+iv, i*0.16, 1.6));                                    
-      q.iv.forEach(iv=>pluck(cur.base+iv, n*0.16+0.28, 1.9)); },                                
-    choices(){ const pool=earPool('chordq');
-      return EAR_QUAL_IDX.filter(qi=>pool.includes(earQualKey(qi))).map(qi=>{ const q=QUALITIES[qi]; return { key:earQualKey(qi), html:(q.short||'maj'), label:qName(q) }; }); }
   }
 };
+const earMic = { on:false, live:null, starting:false, locker:null };
 let ear = null;
 function earShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=a[i]; a[i]=a[j]; a[j]=tmp; } return a; }
 function buildEarQueue(keys, len){
@@ -5879,7 +6237,7 @@ function beginEar(type){
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   nextEarPrompt();
 }
-function endEar(){ ear=null; }
+function endEar(){ earMicStop(); ear=null; }
 function nextEarPrompt(){
   if(!ear.queue.length){ finishEar(); return; }
   ear.answered=false;
@@ -5887,7 +6245,11 @@ function nextEarPrompt(){
   renderEarPrompt();
   earReplay();                 
 }
-function earReplay(){ if(ear && ear.cur){ audio(); ear.cfg.play(ear.cur); } }
+function earReplay(){
+  if(!ear || !ear.cur) return;
+  audio(); ear.cfg.play(ear.cur);
+  if(earMic.locker) earMic.locker.deafen(earPromptSec()*1000);
+}
 function earAnswer(key){
   if(!ear || ear.finished || ear.answered) return;
   ear.answered=true;
@@ -5907,16 +6269,17 @@ function finishEar(){
 }
 function earAnswerLabel(){
   if(!ear || !ear.cur) return '';
-  if(ear.type==='interval') return earIvName(ear.cur.iv);
-  if(ear.type==='chordq')   return noteTxt(ROOTS[ear.cur.root])+' '+qName(QUALITIES[ear.cur.qi]);
-  if(ear.type==='degree')   return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
-  return '';
+  return degTxt(DG_NAMES[ear.cur.st])+' ('+noteTxt(NOTES[mod(keyRoot+ear.cur.st,12)])+')';
+}
+function earHeard(midi){
+  if(!ear || ear.finished || ear.answered || !ear.cur) return;
+  earAnswer(earDegKey(mod(midi-keyRoot,12)));
 }
 function renderEarPrompt(){
   const p=document.getElementById('ear-prompt'); if(p) p.textContent=ear.cfg.prompt(ear.cur);
-  const lv=earLevels(ear.type);
-  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel(ear.type)+1).replace('{m}', lv.length)+' · '+Math.min(ear.done+1, ear.total)+' / '+ear.total;
-  const h=document.getElementById('ear-hint'); if(h) h.textContent=t('ear_hint');
+  const lv=earLevels();
+  const c=document.getElementById('ear-count'); if(c) c.textContent=t('ear_level').replace('{n}', earLevel()+1).replace('{m}', lv.length)+' · '+Math.min(ear.done+1, ear.total)+' / '+ear.total;
+  const h=document.getElementById('ear-hint'); if(h) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
   const fb=document.getElementById('ear-feedback'); if(fb){ fb.textContent=''; fb.className='ear-feedback'; }
   const nx=document.getElementById('ear-next'); if(nx) nx.hidden=true;
   renderEarChoices();
@@ -5943,37 +6306,70 @@ function renderEarAnswered(chosenKey, correct){
   if(nx){ nx.hidden=false; nx.innerHTML = ear.queue.length ? (t('ear_next')+' &rarr;') : t('drill_done'); }
 }
 function renderEarSummary(elapsed, acc){
-  const type=ear.type;
-  renderDrillSummary('ear-summary', 'ear-active', { review:earReview(), again:()=>drillOpen(drillById('ear'), type), stats:[
+  renderDrillSummary('ear-summary', 'ear-active', { review:earReview(), again:()=>startTrack('scaledeg'), stats:[
     [Math.round(acc*100)+'%', t('drill_score')],
     [ear.correctPrompts+' / '+ear.total, t('ear_got')],
     [elapsed+'s', t('drill_time')] ] });
 }
 function earReview(){
   if(!ear || !ear.missed.length) return [];
-  if(ear.type==='interval') return [{ label:t('view_chords'),
-    open:()=>{ openReference('harmony','chords'); setGMode('deg'); } }];
-  if(ear.type==='degree') return [{ label:earKeyName(),
-    open:()=>{ openReference('scales','scale'); setGMode('deg'); } }];
-  const qis=[...new Set(ear.missed.map(c=>c.qi))];
-  return qis.map(qi=>({ label:noteTxt(keyLbl)+(QUALITIES[qi].short||''),
-    open:()=>{ chVoicing=0; chTriads=false; setChord(keyRoot, keyLbl, qi); openReference('harmony','chords'); } }));
+  return [{ label:earKeyName(), open:()=>{ openReference('scales','scale'); setGMode('deg'); } }];
 }
-function refreshEarLang(){ if(ear && !ear.finished && !ear.answered) renderEarPrompt(); }
+function earMicToggle(){ if(earMic.on) earMicStop(); else earMicStart(); }
+function earMicStart(){
+  if(earMic.on || earMic.starting) return;
+  earMic.starting=true; earMic.on=true;
+  earStatus('mic_asking');
+  earMic.locker=pitchLocker(m=>earHeard(m));
+  const locker=earMic.locker;
+  locker.deafen(earPromptSec()*1000);
+  pitchListen(m=>locker.feed(m)).then(r=>{
+    earMic.starting=false;
+    if(!earMic.on || !ear || earMic.locker!==locker){ if(r.ok) r.stop(); return; }
+    if(!r.ok){ earMic.on=false; earMic.locker=null; earStatus(r.key); earRenderMic(); return; }
+    earMic.live=r;
+    earStatus(null);
+    earRenderMic();
+  });
+  earRenderMic();
+}
+function earMicStop(){
+  earMic.on=false; earMic.starting=false; earMic.locker=null;
+  if(earMic.live){ earMic.live.stop(); earMic.live=null; }
+  earStatus(null);
+  if(ear) earRenderMic();
+}
+function earStatus(key){
+  const el=document.getElementById('ear-status'); if(!el) return;
+  if(key) el.dataset.key=key; else delete el.dataset.key;
+  el.textContent=key ? t(key) : '';
+  el.hidden=!key;
+}
+function earRenderMic(){
+  const h=document.getElementById('ear-hint');
+  if(h && ear && !ear.finished) h.textContent=t(earMic.on ? 'ear_hint_mic' : (micSupported() ? 'ear_hint' : 'ear_hint_nomic'));
+  applyDrillCtx();
+}
+function refreshEarLang(){
+  if(ear && !ear.finished && !ear.answered) renderEarPrompt();
+  const st=document.getElementById('ear-status');
+  if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
+}
 registerDrill({ id:'ear', area:'ear-area',
                 begin:beginEar, end:endEar, isActive:()=>!!ear, refreshLang:refreshEarLang,
                 play:earReplay, playKey:()=>'ear_replay',
-                key:()=>!!ear && ear.type==='degree',
-                onKey:()=>{ if(ear && ear.type==='degree' && !ear.answered) renderEarPrompt(); },
+                key:true,
+                onKey:()=>{ if(ear && !ear.answered && !ear.finished) renderEarPrompt(); },
+                latency:false,
+                mic:()=>micSupported(), micOn:()=>earMic.on, micListening:()=>!!earMic.live, onMic:earMicToggle,
                 tracks:[
-                  { id:'scaledeg', kind:'recall', items:'sdeg',     sess:'ear-degree',   label:'ear_degrees',   arg:'degree' },
-                  { id:'interval', kind:'recall', items:'interval', sess:'ear-interval', label:'ear_intervals', arg:'interval' },
-                  { id:'chordq',   kind:'recall', items:'chordq',   sess:'ear-chordq',   label:'ear_chords',    arg:'chordq' }
+                  { id:'scaledeg', kind:'recall', items:'sdeg', sess:'ear-degree', label:'ear_degrees', arg:'degree', scored:'mic' }
                 ] });
 (function initEar(){
   const area=document.getElementById('ear-area'); if(!area) return;
   const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('ear-next',   earNext);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && earMic.on) earMicStop(); });
   const ch=document.getElementById('ear-choices');
   if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.ear-choice'); if(b && !b.disabled) earAnswer(b.dataset.key); });
 })();
@@ -6586,6 +6982,180 @@ registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
   const sk=document.getElementById('ff-skip'); if(sk) sk.onclick=ffSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ffMic.on) ffMicStop(); });
 })();
+const RN_STAGES = [
+  { id:'box' }, { id:'two' }, { id:'neck' }, { id:'one' }, { id:'pair' },
+];
+const RN_DIV = 2;               
+const RN_TOP_FRET = 15;
+let rnPos = 1;                  
+let rnStr = 3;                  
+let rn = null;
+let rnLit = null;
+const rnScore = scoredRun({
+  micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
+  tol:()=>beat()/RN_DIV/2,
+  onChange:()=>{ if(rn) rnRender(); },
+});
+function rnStageNow(){ return stageAt('fretrun', RN_STAGES.length); }
+function rnStageName(st){ return t('rn_st_'+st.id); }
+function rnScalePcs(){ const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
+function rnInScale(si, f, pcs){ return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
+function rnBoxUp(pos){
+  const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out=[];
+  for(let si=5; si>=0; si--) for(let f=win[0]; f<=win[1]; f++){
+    if(f<0 || !rnInScale(si, f, pcs)) continue;
+    const midi=OPEN_MIDI[si]+f;
+    if(out.length && midi<=out[out.length-1].midi) continue;   
+    out.push({ si, f, midi });
+  }
+  return out;
+}
+function rnDiagonal(k, from){
+  const pcs=rnScalePcs(), out=[];
+  let si=5, f=from;
+  while(f<=RN_TOP_FRET && !rnInScale(si, f, pcs)) f++;
+  let midi=OPEN_MIDI[si]+f;
+  for(si=5; si>=0; si--){
+    for(let n=0; n<k; n++){
+      while(!pcs.has(mod(midi,12))) midi++;
+      const fr=midi-OPEN_MIDI[si];
+      if(fr<0 || fr>RN_TOP_FRET+4) return out;
+      out.push({ si, f:fr, midi });
+      midi++;
+    }
+  }
+  return out;
+}
+function rnString(si){
+  const pcs=rnScalePcs(), out=[];
+  for(let f=capo; f<=RN_TOP_FRET; f++) if(rnInScale(si, f, pcs)) out.push({ si, f, midi:OPEN_MIDI[si]+f });
+  return out;
+}
+function rnPair(hi){
+  const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out=[];
+  let midi=OPEN_MIDI[lo]+capo, onLow=true, n=0;
+  while(out.length<40){
+    while(!pcs.has(mod(midi,12))) midi++;
+    if(!onLow && midi-OPEN_MIDI[hi]<capo) onLow=true;
+    const si=onLow ? lo : hi, fr=midi-OPEN_MIDI[si];
+    if(fr>RN_TOP_FRET) break;
+    out.push({ si, f:fr, midi }); n++;
+    if(n===2){ n=0; onLow=!onLow; }
+    midi++;
+  }
+  return out;
+}
+function rnUpDown(up){ return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
+function rnPath(stageIdx){
+  const id=RN_STAGES[stageIdx].id, k=SCALES[scIdx].iv.length>=7 ? 3 : 2;
+  if(id==='box') return rnUpDown(rnBoxUp(rnPos));
+  if(id==='two'){
+    const a=rnBoxUp(rnPos), b=rnBoxUp(rnPos%5+1), top=a.length ? a[a.length-1].midi : -1;
+    const up=a.concat(b.filter(n=>n.midi>top));
+    const down=b.slice().reverse().slice(b.filter(n=>n.midi>top).length ? 1 : 0).filter((n,i)=>i>0 || n.midi<up[up.length-1].midi);
+    return up.concat(down);
+  }
+  if(id==='neck'){ const w=boxWindow(1)||[0,4]; return rnUpDown(rnDiagonal(k, Math.max(capo, w[0]))); }
+  if(id==='one') return rnUpDown(rnString(rnStr));
+  return rnUpDown(rnPair(Math.min(rnStr, 4)));
+}
+function rnBegin(){
+  rn={ playing:false, clock:null, path:rnPath(rnStageNow()), idx:0, ticks:0, bars:0, stage:rnStageNow(), fresh:false };
+  rnScore.clearScore();
+  rnRenderBoard();
+  rnRender();
+}
+function rnEnd(){ rnStop(); rnScore.release(); rn=null; rnLit=null; }
+function rnToggle(){ if(rn && rn.playing) rnStop(); else rnPlay(); }
+function rnPlay(){
+  if(!rn || rn.playing) return;
+  audio(); stopLoop(); seqStop();
+  drillRunStarted();
+  Object.assign(rn, { playing:true, idx:0, ticks:0, bars:0, stage:rnStageNow(), path:rnPath(rnStageNow()), fresh:false });
+  rnRenderBoard();
+  rnScore.begin();
+  rn.clock={ interval:()=>beat()/RN_DIV, tick:(time,count)=>rnTick(time,count) };
+  addClock(rn.clock);
+  rnRender();
+}
+function rnStop(){
+  if(!rn || !rn.playing) return;
+  if(rn.clock){ removeClock(rn.clock); rn.clock=null; }
+  clearVisualQ();
+  rn.playing=false;
+  if(rnLit){ rnLit.classList.remove('on'); rnLit=null; }
+  const sc=rnScore.end();
+  if(rn.bars>=1){
+    drillRecord('fretrun:'+RN_STAGES[rn.stage].id, rn.bars, scoredErr(sc));
+    const moved=stageRun('fretrun', stageScoredPass(sc, rn.bars), RN_STAGES.length);
+    if(moved==='up'){ rn.fresh=true; rn.stage=rnStageNow(); rn.path=rnPath(rn.stage); rnRenderBoard(); }
+    saveState();
+  }
+  rnRender();
+}
+function rnTick(when, count){
+  if(!rn) return;
+  const perBar=RN_DIV*4, pos=count%perBar;
+  if(pos===0 && count>0) rn.bars++;
+  const scored=rnScore.on();
+  if(!scored || pos===0){ woodClick(when, pos===0 ? 2 : pos%RN_DIV===0 ? 1 : 0); if(scored && rn.playing) rnScore.sounded(when); }
+  if(rn.playing) rnScore.mark(when);
+  if(rn.path.length && !scored){
+    const n=rn.path[rn.idx % rn.path.length];
+    pluckAt(n.midi, when, Math.min(0.5, beat()/RN_DIV*0.9), 0.8);
+  }
+  if(rn.path.length){
+    const n=rn.path[rn.idx % rn.path.length];
+    enqueueVisual(when, ()=>rnLight(n.si, n.f));
+  }
+  rn.idx++;
+}
+function rnWin(){
+  if(!rn || !rn.path.length) return [capo, capo+4];
+  const fs=rn.path.map(n=>n.f); return [Math.min(...fs), Math.max(...fs)];
+}
+function rnRenderBoard(){
+  const el=document.getElementById('rn-board'); if(!el) return;
+  const onPath={};
+  (rn ? rn.path : []).forEach(n=>{ onPath[n.si+'_'+n.f]=1; });
+  withFretsFor(rnWin(), ()=>{
+    renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'+(onPath[si+'_'+f] ? ' pal' : ''); d.dataset.si=si; d.dataset.f=f; return d; });
+    renderNums(document.getElementById('rn-nums'));
+    revealFrets(el, rnWin());
+  });
+  rnLit=null;
+}
+function rnLight(si, f){
+  if(rnLit) rnLit.classList.remove('on');
+  const d=document.querySelector('#rn-board .sd-dot[data-si="'+si+'"][data-f="'+f+'"]');
+  if(d){ d.classList.add('on'); rippleDot(d); }
+  rnLit=d||null;
+}
+function rnRender(){
+  if(!rn) return;
+  const pick=()=>{ if(!rn) return; if(rn.playing) rnStop(); rn.fresh=false; rn.stage=rnStageNow(); rn.path=rnPath(rn.stage); rnRenderBoard(); rnRender(); };
+  renderStageRow('rn-stages', 'rn-stage-desc', 'fretrun', RN_STAGES.map(s=>({ name:rnStageName(s) })), 'st_how_scored', pick, rn.fresh);
+  const id=RN_STAGES[rnStageNow()].id;
+  const posRow=document.getElementById('rn-pos-row'), strRow=document.getElementById('rn-str-row');
+  if(posRow) posRow.hidden=!(id==='box' || id==='two');
+  if(strRow) strRow.hidden=!(id==='one' || id==='pair');
+  const reset=()=>{ saveState(); if(!rn) return; if(rn.playing) rnStop(); rn.path=rnPath(rnStageNow()); rnRenderBoard(); rnRender(); };
+  segButtons('rn-pos', ['1','2','3','4','5'].map(label=>({label})), rnPos-1, i=>{ rnPos=i+1; reset(); });
+  const strs=id==='pair' ? [0,1,2,3,4] : [0,1,2,3,4,5];
+  segButtons('rn-strs', strs.map(si=>({ label:id==='pair' ? (si+1)+'·'+(si+2) : String(si+1) })), strs.indexOf(Math.min(rnStr, strs.length-1)), i=>{ rnStr=strs[i]; reset(); });
+  const tt=document.getElementById('rn-title'); if(tt) tt.textContent=noteTxt(keyLbl)+' · '+sName(SCALES[scIdx])+' · '+t('rn_notes').replace('{n}', rn.path.length);
+  const hint=document.getElementById('rn-hint'); if(hint) hint.textContent=t(rnScore.on() ? 'rn_hint_scored' : 'rn_hint');
+  rnScore.render();
+  applyDrillCtx();
+}
+registerDrill({ id:'fretrun', area:'rn-area', tempo:true, key:true, setup:'rn-setup',
+                play:rnToggle, playing:()=>!!(rn && rn.playing),
+                tracks:[{ id:'fretrun', kind:'perf', sess:'fretrun', label:'rn_title',
+                          better:'high', unit:'bars', metric:'err', scored:'mic' }],
+                begin:rnBegin, end:rnEnd, isActive:()=>!!rn, refreshLang:()=>{ if(rn){ rnRender(); rnScore.refreshLang(); } },
+                mic:()=>rnScore.available(), micOn:()=>rnScore.on(), micListening:()=>rnScore.listening(),
+                onMic:()=>{ if(rn && rn.playing) rnStop(); rnScore.toggle(); rnRender(); },
+                onKey:()=>{ if(!rn) return; if(rn.playing) rnStop(); rn.path=rnPath(rnStageNow()); rnRenderBoard(); rnRender(); } });
 const IV_LAND_BEATS = 1;        
 const IV_EARLY_BEATS = 0.25;    
 const IV_LOCK_LAT = 0.1;        
@@ -6896,6 +7466,12 @@ let spProg = 1;
 let spSwing = 0;        
 let spAccent = false;   
 let spMute = false;     
+const SP_CHANGES = [4, 2, 1, 0.5];
+let spChange = 2;       
+const SP_STAGES = [
+  { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
+  { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },
+];
 let spDrill = null;
 function spFree(){ return spIdx < 0; }
 const spScore = scoredRun({
@@ -6929,12 +7505,25 @@ function spMidis(ch){
   }
   return gripsFor([ch])[0];
 }
+function spUnits(bars, over){
+  if(over!=='prog') return [0];
+  const halves=Math.max(1, Math.round(SP_CHANGES[spChange]*2));
+  return [].concat(...bars.map((_,i)=>Array(halves).fill(i)));
+}
+function spStageNow(){ return stageAt('rhythm-guitar', SP_STAGES.length); }
+function spStageName(st){ return t('sp_st_'+st.id).replace('{b}', st.bpm); }
+function spApplyStage(){
+  const st=SP_STAGES[spStageNow()];
+  spSet(()=>{ spOver='prog'; spChange=st.ch; });
+  if(tempo!==st.bpm) setTempo(st.bpm);
+}
 function spSessId(){
   const d=spDrill, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
   return 'rhythm:'+what+':'+(d.patIdx<0 ? 'free' : STRUM_PATTERNS[d.patIdx].id);
 }
 function beginStrum(){
-  spDrill={ patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, slot:-1, barsPlayed:0, clock:null, playing:false };
+  spDrill={ patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, u:0, slot:-1, barsPlayed:0, clock:null, playing:false, fresh:false };
+  spDrill.units=spUnits(spDrill.bars, spOver);
   spScore.clearScore();
   renderStrum();
 }
@@ -6950,7 +7539,8 @@ function spPlay(){
   stopLoop();   
   seqStop();
   drillRunStarted();                             
-  Object.assign(spDrill, { patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, slot:-1, barsPlayed:0, playing:true });
+  Object.assign(spDrill, { patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, u:0, slot:-1, barsPlayed:0, playing:true, fresh:false });
+  spDrill.units=spUnits(spDrill.bars, spOver);
   spScore.begin();                               
   spDrill.clock={ interval:()=>beat()/2, tick:(time,count)=>spTick(time,count) };
   addClock(spDrill.clock);   
@@ -6962,7 +7552,14 @@ function spStop(){
   clearVisualQ();
   spDrill.playing=false; spDrill.slot=-1;
   const sc=spScore.end();
-  if(spDrill.barsPlayed>=1) drillRecord(spSessId(), spDrill.barsPlayed, scoredErr(sc));
+  if(spDrill.barsPlayed>=1){
+    drillRecord(spSessId(), spDrill.barsPlayed, scoredErr(sc));
+    const st=SP_STAGES[spStageNow()];
+    if(spDrill.over==='prog' && spChange===st.ch && tempo>=st.bpm){
+      if(stageRun('rhythm-guitar', stageScoredPass(sc, spDrill.barsPlayed), SP_STAGES.length)==='up'){ spDrill.fresh=true; spApplyStage(); }
+      saveState();
+    }
+  }
   renderStrum();
 }
 function spSet(fn){
@@ -6971,7 +7568,9 @@ function spSet(fn){
   if(spDrill && spDrill.playing && wasFree!==spFree()) spStop();
   if(spDrill){
     spDrill.patIdx=spIdx; spDrill.over=spOver; spDrill.prog=spProg;
-    spDrill.bars=spBars(); if(spDrill.bar>=spDrill.bars.length) spDrill.bar=0;
+    spDrill.bars=spBars(); spDrill.units=spUnits(spDrill.bars, spOver);
+    if(spDrill.u>=spDrill.units.length) spDrill.u=0;
+    spDrill.bar=spDrill.units[spDrill.u];
   }
   renderStrum();
 }
@@ -6983,20 +7582,23 @@ function spStrum(midis, when, vel, dir, muted){
 }
 function spTick(time, count){
   if(!spDrill) return;
-  const slot=count%8;
-  if(slot===0 && count>0){ spDrill.barsPlayed++; spDrill.bar=(spDrill.bar+1)%spDrill.bars.length; }   
+  const slot=count%8, half=slot===0 || slot===4;
+  const was=spDrill.bar;
+  if(half && count>0){ if(slot===0) spDrill.barsPlayed++; spDrill.u=(spDrill.u+1)%spDrill.units.length; }
+  spDrill.bar=spDrill.units[spDrill.u] || 0;
+  const change = half && (slot===0 || spDrill.bar!==was);   
   spDrill.slot=slot;
   const ch=spDrill.bars[spDrill.bar], nxt=spDrill.bars[(spDrill.bar+1)%spDrill.bars.length];
   const b=beat(), beatPos=slot%2===0;
   const swDelay = beatPos ? 0 : SP_SWINGS[spSwing].amt*(b/2);   
   const backbeat = (slot===2 || slot===6);
   if(spDrill.patIdx<0){
-    if(slot===0){
+    if(change){
       if(spDrill.playing) spScore.mark(time);
       if(!spScore.on()){
         const m=spMidis(ch);
-        strumMidi(m, time, 0.9, 0.028, +1);
-        strumMidi(m, time+2*b, 0.55, 0.022, +1);                 
+        strumMidi(m, time, slot===0 ? 0.9 : 0.8, 0.028, +1);
+        if(slot===0 && spDrill.units[(spDrill.u+1)%spDrill.units.length]===spDrill.bar) strumMidi(m, time+2*b, 0.55, 0.022, +1);
       }
     }
   } else {
@@ -7010,21 +7612,32 @@ function spTick(time, count){
       }
     }
   }
-  if(grooveOn){
-    hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
-    if(slot===0) kickHit(time, 1);
-    if(slot===4) kickHit(time, 0.9);
-    if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+  if(spScore.on()){
+    const tick = spDrill.patIdx<0 ? (beatPos && !change) : slot===0;
+    if(tick){ metroClick(time, slot===0); if(spDrill.playing) spScore.sounded(time); }
+  } else {
+    if(grooveOn){
+      hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
+      if(slot===0) kickHit(time, 1);
+      if(slot===4) kickHit(time, 0.9);
+      if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+    }
+    if(bassOn){
+      if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
+      if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
+    }
+    if(clickOn && beatPos) metroClick(time, slot===0);             
   }
-  if(bassOn){
-    if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
-    if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
-  }
-  if(clickOn && beatPos) metroClick(time, slot===0);             
-  enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(slot===0) renderSpStage(ch, nxt); });
+  enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(change) renderSpStage(ch, nxt); });
 }
 function renderStrum(){
   if(!spDrill) return;
+  renderStageRow('sp-stages', 'sp-stage-desc', 'rhythm-guitar', SP_STAGES.map(st=>({ name:spStageName(st) })), 'st_how_scored',
+    ()=>{ if(!spDrill) return; if(spDrill.playing) spStop(); spDrill.fresh=false; spApplyStage(); }, spDrill.fresh,
+    spOver==='prog' && spChange===SP_STAGES[spStageNow()].ch);
+  const chr=document.getElementById('sp-changes-row'); if(chr) chr.hidden = spOver!=='prog';
+  segButtons('sp-changes', SP_CHANGES.map(b=>({ label:t('sp_change_'+(b===0.5 ? 'half' : b)) })), spChange,
+    i=>spSet(()=>{ spChange=i; }));
   segButtons('sp-over', [{label:t('pl_chord')},{label:t('pl_prog')}], spOver==='prog'?1:0, i=>spSet(()=>{ spOver=i?'prog':'chord'; }));
   const pr=document.getElementById('sp-progs-row'); if(pr) pr.hidden = spOver!=='prog';
   const pg=document.getElementById('sp-progs');
@@ -7089,10 +7702,9 @@ registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup'
                 tracks:[{ id:'rhythm-guitar', kind:'perf', sess:'rhythm', reads:['strum','comp'], label:'drill_rhythm',
                           better:'high', unit:'bars', scored:'mic' }],
                 begin:beginStrum, end:endStrum, isActive:()=>!!spDrill, refreshLang:refreshStrumLang,
-                mic:()=>spScore.available(), micOn:()=>spScore.on(),
+                mic:()=>spScore.available(), micOn:()=>spScore.on(), micListening:()=>spScore.listening(),
                 onMic:()=>{ if(spDrill&&spDrill.playing) spStop();
                             spScore.toggle();
-                            if(spScore.on() && !clickOn && !bandActive()) clickToggle();
                             renderStrum(); },
                 onKey:()=>{ if(!spDrill) return; spSet(()=>{}); } });
 (function initStrum(){
@@ -7107,6 +7719,196 @@ registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup'
   pick('sp-patterns', 'sp-pat',   i=>{ spIdx=i; });
   pick('sp-swings',   'sp-swing', i=>{ spSwing=i; });
   pick('sp-progs',    'sp-prog',  i=>{ spProg=i; });
+})();
+const SCH_LEN = 6;              
+const SCH_CHORD_SEC = 1.15;     
+const SCH_STAGES = {
+  maj: [
+    { id:'145',  degs:[0,3,4],         progs:[[0,3,4,0],[0,4,3,0],[0,3,0,4],[0,4,0,3],[0,3,4,3],[0,0,3,4]] },
+    { id:'vi',   degs:[0,3,4,5],       progs:[[0,5,3,4],[0,4,5,3],[0,3,5,4],[0,5,4,3],[0,3,4,5],[0,5,3,0]] },
+    { id:'ii',   degs:[0,1,3,4,5],     progs:[[0,1,4,0],[0,5,1,4],[0,3,1,4],[0,1,3,4],[0,5,3,1],[0,1,4,5]] },
+    { id:'iii',  degs:[0,1,2,3,4,5],   progs:[[0,2,3,4],[0,2,5,3],[0,4,5,2],[0,2,1,4],[0,5,2,3],[0,3,2,5]] },
+    { id:'sev',  degs:[0,1,2,3,4,5],   sev:true, progs:[[0,1,4,0],[0,5,1,4],[0,3,1,4],[0,2,5,1],[0,5,3,4],[0,1,2,3]] },
+  ],
+  min: [
+    { id:'145',  degs:[0,3,4],         progs:[[0,3,4,0],[0,4,3,0],[0,3,0,4],[0,4,0,3],[0,3,4,3],[0,0,3,4]] },
+    { id:'67',   degs:[0,3,4,5,6],     progs:[[0,5,6,0],[0,6,5,6],[0,3,6,0],[0,5,3,4],[0,6,5,4],[0,5,6,4]] },
+    { id:'III',  degs:[0,2,3,4,5,6],   progs:[[0,5,2,6],[0,2,6,3],[0,6,2,5],[0,2,3,4],[0,5,2,4],[0,6,5,2]] },
+    { id:'ii',   degs:[0,1,2,3,4,5,6], progs:[[0,1,4,0],[0,3,1,4],[0,5,1,4],[0,1,5,4],[0,6,1,4],[0,2,1,4]] },
+    { id:'sev',  degs:[0,1,2,3,4,5,6], sev:true, progs:[[0,1,4,0],[0,3,1,4],[0,5,1,4],[0,5,6,0],[0,2,5,1],[0,3,6,2]] },
+  ],
+};
+const QI_MAJ=0, QI_MIN=1, QI_DOM7=6, QI_MAJ7=7, QI_MIN7=8, QI_HDIM7=9, QI_DIM=10;
+let sch = null;
+function schMode(){ return isMajorFamily(scIdx) ? 'maj' : 'min'; }
+function schStages(){ return SCH_STAGES[schMode()]; }
+function schStageId(){ return 'songchords-'+schMode(); }
+function schStageNow(){ return stageAt(schStageId(), schStages().length); }
+function schStageName(st){ return t('sch_st_'+schMode()+'_'+st.id); }
+function schDegrees(){
+  const sc=schMode()==='maj' ? MAJ_IV : MIN_IV;
+  return diatonicTriads(keyRoot, sc).map(c=>{
+    const off=sc[c.deg]-MAJ_IV[c.deg];
+    let r=ROMAN[c.deg]; if(c.iv[1]===3) r=r.toLowerCase();
+    r=(off<0?'♭':off>0?'♯':'')+r+(c.suf==='dim'?'°':c.suf==='aug'?'+':'');
+    let qi=triadQi(c.iv);
+    if(schMode()==='min' && c.deg===4 && qi===QI_MIN){ qi=QI_MAJ; r='V'; }
+    return { deg:c.deg, roman:r, rootPc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), qi };
+  });
+}
+function schKeyName(){ return noteTxt(keyLbl)+' '+t(schMode()==='maj' ? 'sch_key_maj' : 'sch_key_min'); }
+function schSeventh(deg, qi){
+  if(qi===QI_DIM) return QI_HDIM7;
+  if(qi===QI_MIN) return QI_MIN7;
+  if(qi===QI_MAJ) return (deg===4 || (schMode()==='min' && deg===6)) ? QI_DOM7 : QI_MAJ7;
+  return qi;
+}
+function schChord(deg, sev){
+  const d=schDegrees()[deg]; const qi=sev ? schSeventh(deg, d.qi) : d.qi;
+  return { deg, pc:d.rootPc, lbl:d.lbl, qi, roman:d.roman };
+}
+function schItemId(deg){ return 'sch:'+schDegrees()[deg].roman.replace('♭','b').replace('♯','#').replace('°','o').replace('+','aug'); }
+function schChordTxt(c){ return noteTxt(c.lbl)+QUALITIES[c.qi].short; }
+function schRomanTxt(c){
+  const s=QUALITIES[c.qi].short;
+  if(QUALITIES[c.qi].grp!=='seventh') return c.roman;
+  if(s==='m7♭5') return c.roman.replace('°','')+'ø7';
+  return c.roman+(s==='m7' ? '7' : s);
+}
+function schBuildQueue(st){
+  const out=[]; let last=null;
+  while(out.length<SCH_LEN){
+    let deal=earShuffle(st.progs);
+    if(last && deal[0]===last && deal.length>1) deal=deal.slice(1).concat(deal[0]);
+    deal.forEach(p=>{ if(out.length<SCH_LEN) out.push(p); });
+    last=out[out.length-1];
+  }
+  return out;
+}
+function schBegin(){
+  sch={ stage:schStageNow(), queue:[], total:0, done:0, cur:null, answered:false, right:0, slots:0, wrong:{}, finished:false, fresh:false };
+  const act=document.getElementById('sch-active'), sum=document.getElementById('sch-summary');
+  if(act) act.hidden=false; if(sum) sum.hidden=true;
+  schStart();
+}
+function schEnd(){ sch=null; }
+function schStart(){
+  if(!sch) return;
+  const st=schStages()[schStageNow()];
+  Object.assign(sch, { stage:schStageNow(), queue:schBuildQueue(st), done:0, right:0, slots:0, wrong:{}, finished:false, cur:null });
+  sch.total=sch.queue.length;
+  const act=document.getElementById('sch-active'), sum=document.getElementById('sch-summary');
+  if(act) act.hidden=false; if(sum) sum.hidden=true;
+  schNext();
+}
+function schNext(){
+  if(!sch) return;
+  if(!sch.queue.length){ schFinish(); return; }
+  sch.cur={ prog:sch.queue.shift(), slot:1, picks:[] };
+  sch.cur.picks[0]=0;           
+  sch.answered=false;
+  schRender();
+  schReplay();
+}
+function schReplay(){
+  if(!sch || !sch.cur) return;
+  const ctx=audio(); if(!ctx) return;
+  const st=schStages()[sch.stage], chords=sch.cur.prog.map(d=>schChord(d, st.sev));
+  const grips=gripsFor(chords.map(c=>({ pc:c.pc, qi:c.qi })));
+  const now=ctx.currentTime+0.05, L=SCH_CHORD_SEC;
+  grips.forEach((m,i)=>{
+    const t0=now+i*L;
+    strumMidi(m, t0, 0.8, 0.02, +1, L*0.55);
+    strumMidi(m, t0+L*0.5, 0.6, 0.016, +1, L*0.6);
+    pluckAt(36+chords[i].pc+(chords[i].pc<4 ? 12 : 0), t0, L*0.95, 0.7);
+  });
+}
+function schPick(deg){
+  if(!sch || !sch.cur || sch.answered) return;
+  const c=sch.cur, want=c.prog[c.slot], ok=deg===want;
+  recordAttempt(schItemId(want), ok);
+  sch.slots++; if(ok) sch.right++; else sch.wrong[want]=1;
+  c.picks[c.slot]=deg;
+  playCue(ok ? 'correct' : 'wrong');
+  c.slot++;
+  if(c.slot>=c.prog.length){ sch.answered=true; sch.done++; }
+  schRender();
+}
+function schFinish(){
+  sch.finished=true; sch.cur=null;
+  const pct=sch.slots ? Math.round(sch.right/sch.slots*100) : 0;
+  const st=schStages()[sch.stage];
+  drillRecord('songchords:'+schMode()+'-'+st.id, pct);
+  const moved=stageRun(schStageId(), pct>=ST_PASS_PCT, schStages().length);
+  saveState();
+  sch.fresh = moved==='up';
+  schRenderSummary(pct);
+}
+function schRender(){
+  if(!sch) return;
+  const stages=schStages(), st=stages[sch.stage];
+  renderStageRow('sch-stages', 'sch-stage-desc', schStageId(), stages.map(s=>({ name:schStageName(s) })), 'st_how_round',
+    ()=>{ if(sch){ sch.fresh=false; schStart(); } }, sch.fresh);
+  const p=document.getElementById('sch-prompt');
+  if(p) p.textContent=t('sch_prompt').replace('{k}', schKeyName());
+  const cnt=document.getElementById('sch-count');
+  if(cnt) cnt.textContent=sch.cur ? Math.min(sch.done+1, sch.total)+' / '+sch.total : '';
+  const h=document.getElementById('sch-hint'); if(h) h.textContent=t('sch_hint');
+  const slots=document.getElementById('sch-slots');
+  if(slots && sch.cur){
+    const c=sch.cur;
+    slots.innerHTML=c.prog.map((d,i)=>{
+      const real=schChord(d, st.sev), picked=c.picks[i];
+      let cls='sch-slot', txt='?';
+      if(i===0){ cls+=' given'; txt=schRomanTxt(real); }
+      else if(picked!=null){ cls+=picked===d ? ' right' : ' wrong'; txt=schRomanTxt(schChord(picked, st.sev)); }
+      else if(i===c.slot) cls+=' now';
+      const under = (i===0 || picked!=null) ? '<span class="sch-name">'+(sch.answered || i===0 ? schChordTxt(real) : '')+'</span>' : '<span class="sch-name"></span>';
+      const fix = sch.answered && picked!=null && picked!==d ? '<span class="sch-fix">'+schRomanTxt(real)+'</span>' : '';
+      return '<div class="'+cls+'" aria-label="'+t('sch_slot').replace('{n}', i+1)+'"><b>'+txt+'</b>'+fix+under+'</div>';
+    }).join('<span class="sch-dash" aria-hidden="true">–</span>');
+  }
+  const host=document.getElementById('sch-choices');
+  if(host){
+    host.innerHTML=st.degs.filter(d=>d!==0 || st.progs.some(pr=>pr.slice(1).includes(0))).map(d=>{
+      const c=schChord(d, st.sev);
+      return '<button type="button" class="btn ear-choice sch-choice" data-deg="'+d+'"'+(sch.answered||!sch.cur?' disabled':'')+
+        ' aria-label="'+schRomanTxt(c)+' ('+schChordTxt(c)+')"><b>'+schRomanTxt(c)+'</b><small>'+schChordTxt(c)+'</small></button>';
+    }).join('');
+  }
+  const fb=document.getElementById('sch-feedback');
+  if(fb){
+    if(sch.answered && sch.cur){
+      const ok=sch.cur.prog.every((d,i)=>sch.cur.picks[i]===d);
+      fb.textContent=(ok ? t('ear_right') : t('ear_wrong'))+' · '+sch.cur.prog.map(d=>schChordTxt(schChord(d, st.sev))).join(' – ');
+      fb.className='ear-feedback '+(ok ? 'good' : 'bad');
+    } else { fb.textContent=''; fb.className='ear-feedback'; }
+  }
+  const nx=document.getElementById('sch-next');
+  if(nx){ nx.hidden=!sch.answered; nx.innerHTML=sch.queue.length ? t('ear_next')+' &rarr;' : t('drill_done'); }
+  applyDrillCtx();
+}
+function schRenderSummary(pct){
+  const missed=Object.keys(sch.wrong).map(Number);
+  const st=schStages()[sch.stage];
+  const review=missed.length ? missed.map(d=>{ const c=schChord(d, st.sev);
+    return { label:schRomanTxt(c)+' · '+schChordTxt(c), open:()=>{ chVoicing=0; chTriads=false; setChord(c.pc, c.lbl, c.qi); openReference('harmony','chords'); } }; }) : [];
+  renderDrillSummary('sch-summary', 'sch-active', { review, again:schStart, stats:[
+    [pct+'%', t('drill_score')],
+    [sch.right+' / '+sch.slots, t('sch_named')],
+    [t('st_n').replace('{n}', schStageNow()+1).replace('{m}', schStages().length), sch.fresh ? t('st_new') : schStageName(schStages()[schStageNow()])] ] });
+}
+function schRefreshLang(){ if(sch && !sch.finished) schRender(); }
+registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
+                begin:schBegin, end:schEnd, isActive:()=>!!sch, refreshLang:schRefreshLang,
+                play:schReplay, playKey:()=>'ear_replay',
+                key:true, onKey:()=>{ if(sch && !sch.finished){ if(sch.stage!==schStageNow()) schStart(); else schRender(); } },
+                tracks:[{ id:'songchords', kind:'recall', items:'sch', sess:'songchords', label:'sch_title' }] });
+(function initSongChords(){
+  const area=document.getElementById('sch-area'); if(!area) return;
+  const ch=document.getElementById('sch-choices');
+  if(ch) ch.addEventListener('click', e=>{ const b=e.target.closest('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg); });
+  const nx=document.getElementById('sch-next'); if(nx) nx.onclick=()=>{ if(sch && sch.answered) schNext(); };
 })();
 const SUBDIVS = [
   { id:'quarter',   div:1, en:'Quarter notes', uk:'Чвертки' },
@@ -7123,11 +7925,17 @@ const SD_SEQS = [
 ];
 const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
 const SD_BEATS = 4;   
+const SD_GROUPS = [0, 3, 5];
+const SD_STAGES = [
+  { id:'q',  sub:0, group:0 }, { id:'8', sub:1, group:0 }, { id:'3', sub:2, group:0 },
+  { id:'16', sub:3, group:0 }, { id:'g3', sub:3, group:3 }, { id:'g5', sub:3, group:5 },
+];
 let sdSub = 1;        
 let sdPos = 1;        
 let sdNotes = true;   
 let sdSeq = 0;        
 let sdRamp = false;   
+let sdGroup = 0;      
 let sd = null;
 let sdLit = null;     
 const sdScore = scoredRun({
@@ -7142,7 +7950,8 @@ function sdPath(){
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){ const midi=OPEN_MIDI[si]+f; if(scPcs.has(midi%12)) pool.push({si, f, midi}); }
   pool.sort((a,b)=>a.midi-b.midi);
   if(pool.length<2) return pool;
-  return sdSequence(pool.length, SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line').map(i=>pool[i]);
+  const seq = sdGroup===3 ? 'threes' : sdGroup===5 ? 'fives' : (SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line');
+  return sdSequence(pool.length, seq).map(i=>pool[i]);
 }
 function sdSequence(n, id){
   if(n<2) return [...Array(n).keys()];
@@ -7150,8 +7959,8 @@ function sdSequence(n, id){
   if(id==='thirds' && n>=3){
     for(let i=0; i+2<n; i++) up.push(i, i+2);
     for(let i=n-1; i-2>=0; i--) down.push(i, i-2);
-  } else if((id==='threes' && n>=3) || (id==='fours' && n>=4)){
-    const g=id==='threes' ? 3 : 4;
+  } else if((id==='threes' && n>=3) || (id==='fours' && n>=4) || (id==='fives' && n>=5)){
+    const g=id==='threes' ? 3 : id==='fours' ? 4 : 5;
     for(let i=0; i+g<=n; i++) for(let k=0; k<g; k++) up.push(i+k);
     for(let i=n-1; i-g+1>=0; i--) for(let k=0; k<g; k++) down.push(i-k);
   } else {
@@ -7162,8 +7971,9 @@ function sdSequence(n, id){
 }
 function sdClick(when, level){ woodClick(when, level); }
 function beginTiming(){
-  sd={ playing:false, clock:null, count:0, bars:0, div:SUBDIVS[sdSub].div, path:[], pathIdx:0 };
+  sd={ playing:false, clock:null, count:0, bars:0, div:SUBDIVS[sdSub].div, path:[], pathIdx:0, fresh:false };
   sdScore.clearScore();
+  sdApplyStage();          
   sdRenderBoard();
   renderTiming();
 }
@@ -7196,7 +8006,12 @@ function sdStop(){
   document.querySelectorAll('#sd-grid .sd-cell.on').forEach(c=>c.classList.remove('on'));
   const sc=sdScore.end();
   if(sd.bars>=1){
-    drillRecord('timing:'+SUBDIVS[sdSub].id, sd.bars, scoredErr(sc));
+    drillRecord('timing:'+SUBDIVS[sdSub].id+(sdGroup ? '-g'+sdGroup : ''), sd.bars, scoredErr(sc));
+    const st=SD_STAGES[sdStageNow()];
+    if(st.sub===sdSub && st.group===sdGroup){
+      if(stageRun('timing', stageScoredPass(sc, sd.bars), SD_STAGES.length)==='up'){ sd.fresh=true; sdApplyStage(); }
+      saveState();
+    }
   }
   renderTiming();
 }
@@ -7219,25 +8034,41 @@ function sdTick(when, count){
     }
   }
   const level = pos===0 ? 2 : sub===0 ? 1 : 0;                 
-  sdClick(when, level);
+  const scored=sdScore.on();
+  if(!scored || pos===0){ sdClick(when, level); if(scored && sd.playing) sdScore.sounded(when); }
   if(sd.playing) sdScore.mark(when);
+  const acc = sdGroup>0 && count%sdGroup===0;
   if(sdNotes && sd.path.length){
     const n=sd.path[sd.pathIdx % sd.path.length]; sd.pathIdx++;
-    pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), 0.82);
+    if(!scored) pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), sdGroup ? (acc ? 1 : 0.62) : 0.82);
     enqueueVisual(when, ()=>sdLightNote(n.si, n.f));
   }
-  enqueueVisual(when, ()=>sdHighlightCell(pos));
+  enqueueVisual(when, ()=>sdHighlightCell(pos, acc));
 }
+function sdStageNow(){ return stageAt('timing', SD_STAGES.length); }
+function sdApplyStage(){
+  const st=SD_STAGES[sdStageNow()];
+  sdSub=st.sub; sdGroup=st.group;
+  if(sd && sd.playing) sdRestart();
+}
+function sdStageName(st){ return t('sd_st_'+st.id); }
 function renderTiming(){
   if(!sd) return;
+  renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
+    ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh,
+    SD_STAGES[sdStageNow()].sub===sdSub && SD_STAGES[sdStageNow()].group===sdGroup);
   segButtons('sd-subs', SUBDIVS.map(s=>({label:sdSubName(s)})), sdSub, i=>{ sdSub=i; renderSdGrid(); sdRestart(); renderTiming(); });
+  const sr=document.getElementById('sd-seqs-row'); if(sr) sr.hidden=sdGroup>0;
+  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_'+g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
+    i=>{ sdGroup=SD_GROUPS[i]; if(sdGroup && sdSub<1) sdSub=3; saveState(); sdRestart(); renderTiming(); });
   segButtons('sd-pos', ['1','2','3','4','5'].map(label=>({label})), sdPos-1, i=>{ sdPos=i+1; sdRenderBoard(); sdRestart(); });
   segButtons('sd-seqs', SD_SEQS.map(q=>({label:lang==='en'?q.en:q.uk})), sdSeq, i=>{ sdSeq=i; saveState(); sdRestart(); renderTiming(); });
   renderSdTitle();
-  const nb=document.getElementById('sd-notes'); if(nb){ nb.textContent=t('sd_notes'); nb.classList.toggle('active', sdNotes); nb.setAttribute('aria-pressed', sdNotes?'true':'false'); }
+  const nb=document.getElementById('sd-notes'); if(nb){ nb.textContent=t(sdNotes ? 'sd_notes_on' : 'sd_notes_off'); nb.title=t('sd_notes_tip'); nb.classList.toggle('active', sdNotes); nb.setAttribute('aria-pressed', sdNotes?'true':'false'); }
   const rb=document.getElementById('sd-ramp'); if(rb){ rb.textContent=t('sd_ramp').replace('{n}', SD_RAMP_STEP).replace('{b}', SD_RAMP_BARS); rb.classList.toggle('active', sdRamp); rb.setAttribute('aria-pressed', sdRamp?'true':'false'); }
   renderSdGrid();
-  const hint=document.getElementById('sd-hint'); if(hint) hint.textContent=t(sdScore.on()?'sd_hint_scored':'sd_hint');
+  const hint=document.getElementById('sd-hint');
+  if(hint) hint.textContent=t(sdScore.on() ? 'sd_hint_scored' : sdNotes ? 'sd_hint' : 'sd_hint_nonotes')+(sdGroup ? ' '+t('sd_hint_group').replace('{n}', sdGroup) : '');
   sdScore.render();
   applyDrillCtx();     
 }
@@ -7259,8 +8090,8 @@ function renderSdGrid(){
   g.style.gridTemplateColumns='repeat('+n+', 1fr)';
   g.innerHTML=cells.join('');
 }
-function sdHighlightCell(pos){
-  document.querySelectorAll('#sd-grid .sd-cell').forEach(c=>c.classList.toggle('on', +c.dataset.pos===pos));
+function sdHighlightCell(pos, acc){
+  document.querySelectorAll('#sd-grid .sd-cell').forEach(c=>{ const on=+c.dataset.pos===pos; c.classList.toggle('on', on); c.classList.toggle('acc', on && !!acc); });
 }
 function sdRenderBoard(){
   const el=document.getElementById('sd-board'); if(!el) return;
@@ -7296,7 +8127,7 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
                 tracks:[{ id:'timing', kind:'perf', sess:'timing', label:'drill_timing',
                           better:'high', unit:'bars', metric:'err', scored:'mic' }],
                 begin:beginTiming, end:endTiming, isActive:()=>!!sd, refreshLang:refreshTimingLang,
-                mic:()=>sdScore.available(), micOn:()=>sdScore.on(),
+                mic:()=>sdScore.available(), micOn:()=>sdScore.on(), micListening:()=>sdScore.listening(),
                 onMic:()=>{ if(sd&&sd.playing) sdStop(); sdScore.toggle(); renderTiming(); },
                 onKey:()=>{ if(!sd) return; sdRenderBoard(); sdRestart(); renderTiming(); } });
 (function initTiming(){
@@ -7304,6 +8135,290 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
   const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   wire('sd-notes',  ()=>{ sdNotes=!sdNotes; if(!sdNotes && sdLit){ sdLit.classList.remove('on'); sdLit=null; } renderTiming(); });
   wire('sd-ramp',   ()=>{ sdRamp=!sdRamp; saveState(); renderTiming(); });
+})();
+const TS_LEN = 8;               
+const TS_SPAN = 4;              
+const TS_TOP_FRET = 15;         
+const TS_NEAR = 3;              
+const TS_NEXT_MS = 1100;
+const TS_DEAF_MS = 450;
+const TS_QUALS = [{ id:'maj', tri:0 }, { id:'m', tri:1 }, { id:'dim', tri:2 }];   
+const TS_STAGES = [
+  { id:'maj-top', quals:['maj'],          sets:[0] },
+  { id:'maj-all', quals:['maj'],          sets:[0,1,2,3] },
+  { id:'min',     quals:['maj','m'],      sets:[0,1,2,3] },
+  { id:'dim',     quals:['maj','m','dim'], sets:[0,1,2,3] },
+  { id:'prog',    prog:true,              sets:[0,1,2,3] },
+];
+const TS_PROGS = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
+let ts = null;
+const tsMic = { on:false, live:null, starting:false, locker:null, heard:[] };
+function tsStageId(){ return 'triads'; }
+function tsStageNow(){ return stageAt(tsStageId(), TS_STAGES.length); }
+function tsStageName(st){ return t('ts_st_'+st.id.replace('-','_')); }
+function tsItemId(p){ return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri).id+'-'+p.inv; }
+function tsOrder(p){ const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
+function tsInvName(inv){ return t('ts_inv_'+inv); }
+function tsSetStrings(set){ return STRING_SETS[set].idx; }    
+function tsRandomPrompt(st, last){
+  for(let k=0; k<20; k++){
+    const q=TS_QUALS.find(x=>x.id===st.quals[Math.floor(Math.random()*st.quals.length)]);
+    const pc=Math.floor(Math.random()*12), inv=Math.floor(Math.random()*3), set=st.sets[Math.floor(Math.random()*st.sets.length)];
+    const p={ pc, lbl:ROOTS[pc], tri:q.tri, inv, set, prog:false };
+    if(last && last.pc===pc && last.tri===p.tri && last.inv===inv && last.set===set) continue;
+    return p;
+  }
+  return { pc:0, lbl:'C', tri:0, inv:0, set:0, prog:false };
+}
+function tsProgPrompts(){
+  const mode=isMajorFamily(scIdx) ? 'maj' : 'min', sc=mode==='maj' ? MAJ_IV : MIN_IV;
+  const degs=diatonicTriads(keyRoot, sc).map(c=>{
+    let tri=TRIADS.findIndex(x=>x.iv[1]===c.iv[1] && x.iv[2]===c.iv[2]);
+    let r=ROMAN[c.deg]; if(c.iv[1]===3) r=r.toLowerCase();
+    const off=sc[c.deg]-MAJ_IV[c.deg]; r=(off<0?'♭':'')+r+(c.suf==='dim'?'°':'');
+    if(mode==='min' && c.deg===4 && tri===1){ tri=0; r='V'; }
+    return { pc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), tri, roman:r };
+  });
+  const progs=TS_PROGS[mode], out=[];
+  while(out.length<TS_LEN){
+    const pr=progs[Math.floor(Math.random()*progs.length)], set=TS_STAGES[4].sets[Math.floor(Math.random()*4)];
+    pr.forEach((d,i)=>{ if(out.length<TS_LEN) out.push(Object.assign({}, degs[d], { inv:-1, set, prog:true, first:i===0 })); });
+  }
+  return out;
+}
+function tsBuildQueue(st){
+  if(st.prog) return tsProgPrompts();
+  const out=[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
+  return out;
+}
+function tsShapeInv(p, frets){
+  const strs=tsSetStrings(p.set);
+  if(frets.some(f=>f==null)) return -1;
+  if(Math.max(...frets)-Math.min(...frets)>TS_SPAN) return -1;
+  const pcs=frets.map((f,i)=>mod(OPEN_MIDI[strs[i]]+f,12));
+  for(let inv=0; inv<3; inv++){
+    const want=tsOrder(Object.assign({}, p, { inv }));
+    if(want.every((x,i)=>x===pcs[i])) return inv;
+  }
+  return -1;
+}
+function tsShapes(p){
+  const strs=tsSetStrings(p.set), out=[];
+  for(let inv=0; inv<3; inv++){
+    if(p.inv>=0 && inv!==p.inv) continue;
+    const o=tsOrder(Object.assign({}, p, { inv }));
+    for(let lf=capo; lf<=capo+TS_TOP_FRET; lf++){
+      if(mod(OPEN_MIDI[strs[0]]+lf,12)!==o[0]) continue;
+      const mf=nearestFret(OPEN_MIDI[strs[1]], o[1], lf), hf=nearestFret(OPEN_MIDI[strs[2]], o[2], mf);
+      const fr=[lf, mf, hf];
+      if(fr.some(f=>f<capo || f>capo+TS_TOP_FRET) || Math.max(...fr)-Math.min(...fr)>TS_SPAN) continue;
+      out.push({ inv, frets:fr });
+    }
+  }
+  return out;
+}
+function tsFuncTxt(p, pc){ const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
+function tsCentre(fr){ return (Math.min(...fr)+Math.max(...fr))/2; }
+function tsNearOk(frets){ return !ts.prev || Math.abs(tsCentre(frets)-ts.prev)<=TS_NEAR; }
+function tsBegin(){
+  ts={ stage:tsStageNow(), queue:[], total:0, done:0, right:0, cur:null, picks:{}, answered:false, prev:null, missed:{}, timer:null, finished:false, fresh:false, running:false };
+  const act=document.getElementById('ts-active'), sum=document.getElementById('ts-summary');
+  if(act) act.hidden=false; if(sum) sum.hidden=true;
+  tsRender();
+}
+function tsEnd(){ if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
+function tsToggle(){ if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
+function tsStart(){
+  if(!ts) return;
+  if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
+  const st=TS_STAGES[tsStageNow()];
+  Object.assign(ts, { stage:tsStageNow(), queue:tsBuildQueue(st), done:0, right:0, cur:null, prev:null, missed:{}, finished:false, running:true });
+  ts.total=ts.queue.length;
+  const act=document.getElementById('ts-active'), sum=document.getElementById('ts-summary');
+  if(act) act.hidden=false; if(sum) sum.hidden=true;
+  drillRunStarted();
+  tsNext();
+}
+function tsStop(){
+  if(!ts) return;
+  if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
+  ts.running=false; ts.cur=null;
+  tsRender();
+}
+function tsNext(){
+  if(!ts || !ts.running) return;
+  ts.timer=null;
+  if(!ts.queue.length){ tsFinish(); return; }
+  ts.cur=ts.queue.shift(); ts.picks={}; ts.answered=false;
+  if(ts.cur.prog && ts.cur.first) ts.prev=null;
+  tsMic.heard=[]; if(tsMic.locker) tsMic.locker.reset();
+  tsRender();
+}
+function tsTap(si, f){
+  if(!ts || !ts.cur || ts.answered) return;
+  const strs=tsSetStrings(ts.cur.set);
+  if(!strs.includes(si)) return;
+  ts.picks[si]=f;
+  if(!tsMic.on) pluck(OPEN_MIDI[si]+f, 0, 0.9, 0.8);
+  if(strs.every(s=>ts.picks[s]!=null)) tsJudge(strs.map(s=>ts.picks[s]));
+  else tsRenderBoard();
+}
+function tsHeard(midi){
+  if(!ts || !ts.cur || ts.answered) return;
+  const h=tsMic.heard;
+  if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   
+  h.push(midi);
+  if(h.length<3){ tsRender(); return; }
+  const p=ts.cur, pcs=h.map(m=>mod(m,12));
+  let inv=-1;
+  for(let k=0; k<3; k++){ const want=tsOrder(Object.assign({}, p, { inv:k })); if(want.every((x,i)=>x===pcs[i])) inv=k; }
+  const ok=inv>=0 && (p.inv<0 || inv===p.inv) && (h[2]-h[0])<=19;
+  tsResolve(ok, null);
+}
+function tsJudge(frets){
+  const p=ts.cur, inv=tsShapeInv(p, frets);
+  let ok=inv>=0 && (p.inv<0 || inv===p.inv);
+  if(ok && p.prog && !p.first && !tsNearOk(frets)) ok=false;
+  tsResolve(ok, frets);
+}
+function tsResolve(ok, frets){
+  const p=ts.cur;
+  ts.answered=true; ts.done++;
+  if(ok) ts.right++; else ts.missed[p.prog ? p.roman : tsItemId(p)]=p;
+  recordAttempt(p.prog ? 'tri:prog' : tsItemId(p), ok);
+  if(tsMic.locker) tsMic.locker.deafen(TS_DEAF_MS);
+  playCue(ok ? 'correct' : 'wrong');
+  let shape=null;
+  if(ok && frets) shape={ frets };
+  else {
+    const all=tsShapes(p), ref=frets ? tsCentre(frets) : (ts.prev!=null ? ts.prev : 5);
+    if(all.length) shape=all.reduce((a,b)=>Math.abs(tsCentre(b.frets)-ref)<Math.abs(tsCentre(a.frets)-ref) ? b : a);
+  }
+  if(shape){ ts.prev=tsCentre(shape.frets); ts.shown=shape.frets; } else ts.shown=null;
+  if(shape && !tsMic.on){ const strs=tsSetStrings(p.set); shape.frets.forEach((f,i)=>pluck(OPEN_MIDI[strs[i]]+f, 0.05+i*0.12, 1.2, 0.8)); }
+  ts.lastOk=ok;
+  tsRender();
+  ts.timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
+}
+function tsSkip(){ if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
+function tsFinish(){
+  ts.running=false; ts.finished=true; ts.cur=null;
+  const pct=ts.total ? Math.round(ts.right/ts.total*100) : 0;
+  const st=TS_STAGES[ts.stage];
+  drillRecord('triads:'+st.id, pct);
+  const moved=stageRun(tsStageId(), pct>=ST_PASS_PCT, TS_STAGES.length);
+  saveState();
+  ts.fresh = moved==='up';
+  tsRenderSummary(pct);
+  tsRender();
+}
+function tsMicToggle(){ if(tsMic.on) tsMicStop(); else tsMicStart(); }
+function tsMicStart(){
+  if(tsMic.on || tsMic.starting) return;
+  tsMic.starting=true; tsMic.on=true; tsMic.heard=[];
+  tsStatus('mic_asking');
+  tsMic.locker=pitchLocker(m=>tsHeard(m));
+  const locker=tsMic.locker;
+  pitchListen(m=>locker.feed(m)).then(r=>{
+    tsMic.starting=false;
+    if(!tsMic.on || !ts || tsMic.locker!==locker){ if(r.ok) r.stop(); return; }
+    if(!r.ok){ tsMic.on=false; tsMic.locker=null; tsStatus(r.key); tsRender(); return; }
+    tsMic.live=r; tsStatus(null); tsRender();
+  });
+  tsRender();
+}
+function tsMicStop(){
+  tsMic.on=false; tsMic.starting=false; tsMic.locker=null; tsMic.heard=[];
+  if(tsMic.live){ tsMic.live.stop(); tsMic.live=null; }
+  tsStatus(null);
+  if(ts) tsRender();
+}
+function tsStatus(key){
+  const el=document.getElementById('ts-status'); if(!el) return;
+  if(key) el.dataset.key=key; else delete el.dataset.key;
+  el.textContent=key ? t(key) : '';
+  el.hidden=!key;
+}
+function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
+function tsPromptText(p){
+  const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
+  const where=t('ts_on_set').replace('{s}', STRING_SETS[p.set].label);
+  if(p.prog) return '<span class="drill-target">'+p.roman+' · '+name+'</span> <span class="dg-on">'+
+    (p.first ? t('ts_any_inv') : t('ts_nearest'))+' · '+where+'</span>';
+  return '<span class="drill-target">'+name+'</span> <span class="dg-on">'+tsInvName(p.inv)+' · '+where+'</span>';
+}
+function tsRenderBoard(){
+  const el=document.getElementById('ts-board'); if(!el) return;
+  const p=ts && ts.cur, strs=p ? tsSetStrings(p.set) : [];
+  const shownStrs=p ? strs : [];
+  const was=fretZoomOff; fretZoomOff=true;
+  try{ withFretCap(capo+TS_TOP_FRET, ()=>{
+    renderBoard(el, (pc,si,f)=>{
+      if(f<capo && !(f===0 && capo===0)) return null;
+      const d=document.createElement('div');
+      const on=shownStrs.includes(si);
+      d.className='dot quiz'+(on ? ' ts-on' : ' ts-off');
+      d.dataset.si=si; d.dataset.f=f; d.tabIndex=on ? 0 : -1; d.setAttribute('role','button');
+      d.setAttribute('aria-label', dgStringLabel(si)+', '+t('dg_fret_n').replace('{n}', f));
+      if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
+      if(p && ts.answered && ts.shown){
+        const k=strs.indexOf(si);
+        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
+        else if(ts.picks[si]===f && !ts.lastOk) d.classList.add('ts-wrong');
+      }
+      return d;
+    });
+    renderNums(document.getElementById('ts-nums'));
+  }); } finally{ fretZoomOff=was; }
+}
+function tsRender(){
+  if(!ts) return;
+  const st=TS_STAGES[ts.stage];
+  renderStageRow('ts-stages', 'ts-stage-desc', tsStageId(), TS_STAGES.map(s=>({ name:tsStageName(s) })), 'st_how_round',
+    ()=>{ if(ts){ ts.fresh=false; if(ts.running) tsStart(); else { ts.stage=tsStageNow(); tsRender(); } } }, ts.fresh);
+  const pr=document.getElementById('ts-prompt');
+  if(pr){
+    if(ts.cur) pr.innerHTML=tsPromptText(ts.cur);
+    else pr.textContent=ts.running ? '' : t('ts_ready');
+  }
+  const cnt=document.getElementById('ts-count'); if(cnt) cnt.textContent=ts.running ? Math.min(ts.done+1, ts.total)+' / '+ts.total : '';
+  const fb=document.getElementById('ts-feedback');
+  if(fb){
+    if(ts.cur && ts.answered){ fb.className='dg-feedback '+(ts.lastOk ? 'good' : 'bad');
+      fb.textContent=ts.lastOk ? t('ts_right') : (ts.cur.prog && !ts.cur.first && ts.shown ? t('ts_wrong_far') : t('ts_wrong')); }
+    else if(ts.cur && tsMic.on){ fb.className='dg-feedback'; fb.textContent=t('ts_heard').replace('{n}', tsMic.heard.length); }
+    else { fb.className='dg-feedback'; fb.textContent=''; }
+  }
+  const skip=document.getElementById('ts-skip'); if(skip){ skip.hidden=!(ts.cur && !ts.answered); skip.textContent=t('dg_skip'); }
+  const hint=document.getElementById('ts-hint');
+  if(hint) hint.textContent=t(tsMic.on ? 'ts_hint_mic' : (st.prog ? 'ts_hint_prog' : 'ts_hint'));
+  const s=document.getElementById('ts-status'); if(s && !s.hidden && s.dataset.key) s.textContent=t(s.dataset.key);
+  tsRenderBoard();
+  applyDrillCtx();
+}
+function tsRenderSummary(pct){
+  const review=Object.values(ts.missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
+    open:()=>{ const qi=[0,1,10][p.tri]; chVoicing=0; chTriads=true; trSet=p.set; trInv=p.inv>=0 ? p.inv+1 : 0; setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
+  renderDrillSummary('ts-summary', 'ts-active', { review, again:tsStart, stats:[
+    [pct+'%', t('drill_score')],
+    [ts.right+' / '+ts.total, t('ts_played')],
+    [t('st_n').replace('{n}', tsStageNow()+1).replace('{m}', TS_STAGES.length), ts.fresh ? t('st_new') : tsStageName(TS_STAGES[tsStageNow()])] ] });
+}
+registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
+                play:tsToggle, playing:()=>!!(ts && ts.running), playKey:()=>(ts && ts.running) ? 'cm_stop' : 'cm_start',
+                begin:tsBegin, end:tsEnd, isActive:()=>!!ts, refreshLang:()=>{ if(ts) tsRender(); },
+                latency:false,
+                key:()=>TS_STAGES[tsStageNow()].prog===true,
+                onKey:()=>{ if(ts && ts.running && TS_STAGES[ts.stage].prog) tsStart(); },
+                mic:()=>micSupported(), micOn:()=>tsMic.on, micListening:()=>!!tsMic.live, onMic:tsMicToggle,
+                tracks:[{ id:'triads', kind:'recall', items:'tri', sess:'triads', label:'ts_title', scored:'mic' }] });
+(function initTriads(){
+  const b=document.getElementById('ts-board'); if(!b) return;
+  const fire=d=>{ if(d) tsTap(parseInt(d.dataset.si,10), parseInt(d.dataset.f,10)); };
+  b.addEventListener('click', e=>fire(e.target.closest('.dot.quiz')));
+  b.addEventListener('keydown', e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=e.target.closest('.dot.quiz'); if(!d) return; e.preventDefault(); fire(d); });
+  const sk=document.getElementById('ts-skip'); if(sk) sk.onclick=tsSkip;
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tsMic.on) tsMicStop(); });
 })();
 const MT_FFT = 2048;
 const MT_CLARITY = 0.9, MT_RMS = 0.008;
@@ -7397,8 +8512,7 @@ async function micStart(){
   const analyser=ctx.createAnalyser();
   analyser.fftSize=band.fft;
   got.src.connect(analyser);
-  const detector=PitchDetector.forFloat32Array(analyser.fftSize);
-  detector.minVolumeDecibels = 20*Math.log10(MT_RMS);
+  const detector=pitchDetectorFor(analyser.fftSize);
   mt={ src:got.src, analyser, detector,
        buf:new Float32Array(analyser.fftSize), rate:ctx.sampleRate, lo:band.lo,
        raf:null, hist:[], quiet:0 };
@@ -7557,8 +8671,19 @@ function onsetPush(t, level){
   if(onsetEvents.length>ON_MAX_EVENTS) onsetEvents.shift();
   onsetListeners.slice().forEach(fn=>{ try{ fn(t, level); }catch(e){ devWarn('onset listener failed', e); } });
 }
-async function onsetStart(){
-  if(onsetOn) return { ok:true };
+let onsetUsers = 0;
+let onsetPending = null;
+function onsetStart(){
+  onsetUsers++;
+  if(onsetOn) return Promise.resolve({ ok:true });
+  if(!onsetPending) onsetPending = onsetBoot().then(r=>{ onsetPending=null; return r; });
+  return onsetPending.then(r=>{
+    if(!r.ok){ onsetUsers=Math.max(0, onsetUsers-1); return r; }
+    if(onsetUsers===0) onsetTeardown();
+    return r;
+  });
+}
+async function onsetBoot(){
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const got = await micAcquire();
@@ -7569,8 +8694,9 @@ async function onsetStart(){
     if(typeof AudioWorkletNode !== 'undefined' && ctx.audioWorklet){
       if(!onsetModuleUrl){
         const blob = new Blob([onsetProcessorSrc()], { type:'application/javascript' });
-        onsetModuleUrl = URL.createObjectURL(blob);
-        await ctx.audioWorklet.addModule(onsetModuleUrl);
+        const url = URL.createObjectURL(blob);
+        await ctx.audioWorklet.addModule(url);
+        onsetModuleUrl = url;      
       }
       onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
       onsetNode.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
@@ -7617,6 +8743,10 @@ function onsetFallbackNode(ctx, o){
   return node;
 }
 function onsetStop(){
+  if(onsetUsers>0) onsetUsers--;
+  if(onsetUsers===0) onsetTeardown();
+}
+function onsetTeardown(){
   if(!onsetOn) return;
   onsetOn = false;
   try{ if(onsetNode){ onsetNode.port ? (onsetNode.port.onmessage=null) : (onsetNode.onaudioprocess=null); onsetNode.disconnect(); } }catch(_){}
@@ -7847,8 +8977,8 @@ function renderPractice(){
   paintDrillCards();
 }
 const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
-                      scaledeg:'ear', interval:'ear', chordq:'ear', improv:'note', echo:'echo' };
-const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, improv:6, echo:4 };
+                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'metronome', improv:'note', echo:'echo' };
+const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
 function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
@@ -8210,9 +9340,11 @@ function applyA11y(){
   document.body.classList.toggle('fn-shapes', fnShapes);
   const p=document.getElementById('tb-cbpalette'); if(p){ p.classList.toggle('active', cbPalette); p.setAttribute('aria-pressed', cbPalette?'true':'false'); }
   const s=document.getElementById('tb-shapes');    if(s){ s.classList.toggle('active', fnShapes);  s.setAttribute('aria-pressed', fnShapes?'true':'false'); }
+  const k=document.getElementById('tb-kbd');       if(k){ k.classList.toggle('active', kbdOn);     k.setAttribute('aria-pressed', kbdOn?'true':'false'); }
 }
 { const p=document.getElementById('tb-cbpalette'); if(p) p.onclick=function(){ cbPalette=!cbPalette; applyA11y(); saveState(); };
-  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ fnShapes=!fnShapes;  applyA11y(); saveState(); }; }
+  const s=document.getElementById('tb-shapes');    if(s) s.onclick=function(){ fnShapes=!fnShapes;  applyA11y(); saveState(); };
+  const k=document.getElementById('tb-kbd');       if(k) k.onclick=function(){ kbdOn=!kbdOn;        applyA11y(); saveState(); }; }
 document.getElementById('tb-lefty').onclick=function(){ lefty=!lefty; this.classList.toggle('active',lefty); this.setAttribute('aria-pressed',lefty); renderAllBoards(); saveState(); };
 document.getElementById('tb-tempo').oninput=function(){ setTempo(+this.value); };
 document.getElementById('tb-tempo').onchange=function(){ saveState(); };
@@ -8262,7 +9394,18 @@ document.addEventListener('keydown',e=>{
 });
 const NOTE_KEY = { a:9, b:11, c:0, d:2, e:4, f:5, g:7 };
 function transposeKey(delta){ const pc=mod(keyRoot+delta,12); setKey(pc, ROOTS[pc]); }
+function shortcutKey(e){
+  const k=e.key||'';
+  if(/^[a-z0-9]$/i.test(k)) return k.toLowerCase();
+  const c=e.code||'';
+  let m=c.match(/^Key([A-Z])$/); if(m) return m[1].toLowerCase();
+  m=c.match(/^(?:Digit|Numpad)([0-9])$/); if(m) return m[1];
+  if(c==='BracketLeft') return '[';
+  if(c==='BracketRight') return ']';
+  return k;
+}
 document.addEventListener('keydown',e=>{
+  if(!kbdOn) return;
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const tg=e.target;
   if(tg && (tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'||tg.isContentEditable)) return;
@@ -8278,15 +9421,16 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(k==='?'){ e.preventDefault(); openKbd(); return; }
-  if(k==='1'){ navTo('practice'); return; }
-  if(k==='2'){ navTo('harmony'); return; }
-  if(k==='3'){ navTo('scales'); return; }
-  if(k==='['){ transposeKey(-1); return; }
-  if(k===']'){ transposeKey(1); return; }
-  const lk = k.length===1 ? k.toLowerCase() : '';
-  if(lk==='k'){ if(chipOffered('key')) toggleSheet('key'); return; }
+  const lk=shortcutKey(e);
   if(lk==='m'){ const mb=document.getElementById('tb-metro'); if(chipOffered('tempo') && mb && !mb.disabled) clickToggle(); return; }
-  if(lk && NOTE_KEY[lk]!==undefined){ const pc=NOTE_KEY[lk]; setKey(pc, ROOTS[pc]); return; }
+  if(activeDrill()) return;
+  if(lk==='1'){ navTo('practice'); return; }
+  if(lk==='2'){ navTo('harmony'); return; }
+  if(lk==='3'){ navTo('scales'); return; }
+  if(lk==='['){ transposeKey(-1); return; }
+  if(lk===']'){ transposeKey(1); return; }
+  if(lk==='k'){ if(chipOffered('key')) toggleSheet('key'); return; }
+  if(NOTE_KEY[lk]!==undefined){ const pc=NOTE_KEY[lk]; setKey(pc, ROOTS[pc]); }
 });
 const hadState = loadState();
 if(!hadState){
@@ -8354,7 +9498,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
-    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit }),
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
     echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
     echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },
@@ -8365,21 +9509,28 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     ivShowNext:()=>{ if(iv){ iv.showNext=true; ivPaintBoard(); } },
     setIv:(o)=>{ if(o.over) ivOver=o.over; if(o.prog!=null) ivProg=o.prog; if(o.target) ivTarget=o.target; if(o.pos!=null) ivPos=o.pos; if(o.labels) ivLabels=o.labels; if(iv) renderImprov(); },
     startFretFind:()=>startTrack('fretfind'), ffStart, ffStop, ffToggle, ffTap, ffHeard, ffSkip, ffReveal, ffNext, ffTargets, ffItemId, ffBuildQueue, ffNoteName,
-    getFx:()=>ffx, FF_LEN, FF_LIMITS, pitchLocker, PL_LOCK_FRAMES, PL_RELEASE_FRAMES,
+    getFx:()=>ffx, FF_LEN, FF_LIMITS,
     setFf:(o)=>{ if(o.mode) ffMode=o.mode; if(o.strings) ffStrings=o.strings.slice(); if(o.notes) ffNotes=o.notes; if(o.limit!=null) ffLimit=o.limit; },
     getFf:()=>({ mode:ffMode, strings:ffStrings.slice(), notes:ffNotes, limit:ffLimit }),
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
-    earChoices:()=>(ear?ear.cfg.choices():[]), INTERVALS, EAR_QUAL_IDX,
+    earChoices:()=>(ear?ear.cfg.choices():[]), earHeard, earMicOn:()=>earMic.on, earCadence, earPromptSec,
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
     STRUM_PATTERNS, setSpPattern:(i)=>spSet(()=>{ spIdx=i; }), presetBars, spBars, spSessId:()=>spSessId(),
     setSpOver:(v)=>spSet(()=>{ spOver=v; }), setSpProg:(i)=>spSet(()=>{ spProg=i; }),
     SP_SWINGS, setSpSwing:(i)=>{ spSwing=i; }, setSpAccent:(v)=>{ spAccent=!!v; },
     setSpMute:(v)=>{ spMute=!!v; }, setSpBand:(v)=>{ bassOn=!!v; grooveOn=!!v; },
-    spTickNow:(t,c)=>spTick(t,c),
-    EAR_LEVELS, earLevel, earPool,
+    spTickNow:(t,c)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i)=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
+    earLevels, earLevel, earPool,
+    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v)=>{ stageProg=v; },
+    ST_PASS_PCT, ST_PASS_RUNS,
+    startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
+    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
+    startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
+    setRn:(o)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t,c)=>rnTick(t,c),
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
     setSdSeq:(i,r)=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
     setSdSub:(i)=>{ sdSub=i; }, setSdPos:(i)=>{ sdPos=i; }, setSdNotes:(v)=>{ sdNotes=!!v; },
+    setSdGroup:(g)=>{ sdGroup=g; }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
     sdTickNow:(t,c)=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,
     setFret:(i)=>{ fretRangeIdx=i; },
@@ -8397,6 +9548,13 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     calMeasured, setCalKnown:(v)=>{ calKnown=!!v; }, calOffer, calBoxToggle, getCalOpen:()=>calOpen,
     scoredRun, SC_TOL_MAX,
     sdScore, spScore,
+    pitchLocker, pitchDetectorFor, frameRms, MT_RMS, PL_LOCK_FRAMES, PL_RELEASE_FRAMES, PL_REATTACK,
+    scoredSlots, calVerdict, CAL_MAX_MAD, calDevicesChanged, calOutNow,
+    getCalOut:()=>calOutMs, setCalOut:(v)=>{ calOutMs=v; }, setCalDevSig:(v)=>{ calDevSig=v; }, setCalStale:(v)=>{ calStale=!!v; }, getCalStale:()=>calStale,
+    onsetStart, onsetStop, getOnsetUsers:()=>onsetUsers,
+    addClock, removeClock, getBuses:()=>({ backing, cue, fx, sampleBus, bass, groove, leadTarget }), wakeWanted,
+    lblSpells, sessCounts, learnerToday, GOAL_MIN_BARS, shortcutKey,
+    getKbdOn:()=>kbdOn, setKbdOn:(v)=>{ kbdOn=!!v; },
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v)=>{ cbPalette=!!v; }, setFnShapes:(v)=>{ fnShapes=!!v; }, setWelcomeSeen:(v)=>{ welcomeSeen=!!v; },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),

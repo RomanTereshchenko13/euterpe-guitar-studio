@@ -70,6 +70,7 @@ all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `boa
 | `13-drill-registry` | `DRILLS`/`registerDrill`, the drill lifecycle (`drillOpen`/`drillDone`/`quitDrill`), header, summary, `drillRecord` |
 | `13-learner` | learner model (SRS items, sessions, bests), `nextUp`, progress card |
 | `13-mic` · `13-scored` | shared mic (refcounted) · shared scored-run layer |
+| `13-stages` | drill stages: two qualifying runs in a row move a drill on (`stageRun`, `renderStageRow`) |
 | `14-calibration` · `14-onset` · `14-mic-tuner` | latency, onset detection, tuner |
 | `14-drill-*` | the drills (each self-registers) |
 | `15-0-strip` | the context strip (key · chord · tempo · ▶ · tuner · ⚙), its sheets, `placeStrip`, the one ▶ |
@@ -107,4 +108,9 @@ responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (C
 - **Mic features** need a secure context; they remove their controls on `file://`/jsdom.
   `getUserMedia` is checked by `tools/mic-check.js`/`onset-check.js`, not the jsdom suite.
 - **Scoring honesty:** never score tap timing; mic tiers subtract `calOffsetSec()`, refuse
-  uncalibrated or self-heard runs (`scoredErr`), and mute the guide part being scored.
+  uncalibrated, stale-device or self-heard runs (`scoredErr`), and make no sound on a slot
+  they score (a sound they keep is reported with `sounded()`, and its slot goes unscored).
+  Only slots inside the listening window count. The pitch lock keeps a ringing note held
+  across questions; only a fresh attack (or silence) lets it lock again.
+- **Stop means silence:** clocks play through per-clock gates (`clockTick`), so
+  `removeClock()` fades what a bar already queued; `removeClock(c, true)` lets it ring.

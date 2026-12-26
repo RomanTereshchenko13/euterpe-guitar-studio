@@ -1,6 +1,6 @@
 # Euterpe — Plan
 
-_Shipping: v3.0.1 · Branch claude/fretboard-improv-week: v3.1.0 · Updated: 2026-12-26_
+_Shipping: v3.0.2 · Branch claude/fretboard-improv-week: v3.1.0 · Updated: 2026-12-26_
 
 ## What Euterpe is
 
@@ -112,6 +112,28 @@ functional ear trainers, speed trainers).
 | Scale degrees by ear | hearing a note's function in a key | **New** — cadence, then a note; the ear skill improvising and playing by ear use |
 | Intervals by ear | interval recognition | **Keep** — useful for transcribing, but second to degrees |
 | Chord quality by ear | maj / min / 7th types | **Keep** |
+
+### The 3.1 exercise set (2026-12-26, branch claude/exercise-set-main)
+
+The rule (Roman's): every drill must give a skill you can show on the guitar without the
+app, and every drill has stages, easy to hard. Ten drills in four groups; this branch does
+the main-side part (Find the note, Improvisation, Echo phrase, the Name notes retirement and
+Today by stage are on the fretboard week branch).
+
+| Drill | Stages | Change on this branch |
+|---|---|---|
+| Degrees & octaves | octave → 5 3 ♭3 → ♭7 7 4 → 2 6 ♭6 → ♭2 ♭5; root on 6–5 or 6–2; 5 → 3 → 2 s | **Changed** — the octave alone as level 1, named as a word; the root is the key's tonic (or any note) |
+| Triads on strings | major on 1·2·3 → major on all sets → + minor → + dim → the key's progression in the nearest inversions | **New** — tap a fret per string, or play the three notes into the mic |
+| Fretboard run | one position → two neighbouring positions → 3 notes a string across the neck → one string → two strings | **New** — 8ths to the click; mic-scored runs move the stage |
+| Subdivision & timing | quarters → 8ths → triplets → 16ths → 16ths in 3s → in 5s across the barline | **Changed** — groupings accent the first note of each group; the Notes toggle says what it does |
+| Rhythm guitar | chord every 4 bars → 2 → 1 (80, then 100 BPM) → twice a bar | **Changed** — how often the chord changes is a setting; a stage sets it and the tempo |
+| Scale degrees by ear | 1 3 5 → + 2 4 → + 6 7 → chromatic (per item, twice right) | **Changed** — answer by playing the note on the guitar (mic); a minor key's cadence uses the major V |
+| Song chords by ear | I IV V → + vi → + ii → + iii → sevenths (minor: i iv V → ♭VI ♭VII → ♭III → ii° → sevenths) | **New** — replaces Chord quality by ear: hear a progression, name its chords by degree |
+| Intervals by ear | — | **Retired** — the weakest link to the neck and improvising; its items and sessions stay in the store |
+| Chord quality by ear | — | **Retired** into Song chords; its items and sessions stay in the store |
+
+Stages live in `13-stages.js`: two qualifying runs in a row (a round at 85%+, or a mic run the
+scoring trusts with 85%+ of slots hit within 45 ms) move a drill on; stages are never locked.
 
 ---
 

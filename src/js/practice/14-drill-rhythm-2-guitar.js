@@ -47,6 +47,16 @@ let spProg = 1;         // the progression: a SEQ_PRESETS index (default I–V�
 let spSwing = 0;        // index into SP_SWINGS — straight by default, so a pattern reads as written
 let spAccent = false;   // backbeat (2 & 4) accent
 let spMute = false;     // palm-mute the strum
+/* How long each chord of a progression lasts, in bars: a new player changes every 4 bars,
+   a song often changes every bar or twice in one. The stages (SP_STAGES) climb it and the
+   tempo; a run counts toward its stage at the stage's change rate and at least its tempo,
+   scored with the mic (stageScoredPass). */
+const SP_CHANGES = [4, 2, 1, 0.5];
+let spChange = 2;       // index into SP_CHANGES (1 bar, as the presets are written)
+const SP_STAGES = [
+  { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
+  { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },
+];
 let spDrill = null;
 // spDrill = { patIdx, over, prog, bars:[{pc,qi,lbl}…], bar, slot, barsPlayed, clock, playing }
 
@@ -90,6 +100,19 @@ function spMidis(ch){
   }
   return gripsFor([ch])[0];
 }
+/* the progression in half bars: each entry is the index into bars of the chord sounding */
+function spUnits(bars, over){
+  if(over!=='prog') return [0];
+  const halves=Math.max(1, Math.round(SP_CHANGES[spChange]*2));
+  return [].concat(...bars.map((_,i)=>Array(halves).fill(i)));
+}
+function spStageNow(){ return stageAt('rhythm-guitar', SP_STAGES.length); }
+function spStageName(st){ return t('sp_st_'+st.id).replace('{b}', st.bpm); }
+function spApplyStage(){
+  const st=SP_STAGES[spStageNow()];
+  spSet(()=>{ spOver='prog'; spChange=st.ch; });
+  if(tempo!==st.bpm) setTempo(st.bpm);
+}
 function spSessId(){
   const d=spDrill, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
   return 'rhythm:'+what+':'+(d.patIdx<0 ? 'free' : STRUM_PATTERNS[d.patIdx].id);
@@ -97,7 +120,8 @@ function spSessId(){
 
 /* ---- lifecycle ---- */
 function beginStrum(){
-  spDrill={ patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, slot:-1, barsPlayed:0, clock:null, playing:false };
+  spDrill={ patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, u:0, slot:-1, barsPlayed:0, clock:null, playing:false, fresh:false };
+  spDrill.units=spUnits(spDrill.bars, spOver);
   spScore.clearScore();
   renderStrum();
 }
@@ -113,7 +137,8 @@ function spPlay(){
   stopLoop();   // don't fight the reference loop / progression
   seqStop();
   drillRunStarted();                             // fold the setup
-  Object.assign(spDrill, { patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, slot:-1, barsPlayed:0, playing:true });
+  Object.assign(spDrill, { patIdx:spIdx, over:spOver, prog:spProg, bars:spBars(), bar:0, u:0, slot:-1, barsPlayed:0, playing:true, fresh:false });
+  spDrill.units=spUnits(spDrill.bars, spOver);
   spScore.begin();                               // before the clock: a tick must not
   spDrill.clock={ interval:()=>beat()/2, tick:(time,count)=>spTick(time,count) };
   addClock(spDrill.clock);   // ...land in a run we then reset
@@ -126,7 +151,15 @@ function spStop(){
   spDrill.playing=false; spDrill.slot=-1;
   const sc=spScore.end();
   // bars played stays the score; a scored run's timing error rides along
-  if(spDrill.barsPlayed>=1) drillRecord(spSessId(), spDrill.barsPlayed, scoredErr(sc));
+  if(spDrill.barsPlayed>=1){
+    drillRecord(spSessId(), spDrill.barsPlayed, scoredErr(sc));
+    // toward its stage: over a progression, at the stage's change rate and tempo
+    const st=SP_STAGES[spStageNow()];
+    if(spDrill.over==='prog' && spChange===st.ch && tempo>=st.bpm){
+      if(stageRun('rhythm-guitar', stageScoredPass(sc, spDrill.barsPlayed), SP_STAGES.length)==='up'){ spDrill.fresh=true; spApplyStage(); }
+      saveState();
+    }
+  }
   renderStrum();
 }
 /* A setup change mid-run follows along — except one that changes what a scored run is
@@ -137,7 +170,9 @@ function spSet(fn){
   if(spDrill && spDrill.playing && wasFree!==spFree()) spStop();
   if(spDrill){
     spDrill.patIdx=spIdx; spDrill.over=spOver; spDrill.prog=spProg;
-    spDrill.bars=spBars(); if(spDrill.bar>=spDrill.bars.length) spDrill.bar=0;
+    spDrill.bars=spBars(); spDrill.units=spUnits(spDrill.bars, spOver);
+    if(spDrill.u>=spDrill.units.length) spDrill.u=0;
+    spDrill.bar=spDrill.units[spDrill.u];
   }
   renderStrum();
 }
@@ -151,8 +186,12 @@ function spStrum(midis, when, vel, dir, muted){
 }
 function spTick(time, count){
   if(!spDrill) return;
-  const slot=count%8;
-  if(slot===0 && count>0){ spDrill.barsPlayed++; spDrill.bar=(spDrill.bar+1)%spDrill.bars.length; }   // a full bar wrapped
+  const slot=count%8, half=slot===0 || slot===4;
+  const was=spDrill.bar;
+  // every half bar the progression moves on a step (a chord lasts as many steps as its change rate)
+  if(half && count>0){ if(slot===0) spDrill.barsPlayed++; spDrill.u=(spDrill.u+1)%spDrill.units.length; }
+  spDrill.bar=spDrill.units[spDrill.u] || 0;
+  const change = half && (slot===0 || spDrill.bar!==was);   // a bar line, or a chord landing mid-bar
   spDrill.slot=slot;
   const ch=spDrill.bars[spDrill.bar], nxt=spDrill.bars[(spDrill.bar+1)%spDrill.bars.length];
   const b=beat(), beatPos=slot%2===0;
@@ -160,12 +199,13 @@ function spTick(time, count){
   const backbeat = (slot===2 || slot===6);
   if(spDrill.patIdx<0){
     // free: the change is the scored slot; with the mic off a guide comp marks it
-    if(slot===0){
+    if(change){
       if(spDrill.playing) spScore.mark(time);
       if(!spScore.on()){
         const m=spMidis(ch);
-        strumMidi(m, time, 0.9, 0.028, +1);
-        strumMidi(m, time+2*b, 0.55, 0.022, +1);                 // softer push on beat 3
+        strumMidi(m, time, slot===0 ? 0.9 : 0.8, 0.028, +1);
+        // softer push on beat 3, unless the next chord lands there
+        if(slot===0 && spDrill.units[(spDrill.u+1)%spDrill.units.length]===spDrill.bar) strumMidi(m, time+2*b, 0.55, 0.022, +1);
       }
     }
   } else {
@@ -182,25 +222,41 @@ function spTick(time, count){
       }
     }
   }
-  // band: hats on every 8th (swung with the guitar), kick 1 & 3, snare on the backbeat,
-  // bass on the bar's chord
-  if(grooveOn){
-    hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
-    if(slot===0) kickHit(time, 1);
-    if(slot===4) kickHit(time, 0.9);
-    if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+  /* Scored, the band and the tempo sheet's click go quiet too: hats, kick, snare and bass
+     land on the very slots being measured, and on speakers the mic would score them. One
+     click keeps the time where nothing is scored — the downbeat under a pattern (its own
+     slot then goes unscored), beats 2–4 when the changes on the downbeat are the job. */
+  if(spScore.on()){
+    // a chord that lands mid-bar (twice a bar) is scored too, so no click on it
+    const tick = spDrill.patIdx<0 ? (beatPos && !change) : slot===0;
+    if(tick){ metroClick(time, slot===0); if(spDrill.playing) spScore.sounded(time); }
+  } else {
+    // band: hats on every 8th (swung with the guitar), kick 1 & 3, snare on the backbeat,
+    // bass on the bar's chord
+    if(grooveOn){
+      hatHit(time+swDelay, slot===0 ? 1 : (beatPos ? 0.7 : 0.45));
+      if(slot===0) kickHit(time, 1);
+      if(slot===4) kickHit(time, 0.9);
+      if(backbeat) snareHit(time, spAccent ? 1.0 : 0.8);
+    }
+    if(bassOn){
+      if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
+      if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
+    }
+    if(clickOn && beatPos) metroClick(time, slot===0);             // the tempo sheet's click
   }
-  if(bassOn){
-    if(slot===0) bassNote(time, 36+ch.pc, b*1.9, 0.95);
-    if(slot===4) bassNote(time, 36+ch.pc+fifthInterval(ch.qi), b*1.7, 0.8);
-  }
-  if(clickOn && beatPos) metroClick(time, slot===0);             // the tempo sheet's click
-  enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(slot===0) renderSpStage(ch, nxt); });
+  enqueueVisual(time, ()=>{ spHighlightSlot(slot); if(beatPos) spPulseBeat(slot/2); if(change) renderSpStage(ch, nxt); });
 }
 
 /* ---- DOM paint ---- */
 function renderStrum(){
   if(!spDrill) return;
+  renderStageRow('sp-stages', 'sp-stage-desc', 'rhythm-guitar', SP_STAGES.map(st=>({ name:spStageName(st) })), 'st_how_scored',
+    ()=>{ if(!spDrill) return; if(spDrill.playing) spStop(); spDrill.fresh=false; spApplyStage(); }, spDrill.fresh,
+    spOver==='prog' && spChange===SP_STAGES[spStageNow()].ch);
+  const chr=document.getElementById('sp-changes-row'); if(chr) chr.hidden = spOver!=='prog';
+  segButtons('sp-changes', SP_CHANGES.map(b=>({ label:t('sp_change_'+(b===0.5 ? 'half' : b)) })), spChange,
+    i=>spSet(()=>{ spChange=i; }));
   segButtons('sp-over', [{label:t('pl_chord')},{label:t('pl_prog')}], spOver==='prog'?1:0, i=>spSet(()=>{ spOver=i?'prog':'chord'; }));
   const pr=document.getElementById('sp-progs-row'); if(pr) pr.hidden = spOver!=='prog';
   const pg=document.getElementById('sp-progs');
@@ -273,13 +329,11 @@ registerDrill({ id:'rhythm-guitar', area:'sp-area', tempo:true, setup:'sp-setup'
                 tracks:[{ id:'rhythm-guitar', kind:'perf', sess:'rhythm', reads:['strum','comp'], label:'drill_rhythm',
                           better:'high', unit:'bars', scored:'mic' }],
                 begin:beginStrum, end:endStrum, isActive:()=>!!spDrill, refreshLang:refreshStrumLang,
-                mic:()=>spScore.available(), micOn:()=>spScore.on(),
+                mic:()=>spScore.available(), micOn:()=>spScore.on(), micListening:()=>spScore.listening(),
                 // stop first: switching tiers mid-run would change what a score in progress measures
                 onMic:()=>{ if(spDrill&&spDrill.playing) spStop();
                             spScore.toggle();
-                            // scoring mutes the guide guitar, so with no click and no band there would be
-                            // nothing to play against — turn the click on
-                            if(spScore.on() && !clickOn && !bandActive()) clickToggle();
+                            // scoring plays its own sparse click (spTick), whatever the tempo sheet says
                             renderStrum(); },
                 // a new key re-lays a preset progression; the chord is read live
                 onKey:()=>{ if(!spDrill) return; spSet(()=>{}); } });

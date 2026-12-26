@@ -191,8 +191,7 @@
   .ear-prompt { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 500; }
   /* answer grid — big targets in the thumb zone */
   .ear-choices { display: grid; gap: 10px; max-width: 620px; margin: 0 auto; }
-  .ear-choices.ear-interval { grid-template-columns: repeat(4, 1fr); }
-  .ear-choices.ear-chordq, .ear-choices.ear-degree { grid-template-columns: repeat(4, 1fr); }
+  .ear-choices.ear-degree { grid-template-columns: repeat(4, 1fr); }
   .ear-choice { font-size: 15px; font-weight: 600; padding: 16px 8px; min-height: 52px; display: flex; align-items: center; justify-content: center; }
   .ear-choice:disabled { cursor: default; opacity: 0.85; }
   .ear-choice.correct { background: var(--root); border-color: var(--root); color: #0e1408; opacity: 1; font-weight: 700; }
@@ -288,3 +287,31 @@
   .btn.play { background: transparent; border-color: var(--root); color: var(--root); }
   .btn.play:hover { background: rgba(107,165,58,0.14); }
 
+
+  /* ---- the 3.1 exercise set ---- */
+  /* a drill's stage: numbered buttons, then one line on what it is and what moves you on */
+  .stage-desc { margin: -2px 0 10px; font-size: 13px; line-height: 1.45; color: var(--text-dim); }
+  .stage-desc b { color: var(--text); font-weight: 600; margin-right: 4px; }
+  /* song chords: the progression as slots, the tonic given, each named in turn */
+  .sch-slots { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 16px; }
+  .sch-slot { min-width: 64px; padding: 8px 10px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-panel); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .sch-slot b { font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .sch-slot .sch-name { font-size: 12px; color: var(--text-dim); min-height: 15px; }
+  .sch-slot .sch-fix { font-size: 12px; color: var(--root); font-weight: 700; }
+  .sch-slot.given { background: var(--bg-panel-2); }
+  .sch-slot.now { border-color: var(--root); box-shadow: 0 0 0 2px rgba(107,165,58,0.35); }
+  .sch-slot.right { border-color: var(--root); }
+  .sch-slot.right b { color: var(--root); }
+  .sch-slot.wrong { border-color: #d64a4a; }
+  .sch-slot.wrong b { color: #e07a7a; text-decoration: line-through; }
+  .sch-dash { color: var(--text-faint); }
+  .ear-choices.sch-choices { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  .sch-choice { flex-direction: column; gap: 2px; }
+  .sch-choice small { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+  /* triads: only the asked strings take a tap */
+  #ts-board .dot.quiz.ts-off { visibility: hidden; }
+  .dot.quiz.ts-pick { background: var(--sc-other); border-color: var(--sc-other); color: #0e1408; font-weight: 700; }
+  .dot.quiz.ts-wrong { background: #d64a4a; border-color: #d64a4a; }
+  /* timing: an accented group start */
+  .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
+  .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
