@@ -1,10 +1,10 @@
 /* ===================== ALL NOTES ===================== */
 const NAT=['C','D','E','F','G','A','B'], SHARP=['C#','D#','F#','G#','A#'], FLAT=['Db','Eb','Gb','Ab','Bb'];
 let ntFilter='all', ntRoot='';
-function ntMatch(note){ if(!ntRoot) return false; if(note===ntRoot) return true; if(ENHARM[note]===ntRoot) return true; const rev=Object.entries(ENHARM).find(([,v])=>v===ntRoot); return rev && rev[0]===note; }
-function renderNotes(){
+function ntMatch(note: string){ if(!ntRoot) return false; if(note===ntRoot) return true; if(ENHARM[note]===ntRoot) return true; const rev=Object.entries(ENHARM).find(([,v])=>v===ntRoot); return rev && rev[0]===note; }
+function renderNotes(): void {
   if(!isBoardMode('notes')) return;
-  paintBoard((pc,si,f)=>{
+  paintBoard((pc: number, si: number, f: number)=>{
     const note=NOTES[pc], sharp=note.includes('#'), root=ntMatch(note);
     if(ntFilter==='nat' && sharp && !root) return null;
     let label=note; if(root && ENHARM[note] && FLAT.includes(ntRoot)) label=ENHARM[note];
@@ -13,7 +13,10 @@ function renderNotes(){
 }
 
 /* ===================== CIRCLE OF FIFTHS ===================== */
-const COF=[
+/** one position on the circle: its major key and relative minor, with pitch classes and
+    the major key's signature (+ sharps, − flats); `enh` names an enharmonic pair */
+interface CofKey { i: number; maj: string; majPc: number; sig: number; min: string; minPc: number; enh?: string }
+const COF: CofKey[]=[
   {i:0,  maj:'C',  majPc:0,  sig:0,  min:'Am',  minPc:9},
   {i:1,  maj:'G',  majPc:7,  sig:1,  min:'Em',  minPc:4},
   {i:2,  maj:'D',  majPc:2,  sig:2,  min:'Bm',  minPc:11},
@@ -30,8 +33,8 @@ const COF=[
 const SHARP_ORDER=['F','C','G','D','A','E','B'], FLAT_ORDER=['B','E','A','D','G','C','F'];
 const MAJ_IV=[0,2,4,5,7,9,11], MIN_IV=[0,2,3,5,7,8,10];
 /* a major key's signature by its spelled tonic: + sharps, − flats */
-const KEY_SIG={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
-function sigText(sig){
+const KEY_SIG: Record<string, number>={C:0,G:1,D:2,A:3,E:4,B:5,'F#':6,'C#':7,F:-1,Bb:-2,Eb:-3,Ab:-4,Db:-5,Gb:-6,Cb:-7};
+function sigText(sig: number): string {
   if(sig===0) return t('cof_sig0');
   if(sig>0) return sig+' ♯ — '+SHARP_ORDER.slice(0,sig).map(x=>x+'♯').join(' ');
   const a=-sig; return a+' ♭ — '+FLAT_ORDER.slice(0,a).map(x=>x+'♭').join(' ');
@@ -40,19 +43,19 @@ function sigText(sig){
    instead of keeping its own selection: the ring comes from the mode (major third →
    outer ring), the node from the root. Clicks go through setKey(); nothing here persists. The chord is marked on top of the key: a
    major- or minor-triad chord rings its node (ii in C rings Dm). */
-function ctxCofMinor(){ return !isMajorFamily(scIdx); }
-function ctxCofSel(){ const minor=ctxCofMinor(); const i=COF.findIndex(c=>(minor?c.minPc:c.majPc)===keyRoot); return i<0?0:i; }
-function pcToRootLabel(pc){ const i=ROOTS.findIndex(r=> (FLAT_ROOTS[r]!==undefined?FLAT_ROOTS[r]:NOTES.indexOf(r))===pc ); return ROOTS[i]; }
-function activateRoot(container, pc){ [...container.children].forEach(b=>{ const on=+b.dataset.pc===pc; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); }); }
+function ctxCofMinor(): boolean { return !isMajorFamily(scIdx); }
+function ctxCofSel(): number { const minor=ctxCofMinor(); const i=COF.findIndex(c=>(minor?c.minPc:c.majPc)===keyRoot); return i<0?0:i; }
+function pcToRootLabel(pc: number): string { const i=ROOTS.findIndex(r=> (FLAT_ROOTS[r]!==undefined?FLAT_ROOTS[r]:NOTES.indexOf(r))===pc ); return ROOTS[i]; }
+function activateRoot(container: Element, pc: number): void { [...container.children].forEach(b=>{ const on=+(b as HTMLElement).dataset.pc! ===pc; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false'); }); }
 /* the ring the chord sits on, or null: unmarked when it is the key's own tonic chord
    (the key already shows it) or has no plain major/minor triad (sus, dim, aug, 11) */
-function cofChordRing(){
+function cofChordRing(): 'maj' | 'min' | null {
   const iv=QUALITIES[chQual].iv, ring = iv[2]!==7 ? null : iv[1]===4 ? 'maj' : iv[1]===3 ? 'min' : null;
   return (chRoot===keyRoot && ring===(ctxCofMinor()?'min':'maj')) ? null : ring;
 }
 let _cofArcKey='';
-function cofXY(i,r){ const a=(-90+i*30)*Math.PI/180; return [180+r*Math.cos(a), 180+r*Math.sin(a)]; }
-function renderCircle(){
+function cofXY(i: number, r: number): [number, number] { const a=(-90+i*30)*Math.PI/180; return [180+r*Math.cos(a), 180+r*Math.sin(a)]; }
+function renderCircle(): void {
   const cofSel=ctxCofSel(), cofMinor=ctxCofMinor();
   const RO=132, RI=85, rMaj=27, rMin=21, dom=(cofSel+1)%12, sub=(cofSel+11)%12, ring=cofChordRing();
   // the arc draws in on a new key only; a chord moving under the same key leaves it drawn
@@ -86,13 +89,13 @@ function renderCircle(){
     s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${mtext}">${c.maj}</text></g>`;
     s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${ntext}">${c.min}</text></g>`;
   });
-  document.getElementById('cof-svg').innerHTML=s;
+  document.getElementById('cof-svg')!.innerHTML=s;
   renderCofInfo();
 }
 /* The key panel: the key by its own name, the signature it is written in, its relative
    (for a mode, the major it shares its notes with) and its neighbours on the circle. The
    key's chords are the chord sheet's degree row (keyDegrees), not repeated here. */
-function renderCofInfo(){
+function renderCofInfo(): void {
   const cofMinor=ctxCofMinor();
   const off=MODE_OFF[scIdx], mode=off!==undefined && scIdx!==5;
   // the major the key is written in: a mode's parent, spelled from the key's own letters
@@ -100,14 +103,14 @@ function renderCofInfo(){
   // melodic minor) its family's major or relative major
   const sigLbl = off!==undefined ? parentMajorLbl()
     : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
-  const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12)).sig;
+  const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12))!.sig;
   const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
     : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
     : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
   // the neighbours on the circle: its IV and V, on the key's own ring, spelled in the key
   const ring=cofMinor?'m':'';
   const subL=spellNote(keyLbl, mod(keyRoot+5,12), 4)+ring, domL=spellNote(keyLbl, mod(keyRoot+7,12), 5)+ring;
-  document.getElementById('cof-info').innerHTML=
+  document.getElementById('cof-info')!.innerHTML=
     `<div class="big">${noteTxt(keyLbl)} ${sKeyName(SCALES[scIdx])}</div>`+
     `<div class="sub">${t('cof_sig')}: ${sigText(sig)}</div>`+
     `<div class="sub">${rel}</div>`+
@@ -115,11 +118,12 @@ function renderCofInfo(){
 }
 
 /* ===================== APPLY LANGUAGE ===================== */
-function applyLang(){
+function applyLang(): void {
   document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(I18N[lang][k]!==undefined) el.textContent=I18N[lang][k]; });
+  const dict=I18N[lang] as Record<string, string>;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n')!; if(dict[k]!==undefined) el.textContent=dict[k]; });
   document.title = lang==='en' ? 'Euterpe — Guitar Studio' : 'Euterpe — Гітарна студія';
-  const setPair=(onId,offId)=>{ const a=document.getElementById(onId),b=document.getElementById(offId); if(a){a.classList.add('active');a.setAttribute('aria-pressed','true');} if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');} };
+  const setPair=(onId: string, offId: string)=>{ const a=document.getElementById(onId),b=document.getElementById(offId); if(a){a.classList.add('active');a.setAttribute('aria-pressed','true');} if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');} };
   gMode==='names'?setPair('g-names','g-deg'):setPair('g-deg','g-names');
   applyNtFilter();
   buildArpPos(); buildTrSets(); buildTrInvs(); buildScPos();
@@ -136,7 +140,7 @@ function applyLang(){
   applyAudioAvailability();
   micRefreshLang();
   calRefreshLang();
-  document.querySelectorAll('.langbtn').forEach(b=>b.classList.toggle('active', b.dataset.lang===lang));
+  document.querySelectorAll<HTMLElement>('.langbtn').forEach(b=>b.classList.toggle('active', b.dataset.lang===lang));
   document.querySelectorAll('.ph-help').forEach(b=>b.setAttribute('aria-label', t('ph_help')));
   /* the view switch has no visible label (its buttons name themselves next to the
      neck), so the group is named for screen readers */
