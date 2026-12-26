@@ -35,12 +35,22 @@ const PL_REATTACK = 2;
    pitched and the mic hears the speakers. reset() starts a new question: the candidate
    is dropped, but the note still ringing stays "held", or it would answer the next
    question too (a string rings for seconds; a question lasts one). */
-function pitchLocker(onLock){
-  let cand=null, run=0, held=null, quiet=0, deafUntil=0, floor=Infinity;
-  const hist=[];
+interface PitchLocker {
+  /** one reading per frame: a MIDI number (null: nothing usable), the time, the frame's RMS */
+  feed(midi: number | null | undefined, now?: number, level?: number | null): void;
+  /** ignore readings for `ms` (the app's own sound is pitched and the mic hears it) */
+  deafen(ms: number, now?: number): void;
+  /** a new question: drop the candidate, keep the note still ringing as held */
+  reset(): void;
+  /** the note locked and still ringing, if any */
+  held(): number | null;
+}
+function pitchLocker(onLock: (midi: number) => void): PitchLocker {
+  let cand: number | null = null, run=0, held: number | null = null, quiet=0, deafUntil=0, floor=Infinity;
+  const hist: number[]=[];
   function reset(){ cand=null; run=0; quiet=0; hist.length=0; }
   function release(){ held=null; floor=Infinity; quiet=0; }
-  function feed(midi, now, level){
+  function feed(midi: number | null | undefined, now?: number, level?: number | null): void {
     now = (typeof now==='number') ? now : Date.now();
     const lv = (typeof level==='number' && isFinite(level)) ? level : null;
     if(now < deafUntil){ cand=null; run=0; hist.length=0; return; }
@@ -62,7 +72,7 @@ function pitchLocker(onLock){
     // a new pitch (or the first) held long enough; a ringing note never locks twice
     if(run===PL_LOCK_FRAMES && near!==held){ held=near; floor=(lv!==null ? lv : Infinity); onLock(near); }
   }
-  function deafen(ms, now){ now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
+  function deafen(ms: number, now?: number): void { now=(typeof now==='number')?now:Date.now(); deafUntil=Math.max(deafUntil, now+ms); reset(); }
   return { feed, deafen, reset, held:()=>held };
 }
 
@@ -70,25 +80,31 @@ function pitchLocker(onLock){
    ratio (10^(dB/10)), so 20·log10 of an RMS set a gate ~42 dB below the one meant: room
    tone, mains hum and the app's own tails read as notes. The absolute RMS is the unit it
    compares against, so it is set directly. */
-function pitchDetectorFor(size){
+function pitchDetectorFor(size: number): PitchDetector {
   const d=PitchDetector.forFloat32Array(size);
   d.minVolumeAbsolute=MT_RMS;
   return d;
 }
 /* a frame's RMS, the level the lock watches for a fresh attack */
-function frameRms(buf){ let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
+function frameRms(buf: ArrayLike<number>): number { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
 
 /* The live listener: the mic → an analyser → the detector → onMidi(midi|null) per frame.
    onMidi also gets the frame's RMS, for the lock's re-attack test.
    Resolves { ok:true, stop } or { ok:false, key } (an i18n key saying why). Gesture-gated
    like every mic start; stop() gives the device back (refcounted). A caller that was
    closed while the permission prompt was up calls stop() as soon as this resolves. */
-function pitchListen(onMidi){
+/** What pitchListen resolves to: listening (stop() hands the mic back), or why not (an
+   i18n key). Each side names the other's field as absent, so the plain-JS callers, which
+   test `r.ok` and then read `r.key` or `r.stop`, type-check too. */
+type PitchListen = { ok: true; stop(): void; key?: undefined } | { ok: false; key: string; stop?: undefined };
+/** what micAcquire (13-mic.js) resolves to */
+type MicAcquired = { ok: true; src: MediaStreamAudioSourceNode; key?: undefined } | { ok: false; key: string; src?: undefined };
+function pitchListen(onMidi: (midi: number | null, rms: number) => void): Promise<PitchListen> {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   let stopped=false;
-  return micAcquire().then(got=>{
+  return micAcquire().then((got: MicAcquired): PitchListen => {
     if(!got.ok) return { ok:false, key:got.key };
     const band=micBand();
     const analyser=ctx.createAnalyser();
@@ -96,7 +112,7 @@ function pitchListen(onMidi){
     got.src.connect(analyser);          // never to the speakers: that is a feedback loop
     const detector=pitchDetectorFor(analyser.fftSize);
     const buf=new Float32Array(analyser.fftSize);
-    let raf=null;
+    let raf: number | null = null;
     const frame=()=>{
       if(stopped) return;
       raf=requestAnimationFrame(frame);

@@ -19,11 +19,17 @@ Architecture write-up: `README.md`.
   and solving a genuinely hard problem. Today: `00-vendor-fft.js` (fft.js 4.0.4) +
   `00-vendor-pitchy.js` (pitchy 4.1.0). Don't edit them; an upgrade re-applies the IIFE
   wrapper (an unwrapped `'use strict'` would turn the whole app strict).
-- **Types are checked, not shipped.** `tsconfig.json` has TypeScript check the plain JS in `src/js`
-  (one shared global scope, vendor excluded); `src/types/*.d.ts` declares browser APIs lib.dom
-  lacks and the vendored libraries' surface. `tools/ts-baseline.json` lists the errors that
-  predate the check: never add to it, lower it when you fix one. This is the first step of a
-  gradual move to TypeScript; the build does not depend on it yet.
+- **Moving to TypeScript, one module at a time.** A module is `NN-name.js` or `NN-name.ts`;
+  both are plain scripts in the one shared scope (no `import`/`export` yet). The build strips
+  a `.ts` file's types with amaro (`tools/sources.js → readJs`), which keeps every line and
+  column, so only erasable TypeScript is allowed (no `enum`/`namespace`; `erasableSyntaxOnly`).
+  `npm run typecheck` runs two passes: `tsconfig.json` checks the `.js` loosely against
+  `tools/ts-baseline.json` (errors that predate the check: never add to it, lower it when you
+  fix one), and `tsconfig.strict.json` checks the `.ts` modules under `strict` with no
+  baseline. Moving a module: `git mv` it to `.ts`, type it until the strict pass is clean,
+  change no behaviour. `src/types/*.d.ts` declares browser APIs lib.dom lacks and the
+  vendored libraries' surface. Keep `01-version` and `02-changelog` as `.js`: build.js and
+  the static tests read them with regexes.
 - **Every UI string in both `uk` and `en`** (`03-i18n.js`; lint + tests enforce it).
 - **Saved data is never lost.** A change to saved data or session ids ships an additive
   migration, tested against old saves: `tests/compat.js` boots real saves captured from
@@ -57,7 +63,7 @@ Browser tools (system Edge/Chrome, headless; build first):
 Skills: `release`, `preflight` (every gate), `visual-review`, `add-i18n-string`,
 `project-review`.
 
-## File map (`src/js/<area>/`, loaded in `NN-` order across the folders into one script scope)
+## File map (`src/js/<area>/`, `.js` or `.ts`, loaded in `NN-` order across the folders into one script scope)
 
 `tools/sources.js` is the one list of source files and their order (build, lint and audit
 all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `board/`,

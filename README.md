@@ -106,8 +106,8 @@ shows a new icon at once.
 Edit the sources under `src/`, never the generated files:
 
 - CSS: `src/css/NN-*.css`, in cascade order by the `NN-` prefix
-- JS: `src/js/<area>/NN-*.js`, one shared script scope loaded in `NN-` order across the
-  folders ([`tools/sources.js`](./tools/sources.js) is the one list)
+- JS: `src/js/<area>/NN-*.js` or `NN-*.ts` (TypeScript, types stripped at build time), one
+  shared script scope loaded in `NN-` order across the folders ([`tools/sources.js`](./tools/sources.js) is the one list)
 - markup: `src/index.template.html`
 - every UI string needs both a Ukrainian and an English entry in
   `src/js/core/03-i18n.js` (lint and tests enforce it)

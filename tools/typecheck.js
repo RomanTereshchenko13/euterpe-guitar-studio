@@ -1,6 +1,10 @@
-/* Dev-only type check: runs the TypeScript compiler over src/js (tsconfig.json: plain
-   JS, checkJs, one shared global scope like the shipped bundle) and compares what it
-   reports with tools/ts-baseline.json.
+/* Dev-only type check, two passes of the TypeScript compiler over src/js (one shared
+   global scope, like the shipped bundle):
+
+   1. LOOSE (tsconfig.json): the .js modules with checkJs, compared with
+      tools/ts-baseline.json as described below.
+   2. STRICT (tsconfig.strict.json): the .ts modules with `strict` on. No baseline:
+      any error fails. A module moved to TypeScript is held to the strict standard.
 
    The baseline holds the errors that existed when the check was introduced, keyed by
    file + error code + message (no line numbers, so unrelated edits don't shift them).
@@ -34,30 +38,46 @@ function tscBin() {
   return path.join(path.dirname(pkg), 'bin', 'tsc');
 }
 
-const run = spawnSync(process.execPath, [tscBin(), '-p', path.join(root, 'tsconfig.json'), '--pretty', 'false'],
-  { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-if (run.error) { console.error('typecheck: could not run tsc:', run.error.message); process.exit(2); }
-const out = (run.stdout || '') + (run.stderr || '');
-
-/* tsc --pretty false prints one diagnostic per line; a message that continues on
-   the next lines indents them. Paths are made repo-relative with forward slashes,
-   so the baseline is the same on Windows and Linux. */
-const errors = [];
-for (const line of out.split(/\r?\n/)) {
-  const m = line.match(/^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/);
-  if (m) {
-    const file = path.relative(root, path.resolve(root, m[1])).split(path.sep).join('/');
-    errors.push({ file, line: +m[2], col: +m[3], code: m[4], msg: m[5] });
-    continue;
+/* One tsc pass. tsc --pretty false prints one diagnostic per line; a message that
+   continues on the next lines indents them. Paths are made repo-relative with forward
+   slashes, so the baseline is the same on Windows and Linux. */
+function tscPass(config) {
+  const run = spawnSync(process.execPath, [tscBin(), '-p', path.join(root, config), '--pretty', 'false'],
+    { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (run.error) { console.error('typecheck: could not run tsc:', run.error.message); process.exit(2); }
+  const out = (run.stdout || '') + (run.stderr || '');
+  const errs = [];
+  for (const line of out.split(/\r?\n/)) {
+    const m = line.match(/^(.+?)\((\d+),(\d+)\): error (TS\d+): (.*)$/);
+    if (m) {
+      const file = path.relative(root, path.resolve(root, m[1])).split(path.sep).join('/');
+      errs.push({ file, line: +m[2], col: +m[3], code: m[4], msg: m[5] });
+      continue;
+    }
+    const g = line.match(/^error (TS\d+): (.*)$/);
+    if (g) { errs.push({ file: '(' + config + ')', line: 0, col: 0, code: g[1], msg: g[2] }); continue; }
+    if (/^\s+\S/.test(line) && errs.length) errs[errs.length - 1].msg += ' ' + line.trim();
   }
-  const g = line.match(/^error (TS\d+): (.*)$/);
-  if (g) { errors.push({ file: '(config)', line: 0, col: 0, code: g[1], msg: g[2] }); continue; }
-  if (/^\s+\S/.test(line) && errors.length) errors[errors.length - 1].msg += ' ' + line.trim();
+  if (run.status !== 0 && !errs.length) {
+    console.error('typecheck: tsc (' + config + ') failed without reporting a type error:\n' + out);
+    process.exit(2);
+  }
+  return errs;
 }
-if (run.status !== 0 && !errors.length) {
-  console.error('typecheck: tsc failed without reporting a type error:\n' + out);
-  process.exit(2);
+
+const show = e => '  ' + e.file + ':' + e.line + ':' + e.col + '  ' + e.code + '  ' + e.msg;
+
+/* ---- pass 2 first (it is short): the .ts modules, strict, no baseline ---- */
+const strictErrors = tscPass('tsconfig.strict.json');
+const tsCount = require('./sources').jsFiles.filter(f => f.endsWith('.ts')).length;
+if (strictErrors.length) {
+  console.error('typecheck: strict pass (tsconfig.strict.json, the .ts modules) has ' + strictErrors.length + ' error(s):');
+  strictErrors.forEach(e => console.error(show(e)));
+  console.error('A .ts module must type-check under strict: fix it (there is no baseline for this pass).');
 }
+
+/* ---- pass 1: everything, loose, against the baseline ---- */
+const errors = tscPass('tsconfig.json');
 
 const keyOf = e => e.file + ' | ' + e.code + ' | ' + e.msg;
 const now = {};
@@ -65,14 +85,15 @@ errors.forEach(e => { const k = keyOf(e); now[k] = (now[k] || 0) + 1; });
 
 if (update) {
   const sorted = {};
-  Object.keys(now).sort().forEach(k => { sorted[k] = now[k]; });
+  // a .ts module never goes into the baseline: it has to be clean
+  Object.keys(now).filter(k => !/\.ts \| /.test(k)).sort().forEach(k => { sorted[k] = now[k]; });
   fs.writeFileSync(baselinePath, JSON.stringify({
     note: 'Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are "file | code | message", values are counts. Only ever shrink it.',
     total: errors.length,
     errors: sorted
   }, null, 2) + '\n');
   console.log('typecheck: baseline written with ' + errors.length + ' known error(s).');
-  process.exit(0);
+  process.exit(strictErrors.length ? 1 : 0);
 }
 
 let base = {};
@@ -87,7 +108,7 @@ if (added.length) {
   console.error('typecheck: new type error(s):');
   const newKeys = new Set(added.map(a => a[0]));
   errors.filter(e => newKeys.has(keyOf(e)))
-    .forEach(e => console.error('  ' + e.file + ':' + e.line + ':' + e.col + '  ' + e.code + '  ' + e.msg));
+    .forEach(e => console.error(show(e)));
   console.error('Fix them (a JSDoc type, a declaration in src/types/, or a real bug fix).');
 }
 if (gone.length) {
@@ -95,5 +116,5 @@ if (gone.length) {
   console.error('  npm run typecheck -- --update-baseline');
   gone.forEach(([k, n]) => console.error('  fixed ' + n + 'x  ' + k));
 }
-if (added.length || gone.length) process.exit(1);
-console.log('typecheck: ok (' + errors.length + ' known error(s) in the baseline, none new).');
+if (added.length || gone.length || strictErrors.length) process.exit(1);
+console.log('typecheck: ok (' + tsCount + ' .ts module(s) clean under strict; ' + errors.length + ' known error(s) in the baseline, none new).');

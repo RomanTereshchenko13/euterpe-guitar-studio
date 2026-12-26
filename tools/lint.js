@@ -34,7 +34,7 @@ for (const f of jsFiles) {
   const banner = `/* ===== ${rel} ===== */\n`;
   out += banner; newlines += countNl(banner);
   map.push({ startLine: newlines + 1, rel });
-  let content = fs.readFileSync(path.join(jsDir, f), 'utf8');
+  let content = sources.readJs(f);
   if (!content.endsWith('\n')) content += '\n';   // keep file boundaries on line breaks
   out += content; newlines += countNl(content);
 }
@@ -87,11 +87,11 @@ function blockKeys(block) {
 
 function deadResourceReport() {
   const problems = [];
-  const i18nSrc = fs.readFileSync(path.join(jsDir, I18N_FILE), 'utf8');
+  const i18nSrc = sources.readJs(I18N_FILE);
   const tpl = fs.existsSync(tplPath) ? fs.readFileSync(tplPath, 'utf8') : '';
   const css = sources.readCss();
   const otherJs = jsFiles.filter(f => f !== I18N_FILE)
-    .map(f => fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
+    .map(f => sources.readJs(f)).join('\n');
   const hay = otherJs + '\n' + tpl;
 
   /* ---- error-handling guardrail: no silent swallows. Lives here rather than in
@@ -102,7 +102,7 @@ function deadResourceReport() {
      `catch(_){}` is the codebase's deliberate-swallow marker and stays allowed;
      an empty catch under any other binding is the accidental kind. */
   jsFiles.forEach(f => {
-    const lines = fs.readFileSync(path.join(jsDir, f), 'utf8').split('\n');
+    const lines = sources.readJs(f).split('\n');
     lines.forEach((ln, k) => {
       const m = ln.match(/catch\s*\(\s*(\w+)\s*\)\s*\{\s*\}/);
       if (m && m[1] !== '_')
@@ -119,11 +119,11 @@ function deadResourceReport() {
   const topFns = new Set();
   jsFiles.forEach(f => {
     const re = /^function\s+([A-Za-z_$][\w$]*)\s*\(/gm; let m;
-    const s = fs.readFileSync(path.join(jsDir, f), 'utf8');
+    const s = sources.readJs(f);
     while ((m = re.exec(s))) topFns.add(m[1]);
   });
   jsFiles.filter(f => !/^00-vendor/.test(sources.base(f))).forEach(f => {
-    fs.readFileSync(path.join(jsDir, f), 'utf8').split('\n').forEach((ln, k) => {
+    sources.readJs(f).split('\n').forEach((ln, k) => {
       const re = /typeof\s+([A-Za-z_$][\w$]*)\s*[!=]==?\s*['"]function['"]/g; let m;
       while ((m = re.exec(ln))) if (topFns.has(m[1]))
         problems.push(`src/js/${f}:${k + 1} typeof ${m[1]}==='function' can never fail — ${m[1]} is a top-level function in the shared scope; call it directly`);

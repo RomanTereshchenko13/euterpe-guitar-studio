@@ -1,7 +1,7 @@
 /* ===== The icon set (v3): one stroke style, drawn in currentColor, sized by font-size.
    Replaces the emoji and text glyphs that rendered differently on every device. Each is
    decorative (aria-hidden); the control that carries it keeps its own label. ===== */
-const ICON_PATHS = {
+const ICON_PATHS: Record<string, string> = {
   /* Settings: a cog, so it never reads as a drill's Setup (sliders) */
   gear:   '<path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/>',
   /* Echo the phrase: call and response, two turning arrows */
@@ -28,7 +28,7 @@ const ICON_PATHS = {
   expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
   shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>'
 };
-function ico(name, cls){
+function ico(name: string, cls?: string): string {
   return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" ' +
     'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || '') + '</svg>';
 }

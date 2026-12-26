@@ -21,8 +21,8 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d =>
     d.isDirectory() ? walk(path.join(dir, d.name)) : d.name.endsWith('.js') ? [path.join(dir, d.name)] : []);
 }
-const files = sources.jsFiles.filter(f => !/^00-vendor-/.test(sources.base(f))).map(f => path.join(jsDir, f));
-const src = Object.fromEntries(files.map(f => [path.relative(root, f), fs.readFileSync(f, 'utf8')]));
+const files = sources.jsFiles.filter(f => !/^00-vendor-/.test(sources.base(f)));
+const src = Object.fromEntries(files.map(f => [path.relative(root, path.join(jsDir, f)), sources.readJs(f)]));
 const stripComments = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
 const allJs = Object.values(src).map(stripComments).join('\n');
 const template = fs.readFileSync(path.join(root, 'src', 'index.template.html'), 'utf8');
