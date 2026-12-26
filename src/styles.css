@@ -53,6 +53,7 @@
   .hdr-tools { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; }
   .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .brand-name { display: flex; flex-direction: column; gap: 1px; }
+  .brand-mark { flex: none; align-self: center; width: 40px; height: 40px; margin-right: -4px; border-radius: 9px; }
   .brand h1 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; }
   .brand-desc { font-family: 'Fraunces', serif; font-style: italic; font-weight: 500; font-size: 13px; line-height: 1.1; color: var(--text-dim); letter-spacing: 0.01em; }
   /* the version, in the footer: it opens the changelog */
@@ -608,8 +609,8 @@
     header .brand, .hdr-tools { padding-bottom: 0; }
     /* every height-contributing property animates (no display:none), so the header glides;
        the board tracks it because --hdr-h is re-measured every frame */
-    header, header .brand h1, header .brand-desc {
-      transition: padding 0.22s ease, font-size 0.22s ease, margin 0.22s ease, max-height 0.22s ease, opacity 0.16s ease;
+    header, header .brand h1, header .brand-desc, header .brand-mark {
+      transition: padding 0.22s ease, font-size 0.22s ease, margin 0.22s ease, max-height 0.22s ease, opacity 0.16s ease, width 0.22s ease, height 0.22s ease;
     }
     /* contain:layout makes each section's reposition cheap during the header animation
        (it stuttered on Android Chrome). Layout only — paint/size containment would clip
@@ -619,6 +620,7 @@
     header.scrolled { padding-top: 6px; padding-bottom: 4px; }
     header.scrolled .brand-desc { max-height: 0; opacity: 0; }
     header.scrolled .brand h1 { font-size: 19px; }
+    header.scrolled .brand-mark { width: 26px; height: 26px; border-radius: 6px; }
     .layout { padding-top: 8px; }
   }
   @supports (top: max(0px, env(safe-area-inset-top))) {
@@ -633,6 +635,7 @@
     header { position: static; padding-top: max(10px, env(safe-area-inset-top)); }
     .brand-desc { display: none; }
     .brand h1 { font-size: 22px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 7px; }
     .layout:has(#board-region:not([hidden])) {
       grid-template-columns: minmax(0,1fr) minmax(300px, 46%);
       /* the left column keeps the portrait order; #shapes-card needs an explicit slot or it
@@ -754,6 +757,7 @@
   @media (max-width: 600px) {
     .wrap { padding: 0 14px; }
     .brand h1 { font-size: 25px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 8px; }
     /* brand only: the description goes, the nav is the bottom bar */
     .brand-desc { display: none; }
     /* panel control rows swipe instead of wrapping into tall blocks; the root pickers keep
