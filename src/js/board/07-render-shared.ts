@@ -262,7 +262,7 @@ export function scaleLegendHTML(): string {
     `<div class="leg"><span class="leg-dot" style="background:rgba(220,200,160,0.4)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   const ivs=SCALES[scIdx].iv;
   const present=new Set(ivs.map(iv=>scClass(iv, ivs)));
-  let out=legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3');
+  let out=legChip('--root','leg_tonic','1')+legChip('--third','leg_third','3 / ♭3');
   if(present.has('d-fifth')) out+=legChip('--fifth','leg_fifth','5');
   if(present.has('d-sev')) out+=legChip('--seventh','leg_seventh','7 / ♭7');
   if(present.has('d-other')) out+=`<div class="leg"><span class="leg-dot" style="background:var(--sc-other)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
