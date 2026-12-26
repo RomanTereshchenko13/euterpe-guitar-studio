@@ -159,7 +159,7 @@ function renderChords(){
       const d=makeDot(labClass(m.lab), gMode==='names'?spellNote(chLbl,pc,m.deg):m.lab, OPEN_MIDI[si]+f);
       if(shape && shape.cells.has(si+'_'+f)) d.classList.add('in-shape');
       return d;
-    }, chordLegendHTML(), t('ch_hint'), shape && shape.win);
+    }, chordLegendHTML(q.lab), t('ch_hint'), shape && shape.win);
   }
   renderSuggester();
 }
@@ -185,7 +185,7 @@ function renderArp(){
       const m=map[pc]; if(m===undefined) return null;
       if(win && (f<win[0]||f>win[1])) return null;
       return makeDot(labClass(m.lab), gMode==='names'?spellNote(chLbl,pc,m.deg):m.lab, OPEN_MIDI[si]+f);
-    }, chordLegendHTML(), t('arp_hint'), win);
+    }, chordLegendHTML(q.lab), t('arp_hint'), win);
   }
   renderSuggester();
 }

@@ -2,6 +2,12 @@
    Replaces the emoji and text glyphs that rendered differently on every device. Each is
    decorative (aria-hidden); the control that carries it keeps its own label. ===== */
 const ICON_PATHS = {
+  /* Settings: a cog, so it never reads as a drill's Setup (sliders) */
+  gear:   '<path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/>',
+  /* Echo the phrase: call and response, two turning arrows */
+  echo:   '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  /* Subdivision & timing: a metronome */
+  metronome:'<path d="M10 3h4l4 18H6z"/><path d="M12 16l5-9"/><path d="M8.5 16h7"/>',
   mic:    '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   tuner:  '<path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9M9 22h6"/>',
   sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',

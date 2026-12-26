@@ -539,7 +539,7 @@ module.exports = function (ctx) {
     ok('step 6: the root picker still marks the key',
        +doc.querySelector('#g-roots .btn.active').dataset.pc === 0);
     ok('step 6: the degree row marks ii', doc.querySelector('#h-degrees .active').dataset.deg === '1');
-    ok('step 8: the chord chip names it', /^Dm/.test(doc.getElementById('chip-chord').textContent));
+    ok('step 8: the chord chip names it', /^Dm/.test(doc.querySelector('#chip-chord .chip-val').textContent));
     T.selectTab('scales'); T.setScView('scale');
     ok('step 6: Scales shows the key, not the chord', /^C\s/.test(doc.getElementById('sc-info').textContent),
        doc.getElementById('sc-info').textContent.slice(0, 30));

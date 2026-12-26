@@ -977,6 +977,39 @@
     body.drill-running { padding-bottom: env(safe-area-inset-bottom); }
     body.drill-running .drill-ctx { position: sticky; top: 0; z-index: 20; margin: 0 -14px 8px; padding: max(10px, env(safe-area-inset-top)) 14px 10px; background: var(--bg); }
   }
+  .chip-stack { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0; }
+  .chip-cap { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+  .chip.open .chip-cap { color: inherit; opacity: 0.75; }
+  .drill-ctx .btn-txt { font-size: 14px; font-weight: 600; }
+  .drill-ctx > .btn:has(.btn-txt) { gap: 8px; padding: 0 14px; }
+  .drill-ctx > .drill-help { width: auto; min-width: 28px; padding: 0 10px; gap: 6px; border-radius: 999px; font-family: var(--ui); }
+  .drill-help-q { font-family: var(--mono); font-weight: 700; }
+  .drill-ctx > .drill-help .btn-txt { font-size: 13px; }
+  @media (max-width: 700px) {
+    .drill-ctx .btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .drill-ctx > .btn:has(.btn-txt) { padding: 0 10px; gap: 0; }
+    .drill-ctx > .drill-help { width: 28px; padding: 0; }
+  }
+  @media (max-width: 940px) {
+    body.mode-practice .strip-row .btn.play .chip-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    body.mode-practice .strip-row .btn.play { padding: 6px 18px; gap: 8px; }
+  }
+  #toolbar .btn[aria-pressed] { display: inline-flex; align-items: center; gap: 10px; background: var(--bg-panel-2); color: var(--text); font-weight: 600; box-shadow: none; }
+  #toolbar .btn[aria-pressed]::before { content: ''; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--bg-raise) radial-gradient(circle at 10px 50%, var(--text-dim) 6.5px, transparent 7px); box-shadow: inset 0 0 0 1px var(--border-strong); transition: background 0.15s; }
+  #toolbar .btn[aria-pressed="true"] { background: var(--bg-panel-2); color: var(--text); }
+  #toolbar .btn[aria-pressed="true"]::before { background: var(--accent) radial-gradient(circle at 24px 50%, var(--on-accent) 6.5px, transparent 7px); box-shadow: none; }
+  @media (min-width: 1100px) {
+    #practice-home:not([hidden]) { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; }
+    #practice-home #ph-top-block { grid-template-columns: minmax(0, 1fr); position: sticky; top: 16px; margin-bottom: 0; }
+    #practice-home .practice-list { margin-top: 0; }
+    #practice-home .practice-list li.pl-group:first-child { margin-top: 0; }
+  }
+  @media (min-width: 701px) {
+    #practice-home .drill-card .dc-name { grid-column: 2 / -1; }
+    #practice-home .drill-card .dc-meta { grid-row: 2; }
+    #practice-home .drill-card .dc-tags { grid-column: 2 / -1; grid-row: 3; justify-self: start; margin-top: 4px; }
+    #practice-home .drill-card .dc-last { grid-row: 4; }
+  }
   .td-fill:not(.zero) { animation: td-grow 0.8s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes td-grow { from { stroke-dasharray: 0 188.5; } }
   .td-head { position: relative; }
@@ -1036,7 +1069,7 @@
     </nav>
     <div class="hdr-tools">
       <button type="button" class="chip" id="tb-tuner"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9M9 22h6"/></svg><span class="chip-txt" data-i18n="tuner_open">Тюнер</span></button>
-      <button type="button" class="chip chip-gear" id="tb-toggle" aria-expanded="false" aria-controls="toolbar" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <button type="button" class="chip chip-gear" id="tb-toggle" aria-expanded="false" aria-controls="toolbar" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
 </header>
@@ -2272,7 +2305,7 @@ const I18N = {
     ff_wrong:'Це {x}', ff_octave:'Та сама нота, але в іншій октаві — шукай {x}', ff_reveal:'Ось вона: лад {x}. Зіграй її',
     ff_map:'Твоя карта грифа', ff_map_known:'знаєш {k} з {n}', ff_map_k:'знаєш', ff_map_l:'вчиш', ff_map_w:'пропущена', ff_map_n:'ще не було',
     ff_wrong_notes:'Не ті ноти', ff_known:'Знаєш', ff_in_time:'Вчасно й чисто', ff_median:'Середній час',
-    drill_quit:'Вийти',
+    drill_quit:'Вийти', drill_mic:'Мікрофон', drill_mic_on:'Слухаю', drill_help:'Як грати',
     drill_setup:'Параметри', ear_hint:'Послухай приклад і обери відповідь. «Ще раз» — скільки завгодно; помилка повернеться до тебе раніше.',
     drill_complete:'Сесію завершено', drill_score:'Рахунок', drill_time:'Час', drill_again:'Ще раз', drill_done:'Готово',
     sum_review:'Повтори на грифі',
@@ -2404,7 +2437,7 @@ const I18N = {
     cd_na:'немає простої форми', cd_calc:'обчислена аплікатура', cd_pos:'вище по грифу',
     cd_voicings:'Форми акорду', cd_eshape:'барре у формі E', cd_ashape:'барре у формі A',
     cd_fret:'лад', cd_pick_hint:'Натисни картку — вона прозвучить, обведеться на грифі й гратиме в ▶',
-    cd_plays:'▶ Цю грає ▶',
+    cd_plays:'▶ Грає ця',
     cd_more:'Більше форм', cd_less:'Менше форм',
     tr_shapes:'Форми тризвуку',
     shape_triads:'Тризвуки', shape_no_triad:'У цього акорду немає тризвуку (немає терції чи квінти).',
@@ -2456,7 +2489,7 @@ const I18N = {
     ff_wrong:'That’s {x}', ff_octave:'Same note, another octave — look {x}', ff_reveal:'Here it is: fret {x}. Play it',
     ff_map:'Your fretboard map', ff_map_known:'{k} of {n} known', ff_map_k:'known', ff_map_l:'learning', ff_map_w:'missed', ff_map_n:'not yet',
     ff_wrong_notes:'Wrong notes', ff_known:'Known', ff_in_time:'Clean and in time', ff_median:'Median time',
-    drill_quit:'Quit',
+    drill_quit:'Quit', drill_mic:'Mic', drill_mic_on:'Listening', drill_help:'How to play',
     drill_setup:'Setup', ear_hint:'Listen to the prompt, then pick the answer. Replay as often as you like; a wrong answer comes back sooner.',
     drill_complete:'Session complete', drill_score:'Score', drill_time:'Time', drill_again:'Again', drill_done:'Done',
     sum_review:'Review on the neck',
@@ -2710,6 +2743,9 @@ function diatonicTriads(rootPc, sc){
   return res;
 }
 const ICON_PATHS = {
+  gear:   '<path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/>',
+  echo:   '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+  metronome:'<path d="M10 3h4l4 18H6z"/><path d="M12 16l5-9"/><path d="M8.5 16h7"/>',
   mic:    '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   tuner:  '<path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9M9 22h6"/>',
   sliders:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
@@ -3477,11 +3513,18 @@ function paintBoard(cellFn, legendHTML, hintHTML, win){
   document.getElementById('hint').innerHTML = hintHTML || '';
 }
 function legChip(varName, key, deg){ return `<div class="leg"><span class="leg-dot" style="background:var(${varName})"></span><span class="leg-nm">${t(key)}</span>${deg?`<span class="leg-deg">${deg}</span>`:''}</div>`; }
-function chordLegendHTML(){ return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5')+legChip('--seventh','leg_seventh','7 / ♭7')+legChip('--ext','leg_ext','6 · 9 · 11 · 13'); }
+function chordLegendHTML(labs){
+  const has=labs ? new Set(labs.map(labClass)) : null, on=c=>!has || has.has(c);
+  return (on('d-root')  ? legChip('--root','leg_root','1') : '')+
+         (on('d-third') ? legChip('--third','leg_third','3 / ♭3') : '')+
+         (on('d-fifth') ? legChip('--fifth','leg_fifth','5') : '')+
+         (on('d-sev')   ? legChip('--seventh','leg_seventh','7 / ♭7') : '')+
+         (on('d-ext')   ? legChip('--ext','leg_ext','6 · 9 · 11 · 13') : '');
+}
 function triadLegendHTML(){ return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5'); }
 function notesLegendHTML(){ return legChip('--natural','leg_nat')+legChip('--sharp','leg_sharpflat')+legChip('--root','leg_highlight'); }
 function scaleLegendHTML(){
-  if(scShowChord) return chordLegendHTML()+
+  if(scShowChord) return chordLegendHTML(QUALITIES[chQual].lab)+
     `<div class="leg"><span class="leg-dot" style="background:rgba(220,200,160,0.4)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   const ivs=SCALES[scIdx].iv;
   const present=new Set(ivs.map(iv=>scClass(iv, ivs)));
@@ -3626,7 +3669,7 @@ function renderChords(){
       const d=makeDot(labClass(m.lab), gMode==='names'?spellNote(chLbl,pc,m.deg):m.lab, OPEN_MIDI[si]+f);
       if(shape && shape.cells.has(si+'_'+f)) d.classList.add('in-shape');
       return d;
-    }, chordLegendHTML(), t('ch_hint'), shape && shape.win);
+    }, chordLegendHTML(q.lab), t('ch_hint'), shape && shape.win);
   }
   renderSuggester();
 }
@@ -3647,7 +3690,7 @@ function renderArp(){
       const m=map[pc]; if(m===undefined) return null;
       if(win && (f<win[0]||f>win[1])) return null;
       return makeDot(labClass(m.lab), gMode==='names'?spellNote(chLbl,pc,m.deg):m.lab, OPEN_MIDI[si]+f);
-    }, chordLegendHTML(), t('arp_hint'), win);
+    }, chordLegendHTML(q.lab), t('arp_hint'), win);
   }
   renderSuggester();
 }
@@ -4594,6 +4637,7 @@ function exitAllDrills(){
 }
 function quitDrill(){
   const d=activeDrill(), tr=curTrack;
+  closePopSheets();   
   if(d) drillClose(d);
   drillShellLeft();
   focusTrackCard(tr);
@@ -4606,9 +4650,15 @@ function drillOpen(d, arg){
   DRILLS.forEach(o=>{ if(drillIsActive(o)) o.end(); });   
   const home=document.getElementById('practice-home'); if(home) home.hidden=true;
   DRILLS.forEach(o=>{ const a=o.area && document.getElementById(o.area); if(a) a.hidden = o!==d; });
+  closePopSheets();
+  clearStaleFeedback(d);
   d.begin(arg);
   drillShellEnter();
   const nm=document.getElementById('drill-ctx-name'); if(nm && nm.textContent) nm.focus();
+}
+function clearStaleFeedback(d){
+  const a=d && d.area && document.getElementById(d.area); if(!a) return;
+  a.querySelectorAll('.ff-feedback, .ec-feedback').forEach(el=>{ el.textContent=''; el.className=el.classList[0]; });
 }
 function drillClose(d){
   if(drillIsActive(d)) d.end();
@@ -4619,6 +4669,7 @@ function drillClose(d){
 function drillDone(d){
   d = d || activeDrill(); if(!d) return;
   const tr=curTrack;
+  closePopSheets();
   drillClose(d);
   setCurTrack(null); applyDrillCtx();
   focusTrackCard(tr);
@@ -4685,6 +4736,7 @@ function drillRunStarted(){
   drillSetupOpen=false; drillHintOpen=false;
   applyDrillCtx();
 }
+function btnTxt(s){ return '<span class="btn-txt">'+s+'</span>'; }
 const SETUP_ICON='<svg class="ico-setup" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
   '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--bg-panel)"/><circle cx="13" cy="10" r="2" fill="var(--bg-panel)"/><circle cx="9" cy="15" r="2" fill="var(--bg-panel)"/></svg>';
 function applyDrillCtx(){
@@ -4698,7 +4750,7 @@ function applyDrillCtx(){
   if(sb){
     sb.hidden=!hasSetup;
     if(hasSetup){
-      sb.innerHTML=SETUP_ICON;
+      sb.innerHTML=SETUP_ICON+btnTxt(t('drill_setup'));
       sb.setAttribute('aria-label', t('drill_setup')); sb.title=t('drill_setup');
       sb.classList.toggle('active', drillSetupOpen);
       sb.setAttribute('aria-expanded', drillSetupOpen?'true':'false');
@@ -4711,7 +4763,9 @@ function applyDrillCtx(){
     document.body.classList.toggle('drill-help-open', drillHintOpen);
   }
   const hb=document.getElementById('drill-ctx-help');
-  if(hb){ hb.classList.toggle('on', drillHintOpen); hb.setAttribute('aria-expanded', drillHintOpen?'true':'false'); }
+  if(hb){ hb.innerHTML='<span class="drill-help-q" aria-hidden="true">?</span>'+btnTxt(t('drill_help'));
+    hb.setAttribute('aria-label', t('drill_help')); hb.title=t('drill_help');
+    hb.classList.toggle('on', drillHintOpen); hb.setAttribute('aria-expanded', drillHintOpen?'true':'false'); }
   const mb=document.getElementById('drill-ctx-mic');
   if(mb){
     let on=false;
@@ -4719,7 +4773,7 @@ function applyDrillCtx(){
     mb.hidden=!on;
     if(on){
       const live=drillMicOn();
-      mb.innerHTML=ico('mic');
+      mb.innerHTML=ico('mic')+btnTxt(t(live ? 'drill_mic_on' : 'drill_mic'));
       mb.setAttribute('aria-label', t('on_listen')); mb.title=t('on_listen');
       mb.classList.toggle('active', live); mb.setAttribute('aria-pressed', live ? 'true' : 'false');
     }
@@ -5270,7 +5324,7 @@ function scoredRun(cfg){
     render(){
       const mb = document.getElementById(cfg.micId);
       if(mb){
-        mb.innerHTML = ico('mic');
+        mb.innerHTML = ico('mic')+btnTxt(t(st.on ? 'drill_mic_on' : 'drill_mic'));
         mb.setAttribute('aria-label', t('on_listen')); mb.title = t('on_listen');
         mb.classList.toggle('active', st.on);
         mb.setAttribute('aria-pressed', st.on ? 'true' : 'false');
@@ -7431,6 +7485,12 @@ function toggleSheet(k){
   applySheets(); paintSheets();
   saveState();
 }
+function closePopSheets(){
+  const pops=['key','chord','tempo','settings'];
+  if(!pops.some(sheetIsOpen)) return;
+  pops.forEach(k=>setSheetFlag(k, false));
+  applySheets();
+}
 function closeSheets(){
   if(!Object.keys(SHEET_IDS).some(sheetShown)) return false;
   Object.keys(SHEET_IDS).forEach(o=>setSheetFlag(o, false));
@@ -7479,11 +7539,14 @@ function setPlaySrc(v){
   if(loopClock || seqClock){ stopLoop(); seqStop(); refPlayToggle(); }
   renderPlaySheet(); renderPlayBtn(); saveState();
 }
-function chipHTML(txt){ return '<span class="chip-val">'+txt+'</span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>'; }
+function chipHTML(txt, cap){
+  return '<span class="chip-stack">'+(cap ? '<span class="chip-cap" aria-hidden="true">'+cap+'</span>' : '')+
+    '<span class="chip-val">'+txt+'</span></span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>';
+}
 function paintTempoChip(){
   const c=document.getElementById('chip-tempo'); if(!c) return;
   const m=curMeter().id;
-  c.innerHTML='<span class="chip-ico" aria-hidden="true">♩</span>'+chipHTML(tempo+' · '+m);
+  c.innerHTML='<span class="chip-ico" aria-hidden="true">♩</span>'+chipHTML(tempo+' · '+m, t('tb_tempo'));
   c.setAttribute('aria-label', t('tb_tempo')+': '+tempo+' BPM, '+m); c.title=t('tb_tempo');
 }
 function renderStrip(){
@@ -7494,10 +7557,10 @@ function renderStrip(){
   show('strip-row', !pr || ['key','chord','tempo'].some(chipOffered) || !!(d && d.play));
   const kn=noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]);
   const ck=document.getElementById('chip-key');
-  if(ck){ ck.innerHTML=chipHTML(kn); ck.setAttribute('aria-label', t('strip_key')+': '+kn); ck.title=t('strip_key'); }
+  if(ck){ ck.innerHTML=chipHTML(kn, t('strip_key')); ck.setAttribute('aria-label', t('strip_key')+': '+kn); ck.title=t('strip_key'); }
   const cn=noteTxt(chLbl)+QUALITIES[chQual].short;
   const cc=document.getElementById('chip-chord');
-  if(cc){ cc.innerHTML=chipHTML(cn); cc.setAttribute('aria-label', t('lbl_chord')+': '+cn); cc.title=t('lbl_chord'); }
+  if(cc){ cc.innerHTML=chipHTML(cn, t('lbl_chord')); cc.setAttribute('aria-label', t('lbl_chord')+': '+cn); cc.title=t('lbl_chord'); }
   paintTempoChip();
   activateRoot(document.getElementById('g-roots'), keyRoot);
   const label=(id,key)=>{ const el=document.getElementById(id); if(el){ el.setAttribute('aria-label', t(key)); el.title=t(key); } };
@@ -7571,8 +7634,8 @@ function renderPractice(){
   renderProgressInto('practice-progress');
   paintDrillCards();
 }
-const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'rhythm', changes:'chords', 'rhythm-guitar':'rhythm',
-                      interval:'ear', chordq:'ear', improv:'note', echo:'note' };
+const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'metronome', changes:'chords', 'rhythm-guitar':'rhythm',
+                      interval:'ear', chordq:'ear', improv:'note', echo:'echo' };
 const TRACK_MINUTES = { note:3, fretfind:4, timing:5, changes:2, 'rhythm-guitar':5, interval:2, chordq:2, improv:6, echo:4 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
 function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
@@ -7847,6 +7910,7 @@ function applyNav(){
   applyNav();
 })();
 function navWithMotion(panel){
+  closePopSheets();
   const go=()=>navTo(panel);
   if(typeof navigator!=='undefined' && navigator.vibrate){ try{ navigator.vibrate(6); }catch(e){  } }
   if(motionOK() && typeof document.startViewTransition==='function'){ try{ document.startViewTransition(go); return; }catch(e){  } }

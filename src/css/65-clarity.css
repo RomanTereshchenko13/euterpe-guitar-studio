@@ -1,0 +1,52 @@
+  /* ===== Clarity layer: what each control is, on sight =====
+     A first-time player should not have to guess. Chips say what they pick, the drill
+     header's buttons carry a word where there is room, toggles look like toggles, the
+     legend names only what is on the neck, and Today uses a wide screen. */
+
+  /* --- the strip's chips: a caption (Key · Chord · Tempo) over the value --- */
+  .chip-stack { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.1; min-width: 0; }
+  .chip-cap { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+  .chip.open .chip-cap { color: inherit; opacity: 0.75; }
+
+  /* --- the drill header: a word beside each icon where the row has room --- */
+  .drill-ctx .btn-txt { font-size: 14px; font-weight: 600; }
+  .drill-ctx > .btn:has(.btn-txt) { gap: 8px; padding: 0 14px; }
+  .drill-ctx > .drill-help { width: auto; min-width: 28px; padding: 0 10px; gap: 6px; border-radius: 999px; font-family: var(--ui); }
+  .drill-help-q { font-family: var(--mono); font-weight: 700; }
+  .drill-ctx > .drill-help .btn-txt { font-size: 13px; }
+  @media (max-width: 700px) {
+    .drill-ctx .btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .drill-ctx > .btn:has(.btn-txt) { padding: 0 10px; gap: 0; }
+    .drill-ctx > .drill-help { width: 28px; padding: 0; }
+  }
+
+  /* --- a drill's ▶ is its main action: keep its word ("Start", "Play") on a phone too,
+     where the reference strip shrinks ▶ to an icon to make room for three chips --- */
+  @media (max-width: 940px) {
+    body.mode-practice .strip-row .btn.play .chip-txt { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+    body.mode-practice .strip-row .btn.play { padding: 6px 18px; gap: 8px; }
+  }
+
+  /* --- Settings' on/off buttons draw a switch, so "Left-handed" reads as a setting and
+     not as a heading; the switch slides and fills when it is on --- */
+  #toolbar .btn[aria-pressed] { display: inline-flex; align-items: center; gap: 10px; background: var(--bg-panel-2); color: var(--text); font-weight: 600; box-shadow: none; }
+  #toolbar .btn[aria-pressed]::before { content: ''; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--bg-raise) radial-gradient(circle at 10px 50%, var(--text-dim) 6.5px, transparent 7px); box-shadow: inset 0 0 0 1px var(--border-strong); transition: background 0.15s; }
+  #toolbar .btn[aria-pressed="true"] { background: var(--bg-panel-2); color: var(--text); }
+  #toolbar .btn[aria-pressed="true"]::before { background: var(--accent) radial-gradient(circle at 24px 50%, var(--on-accent) 6.5px, transparent 7px); box-shadow: none; }
+
+  /* --- Today on a wide screen: the plan stays in view on the left, the drills fill the
+     right, instead of a narrow card over an empty half page --- */
+  @media (min-width: 1100px) {
+    #practice-home:not([hidden]) { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: start; }
+    #practice-home #ph-top-block { grid-template-columns: minmax(0, 1fr); position: sticky; top: 16px; margin-bottom: 0; }
+    #practice-home .practice-list { margin-top: 0; }
+    #practice-home .practice-list li.pl-group:first-child { margin-top: 0; }
+  }
+  /* a drill card's duration and mic sit under its description, so a long name keeps the
+     card's width instead of wrapping into three lines beside them */
+  @media (min-width: 701px) {
+    #practice-home .drill-card .dc-name { grid-column: 2 / -1; }
+    #practice-home .drill-card .dc-meta { grid-row: 2; }
+    #practice-home .drill-card .dc-tags { grid-column: 2 / -1; grid-row: 3; justify-self: start; margin-top: 4px; }
+    #practice-home .drill-card .dc-last { grid-row: 4; }
+  }
