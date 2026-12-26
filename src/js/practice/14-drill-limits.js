@@ -169,7 +169,7 @@ function lmPaintBoard(){
       if(st.string && si!==lmStr) return null;
       const lab=allowed[pc];
       const d=makeDot(labClass(lab)+' lm-tone', lab, OPEN_MIDI[si]+f);
-      d.dataset.si=si; d.dataset.f=f;
+      d.dataset.si=String(si); d.dataset.f=String(f);
       return d;
     });
     renderNums(document.getElementById('lm-nums'));

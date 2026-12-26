@@ -167,7 +167,7 @@ function rnRenderBoard(){
   const onPath={};
   (rn ? rn.path : []).forEach(n=>{ onPath[n.si+'_'+n.f]=1; });
   withFretsFor(rnWin(), ()=>{
-    renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'+(onPath[si+'_'+f] ? ' pal' : ''); d.dataset.si=si; d.dataset.f=f; return d; });
+    renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'+(onPath[si+'_'+f] ? ' pal' : ''); d.dataset.si=String(si); d.dataset.f=String(f); return d; });
     renderNums(document.getElementById('rn-nums'));
     revealFrets(el, rnWin());
   });

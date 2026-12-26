@@ -77,7 +77,7 @@ function triadCardSVG(notes: TriNote[], iv: number[]): string {
   const frets=notes.map(n=>n.fr);
   const {svg, x, y, gh, baseFret, rows}=fretGrid(frets, 3, {W:82,H:120,padX:15,padTop:22,padBot:14,posDX:8});
   let s=svg;
-  const fing=chordFingers(frets) as Record<number, number>;
+  const fing=chordFingers(frets);
   notes.forEach((n,col)=>{                 // col 0 = lowest string of the set
     const r=n.fr-baseFret; if(r<0||r>=rows) return;
     const cy=y(r)+gh/2;

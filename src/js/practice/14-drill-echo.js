@@ -240,7 +240,7 @@ function echoRenderBoard(reveal){
       if(!scPcs.has(pc)) return null;
       const lab=order[si+':'+f];
       const d=makeDot(lab ? 'ec-step' : (pc===keyRoot ? 'd-root ec-home' : 'ec-scale'), lab || (pc===keyRoot ? '1' : ''), OPEN_MIDI[si]+f);
-      d.dataset.si=si; d.dataset.f=f;
+      d.dataset.si=String(si); d.dataset.f=String(f);
       if(!lab) d.setAttribute('aria-label', simpleName(pc, keyLbl));
       return d;
     });

@@ -244,7 +244,7 @@ function sdRenderBoard(){
   const el=document.getElementById('sd-board'); if(!el) return;
   // repainted per box: a zoomed range that can't hold the box gives way to the whole neck
   withFretsFor(sdWin(), ()=>{
-    renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'; d.dataset.si=si; d.dataset.f=f; return d; });
+    renderBoard(el, (pc,si,f)=>{ const d=document.createElement('div'); d.className='dot sd-dot'; d.dataset.si=String(si); d.dataset.f=String(f); return d; });
     renderNums(document.getElementById('sd-nums'));
     revealFrets(el, sdWin());
   });
