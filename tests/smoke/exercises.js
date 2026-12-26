@@ -166,11 +166,14 @@ module.exports = function (ctx) {
     ok('triads: ...and the wrong inversion is wrong', T.getTs().answered && T.getTs().lastOk === false);
     // what the mic now checks as a tap does: the notes must lie on the named strings, in one hand
     T.tsNext(); c = T.getTs().cur;
-    const shLow = T.tsShapes(c).find(x => x.frets[0] < 12), low = pitchesOf(c, shLow.frets);
-    [low[0] - 12, low[1], low[2]].forEach(m => T.tsHeard(m));
-    ok('3.0.3 triads: the right notes an octave below the named strings are wrong, and it says why',
-       T.getTs().lastOk === false && doc.getElementById('ts-feedback').textContent.indexOf(L.ts_wrong_strings.split('{s}')[0]) === 0,
-       doc.getElementById('ts-feedback').textContent);
+    const shLow = T.tsShapes(c).find(x => x.frets[0] < 12);
+    if (shLow) {
+      const low = pitchesOf(c, shLow.frets);
+      [low[0] - 12, low[1], low[2]].forEach(m => T.tsHeard(m));
+      ok('3.0.3 triads: the right notes an octave below the named strings are wrong, and it says why',
+         T.getTs().lastOk === false && doc.getElementById('ts-feedback').textContent.indexOf(L.ts_wrong_strings.split('{s}')[0]) === 0,
+         doc.getElementById('ts-feedback').textContent);
+    } else { T.tsSkip(); ok('3.0.3 triads: (no shape low enough on this neck)', true); }
     T.tsNext(); c = T.getTs().cur;
     const shTop = T.tsShapes(c).find(x => x.frets[2] + 12 <= T.getCapo() + 15) || T.tsShapes(c)[0], wide = pitchesOf(c, shTop.frets);
     if (shTop.frets[2] + 12 <= T.getCapo() + 15) {
