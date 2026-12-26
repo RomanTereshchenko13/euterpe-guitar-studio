@@ -7,7 +7,8 @@
 let _openHat=null;
 function openHatHit(when, vel){
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
-  const src=ctx.createBufferSource(); src.buffer=noiseBuf(); src.loop=true;
+  const rec=drumSample('ohat', when, vel); if(rec){ _openHat=rec; return; }
+  const src=ctx.createBufferSource(); src.buffer=noiseBuf();
   const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=6800;
   const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=9000; bp.Q.value=0.9;
   const g=ctx.createGain();
@@ -16,7 +17,7 @@ function openHatHit(when, vel){
   g.gain.exponentialRampToValueAtTime(0.0001, when+0.32);
   const pan=makePanner(0.18);
   src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
-  src.start(when); src.stop(when+0.36);
+  src.start(when, noiseAt(0.36)); src.stop(when+0.36);
   _openHat={ g, end:when+0.36 };
 }
 function chokeOpenHat(when){
@@ -26,7 +27,8 @@ function chokeOpenHat(when){
 /* crash: a long, bright wash of noise to mark the top of a phrase */
 function crashHit(when, vel){
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
-  const src=ctx.createBufferSource(); src.buffer=noiseBuf(); src.loop=true;
+  if(drumSample('crash', when, vel)) return;
+  const src=ctx.createBufferSource(); src.buffer=noiseBuf();
   const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=4200;
   const pk=ctx.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=7500; pk.Q.value=0.8; pk.gain.value=5;
   const g=ctx.createGain();
@@ -36,11 +38,12 @@ function crashHit(when, vel){
   g.gain.exponentialRampToValueAtTime(0.0001, when+1.8);
   const pan=makePanner(-0.3);
   src.connect(hp).connect(pk).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
-  src.start(when); src.stop(when+1.85);
+  src.start(when, noiseAt(1.85)); src.stop(when+1.85);
 }
 /* tom: a sine falling in pitch with a little skin noise; pitch 0 = high, 1 = mid, 2 = floor */
 function tomHit(when, pitch, vel){
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
+  if(drumSample('tom'+pitch, when, vel)) return;
   const f=[220, 165, 115][pitch]||165;
   const o=ctx.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f*1.35, when); o.frequency.exponentialRampToValueAtTime(f, when+0.05);
@@ -181,51 +184,103 @@ function barForm(count, progBars, progBar){
 /* The arrangement plays many more notes than one strum and root–fifth a bar, so each part
    is trimmed to keep the old loudness into the bus compressor: hotter, it pumped (the mix
    ducking on every hit), which reads as the band choking. */
-const BAND_TRIM={ comp:0.72, bass:0.8, drums:0.76 };
+const BAND_TRIM={ comp:0.5, bass:1, drums:1 };
 /* The guitar's notes for one bar's strums. Each string rings until the next strum that
    hits it again (or the bar ends): an upstrum catches only the top strings, so the low
    ones keep ringing under it, as on a real guitar; cutting every string at every strum
    made the chord stutter. A strum crosses the strings in ~25–50 ms (`at`, from the
-   strum's time): slower reads as a rolled chord, and at eighth notes the strums blur
-   into each other and the groove stumbles. */
+   strum's time), starting a little early so the middle of the chord lands on the beat:
+   slower reads as a rolled chord, and at eighth notes the strums blur into each other.
+   Loudness comes from the pattern's accents; on top of them, one small variation per
+   strum (±4 %) and a smaller one per string, not three stacked random ones. */
 function compNotes(plan, midis){
   if(!midis.length) return [];
   const hits=plan.comp.map(c=>({ c, strings: c.top ? midis.slice(-Math.min(4, midis.length)) : midis.slice() }));
   const out=[];
   hits.forEach((h, hi)=>{
-    const c=h.c, jit=(Math.random()*2-1)*0.006;
+    const c=h.c;
     const spread = c.top ? 0.005 : (c.s===0 || c.hold ? 0.009 : 0.007);
     const order = c.dir<0 ? h.strings.slice().reverse() : h.strings, n=order.length;
-    const vel=BAND_TRIM.comp*c.vel*(0.92+Math.random()*0.16);
+    const lead = -spread*(n-1)*0.4;                                                  // the chord's middle on the beat
+    const vel=BAND_TRIM.comp*c.vel*(0.96+Math.random()*0.08);
     order.forEach((m, i)=>{
       let endS=plan.slots;
       if(!c.hold) for(let j=hi+1; j<hits.length; j++){ if(hits[j].strings.includes(m)){ endS=hits[j].c.s; break; } }
-      let v=vel*(0.9+Math.random()*0.14) - i*0.012;
-      if(c.dir>=0 && i>=n-2) v+=0.05;                                                 // brighten the top of a downstroke
-      out.push({ s:c.s, midi:m, endS, hold:c.hold, at:i*spread+(Math.random()*0.004-0.002), jit, vel:Math.max(0.2, v), dir:c.dir });
+      let v=vel*(0.975+Math.random()*0.05) - i*0.01;
+      if(c.dir>=0 && i>=n-2) v+=0.04;                                                 // brighten the top of a downstroke
+      out.push({ s:c.s, midi:m, endS, hold:c.hold, at:lead+i*spread, vel:Math.max(0.2, v), dir:c.dir });
     });
   });
   return out;
 }
-/* play one bar's plan from `when`. midis: the chord's grip, low → high. Timing and
-   velocity get small human offsets; the snare sits a hair behind the beat. */
-const DRUM_LATE={ snare:0.006, ghost:0.004, hat:-0.002, ohat:-0.002, kick:0, crash:0, tom0:0.002, tom1:0.002, tom2:0.002 };
-function playBandPlan(plan, when, midis){
-  const slot=barSec()/plan.slots, jit=ms=>(Math.random()*2-1)*ms/1000, hv=()=>0.92+Math.random()*0.16;
+/* ---- the groove: where each part sits against the beat ----
+   Not random jitter: a fixed offset per part and place in the bar, as a rhythm section
+   plays (hats a hair ahead push the time, the snare a hair behind makes it sit, the
+   bass with the kick), and the downbeat on the grid. On top, one slow drift the whole
+   band shares, bar to bar, a few ms: a band breathes together, it doesn't scatter.
+   Offsets in seconds; `on` = on the beat, `off` = between beats. */
+const GROOVE={
+  kick:  { on:0,      off:-0.002 },
+  snare: { on:0.007,  off:0.005 },
+  ghost: { on:0.004,  off:0.004 },
+  hat:   { on:-0.002, off:-0.004 },
+  ohat:  { on:-0.002, off:-0.004 },
+  crash: { on:0,      off:0 },
+  tom:   { on:0.002,  off:0.002 },
+  bass:  { on:0.003,  off:0.001 },   // just after the kick it lands with: the two read as one hit
+  comp:  { on:0,      off:0.002 },
+};
+let _bandDrift=0;
+function bandDrift(count){
+  if(count===0) _bandDrift=0;
+  _bandDrift = Math.max(-0.004, Math.min(0.004, 0.6*_bandDrift + (Math.random()*2-1)*0.0016));
+  return count===0 ? 0 : _bandDrift;
+}
+function grooveAt(part, s, spp){ const g=GROOVE[part]||GROOVE.comp; return s===0 ? 0 : (Math.abs(s/spp - Math.round(s/spp))<1e-6 ? g.on : g.off); }
+/* ---- swing / shuffle ----
+   In x/4 meters the second eighth of each beat moves late, towards a triplet: about 2:1
+   at slow and medium tempos, closer to even as the tempo rises (drummers swing less
+   when fast). x/8 meters are already in threes. A fill's sixteenths follow the same
+   bend. Returns the slot position, in slots, where slot `s` is played. */
+function swingRatio(bpm){ return bpm<=100 ? 2 : bpm>=180 ? 1.4 : 2-0.6*(bpm-100)/80; }
+function swingSlot(s, spp, ratio){
+  if(spp!==2 || !ratio || ratio<=1) return s;
+  const beat=Math.floor(s/2), b=s-2*beat;                   // b in [0, 2): where in the beat
+  const split=2*ratio/(ratio+1);                            // where the beat's second eighth lands
+  return 2*beat + (b<1 ? b*split : split+(b-1)*(2-split));
+}
+let shuffleOn=false;
+/* play one bar's plan from `when`. midis: the chord's grip, low → high. Each voice is built
+   a beat or so before it sounds (deferVoice), not the whole bar at the bar line. */
+function playBandPlan(plan, when, midis, count){
+  const slot=barSec()/plan.slots, m=curMeter(), spp=slotsPerPulse(m);
+  const ratio = shuffleOn ? swingRatio(tempo) : 0, drift=bandDrift(count||0);
+  const at=(s, part)=>when + swingSlot(s, spp, ratio)*slot + grooveAt(part, s, spp) + (s===0 ? 0 : drift);
+  const hv=()=>0.96+Math.random()*0.08;
   compNotes(plan, midis).forEach(x=>{
-    const ring = x.hold ? barSec()-x.s*slot+0.6 : (x.endS-x.s)*slot+0.06;
-    pluckAt(x.midi, when+x.s*slot+x.at+x.jit, ring, x.vel, true);
+    const t0=at(x.s, 'comp'), ring = x.hold ? barSec()-x.s*slot+0.6 : Math.max(0.05, at(x.endS, 'comp')-t0)+0.06;
+    deferVoice(t0, ()=>pluckAt(x.midi, Math.max(actx.currentTime, t0+x.at), ring, x.vel, true));
   });
-  plan.bass.forEach(b=>bassNote(when+b.s*slot+0.004+jit(4), b.midi, Math.max(slot*0.6, b.len*slot*0.92), BAND_TRIM.bass*b.vel*hv()));
+  const kickAt={}; plan.drums.forEach(d=>{ if(d.kind==='kick') kickAt[d.s]=at(d.s, 'kick'); });
+  plan.bass.forEach(b=>{
+    const t=(kickAt[b.s]!=null ? kickAt[b.s]+GROOVE.bass.on : at(b.s, 'bass'));
+    const dur=Math.max(slot*0.6, (swingSlot(b.s+b.len, spp, ratio)-swingSlot(b.s, spp, ratio))*slot*0.9);
+    const v=BAND_TRIM.bass*b.vel*hv();
+    deferVoice(t, ()=>bassNote(t, b.midi, dur, v));
+  });
+  let tomN=0;
   plan.drums.forEach(d=>{
-    const t=when+d.s*slot+(DRUM_LATE[d.kind]||0)+jit(d.kind==='hat' ? 3 : 4), v=Math.min(1, BAND_TRIM.drums*d.vel*hv());
-    if(d.kind==='kick') kickHit(t, v);
-    else if(d.kind==='snare') snareHit(t, v);
-    else if(d.kind==='ghost') snareHit(t, v);
-    else if(d.kind==='hat') hatHit(t, v);
-    else if(d.kind==='ohat') openHatHit(t, v);
-    else if(d.kind==='crash') crashHit(t, v);
-    else if(d.kind.startsWith('tom')) tomHit(t, +d.kind.slice(3), v);
+    const tom=d.kind.startsWith('tom');
+    const t=at(d.s, tom ? 'tom' : d.kind) + (tom ? 0.0015*(tomN++) : 0);        // a fill drags a little, hit by hit
+    const v=Math.min(1, BAND_TRIM.drums*d.vel*hv());
+    deferVoice(t, ()=>{
+      if(d.kind==='kick') kickHit(t, v);
+      else if(d.kind==='snare' || d.kind==='ghost') snareHit(t, v);
+      else if(d.kind==='hat') hatHit(t, v);
+      else if(d.kind==='ohat') openHatHit(t, v);
+      else if(d.kind==='crash') crashHit(t, v);
+      else if(tom) tomHit(t, +d.kind.slice(3), v);
+    });
   });
 }
 /* One bar under ▶ for a chord: the guitar's strums, and the bass and drums when they are
@@ -235,6 +290,6 @@ function scheduleBar(o, when, force){
   const form=barForm(o.count, o.progBars||0, o.progBar||0);
   const plan=bandBarPlan({ meter:curMeter(), count:o.count, pc:o.pc, qi:o.qi, nextPc:o.nextPc,
     fill:form.fill, crash:form.crash, ending:!!o.ending, comp:!!o.comp, drums:force||grooveOn, bass:force||bassOn });
-  playBandPlan(plan, when, o.midis);
+  playBandPlan(plan, when, o.midis, o.count);
   return plan;
 }

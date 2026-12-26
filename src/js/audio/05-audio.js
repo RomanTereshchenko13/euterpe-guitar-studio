@@ -105,13 +105,30 @@ function setupBus(){
   //                body EQ and goes to the compressor dry, with a lighter room send.
   sampleBus=actx.createGain(); sampleBus.gain.value=guitarVol; sampleBus.connect(comp);
   const sampleRoom=actx.createGain(); sampleRoom.gain.value=0.09; sampleBus.connect(sampleRoom); sampleRoom.connect(rev);
-  // the band goes straight to the limiter, skipping body + room: tight low end, dry drums
-  bass=actx.createGain();       bass.gain.value=0.9;       bass.connect(comp);
-  groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(comp);
+  // the band skips body + room and (v3.1) the guitar's compressor, where every kick
+  // ducked the guitar: bass and drums share a gentler one (slower attack keeps the snap),
+  // then the master volume and the one limiter.
+  const bandComp=actx.createDynamicsCompressor();
+  bandComp.threshold.value=-14; bandComp.knee.value=10; bandComp.ratio.value=2.5;
+  bandComp.attack.value=0.015; bandComp.release.value=0.18;
+  bandComp.connect(masterOut);
+  bass=actx.createGain();       bass.gain.value=1.1;       bass.connect(bandComp);
+  groove=actx.createGain();     groove.gain.value=1.0;     groove.connect(bandComp);
 }
 /* stereo width by register (low strings centred, trebles wider), plus a little jitter
    so repeated notes don't stack on one spot. Mono where StereoPannerNode is missing. */
 function makePanner(p){ if(!actx.createStereoPanner) return null; const n=actx.createStereoPanner(); n.pan.value=Math.max(-1,Math.min(1,p)); return n; }
+/* a shared panner per position and bus, for voices that only need a place in the stereo
+   field (the recorded guitar): one node fewer per note (v3.1). Keyed per bus node, so a
+   clock's gates get their own and Stop still silences them. */
+const _panCache=new WeakMap();
+function sharedPanner(p, out){
+  if(!actx.createStereoPanner || !out) return null;
+  let m=_panCache.get(out); if(!m){ m=new Map(); _panCache.set(out, m); }
+  const k=Math.round(Math.max(-1, Math.min(1, p))*20);
+  let n=m.get(k); if(!n){ n=makePanner(k/20); n.connect(out); m.set(k, n); }
+  return n;
+}
 function panForMidi(midi){ return Math.max(-0.35, Math.min(0.35, (midi-57)/55)) + (Math.random()*0.06-0.03); }
 /* Karplus-Strong buffer, cached per (pitch, string character); the voice envelope
    decides how long it rings. A pick-position comb on the excitation, a fractional-
@@ -157,7 +174,8 @@ function pluck(midi, t0, dur, vel){ const ctx=audio(); if(!ctx) return; pluckAt(
 function pluckAt(midi, when, dur, vel, exact){
   const ctx=audio(); if(!ctx) return;
   dur=dur||1.5;
-  vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (0.94+Math.random()*0.12)));  // touch of humanization
+  // a touch of humanization; a comped note (`exact`) already carries the band's own
+  vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (exact ? 1 : 0.94+Math.random()*0.12)));
   const now=when;
   const sm=nearestSample(midi);
   if(sm!=null){ samplePluck(midi, sm, now, dur, vel, exact); return; }
@@ -244,6 +262,35 @@ function schedAdvance(){
   const ahead=(typeof document!=='undefined' && document.hidden) ? LOOKAHEAD_HIDDEN : LOOKAHEAD;
   const horizon=actx.currentTime+ahead;
   clocks.forEach(c=>{ while(c.next<horizon){ clockTick(c); c.count++; c.next+=Math.max(0.02, c.interval()); } });
+  clocks.forEach(c=>drainDeferred(c, horizon+DEFER_AHEAD));
+}
+/* A bar is planned at its start, but its voices are built a beat or so before they sound
+   (v3.1): building a whole bar of the band at once (a few hundred nodes) at the bar line
+   is a burst of work a phone can miss its audio deadline over. Inside a clock's tick,
+   deferVoice(time, fn) queues fn on that clock; the scheduler runs it once its time is
+   within reach, on the same gates (so Stop still silences it), or drops it on Stop. */
+const DEFER_AHEAD=0.25;
+let _tickClock=null;
+function deferVoice(time, fn){
+  const c=_tickClock;
+  if(!c || !actx || time<=actx.currentTime+LOOKAHEAD+DEFER_AHEAD){ fn(); return; }
+  (c.deferred||(c.deferred=[])).push({ time, fn });
+}
+function drainDeferred(c, upTo){
+  const q=c.deferred; if(!q || !q.length) return;
+  q.sort((a,b)=>a.time-b.time);
+  let k=0; while(k<q.length && q[k].time<=upTo) k++;
+  if(!k) return;
+  const due=q.splice(0, k);
+  withClockBuses(c, ()=>due.forEach(e=>{ try{ e.fn(); }catch(err){ devWarn('deferred voice failed', err); } }));
+}
+function withClockBuses(c, fn){
+  const gt=c.gates, wasClock=_tickClock; _tickClock=c;
+  if(!gt){ try{ fn(); }finally{ _tickClock=wasClock; } return; }
+  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
+  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
+  try{ fn(); }
+  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; _tickClock=wasClock; }
 }
 /* The wake-up beat. The page's own timers are throttled hard in a background tab or with
    the screen off (to once a second, later once a minute), which starves the lookahead:
@@ -281,14 +328,7 @@ function clockGates(){
   const g=bus=>{ const n=actx.createGain(); n.gain.value=1; n.connect(bus); return n; };
   return { backing:g(backing), leadTarget:g(leadTarget), cue:g(cue), fx:g(fx), sampleBus:g(sampleBus), bass:g(bass), groove:g(groove) };
 }
-function clockTick(c){
-  const gt=c.gates;
-  if(!gt){ c.tick(c.next, c.count); return; }
-  const was=[backing, leadTarget, cue, fx, sampleBus, bass, groove];
-  backing=gt.backing; leadTarget=gt.leadTarget; cue=gt.cue; fx=gt.fx; sampleBus=gt.sampleBus; bass=gt.bass; groove=gt.groove;
-  try{ c.tick(c.next, c.count); }
-  finally{ [backing, leadTarget, cue, fx, sampleBus, bass, groove]=was; }
-}
+function clockTick(c){ withClockBuses(c, ()=>c.tick(c.next, c.count)); }
 const GATE_FADE=0.03;   // s: fast enough to read as a stop, slow enough not to click
 function closeGates(gt, hush){
   if(!gt) return;
@@ -304,6 +344,7 @@ function addClock(c){ audio(); c.count=0; c.next=actx.currentTime+SCHED_LEAD; c.
    silenced */
 function removeClock(c, keepTail){
   c.waiting=false;          // a clock still waiting for the recordings (startWhenReady) never starts
+  if(c.deferred){ if(keepTail && actx) drainDeferred(c, Infinity); c.deferred=null; }   // a tail kept rings out whole; a stop drops what wasn't built yet
   clocks.delete(c);
   if(c.gates){ closeGates(c.gates, !keepTail); c.gates=null; }
   if(clocks.size===0) schedStop();

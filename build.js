@@ -232,10 +232,19 @@ if (fs.existsSync(samplesDir)) {
     samples[f.match(/\d+/)[0]] = fs.readFileSync(path.join(samplesDir, f)).toString('base64');
   });
 }
+// The band's recordings (v3.1): src/samples/bd-*.mp3 (drums) and bs-*.mp3 (bass), keyed
+// by file name, into 05-samples.js's token '@@BAND_SAMPLES@@'.
+const bandSamples = {};
+if (fs.existsSync(samplesDir)) {
+  fs.readdirSync(samplesDir).filter(f => /^b[ds]-[a-z0-9-]+\.mp3$/.test(f)).sort().forEach(f => {
+    bandSamples[f.slice(0, -4)] = fs.readFileSync(path.join(samplesDir, f)).toString('base64');
+  });
+}
 const jsRaw = jsFiles
   .map(f => (f === CHANGELOG_FILE ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
   .join('')
-  .replace("'@@SAMPLES@@'", () => JSON.stringify(samples));
+  .replace("'@@SAMPLES@@'", () => JSON.stringify(samples))
+  .replace("'@@BAND_SAMPLES@@'", () => JSON.stringify(bandSamples));
 
 // Strip comments for the bundle, but only if the result still compiles — a
 // scanner bug must degrade to "shipped the comments", never to a broken app.

@@ -5,7 +5,8 @@
    recordings' readiness boots a page of its own with a decoder the test resolves by hand. */
 'use strict';
 module.exports = function (ctx) {
-  const { ok, html, T } = ctx;
+  const { ok, html, T, win } = ctx;
+  const doc = win.document;
   const { JSDOM } = require('jsdom');
   const { buildAudioStub } = require('../boot.js');
   const mod = (n, m) => ((n % m) + m) % m;
@@ -35,8 +36,10 @@ module.exports = function (ctx) {
     ok('B1: the recordings start decoding before any sound, in an offline context',
        P.getSamplesState() === 'loading' && offlineMade === 1 && pending.length >= 10, P.getSamplesState() + ' ' + pending.length);
     ok('B1: ...without opening the audio output', !P.getBuses().sampleBus);
+    const n0 = pending.length;
     P.initAudio();
-    ok('B1: the live context does not decode them a second time', pending.length === 15 && P.getSamplesState() === 'loading');
+    ok('B1: the live context does not decode them a second time', pending.length === n0 && P.getSamplesState() === 'loading');
+    ok('B1: the guitar\'s 15 notes decode with the band\'s drums and bass', n0 === 15 + P.bandSampleCount(), String(n0));
 
     P.applyPreset(P.SEQ_PRESETS[1]);
     P.seqPlay();
@@ -48,6 +51,7 @@ module.exports = function (ctx) {
     const fakeBufs = [];
     pending.forEach(cb => { const b = { duration: 4, sampleRate: 44100, fake: true }; fakeBufs.push(b); cb(b); });
     ok('B1: decoded, the recordings are ready', P.getSamplesState() === 'ready' && Object.keys(P.getSampleBufs()).length === 15);
+    ok('B1: ...the band\'s too: a kit and a bass', ['bd-kick-1', 'bd-snare-2', 'bd-hat-1', 'bd-crash-1', 'bs-36-1', 'bs-45-2'].every(k => !!P.getBandBufs()[k]));
     ok('B1: ...and the cancelled ▶ did not start on its own', P.getClockCount() === 0 && P.state().seq === false);
 
     const ac = w.__AC.__ctx, made = [], real = ac.createBufferSource;
@@ -60,6 +64,25 @@ module.exports = function (ctx) {
     ok('B1: the first bar is played on the recordings', withBuf.length >= 6, String(withBuf.length));
     P.seqPlay();
     ac.createBufferSource = real;
+
+    // the recorded kit: velocity layers and round robins, never the same take twice running
+    const seq = []; for (let i = 0; i < 12; i++) seq.push(P.drumPick('snare', 0.6));
+    ok('B6: a snare never repeats the take before it', seq.every((k, i) => i === 0 || k !== seq[i - 1]), seq.join(' '));
+    ok('B6: a soft hit plays the soft layer, a hard one the hard layer',
+       P.drumPick('kick', 0.2) === 'bd-kick-1' && P.drumPick('kick', 0.95) === 'bd-kick-4' && P.DRUM_LAYERS.hat[0].includes(P.drumPick('hat', 0.3)));
+    const madeK = [], realK = ac.createBufferSource;
+    ac.createBufferSource = function () { const n = realK.apply(this, arguments); madeK.push(n); return n; };
+    P.initAudio();
+    const bk = P.getBandBufs();
+    ['kick', 'snare', 'hat', 'ohat', 'crash', 'tom0', 'tom2'].forEach(kind => { madeK.length = 0; P.drumSample(kind, 1, 0.7);
+      ok('B6: ' + kind + ' plays a recording', madeK.some(n => n.buffer && Object.values(bk).includes(n.buffer))); });
+    madeK.length = 0;
+    ok('B6: the bass plays a recording near its pitch', P.bassSample(1, 37, 0.5, 0.8) === true && madeK.some(n => n.buffer === bk['bs-36-1'] || n.buffer === bk['bs-36-2']));
+    ok('B6: ...and leaves a note out of its range to the synth', P.bassSample(1, 70, 0.5, 0.8) === false);
+    ac.createBufferSource = realK;
+    ok('B6: the recordings\' sources and licences are written down',
+       /VCSL[\s\S]*CC0/.test(require('fs').readFileSync(require('path').join(__dirname, '../../src/samples/README.md'), 'utf8'))
+       && /Growlybass[\s\S]*CC0/.test(require('fs').readFileSync(require('path').join(__dirname, '../../src/samples/README.md'), 'utf8')));
 
     // where they can't be decoded at all, ▶ doesn't wait
     let ran = false;
@@ -141,6 +164,29 @@ module.exports = function (ctx) {
     ok('B3: ...and one that starts at once starts at 0', T.measureOnset(fakeBuf(0, 44100)) === 0);
     ok('B3: a buffer that can\'t be read starts at 0', T.measureOnset({}) === 0);
 
+    // the groove: fixed offsets per part, not scatter; the downbeat on the grid
+    ok('B4: the downbeat sits on the grid for every part', Object.keys(T.GROOVE).every(k => T.grooveAt(k, 0, 2) === 0));
+    ok('B4: the snare sits behind the beat, the hats ahead', T.grooveAt('snare', 2, 2) > 0 && T.grooveAt('hat', 3, 2) < 0 && T.grooveAt('hat', 2, 2) < 0);
+    ok('B4: offsets stay small (under 10 ms, below the point where groove ratings drop)',
+       Object.values(T.GROOVE).every(g => Math.abs(g.on) < 0.01 && Math.abs(g.off) < 0.01));
+    // swing
+    ok('B4: shuffle at 2:1 puts the second eighth on the last triplet', Math.abs(T.swingSlot(1, 2, 2) - 4 / 3) < 1e-9 && Math.abs(T.swingSlot(3, 2, 2) - (2 + 4 / 3)) < 1e-9);
+    ok('B4: ...and leaves the beats where they are', T.swingSlot(0, 2, 2) === 0 && T.swingSlot(2, 2, 2) === 2 && T.swingSlot(6, 2, 2) === 6);
+    ok('B4: a fill\'s sixteenths bend with it, in order', [0, 0.5, 1, 1.5, 2].map(x => T.swingSlot(x, 2, 2)).every((v, i, a) => i === 0 || v > a[i - 1]));
+    ok('B4: straight, or in x/8, nothing moves', T.swingSlot(1, 2, 0) === 1 && T.swingSlot(1, 1, 2) === 1);
+    ok('B4: the swing evens out as the tempo rises', T.swingRatio(80) === 2 && T.swingRatio(140) < 2 && T.swingRatio(200) >= 1.4 && T.swingRatio(200) < T.swingRatio(140));
+    const blues = T.SEQ_PRESETS.find(p => p.name === 'Blues 12'), pop = T.SEQ_PRESETS.find(p => p.name === 'I–V–vi–IV');
+    T.applyPreset(blues);
+    ok('B4: the 12-bar blues comes shuffled', T.getShuffle() === true && doc.getElementById('tb-shuffle').getAttribute('aria-pressed') === 'true');
+    T.applyPreset(pop);
+    ok('B4: ...a pop progression straight', T.getShuffle() === false);
+    doc.getElementById('tb-shuffle').click();
+    ok('B4: the drawer\'s Shuffle switches it, and it is saved', T.getShuffle() === true && /"shuffleOn":true/.test(win.localStorage.getItem('guitarStudio.v1')));
+    doc.getElementById('tb-shuffle').click();
+    ok('B4: the Shuffle button is named in both languages', !!T.I18N.uk.tb_shuffle && !!T.I18N.en.tb_shuffle);
+    // noise: long enough for a crash, read from anywhere
+    ok('B4: a crash fits in the noise without looping', T.noiseAt(1.85) >= 0 && T.noiseAt(1.85) <= 0.1 && !/src\.loop\s*=\s*true/.test(html));
+
     // every meter: on the grid, in range, and light enough for a phone
     T.METERS.forEach(m => {
       [0, 1, 3, 7].forEach(count => {
@@ -161,5 +207,22 @@ module.exports = function (ctx) {
     const pl = T.scheduleBar({ midis: [40, 45, 50, 55, 59, 64], pc: 4, qi: 1, nextPc: 9, count: 7, progBars: 4, progBar: 3, comp: true }, 1);
     ok('B2: scheduleBar plays the plan it built (a big fill into the repeat)', pl.drums.some(d => d.kind.startsWith('tom')) && pl.bass.length > 2);
     if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
+
+    // voices are built a beat ahead, not the whole bar at the bar line; Stop drops the rest
+    let ran = 0; T.deferVoice(5, () => { ran++; });
+    ok('B5: outside a bar\'s tick a voice is built at once', ran === 1);
+    const ac = win.__AC.__ctx;
+    if (!T.state().bassOn) T.bassToggle(); if (!T.state().grooveOn) T.drumsToggle();
+    T.setMode('reference'); T.selectTab('harmony');
+    ac.currentTime = 10; T.loopToggle();
+    const lc = T.getLoopClock();
+    const queued = lc && lc.deferred ? lc.deferred.length : 0;
+    ok('B5: a bar with the band queues most of its voices for later', queued > 5, String(queued));
+    ac.currentTime = 10 + T.barSec() * 0.6; T.schedAdvance();
+    ok('B5: ...and builds them as their time comes', lc.deferred.length < queued, lc.deferred.length + ' of ' + queued);
+    T.loopToggle();
+    ok('B5: Stop drops what was not built yet', !lc.deferred && T.state().loop === false);
+    if (!was[0]) T.bassToggle(); if (!was[1]) T.drumsToggle();
+    ac.currentTime = 0;
   })();
 };

@@ -69,7 +69,8 @@ have run, and the drill list grouped by skill.
 - **Play along:** ▶ plays the chord or your progression on a recorded acoustic guitar,
   optionally with a drums-and-bass band, and a metronome can click along. The progression
   is comped like a backing track: strum patterns, a bass line that walks into the next
-  chord, fills, a crash into each phrase and an ending.
+  chord, fills, a crash into each phrase and an ending, on recorded drums and bass, with
+  a shuffle feel for the blues.
 - **Tuner:** a chromatic microphone tuner, plus *Tune by ear*, which plays each open string.
 
 ### Settings
@@ -210,7 +211,8 @@ Releases are marked with git tags. The plan and the shipping version are in
 - Plain HTML, CSS and JavaScript, concatenated by `build.js` into one script scope.
 - Web Audio: recorded guitar samples (decoded ahead of time in an OfflineAudioContext) with Karplus-Strong
   synthesis as the fallback, body-resonance EQ, compressor and convolution reverb, a
-  lookahead scheduler for steady timing, and a synthesized backing band.
+  lookahead scheduler for steady timing, and a backing band on recorded CC0 drums and bass
+  (synthesized where they can't decode).
 - Pitch detection with vendored [pitchy](https://github.com/ianprime0509/pitchy) and
   [fft.js](https://github.com/indutny/fft.js); onset detection in an AudioWorklet.
 - `localStorage` keeps the working state and practice history; saves from older
@@ -219,6 +221,9 @@ Releases are marked with git tags. The plan and the shipping version are in
 
 ## Credits
 
+- **Band samples:** drums from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) and bass from
+  Karoryfer's [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass), both CC0; see
+  [`src/samples/README.md`](./src/samples/README.md).
 - **Guitar samples:** [Meta Steel Guitar](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-steel-guitar)
   from Meta Open Sound by Meta's Creative Audio team, released under
   [CC0 1.0 Universal](https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE).

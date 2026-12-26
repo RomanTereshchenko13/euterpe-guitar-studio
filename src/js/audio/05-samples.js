@@ -17,6 +17,12 @@
    the synth. */
 const SAMPLE_DATA = '@@SAMPLES@@';
 const sampleBufs = {};
+/* the band's recordings (v3.1, CC0; src/samples/README.md): drums `bd-<piece>-<n>` from
+   the Versilian Community Sample Library and bass `bs-<midi>-<rr>` from Karoryfer's
+   Growlybass. They decode beside the guitar; until they do (or where they can't), the
+   band's synthesized voices play. */
+const BAND_SAMPLE_DATA = '@@BAND_SAMPLES@@';
+const bandBufs = {}, bandOnset = {};
 /* where each recording's attack starts (s into the buffer): the notes were cut with
    0–45 ms of lead-in that differs per note, so a strum came out smeared and late, and a
    new note that damps the one ringing left a gap before its own attack (v3.1) */
@@ -30,7 +36,11 @@ function measureOnset(b){
     return Math.max(0, i/b.sampleRate - 0.003);     // keep 3 ms ahead of it: the pick's own click
   }catch(e){ return 0; }
 }
-function keepSample(k, b){ if(!b || sampleBufs[k]) return; sampleBufs[k]=b; sampleOnset[k]=measureOnset(b); }
+function keepSample(k, b){
+  if(!b) return;
+  if(typeof k==='number'){ if(sampleBufs[k]) return; sampleBufs[k]=b; sampleOnset[k]=measureOnset(b); }
+  else { if(bandBufs[k]) return; bandBufs[k]=b; bandOnset[k]=measureOnset(b); }
+}
 let samplesState = 'idle';
 let _samplesWaiters=[];
 function samplesSettled(){
@@ -44,21 +54,23 @@ function loadSamples(ctx, offline){
   if(samplesState!=='idle') return;
   if(!ctx || typeof ctx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ if(!offline){ samplesState='off'; samplesSettled(); } return; }
   samplesState='loading';
-  const keys=Object.keys(SAMPLE_DATA); let left=keys.length;
+  const band = BAND_SAMPLE_DATA && typeof BAND_SAMPLE_DATA==='object' ? BAND_SAMPLE_DATA : {};
+  const entries=Object.keys(SAMPLE_DATA).map(k=>[+k, SAMPLE_DATA[k]]).concat(Object.keys(band).map(k=>[k, band[k]]));
+  let left=entries.length;
   const finish=()=>{
     if(Object.keys(sampleBufs).length) samplesState='ready';
     else if(offline){ samplesState='idle'; if(actx) return loadSamples(actx, false); }
     else samplesState='off';
     samplesSettled();
   };
-  keys.forEach(k=>{
+  entries.forEach(([k, b64])=>{
     try{
-      const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
+      const bin=atob(b64), bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
       let once=false;
       const done=()=>{ if(once) return; once=true; if(--left===0) finish(); };
-      const p=ctx.decodeAudioData(bytes.buffer, b=>{ keepSample(+k, b); done(); }, done);
-      if(p && p.then) p.then(b=>{ keepSample(+k, b); done(); }, done);
+      const p=ctx.decodeAudioData(bytes.buffer, b=>{ keepSample(k, b); done(); }, done);
+      if(p && p.then) p.then(b=>{ keepSample(k, b); done(); }, done);
     }catch(e){ if(--left===0) finish(); }
   });
 }
@@ -112,9 +124,9 @@ function samplePluck(midi, base, when, dur, vel, exact){
   if(ring<3.9){ g.gain.setValueAtTime(peak, end); if(exact) g.gain.setTargetAtTime(0.0001, end, 0.045); else g.gain.exponentialRampToValueAtTime(0.0001, end+0.12); }
   const prev=sampleVoices[midi];
   if(prev && prev.end>when){ try{ prev.g.gain.cancelScheduledValues(when); prev.g.gain.setTargetAtTime(0.0001, when, 0.035); prev.src.stop(when+0.25); }catch(e){ /* already stopped */ } }
-  const pan=makePanner(panForMidi(midi));
+  const pan=sharedPanner(panForMidi(midi), sampleBus);
   src.connect(lp); lp.connect(g);
-  if(pan){ g.connect(pan); pan.connect(sampleBus); } else { g.connect(sampleBus); }
+  g.connect(pan || sampleBus);
   src.start(when, sampleOnset[base]||0); src.stop(end+0.3);
   sampleVoices[midi]={ src, g, end:end+0.3 };
 }
