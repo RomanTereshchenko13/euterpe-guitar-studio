@@ -1117,3 +1117,7 @@
   .dot.quiz.hit { animation: pop 0.28s ease; }
   .dot.quiz.miss { animation: shake 0.3s ease; }
   .panel, .practice-panel { animation-duration: 0.22s; }
+  @media (max-width: 640px) {
+    /* bigger answer targets for the thumb on the drill screen */
+    .ear-choice { min-height: 60px; font-size: 17px; }
+  }
