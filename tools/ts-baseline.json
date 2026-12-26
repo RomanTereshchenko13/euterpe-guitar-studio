@@ -1,9 +1,7 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 92,
+  "total": 85,
   "errors": {
-    "src/js/practice/14-calibration.js | TS2339 | Property 'disabled' does not exist on type 'HTMLElement'.": 2,
-    "src/js/practice/14-calibration.js | TS2339 | Property 'value' does not exist on type 'HTMLElement'.": 3,
     "src/js/practice/14-drill-degrees.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
     "src/js/practice/14-drill-ear.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
     "src/js/practice/14-drill-ear.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 2,
@@ -22,8 +20,6 @@
     "src/js/practice/14-drill-songchords.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
     "src/js/practice/14-drill-timing.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 3,
     "src/js/practice/14-drill-triads.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/practice/14-mic-tuner.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
-    "src/js/practice/14-mic-tuner.js | TS2339 | Property 'focus' does not exist on type 'Element'.": 1,
     "src/js/ui/15-0-strip.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
     "src/js/ui/15-1-context.js | TS2339 | Property '_done' does not exist on type '() => void'.": 2,
     "src/js/ui/15-1-context.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,

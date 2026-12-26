@@ -1,7 +1,8 @@
 /* Dev-only type check, two passes of the TypeScript compiler over src/js (one shared
    global scope, like the shipped bundle):
 
-   1. LOOSE (tsconfig.json): the .js modules with checkJs, compared with
+   1. LOOSE (tsconfig.json): the .js modules with checkJs (its errors in .ts files are
+      ignored: pass 2 owns those), compared with
       tools/ts-baseline.json as described below.
    2. STRICT (tsconfig.strict.json): the .ts modules with `strict` on. No baseline:
       any error fails. A module moved to TypeScript is held to the strict standard.
@@ -76,8 +77,12 @@ if (strictErrors.length) {
   console.error('A .ts module must type-check under strict: fix it (there is no baseline for this pass).');
 }
 
-/* ---- pass 1: everything, loose, against the baseline ---- */
-const errors = tscPass('tsconfig.json');
+/* ---- pass 1: everything, loose, against the baseline ----
+   The .ts modules are in this program too (the .js code is checked against their
+   types), but their own diagnostics are the strict pass's: loose, without
+   strictNullChecks, TypeScript can't narrow a `{ ok:true } | { ok:false, key }` union
+   and reports errors that strict mode doesn't have. */
+const errors = tscPass('tsconfig.json').filter(e => !e.file.endsWith('.ts'));
 
 const keyOf = e => e.file + ' | ' + e.code + ' | ' + e.msg;
 const now = {};
@@ -85,8 +90,7 @@ errors.forEach(e => { const k = keyOf(e); now[k] = (now[k] || 0) + 1; });
 
 if (update) {
   const sorted = {};
-  // a .ts module never goes into the baseline: it has to be clean
-  Object.keys(now).filter(k => !/\.ts \| /.test(k)).sort().forEach(k => { sorted[k] = now[k]; });
+  Object.keys(now).sort().forEach(k => { sorted[k] = now[k]; });
   fs.writeFileSync(baselinePath, JSON.stringify({
     note: 'Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are "file | code | message", values are counts. Only ever shrink it.',
     total: errors.length,
