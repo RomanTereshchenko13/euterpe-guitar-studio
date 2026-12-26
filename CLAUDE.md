@@ -1,7 +1,7 @@
 # Euterpe (guitar-studio)
 
-Guitar theory & practice app: chords, scales, circle of fifths, fretboard, recorded guitar samples (Karplus-Strong fallback)
-audio, backing band, practice drills with mic scoring. UI in Ukrainian + English. Brand
+Guitar theory & practice app: chords, scales, circle of fifths, fretboard, guitar audio
+from recorded samples (Karplus-Strong fallback), backing band, practice drills with mic scoring. UI in Ukrainian + English. Brand
 **Euterpe**; package slug and internal ids stay `guitar-studio`. Plan: `PLAN.md`.
 Architecture write-up: `README.md`.
 

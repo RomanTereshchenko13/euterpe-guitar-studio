@@ -78,14 +78,23 @@ function applyNav(){
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
     const btns=[...document.querySelectorAll('.navbtn')], cur=btns.findIndex(x=>x.classList.contains('active'));
     const nxt=btns[(cur+(e.key==='ArrowRight'?1:btns.length-1))%btns.length];
-    navTo(nxt.dataset.panel); nxt.focus(); e.preventDefault();
+    navWithMotion(nxt.dataset.panel); nxt.focus(); e.preventDefault();
   });
   nav.addEventListener('click',e=>{
     const b=e.target.closest('.navbtn'); if(!b) return;
-    navTo(b.dataset.panel);
+    navWithMotion(b.dataset.panel);
   });
   applyNav();
 })();
+/* Switching sections cross-fades the page where the browser has view transitions
+   (Chrome, Edge, Safari 18+); elsewhere, under reduced motion and in tests it switches
+   at once. A short tick on phones that vibrate. */
+function navWithMotion(panel){
+  const go=()=>navTo(panel);
+  if(typeof navigator!=='undefined' && navigator.vibrate){ try{ navigator.vibrate(6); }catch(e){ /* not allowed */ } }
+  if(motionOK() && typeof document.startViewTransition==='function'){ try{ document.startViewTransition(go); return; }catch(e){ /* fall through */ } }
+  go();
+}
 /* ---- "Drill this": a reference view opens the drill about what is on screen ----
    The one curated view → track map:
 
