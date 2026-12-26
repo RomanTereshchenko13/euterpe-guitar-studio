@@ -2,7 +2,7 @@
 import { assignLang, lang, t } from '../core/03-i18n.ts';
 import { store } from '../platform/04-store.ts';
 import {
-  ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen,
+  ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen, tuningOrder,
   assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes, assignFretRangeIdx, assignKbdOn,
   assignKeySheetOpen, assignLefty, assignMeterIdx, assignShapesOpen, assignTempo,
   assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette,
@@ -66,7 +66,7 @@ import { applyA11y, paintPartVolumes } from '../ui/15-5-settings.ts';
 
 export function buildToolbar(): void {
   const tun=document.getElementById('tb-tuning')!;
-  tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
+  tun.innerHTML=tuningOrder().map(i=>{ const tu=TUNINGS[i]; return `<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`; }).join('');
   const fr=document.getElementById('tb-frets')!;
   fr.innerHTML=FRET_RANGES.map((r,i)=>`<option value="${i}"${i===fretRangeIdx?' selected':''}>${r.key?t(r.key):r.label}</option>`).join('');
   const cp=document.getElementById('tb-capo');

@@ -2,7 +2,7 @@
 import { APP_VERSION } from '../core/01-version.js';
 import { I18N, assignLang, lang } from '../core/03-i18n.ts';
 import {
-  FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning,
+  FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning, tuningOrder,
   assignBackingOpen, assignCapo, assignCbPalette, assignChordSheetOpen, assignCustomTuning,
   assignFnShapes, assignFretRangeIdx, assignKbdOn, assignKeySheetOpen, assignTempoSheetOpen,
   assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, barBeats, barSec, beat, capo,
@@ -226,7 +226,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     cellW, boardWidth, leftFixed, FRET_LO, FRET_HI,
     schedAdvance, clocks, beat,
     // custom tuning
-    TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
+    TUNINGS, tuningOrder, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
     getOpenMidi:()=>OPEN_MIDI.slice(), getCustomTuning:()=>customTuning.slice(),
     setCustomTuning:(arr: any)=>{ assignCustomTuning(arr.slice()); }, setTuningIdx:(i: any)=>{ assignTuningIdx(i); applyTuning(); },
     // learner review + activity
