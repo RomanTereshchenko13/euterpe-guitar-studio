@@ -169,12 +169,12 @@ if (T) {
   ['ch-board','tr-board','sc-board','nt-board'].forEach(id =>
     ok('1b: old per-tab board gone: ' + id, !win.document.getElementById(id)));
   // 1b's single shared reference board (#board) is still exactly one; the Practice
-  // drills add their own boards — note-naming (#drill-board) and subdivision/timing
-  // (#sd-board) — so three fretboards total.
+  // drills add their own boards — note-naming (#drill-board), subdivision/timing
+  // (#sd-board) and degrees on the neck (#dg-board) — so four fretboards total.
   ok('1b: one shared reference board (#board)',
      win.document.querySelectorAll('#board.fretboard').length === 1);
-  ok('3c: drill has its own board, three fretboards total',
-     win.document.querySelectorAll('.fretboard').length === 3 && !!win.document.getElementById('drill-board'),
+  ok('3c: drill has its own board, four fretboards total',
+     win.document.querySelectorAll('.fretboard').length === 4 && !!win.document.getElementById('drill-board') && !!win.document.getElementById('dg-board'),
      win.document.querySelectorAll('.fretboard').length + ' found');
   // A2: the tab strip became the one nav; step 8 folded the circle into the key sheet
   ok('step 8: two reference subjects (Notes and the circle folded away)',
@@ -199,8 +199,8 @@ if (T) {
    'drill_quit','drill_find_pre','drill_find_sub','drill_complete','drill_score','drill_clean',
    'drill_misses','drill_time','drill_again','drill_done','seam_drill',
    'next_due','next_new','next_stale','next_slipping','next_any',
-   'badge_mic','unit_bars','unit_cpm','drill_rhythm','drill_rhythm_meta','sp_over','sp_free','sp_yours',
-   'cm_yours','ear_level','ear_dir_down','ear_dir_harm','prog_unscored',
+   'badge_mic','unit_bars','drill_rhythm','drill_rhythm_meta','sp_over','sp_free','sp_yours',
+   'ear_level','ear_dir_down','ear_dir_harm','prog_unscored',
    'prog_title','prog_accuracy','prog_streak','prog_sessions',
    'prog_yours','prog_best','prog_runs','prog_timing',
    'ear_intervals','ear_intervals_meta','ear_chords','ear_chords_meta',
@@ -208,9 +208,8 @@ if (T) {
    'ear_replay','ear_next','ear_right','ear_wrong','ear_got',
    'pwa_install','pwa_install_tip','pwa_update','pwa_update_btn','pwa_dismiss',
    'tb_volume','tuner_open','tuner_ear','tuner_ear_hint',
-   'drill_changes','drill_changes_meta',
-   'cm_pair','cm_dur','cm_sec','cm_start','cm_stop','cm_setup_note',
-   'cm_changes','cm_cpm','cm_best','cm_tap_hint','cm_undo','cm_newbest',
+   'cm_sec','cm_start','cm_stop',
+   'dg_title','dg_meta','dg_from','dg_found','ear_degrees','ear_degrees_meta','ear_deg_prompt','sd_seq','sd_ramp',
    'sp_pattern','sp_chord','sp_play','sp_stop','sp_hint',
    'co_now','co_next','co_hint',
    'sp_swing','sp_accent','sp_mute','cof_h',

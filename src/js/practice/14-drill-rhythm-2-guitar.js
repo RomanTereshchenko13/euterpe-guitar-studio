@@ -28,6 +28,16 @@ const SP_SWINGS = [
   { id:'swing',    amt:0.20, en:'Swing',    uk:'Свінг' },
   { id:'shuffle',  amt:0.33, en:'Shuffle',  uk:'Шафл' },
 ];
+/* a chord as the stage shows it: its name over its first grip (NOW / NEXT) */
+/* `lbl` is ASCII ('Bbm'), as session ids need; noteTxt() it for display. A root spelled
+   in a key (a progression's) can be passed in. */
+function cmChord(spec, root){ const [pc,qi]=spec, q=QUALITIES[qi]; return { pc, qi, q, short:q.short, lbl:(root||ROOTS[pc])+q.short }; }
+function cmChordBox(c){
+  const q=c.q, funcMap={};
+  q.iv.forEach((iv,i)=>{ funcMap[mod(c.pc+iv,12)]=labClass(q.lab[i]); });
+  const list=chordVoicings(c.pc, c.short, q.iv), v=list[0];
+  return `<div class="cm-chordname">${noteTxt(c.lbl)}</div>${v?chordBoxSVG(v, funcMap):''}`;
+}
 function spName(p){ return lang==='en'?p.en:p.uk; }
 function strumArrow(d){ return d==='D'?'↓':d==='U'?'↑':''; }   // ↓ / ↑
 

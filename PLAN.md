@@ -80,7 +80,7 @@ foundation work makes that work smaller.
 | Mic tuner | heard | **Keep** |
 | Reference-tone tuner | — | **Merged (v2.17.0)** — "Tune by ear" inside the one tuner panel |
 | Timing & subdivision | heard | **Done (step 9)** — read on its timing error |
-| One-minute changes | heard | **Done (step 9)** — your own pair, any chords |
+| One-minute changes | — | **Retired (v3.1.0)** — it counted taps, not the guitar; Rhythm guitar over a progression, with the mic, scores the change for real. Its sessions stay in the store |
 | Strumming & feel + Comp the progression | heard | **Done (step 9)** — one Rhythm guitar drill |
 | Note naming (tap) | — | **Freeze** — keep as is, no new work |
 | Interval ear · Chord-quality ear | heard (by ear) | **Done (step 9)** — narrow first, widening with mastery |
@@ -95,6 +95,23 @@ foundation work makes that work smaller.
 | PWA · shortcuts · welcome · changelog modal | — | **Keep**; changelog entries get short (step 2) |
 
 The open questions (Triads, Identify, share links) were settled for step 1 on 2026-10-09.
+
+### Exercise audit (2026-12-26, branch claude/exercise-audit-main)
+
+Each drill judged on what it builds for the app's core — knowing the neck and improvising —
+against what established guitar teaching and trainer apps do (fretboard-interval trainers,
+functional ear trainers, speed trainers).
+
+| Drill | Builds | Verdict |
+|---|---|---|
+| Name notes | the absolute note map | **Keep** — tap only for now; the fretboard week's Find the note (heard by the mic) is its successor |
+| Degrees on the neck | the relative map: the 3rd, 5th, ♭7 of whatever root is under the hand | **New** — what targeting chord tones rests on; the absolute map alone doesn't give it |
+| Subdivision & timing | time feel; the scale in one box | **Changed** — sequences (3rds, groups of 3 and 4) turn the scale into lines; a speed trainer (+5 BPM every 4 bars) |
+| Rhythm guitar | strumming and comping, heard | **Keep** — now also the home of chord-change practice |
+| One-minute changes | open-chord switching, self-counted | **Retired** — a beginner coach that heard nothing; see above |
+| Scale degrees by ear | hearing a note's function in a key | **New** — cadence, then a note; the ear skill improvising and playing by ear use |
+| Intervals by ear | interval recognition | **Keep** — useful for transcribing, but second to degrees |
+| Chord quality by ear | maj / min / 7th types | **Keep** |
 
 ---
 
