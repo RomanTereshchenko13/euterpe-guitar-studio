@@ -1074,7 +1074,7 @@
                 linear-gradient(180deg, #503524, #3A2616);
     border-radius: 14px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 230, 190, 0.1);
   }
-  .nut { width: 8px; background: linear-gradient(90deg, #C9BD9C, #F4EBD3 50%, #C9BD9C); box-shadow: 2px 0 3px rgba(0, 0, 0, 0.5); }
+  .nut { width: 7px; background: linear-gradient(90deg, #C9BD9C, #F4EBD3 50%, #C9BD9C); box-shadow: 2px 0 3px rgba(0, 0, 0, 0.5); }
   .cell { border-right-width: 3px; border-image: linear-gradient(90deg, #6E6A62, #F1ECE2 45%, #9C968A) 1; /* lit across the wire, so it runs unbroken from string to string */ }
   .cell::before, .ocell::before { background: linear-gradient(180deg, #8A8479, #F3EEE2 45%, #7C766B); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); }
   .cell.inlay::after { width: 10px; height: 10px; background: radial-gradient(circle at 35% 30%, rgba(255, 253, 246, 0.85), rgba(217, 210, 194, 0.6) 55%, rgba(167, 159, 142, 0.5)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
