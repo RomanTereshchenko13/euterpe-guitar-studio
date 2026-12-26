@@ -121,6 +121,26 @@ module.exports = function (ctx) {
     ok('B2: the band\'s toggles still decide: drums off, no drums; bass off, no bass',
        plan({ drums: false }).drums.length === 0 && plan({ bass: false }).bass.length === 0);
 
+    // the strums: no stutter (v3.1 fix after a listen)
+    const grip = [40, 47, 52, 56, 59, 64], notes = T.compNotes(p0, grip);
+    const up = p0.comp.find(c => c.dir < 0), down0 = notes.filter(x => x.s === 0);
+    ok('B3: an upstrum hits only the top strings', notes.filter(x => x.s === up.s).every(x => grip.indexOf(x.midi) >= 2));
+    // 4/4: D(1) · D(2) U(2&) · U(3&) D(4) U(4&): the down on 2 rings its low strings to the down on 4
+    const d2 = notes.filter(x => x.s === 2);
+    ok('B3: ...so the low strings of a down ring under the ups, to the next down',
+       d2.filter(x => x.midi <= 47).every(x => x.endS === 6), JSON.stringify(d2.map(x => [x.midi, x.endS])));
+    ok('B3: a string rings until the strum that hits it again', d2.filter(x => x.midi >= 52).every(x => x.endS === 3) && down0.every(x => x.endS === 2));
+    const width = s => { const xs = notes.filter(x => x.s === s); return Math.max(...xs.map(x => x.at)) - Math.min(...xs.map(x => x.at)); };
+    ok('B3: a strum crosses the strings in under 60 ms (slower reads as a rolled, stumbling chord)',
+       p0.comp.every(c => width(c.s) < 0.06), p0.comp.map(c => Math.round(width(c.s) * 1000)).join(','));
+    ok('B3: a down crosses low to high, an up high to low',
+       down0[0].midi === 40 && notes.filter(x => x.s === up.s)[0].midi === 64);
+    // the recordings' lead-in is measured, so every note's attack lands on its beat
+    const fakeBuf = (lead, rate) => { const d = new Float32Array(rate); for (let i = Math.round(lead * rate); i < rate; i++) d[i] = 0.5 * Math.sin(i / 7); return { sampleRate: rate, getChannelData: () => d }; };
+    ok('B3: a recording\'s lead-in is measured (43 ms of silence → start ~40 ms in)', Math.abs(T.measureOnset(fakeBuf(0.043, 44100)) - 0.040) < 0.002, String(T.measureOnset(fakeBuf(0.043, 44100))));
+    ok('B3: ...and one that starts at once starts at 0', T.measureOnset(fakeBuf(0, 44100)) === 0);
+    ok('B3: a buffer that can\'t be read starts at 0', T.measureOnset({}) === 0);
+
     // every meter: on the grid, in range, and light enough for a phone
     T.METERS.forEach(m => {
       [0, 1, 3, 7].forEach(count => {

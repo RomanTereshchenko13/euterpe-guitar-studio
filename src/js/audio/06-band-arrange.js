@@ -178,21 +178,47 @@ function barForm(count, progBars, progBar){
   const crash = count===0 || count%8===0 || (progBars>=4 && progBar===0);
   return { fill, crash };
 }
+/* The arrangement plays many more notes than one strum and root–fifth a bar, so each part
+   is trimmed to keep the old loudness into the bus compressor: hotter, it pumped (the mix
+   ducking on every hit), which reads as the band choking. */
+const BAND_TRIM={ comp:0.72, bass:0.8, drums:0.76 };
+/* The guitar's notes for one bar's strums. Each string rings until the next strum that
+   hits it again (or the bar ends): an upstrum catches only the top strings, so the low
+   ones keep ringing under it, as on a real guitar; cutting every string at every strum
+   made the chord stutter. A strum crosses the strings in ~25–50 ms (`at`, from the
+   strum's time): slower reads as a rolled chord, and at eighth notes the strums blur
+   into each other and the groove stumbles. */
+function compNotes(plan, midis){
+  if(!midis.length) return [];
+  const hits=plan.comp.map(c=>({ c, strings: c.top ? midis.slice(-Math.min(4, midis.length)) : midis.slice() }));
+  const out=[];
+  hits.forEach((h, hi)=>{
+    const c=h.c, jit=(Math.random()*2-1)*0.006;
+    const spread = c.top ? 0.005 : (c.s===0 || c.hold ? 0.009 : 0.007);
+    const order = c.dir<0 ? h.strings.slice().reverse() : h.strings, n=order.length;
+    const vel=BAND_TRIM.comp*c.vel*(0.92+Math.random()*0.16);
+    order.forEach((m, i)=>{
+      let endS=plan.slots;
+      if(!c.hold) for(let j=hi+1; j<hits.length; j++){ if(hits[j].strings.includes(m)){ endS=hits[j].c.s; break; } }
+      let v=vel*(0.9+Math.random()*0.14) - i*0.012;
+      if(c.dir>=0 && i>=n-2) v+=0.05;                                                 // brighten the top of a downstroke
+      out.push({ s:c.s, midi:m, endS, hold:c.hold, at:i*spread+(Math.random()*0.004-0.002), jit, vel:Math.max(0.2, v), dir:c.dir });
+    });
+  });
+  return out;
+}
 /* play one bar's plan from `when`. midis: the chord's grip, low → high. Timing and
    velocity get small human offsets; the snare sits a hair behind the beat. */
 const DRUM_LATE={ snare:0.006, ghost:0.004, hat:-0.002, ohat:-0.002, kick:0, crash:0, tom0:0.002, tom1:0.002, tom2:0.002 };
 function playBandPlan(plan, when, midis){
   const slot=barSec()/plan.slots, jit=ms=>(Math.random()*2-1)*ms/1000, hv=()=>0.92+Math.random()*0.16;
-  plan.comp.forEach(c=>{
-    if(!midis.length) return;
-    const strings = c.top ? midis.slice(-Math.min(4, midis.length)) : midis;          // an upstrum catches the top strings
-    const ring = c.hold ? barSec()-c.s*slot+0.6 : c.len*slot+0.06;
-    const spread = c.top ? 0.011 : 0.018+0.012*c.vel;                                   // a harder down sweeps wider
-    strumMidi(strings, when+c.s*slot+jit(6), 0.9*c.vel*hv(), spread, c.dir, ring, true);   // 0.9: a pattern sounds more strums than one a bar; keep the old loudness
+  compNotes(plan, midis).forEach(x=>{
+    const ring = x.hold ? barSec()-x.s*slot+0.6 : (x.endS-x.s)*slot+0.06;
+    pluckAt(x.midi, when+x.s*slot+x.at+x.jit, ring, x.vel, true);
   });
-  plan.bass.forEach(b=>bassNote(when+b.s*slot+0.004+jit(4), b.midi, Math.max(slot*0.6, b.len*slot*0.92), b.vel*hv()));
+  plan.bass.forEach(b=>bassNote(when+b.s*slot+0.004+jit(4), b.midi, Math.max(slot*0.6, b.len*slot*0.92), BAND_TRIM.bass*b.vel*hv()));
   plan.drums.forEach(d=>{
-    const t=when+d.s*slot+(DRUM_LATE[d.kind]||0)+jit(d.kind==='hat' ? 3 : 4), v=Math.min(1, d.vel*hv());
+    const t=when+d.s*slot+(DRUM_LATE[d.kind]||0)+jit(d.kind==='hat' ? 3 : 4), v=Math.min(1, BAND_TRIM.drums*d.vel*hv());
     if(d.kind==='kick') kickHit(t, v);
     else if(d.kind==='snare') snareHit(t, v);
     else if(d.kind==='ghost') snareHit(t, v);
