@@ -180,6 +180,8 @@ function ivStop(){
       saveState();
     }
   } else iv.lastRun = ivMic.on && sc.changes ? Object.assign({ short:true }, sc) : null;
+  // the level's jam (14-levels.js): what the run did for the level, said under the result
+  iv.lvMoved = ivMic.on ? lvAfterJam(iv.lastRun) : null;
   iv.bar=0; iv.barN=0;
   renderImprov();
 }
@@ -358,7 +360,10 @@ function ivPaintHud(){
     stat(sc.chordPct+'%', t('iv_chord_pct'))+
     stat(sc.scalePct+'%', t('iv_scale_pct'))+
     stat(sc.notes, t('iv_notes'))+'</div>'+
-    (!iv.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
+    (!iv.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '')+
+    (!iv.playing && iv.lvMoved ? '<p class="iv-note lv-note">'+(iv.lvMoved==='up' ? t('lv_up').replace('{x}', lvName(lvNow()))
+      : iv.lvMoved==='top' ? t('lv_top') : iv.lvMoved==='wait' ? t('lv_jam_wait_run') : iv.lvMoved==='miss' ? t('lv_jam_miss').replace('{p}', LV_JAM_PCT)
+      : t('lv_jam_count').replace('{k}', stageRec('levels').ok).replace('{n}', ST_PASS_RUNS))+'</p>' : '');
 }
 function renderImprov(){
   if(!iv) return;

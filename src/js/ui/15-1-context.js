@@ -34,25 +34,40 @@ const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'me
 // roughly how long one run takes, for the cards
 const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
-function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const td=learnerToday(), plan=todayPlan();
+  const td=learnerToday(), plan=lvPlan();
   const left=Math.max(0, td.goal-td.done), frac=Math.min(1, td.done/td.goal);
   const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
   const ring='<div class="td-ring" role="img" aria-label="'+esc(t('td_ring').replace('{d}', Math.min(td.done, td.goal)).replace('{g}', td.goal))+'">'+
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
-  // the head of the plan that is not done yet; with all done, the head of the queue
-  const inPlan=plan.find(p=>!p.done);
-  const head=inPlan || { track:tr.id, reason:nx.reason, n:nx.n };
+  /* The level leads (14-levels.js): its name and goal, its key and tempo, its steps; the
+     plan is the level's (warm-up, review, two new steps, the jam). The head is the plan's
+     first row not done today, or the jam. */
+  const lv=lvNow(), L=LEVELS[lv], nSteps=L.steps.length, kDone=lvStepsDone(lv);
+  const lvAttr=r=>r.kind==='jam' ? ' data-lv="jam"' : r.step!=null ? ' data-lv="step:'+r.step+'"' : '';
+  const head=plan.find(p=>!p.done) || plan[plan.length-1];
   const htr=trackById(head.track) || tr;
-  const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
-  host.innerHTML=
+  const headName=head.kind==='jam' ? t('lv_jam') : t(htr.label);
+  const level=
+    '<div class="lv-head">'+
+      '<button type="button" class="btn lv-go" data-lvgo="-1" aria-label="'+esc(t('lv_prev'))+'"'+(lv===0?' disabled':'')+'>‹</button>'+
+      '<div class="lv-txt"><div class="td-lab">'+esc(t('lv_n').replace('{n}', lv+1).replace('{m}', LEVELS.length))+(lvPassed()>lv ? ' · ✓' : '')+'</div>'+
+        '<div class="lv-name">'+esc(lvName(lv))+'</div>'+
+        '<div class="lv-goal">'+esc(lvGoal(lv))+'</div>'+
+        '<div class="lv-meta">'+esc(lvKeyTxt(lv)+' · '+L.bpm+' BPM')+'</div></div>'+
+      '<button type="button" class="btn lv-go" data-lvgo="1" aria-label="'+esc(t('lv_next'))+'"'+(lv===LEVELS.length-1?' disabled':'')+'>›</button>'+
+    '</div>'+
+    '<details class="lv-steps"><summary>'+esc(t('lv_steps').replace('{k}', kDone).replace('{n}', nSteps))+'</summary>'+
+      L.steps.map((s,k)=>'<button type="button" class="lv-step'+(lvStepDone(s)?' done':'')+'" data-track="'+esc(s.track)+'" data-lv="step:'+k+'">'+
+        '<span class="lv-mark">'+(lvStepDone(s) ? ico('check') : '')+'</span><span>'+esc(lvStepTxt(s))+'</span></button>').join('')+
+    '</details>';
+  host.innerHTML=level+
     '<div class="td-head">'+ring+
       '<div class="td-goal"><div class="td-lab">'+esc(t('td_goal').replace('{n}', td.goal))+'</div>'+
       '<div class="td-big">'+esc(left===0 ? t('td_reached') : left===1 ? t('td_left_1') : t('td_left_n').replace('{n}', left))+'</div></div>'+
@@ -61,15 +76,13 @@ function renderNextUp(){
     '<div class="pp-title td-plan-h">'+esc(t('td_plan'))+'</div>'+
     '<div class="td-plan">'+plan.map(p=>{
       const ptr=trackById(p.track);
-      return '<button type="button" class="td-row'+(p.done?' done':'')+(p.track===htr.id?' next':'')+'" data-track="'+esc(p.track)+'">'+
+      return '<button type="button" class="td-row'+(p.done?' done':'')+(p===head?' next':'')+(p.kind==='jam'?' td-jam':'')+'" data-track="'+esc(p.track)+'"'+lvAttr(p)+'>'+
         '<span class="td-ico">'+trackIcon(p.track)+'</span>'+
-        '<span class="td-txt"><span class="td-name">'+esc(t(ptr.label))+'</span><span class="td-why">'+esc(planWhy(p))+'</span></span>'+
+        '<span class="td-txt"><span class="td-name">'+esc(p.kind==='jam' ? t('lv_jam') : t(ptr.label))+'</span><span class="td-why">'+esc(lvRowWhy(p))+'</span></span>'+
         (p.done ? '<span class="td-check">'+ico('check')+'</span>' : '')+
       '</button>';
     }).join('')+'</div>'+
-    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
-    // the plan row already says why; the line under Start is for a head from outside the plan
-    (inPlan ? '' : '<p class="next-why">'+esc(why)+'</p>');
+    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'"'+lvAttr(head)+'>'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(headName)+'</span></button>';
   // the moment the day's goal is reached in this visit: a short chime and a burst of
   // colour on the card (renderNextUp remembers the last count it painted)
   const prev=renderNextUp._done;

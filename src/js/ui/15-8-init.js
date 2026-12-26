@@ -26,8 +26,12 @@ applyA11y();   // apply restored accessibility prefs (palette / shapes) on load
    through one listener: each carries data-track, and startTrack() opens it. */
 { const ph=document.getElementById('practice-home');
   if(ph) ph.addEventListener('click', e=>{
+    // Today's level: ‹ › pick another level; a row or step of it opens set up as the level asks
+    const go=e.target.closest('[data-lvgo]');
+    if(go){ lvPick(lvNow()+(+go.dataset.lvgo)); renderPractice(); return; }
     const card=e.target.closest('[data-track]');
-    if(card) startTrack(card.dataset.track);
+    if(card && card.dataset.lv) lvOpenRow(card.dataset.lv);
+    else if(card){ lvJamFor=null; startTrack(card.dataset.track); }
     applyDrillCtx();
   }); }
 /* the drill header's own controls. The mic goes to the running drill: each scored
@@ -96,6 +100,9 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
     getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    // levels and Today by level
+    LEVELS, LV_JAM_PCT, lvNow, lvPassed, lvPick, lvPlan, lvStepDone, lvStepsDone, lvAllDone, lvStepTxt, lvKey, lvSetsDone, lvOpenRow, lvAfterJam,
+    getLvJamFor:()=>lvJamFor, getIvSetup2:()=>({ stage:ivStageNow(), over:ivOver }),
     // improvise within limits
     startLimits:()=>startTrack('limits'), getLm:()=>lm, lmPlay, lmStop, lmHeard, lmAllowed, lmInside, lmRestBar, lmScore, LM_STAGES,
     lmTickNow:(t,c)=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v)=>{ lmMic.on=!!v; }, setLmStr:(v)=>{ lmStr=v; },

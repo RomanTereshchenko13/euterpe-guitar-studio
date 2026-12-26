@@ -147,7 +147,6 @@
   .practice-list li { display: flex; }
   .practice-progress-card, .practice-next-card { padding: 18px 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); }
   .next-go { white-space: normal; text-align: left; }
-  .next-why { color: var(--text-dim); font-size: 13px; margin-top: 10px; }
   #ph-top-block { display: grid; gap: 14px; margin-bottom: 8px; }
   @media (min-width: 941px) {
     #ph-top-block { grid-template-columns: 340px minmax(0,1fr); align-items: start; }
@@ -395,6 +394,19 @@
 #lm-board .dot.lm-heard-in { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
 #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { #lm-board .dot.lm-heard-in, #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: none; } }
+.lv-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lv-txt { flex: 1; min-width: 0; }
+.lv-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.lv-goal { font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+.lv-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.lv-go { min-width: 36px; padding: 6px 10px; font-size: 18px; }
+.lv-steps { margin: 0 0 12px; }
+.lv-steps summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim); padding: 4px 0; }
+.lv-step { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 5px 2px; cursor: pointer; }
+.lv-step.done { color: var(--text-dim); }
+.lv-mark { width: 16px; flex: none; color: var(--root); }
+.td-row.td-jam .td-name { color: var(--root); }
+.lv-note { font-weight: 600; }
   .seq { margin: 14px 0 6px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
   .seq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .seq-presets { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -932,7 +944,6 @@
   .td-check { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
   .practice-next-card .next-go { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; font-size: 16px; text-align: center; }
   .practice-next-card .next-go .ico { font-size: 16px; }
-  .practice-next-card .next-why { margin-top: -4px; text-align: center; }
   .practice-list li.pl-group { grid-column: 1 / -1; margin-top: 10px; }
   .pl-h { font-size: 15px; font-weight: 600; color: var(--text-dim); }
   .drill-card { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 16px; }
@@ -2410,6 +2421,20 @@ const I18N = {
     ec_hint:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її: торкайся нот на грифі або ввімкни 🎤 і грай на гітарі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
     ec_hint_nomic:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її, торкаючись нот на грифі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
     ec_hint_mic:'Слухай фразу, потім зіграй її на гітарі в цій позиції — потрібна точна висота кожної ноти. Поки програма грає, мікрофон не слухає.',
+    lv_n:'Рівень {n} з {m}', lv_prev:'Попередній рівень', lv_next:'Наступний рівень', lv_steps:'Кроки рівня: {k} з {n}',
+    lv_vamp:'Один акорд', lv_vamp_goal:'Знайти корінь і грати короткі фрази з паузами над одним акордом.',
+    lv_two:'Два акорди', lv_two_goal:'Почути зміну акорду й приземлитися на тон нового акорду.',
+    lv_blues:'Блюз', lv_blues_goal:'Пройти 12-тактову форму й влучати в тон кожного акорду.',
+    lv_pop:'Мажорна пісня', lv_pop_goal:'Влучати в терцію: саме вона каже, мажорний акорд чи мінорний.',
+    lv_minor:'Мінорна пісня', lv_minor_goal:'Терція кожного акорду в мінорній прогресії, фрази зі стрибками.',
+    lv_iiVI:'ii–V–I мажор', lv_iiVI_goal:'Вести голоси через терцію й септиму, як у джазі.',
+    lv_iiVImin:'Мінорна ii–V–i', lv_iiVImin_goal:'Те саме в мінорі, де V7 бере ноту з гармонічного мінору.',
+    lv_keys:'Усі тональності', lv_keys_goal:'Перенести все в будь-яку тональність: щодня нова по квартовому колу.',
+    lv_jam:'Джем рівня', lv_warm:'розминка', lv_review:'повторення',
+    lv_jam_wait:'з підказками; зарахується, коли пройдеш усі кроки рівня', lv_jam_counts:'два проходи поспіль на {p}% відкривають наступний рівень',
+    lv_up:'Рівень пройдено! Тепер: {x}', lv_top:'Усі вісім рівнів пройдено.', lv_jam_wait_run:'Це був джем рівня. Він зарахується, коли пройдеш усі кроки рівня.',
+    lv_jam_count:'Джем зараховано: {k} з {n} поспіль.', lv_jam_miss:'Джем не пройдено (треба {p}%), але нічого не втрачено: рівень і кроки лишаються.',
+    lv_sets_deg:'ступені {d}', lv_sets_ear:'набори 1–{n} з {m}', lv_all12:'усі 12 нот', lv_echo_n:'{n} нот',
     lm_title:'Імпровізація з обмеженням', lm_meta:'Одна нота, дві, три, одна струна · фрази з паузами',
     lm_st_one:'Одна нота (корінь), з паузами', lm_st_two:'Дві ноти (корінь і квінта), з паузами', lm_st_three:'Три ноти тонічного акорду', lm_st_string:'Пентатоніка на одній струні',
     lm_string:'Струна',
@@ -2584,7 +2609,7 @@ const I18N = {
       td_ring:'{d} з {g}',
       pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', pl_g_improv:'Імпровізація', td_min:'≈{n} хв',
       neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
-      next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
+      next_due:'{n} до повтору', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом',
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
     bk_exported:'Збережено:', bk_err_export:'Не вдалося створити файл.',
     bk_err_parse:'Це не файл JSON.', bk_err_notours:'Це не файл прогресу Euterpe.',
@@ -2654,6 +2679,20 @@ const I18N = {
     ec_hint:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back: tap the notes on the neck, or switch on 🎤 and play the guitar. A wrong note ends the try; ▶ plays the phrase again.',
     ec_hint_nomic:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back by tapping the notes on the neck. A wrong note ends the try; ▶ plays the phrase again.',
     ec_hint_mic:'Listen to the phrase, then play it on the guitar in this position — every note at its exact pitch. While Euterpe plays, the mic is not listening.',
+    lv_n:'Level {n} of {m}', lv_prev:'Previous level', lv_next:'Next level', lv_steps:'Steps of the level: {k} of {n}',
+    lv_vamp:'One chord', lv_vamp_goal:'Find the root and play short phrases with rests over one chord.',
+    lv_two:'Two chords', lv_two_goal:'Hear the chord change and land on a tone of the new chord.',
+    lv_blues:'The blues', lv_blues_goal:'Get round the 12-bar form, landing on a tone of every chord.',
+    lv_pop:'A major song', lv_pop_goal:'Land on the 3rd: it is what says major or minor.',
+    lv_minor:'A minor song', lv_minor_goal:'The 3rd of every chord in a minor progression, phrases with skips.',
+    lv_iiVI:'Major ii–V–I', lv_iiVI_goal:'Lead the voices through the 3rd and the 7th, as in jazz.',
+    lv_iiVImin:'Minor ii–V–i', lv_iiVImin_goal:'The same in minor, where V7 borrows a note from harmonic minor.',
+    lv_keys:'Every key', lv_keys_goal:'Take it all to any key: a new one each day round the circle of fourths.',
+    lv_jam:'The level\'s jam', lv_warm:'warm-up', lv_review:'review',
+    lv_jam_wait:'with hints; it counts once every step of the level is passed', lv_jam_counts:'two passes in a row at {p}% open the next level',
+    lv_up:'Level passed! Now: {x}', lv_top:'All eight levels passed.', lv_jam_wait_run:'That was the level\'s jam. It counts once every step of the level is passed.',
+    lv_jam_count:'Jam counted: {k} of {n} in a row.', lv_jam_miss:'Not passed this time ({p}% needed), but nothing is lost: the level and its steps stay.',
+    lv_sets_deg:'degrees {d}', lv_sets_ear:'sets 1–{n} of {m}', lv_all12:'all 12 notes', lv_echo_n:'{n} notes',
     lm_title:'Improvise within limits', lm_meta:'One note, two, three, one string · phrases with rests',
     lm_st_one:'One note (the root), with rests', lm_st_two:'Two notes (root and 5th), with rests', lm_st_three:'The tonic chord\'s three notes', lm_st_string:'The pentatonic on one string',
     lm_string:'String',
@@ -2828,7 +2867,7 @@ const I18N = {
       td_ring:'{d} of {g}',
       pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', pl_g_improv:'Improvisation', td_min:'≈{n} min',
       neck_full:'Full-screen neck', neck_exit:'Exit full screen',
-      next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
+      next_due:'{n} due to review', next_stale:'not practised for a while', next_slipping:'slipping lately',
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
     bk_exported:'Saved:', bk_err_export:'Could not create the file.',
     bk_err_parse:"That isn't a JSON file.", bk_err_notours:"That isn't a Euterpe progress file.",
@@ -5367,7 +5406,6 @@ function learnerActivity(now, win){
   return { days: Object.keys(days).length, window: win };
 }
 const DAILY_GOAL = 3;          
-const PLAN_LEN = 3;            
 const GOAL_MIN_BARS = 8;
 function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
 function sessCounts(s){
@@ -5390,16 +5428,6 @@ function learnerToday(now){
     if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
   }
   return { done, goal:DAILY_GOAL, streak };
-}
-function todayPlan(now){
-  now=(typeof now==='number')?now:Date.now();
-  const today=localDay(now), out=[], seen=new Set();
-  const push=(id, reason, n)=>{ const tr=trackById(id); if(!tr || seen.has(tr.id) || out.length>=PLAN_LEN) return;
-    seen.add(tr.id); out.push({ track:tr.id, reason, n:n||0, done:trackRunOn(tr, today) }); };
-  const nx=nextUp(now); if(nx) push(nx.track, nx.reason, nx.n);
-  (learnerReview(now).due||[]).forEach(d=>push(d.track, d.reason, d.n));
-  drillTracks().forEach(tr=>{ if(!trackRunOn(tr, today)) push(tr.id, 'any', 0); });
-  return out;
 }
 function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
 function lNum(v, def){ return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
@@ -7427,6 +7455,7 @@ function ivStop(){
       saveState();
     }
   } else iv.lastRun = ivMic.on && sc.changes ? Object.assign({ short:true }, sc) : null;
+  iv.lvMoved = ivMic.on ? lvAfterJam(iv.lastRun) : null;
   iv.bar=0; iv.barN=0;
   renderImprov();
 }
@@ -7585,7 +7614,10 @@ function ivPaintHud(){
     stat(sc.chordPct+'%', t('iv_chord_pct'))+
     stat(sc.scalePct+'%', t('iv_scale_pct'))+
     stat(sc.notes, t('iv_notes'))+'</div>'+
-    (!iv.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
+    (!iv.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '')+
+    (!iv.playing && iv.lvMoved ? '<p class="iv-note lv-note">'+(iv.lvMoved==='up' ? t('lv_up').replace('{x}', lvName(lvNow()))
+      : iv.lvMoved==='top' ? t('lv_top') : iv.lvMoved==='wait' ? t('lv_jam_wait_run') : iv.lvMoved==='miss' ? t('lv_jam_miss').replace('{p}', LV_JAM_PCT)
+      : t('lv_jam_count').replace('{k}', stageRec('levels').ok).replace('{n}', ST_PASS_RUNS))+'</p>' : '');
 }
 function renderImprov(){
   if(!iv) return;
@@ -8855,6 +8887,198 @@ registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
   const sk=document.getElementById('ts-skip'); if(sk) sk.onclick=tsSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tsMic.on) tsMicStop(); });
 })();
+const LV_JAM_PCT = 75;          
+const LV_KEYS_CYCLE = [[0,'C'],[5,'F'],[10,'Bb'],[3,'Eb'],[8,'Ab'],[1,'Db'],[6,'Gb'],[11,'B'],[4,'E'],[9,'A'],[2,'D'],[7,'G']];
+const LEVELS = [
+  { id:'vamp',  pc:9, lbl:'A', sc:7, bpm:70, jam:0, steps:[
+      { cat:'fret',   track:'fretfind', best:'fretfind:string', set:{ mode:'string', strings:[false,false,false,false,true,true], notes:'nat' } },
+      { cat:'fret',   track:'degfind',  sets:1 },
+      { cat:'ear',    track:'scaledeg', sets:1 },
+      { cat:'rhythm', track:'timing',   stage:0 },
+      { cat:'fret',   track:'fretrun',  stage:0 },
+      { cat:'improv', track:'limits',   stage:0 } ] },
+  { id:'two',   pc:9, lbl:'A', sc:7, bpm:80, jam:1, steps:[
+      { cat:'fret',   track:'fretfind', best:'fretfind:across', set:{ mode:'across', notes:'nat' } },
+      { cat:'fret',   track:'degfind',  sets:2 },
+      { cat:'ear',    track:'scaledeg', sets:2 },
+      { cat:'ear',    track:'songchords', stage:0, sid:'songchords-min' },
+      { cat:'rhythm', track:'timing',   stage:1 },
+      { cat:'rhythm', track:'rhythm-guitar', stage:0 },
+      { cat:'improv', track:'limits',   stage:1 } ] },
+  { id:'blues', pc:9, lbl:'A', sc:4, bpm:80, jam:2, steps:[
+      { cat:'fret',   track:'degfind',  sets:3 },
+      { cat:'fret',   track:'triads',   stage:0 },
+      { cat:'ear',    track:'echo',     best:'echo:3:step', set:{ size:0, motion:'step' } },
+      { cat:'rhythm', track:'timing',   stage:2 },
+      { cat:'rhythm', track:'rhythm-guitar', stage:1 },
+      { cat:'fret',   track:'fretrun',  stage:1 },
+      { cat:'improv', track:'limits',   stage:2 } ] },
+  { id:'pop',   pc:7, lbl:'G', sc:0, bpm:90, jam:3, steps:[
+      { cat:'fret',   track:'triads',   stage:2 },
+      { cat:'ear',    track:'songchords', stage:1, sid:'songchords-maj' },
+      { cat:'ear',    track:'scaledeg', sets:3 },
+      { cat:'ear',    track:'echo',     best:'echo:4:step', set:{ size:1, motion:'step' } },
+      { cat:'rhythm', track:'timing',   stage:3 },
+      { cat:'rhythm', track:'rhythm-guitar', stage:2 },
+      { cat:'fret',   track:'fretrun',  stage:2 },
+      { cat:'improv', track:'limits',   stage:3 } ] },
+  { id:'minor', pc:9, lbl:'A', sc:5, bpm:90, jam:3, steps:[
+      { cat:'fret',   track:'degfind',  sets:4 },
+      { cat:'fret',   track:'triads',   stage:3 },
+      { cat:'ear',    track:'echo',     best:'echo:5:skip', set:{ size:2, motion:'skip' } },
+      { cat:'ear',    track:'songchords', stage:1, sid:'songchords-min' },
+      { cat:'rhythm', track:'timing',   stage:4 },
+      { cat:'rhythm', track:'rhythm-guitar', stage:3 },
+      { cat:'fret',   track:'fretrun',  stage:3 } ] },
+  { id:'iiVI',  pc:0, lbl:'C', sc:0, bpm:90, jam:4, steps:[
+      { cat:'fret',   track:'degfind',  sets:5 },
+      { cat:'fret',   track:'triads',   stage:4 },
+      { cat:'ear',    track:'songchords', stage:2, sid:'songchords-maj' },
+      { cat:'ear',    track:'scaledeg', sets:4 },
+      { cat:'rhythm', track:'timing',   stage:5 },
+      { cat:'rhythm', track:'rhythm-guitar', stage:4 },
+      { cat:'fret',   track:'fretrun',  stage:4 } ] },
+  { id:'iiVImin', pc:9, lbl:'A', sc:5, bpm:90, jam:4, steps:[
+      { cat:'fret',   track:'fretfind', best:'fretfind:across', set:{ mode:'across', notes:'all' } },
+      { cat:'ear',    track:'songchords', stage:3, sid:'songchords-min' },
+      { cat:'ear',    track:'songchords', stage:4, sid:'songchords-min' },
+      { cat:'ear',    track:'echo',     best:'echo:5:skip', set:{ size:2, motion:'skip' } },
+      { cat:'fret',   track:'fretrun',  stage:2 } ] },
+  { id:'keys',  cycle:true, sc:0, bpm:90, jam:4, steps:[
+      { cat:'ear',    track:'songchords', stage:4, sid:'songchords-maj' },
+      { cat:'fret',   track:'fretfind', best:'fretfind:across', set:{ mode:'across', notes:'all' } },
+      { cat:'fret',   track:'degfind',  sets:5 },
+      { cat:'fret',   track:'fretrun',  stage:2 } ] },
+];
+function lvNow(){ return stageAt('levels', LEVELS.length); }
+function lvPassed(){ return stageRec('levels').top; }
+function lvName(i){ return t('lv_'+LEVELS[i].id); }
+function lvGoal(i){ return t('lv_'+LEVELS[i].id+'_goal'); }
+function lvKey(i, now){
+  const L=LEVELS[i];
+  if(!L.cycle) return { pc:L.pc, lbl:L.lbl, sc:L.sc };
+  now=(typeof now==='number') ? now : Date.now();
+  const k=LV_KEYS_CYCLE[mod(Math.floor(now/DAY_MS), 12)];
+  return { pc:k[0], lbl:k[1], sc:L.sc };
+}
+function lvKeyTxt(i){ const k=lvKey(i); return noteTxt(k.lbl)+' '+sKeyName(SCALES[k.sc]); }
+function lvStageId(s){ return s.sid || s.track; }
+function lvSetsDone(track){
+  const sets = track==='degfind' ? DG_LEVELS.map(l=>l.map(dgItemId)) : earLevels();
+  let k=0; while(k<sets.length && sets[k].every(id=>itemTop(id)>=EAR_MASTERED)) k++;
+  return k;
+}
+function lvBest(sess){ const b=learner.best[sess]; return b ? b.score : 0; }
+function lvStepDone(s){
+  if(s.stage!=null) return stageRec(lvStageId(s)).top > s.stage;
+  if(s.sets!=null) return lvSetsDone(s.track) >= s.sets;
+  if(s.best) return lvBest(s.best) >= ST_PASS_PCT;
+  return false;
+}
+function lvStepsDone(i){ return LEVELS[i].steps.filter(lvStepDone).length; }
+function lvAllDone(i){ return LEVELS[i].steps.every(lvStepDone); }
+function lvStepTxt(s){
+  const tr=trackById(s.track); if(!tr) return '';
+  let what='';
+  if(s.stage!=null){
+    const name={ timing:()=>sdStageName(SD_STAGES[s.stage]), 'rhythm-guitar':()=>spStageName(SP_STAGES[s.stage]),
+      triads:()=>tsStageName(TS_STAGES[s.stage]), fretrun:()=>rnStageName(RN_STAGES[s.stage]),
+      limits:()=>lmStageName(LM_STAGES[s.stage]), improv:()=>ivStageName(IV_STAGES[s.stage]),
+      songchords:()=>{ const m=s.sid.slice(-3); return t('sch_st_'+m+'_'+SCH_STAGES[m][s.stage].id); } }[s.track];
+    what=t('st_n').replace('{n}', s.stage+1).replace('{m}', lvStageCount(s))+' · '+name();
+  } else if(s.sets!=null){
+    what = s.track==='degfind' ? t('lv_sets_deg').replace('{d}', [].concat(...DG_LEVELS.slice(0, s.sets)).map(dgTxt).join(' '))
+                               : t('lv_sets_ear').replace('{n}', s.sets).replace('{m}', earLevels().length);
+  } else if(s.track==='fretfind') what=t('ff_mode_'+s.set.mode)+(s.set.notes==='all' ? ' · '+t('lv_all12') : '');
+  else if(s.track==='echo') what=t('lv_echo_n').replace('{n}', ECHO_SIZES[s.set.size])+' · '+t('ec_motion_'+s.set.motion);
+  return t(tr.label)+' · '+what;
+}
+function lvStageCount(s){
+  if(s.track==='songchords') return SCH_STAGES[s.sid.slice(-3)].length;
+  return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES })[s.track].length;
+}
+let lvJamFor = null;            
+function lvApplyKey(i){
+  const k=lvKey(i);
+  if(keyRoot!==k.pc || scIdx!==k.sc) setKey(k.pc, k.lbl, k.sc);
+  if(tempo!==LEVELS[i].bpm) setTempo(LEVELS[i].bpm);
+}
+function lvPickStage(id, n, k){ if(stageAt(id, n)!==k || !stageProg[id]) stagePick(id, k); }
+function lvOpenStep(i, s){
+  lvJamFor=null;
+  lvApplyKey(i);
+  if(s.stage!=null) lvPickStage(lvStageId(s), lvStageCount(s), s.stage);
+  if(s.track==='fretfind'){ ffMode=s.set.mode; ffNotes=s.set.notes; if(s.set.strings) ffStrings=s.set.strings.slice(); }
+  if(s.track==='echo'){ echoSize=s.set.size; echoMotion=s.set.motion; }
+  if(s.track==='degfind') dgSet='grow';
+  saveState();
+  startTrack(s.track);
+  if(s.track==='timing' && sd){ sdApplyStage(); renderTiming(); }
+  if(s.track==='rhythm-guitar' && spDrill) spApplyStage();
+}
+function lvOpenJam(i){
+  lvApplyKey(i);
+  const k=LEVELS[i].jam;
+  lvPickStage('improv', IV_STAGES.length, k);
+  ivApplyStage(k);
+  saveState();
+  startTrack('improv');
+  lvJamFor=i;
+  if(iv) renderImprov();
+}
+function lvAfterJam(run){
+  const i=lvJamFor;
+  if(i==null || !run || run.short || i!==lvNow()) return null;
+  if(ivStageNow()!==LEVELS[i].jam || !ivMatchesStage() || run.changes<IV_STAGE_MIN) return null;
+  if(!lvAllDone(i)) return 'wait';
+  const pass = run.pct>=LV_JAM_PCT && !(ivRest && run.restNoise>0);
+  const moved=stageRun('levels', pass, LEVELS.length);
+  saveState();
+  if(moved==='up') lvJamFor=null;
+  return moved || (pass ? 'counted' : 'miss');
+}
+function lvLastPlayed(track){
+  const tr=trackById(track); if(!tr || !tr.sess) return 0;
+  const fam=sessFamily(tr.sess); let t0=0;
+  learner.sessions.forEach(s=>{ if(fam.includes(sessNs(s.drill)) && s.t>t0) t0=s.t; });
+  return t0;
+}
+function lvPlan(now){
+  now=(typeof now==='number')?now:Date.now();
+  const i=lvNow(), L=LEVELS[i], today=localDay(now), out=[], used=new Set();
+  const row=(kind, track, step)=>{ const tr=trackById(track); if(!tr || used.has(track)) return;
+    used.add(track); out.push({ kind, track, step, done:trackRunOn(tr, today) }); };
+  const open=L.steps.map((s,k)=>({ s, k })).filter(x=>!lvStepDone(x.s));
+  const warm=open.find(x=>x.s.cat==='rhythm') || L.steps.map((s,k)=>({ s, k })).find(x=>x.s.cat==='rhythm');
+  if(warm) row('warm', warm.s.track, warm.k);
+  const due=(learnerReview(now).due||[]).find(d=>d.reason!=='new' && trackById(d.track) && !used.has(d.track));
+  if(due){ row('review', due.track, null); Object.assign(out[out.length-1], { n:due.n, reason:due.reason }); }
+  const byAge=open.filter(x=>!used.has(x.s.track)).sort((a,b)=>lvLastPlayed(a.s.track)-lvLastPlayed(b.s.track));
+  const first=byAge[0];
+  if(first){ row('new', first.s.track, first.k);
+    const second=byAge.find(x=>x.s.cat!==first.s.cat && !used.has(x.s.track)) || byAge.find(x=>!used.has(x.s.track));
+    if(second) row('new', second.s.track, second.k); }
+  out.push({ kind:'jam', track:'improv', step:null, done:lvJamDoneToday(today), ready:lvAllDone(i) });
+  return out;
+}
+function lvJamDoneToday(day){
+  return learner.sessions.some(s=>localDay(s.t)===day && /^improv:stage-/.test(s.drill));
+}
+function lvRowWhy(r){
+  if(r.done) return t('td_done_row');
+  if(r.kind==='jam') return r.ready ? t('lv_jam_counts').replace('{p}', LV_JAM_PCT) : t('lv_jam_wait');
+  if(r.kind==='review') return t('lv_review')+' · '+(r.reason==='due' ? t('next_due').replace('{n}', r.n) : t('next_'+r.reason));
+  const s=LEVELS[lvNow()].steps[r.step];
+  return (r.kind==='warm' ? t('lv_warm')+' · ' : '')+lvStepTxt(s).split(' · ').slice(1).join(' · ');
+}
+function lvOpenRow(code){
+  const i=lvNow(), L=LEVELS[i];
+  if(code==='jam'){ lvOpenJam(i); return; }
+  const m=/^step:(\d+)$/.exec(code);
+  if(m && L.steps[+m[1]]){ lvOpenStep(i, L.steps[+m[1]]); return; }
+  lvJamFor=null;
+}
+function lvPick(i){ stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i))); lvJamFor=null; }
 const MT_FFT = 2048;
 const MT_CLARITY = 0.9, MT_RMS = 0.008;
 const MT_HZ_LO = 60, MT_HZ_HI = 1400;
@@ -9415,24 +9639,37 @@ const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'me
                       scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'grid', improv:'note', echo:'echo', limits:'note' };
 const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
-function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
   const host=document.getElementById('next-up'); if(!host) return;
   const nx=nextUp(), tr=nx ? trackById(nx.track) : null;
   host.hidden=!tr; if(!tr){ host.innerHTML=''; return; }
   const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const td=learnerToday(), plan=todayPlan();
+  const td=learnerToday(), plan=lvPlan();
   const left=Math.max(0, td.goal-td.done), frac=Math.min(1, td.done/td.goal);
   const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
   const ring='<div class="td-ring" role="img" aria-label="'+esc(t('td_ring').replace('{d}', Math.min(td.done, td.goal)).replace('{g}', td.goal))+'">'+
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
-  const inPlan=plan.find(p=>!p.done);
-  const head=inPlan || { track:tr.id, reason:nx.reason, n:nx.n };
+  const lv=lvNow(), L=LEVELS[lv], nSteps=L.steps.length, kDone=lvStepsDone(lv);
+  const lvAttr=r=>r.kind==='jam' ? ' data-lv="jam"' : r.step!=null ? ' data-lv="step:'+r.step+'"' : '';
+  const head=plan.find(p=>!p.done) || plan[plan.length-1];
   const htr=trackById(head.track) || tr;
-  const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
-  host.innerHTML=
+  const headName=head.kind==='jam' ? t('lv_jam') : t(htr.label);
+  const level=
+    '<div class="lv-head">'+
+      '<button type="button" class="btn lv-go" data-lvgo="-1" aria-label="'+esc(t('lv_prev'))+'"'+(lv===0?' disabled':'')+'>‹</button>'+
+      '<div class="lv-txt"><div class="td-lab">'+esc(t('lv_n').replace('{n}', lv+1).replace('{m}', LEVELS.length))+(lvPassed()>lv ? ' · ✓' : '')+'</div>'+
+        '<div class="lv-name">'+esc(lvName(lv))+'</div>'+
+        '<div class="lv-goal">'+esc(lvGoal(lv))+'</div>'+
+        '<div class="lv-meta">'+esc(lvKeyTxt(lv)+' · '+L.bpm+' BPM')+'</div></div>'+
+      '<button type="button" class="btn lv-go" data-lvgo="1" aria-label="'+esc(t('lv_next'))+'"'+(lv===LEVELS.length-1?' disabled':'')+'>›</button>'+
+    '</div>'+
+    '<details class="lv-steps"><summary>'+esc(t('lv_steps').replace('{k}', kDone).replace('{n}', nSteps))+'</summary>'+
+      L.steps.map((s,k)=>'<button type="button" class="lv-step'+(lvStepDone(s)?' done':'')+'" data-track="'+esc(s.track)+'" data-lv="step:'+k+'">'+
+        '<span class="lv-mark">'+(lvStepDone(s) ? ico('check') : '')+'</span><span>'+esc(lvStepTxt(s))+'</span></button>').join('')+
+    '</details>';
+  host.innerHTML=level+
     '<div class="td-head">'+ring+
       '<div class="td-goal"><div class="td-lab">'+esc(t('td_goal').replace('{n}', td.goal))+'</div>'+
       '<div class="td-big">'+esc(left===0 ? t('td_reached') : left===1 ? t('td_left_1') : t('td_left_n').replace('{n}', left))+'</div></div>'+
@@ -9441,14 +9678,13 @@ function renderNextUp(){
     '<div class="pp-title td-plan-h">'+esc(t('td_plan'))+'</div>'+
     '<div class="td-plan">'+plan.map(p=>{
       const ptr=trackById(p.track);
-      return '<button type="button" class="td-row'+(p.done?' done':'')+(p.track===htr.id?' next':'')+'" data-track="'+esc(p.track)+'">'+
+      return '<button type="button" class="td-row'+(p.done?' done':'')+(p===head?' next':'')+(p.kind==='jam'?' td-jam':'')+'" data-track="'+esc(p.track)+'"'+lvAttr(p)+'>'+
         '<span class="td-ico">'+trackIcon(p.track)+'</span>'+
-        '<span class="td-txt"><span class="td-name">'+esc(t(ptr.label))+'</span><span class="td-why">'+esc(planWhy(p))+'</span></span>'+
+        '<span class="td-txt"><span class="td-name">'+esc(p.kind==='jam' ? t('lv_jam') : t(ptr.label))+'</span><span class="td-why">'+esc(lvRowWhy(p))+'</span></span>'+
         (p.done ? '<span class="td-check">'+ico('check')+'</span>' : '')+
       '</button>';
     }).join('')+'</div>'+
-    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
-    (inPlan ? '' : '<p class="next-why">'+esc(why)+'</p>');
+    '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'"'+lvAttr(head)+'>'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(headName)+'</span></button>';
   const prev=renderNextUp._done;
   renderNextUp._done=td.done;
   if(prev!=null && prev<td.goal && td.done>=td.goal) celebrateGoal(host);
@@ -9885,8 +10121,11 @@ applyA11y();
 { const dq=document.getElementById('drill-ctx-quit'); if(dq) dq.onclick=quitDrill; }
 { const ph=document.getElementById('practice-home');
   if(ph) ph.addEventListener('click', e=>{
+    const go=e.target.closest('[data-lvgo]');
+    if(go){ lvPick(lvNow()+(+go.dataset.lvgo)); renderPractice(); return; }
     const card=e.target.closest('[data-track]');
-    if(card) startTrack(card.dataset.track);
+    if(card && card.dataset.lv) lvOpenRow(card.dataset.lv);
+    else if(card){ lvJamFor=null; startTrack(card.dataset.track); }
     applyDrillCtx();
   }); }
 { const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
@@ -9934,6 +10173,8 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
     getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    LEVELS, LV_JAM_PCT, lvNow, lvPassed, lvPick, lvPlan, lvStepDone, lvStepsDone, lvAllDone, lvStepTxt, lvKey, lvSetsDone, lvOpenRow, lvAfterJam,
+    getLvJamFor:()=>lvJamFor, getIvSetup2:()=>({ stage:ivStageNow(), over:ivOver }),
     startLimits:()=>startTrack('limits'), getLm:()=>lm, lmPlay, lmStop, lmHeard, lmAllowed, lmInside, lmRestBar, lmScore, LM_STAGES,
     lmTickNow:(t,c)=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v)=>{ lmMic.on=!!v; }, setLmStr:(v)=>{ lmStr=v; },
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,

@@ -233,7 +233,7 @@ if (T) {
    'mode_practice','practice_h','ff_title','ff_meta','iv_title','iv_meta',
    'drill_quit','drill_complete','drill_score',
    'drill_time','drill_again','drill_done','seam_drill',
-   'next_due','next_new','next_stale','next_slipping','next_any',
+   'next_due','next_stale','next_slipping',
    'badge_mic','unit_bars','drill_rhythm','drill_rhythm_meta','sp_over','sp_free','sp_yours',
    'ear_level','prog_unscored',
    'prog_title','prog_accuracy','prog_streak','prog_sessions',
@@ -276,7 +276,7 @@ if (T) {
      In this order: they share the one booted page and its state. */
   const byShort = {}; T.QUALITIES.forEach((q, i) => { byShort[q.short] = i; });
   const ctx = { ok, approx, html, dom, win, T, byShort };
-  ['practice','drills','layout','music','plan','reference','mic','data','exercises','clarity','honesty']
+  ['practice','drills','layout','music','plan','reference','mic','data','exercises','levels','clarity','honesty']
     .forEach(area => require('./smoke/' + area + '.js')(ctx));
 }
 

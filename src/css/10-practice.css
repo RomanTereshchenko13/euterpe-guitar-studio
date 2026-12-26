@@ -25,7 +25,6 @@
   /* Next up and the progress card */
   .practice-progress-card, .practice-next-card { padding: 18px 20px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); }
   .next-go { white-space: normal; text-align: left; }
-  .next-why { color: var(--text-dim); font-size: 13px; margin-top: 10px; }
   /* Next up and progress share a row on desktop ("what now?" first), and stack below 940px */
   #ph-top-block { display: grid; gap: 14px; margin-bottom: 8px; }
   @media (min-width: 941px) {
@@ -330,3 +329,19 @@
 #lm-board .dot.lm-heard-in { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
 #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { #lm-board .dot.lm-heard-in, #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: none; } }
+
+/* Today's level: ‹ name and goal › over its steps; the jam row stands out a little */
+.lv-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.lv-txt { flex: 1; min-width: 0; }
+.lv-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.lv-goal { font-size: 14px; color: var(--text-dim); margin-top: 2px; }
+.lv-meta { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+.lv-go { min-width: 36px; padding: 6px 10px; font-size: 18px; }
+.lv-steps { margin: 0 0 12px; }
+.lv-steps summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-dim); padding: 4px 0; }
+.lv-step { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: 13px; padding: 5px 2px; cursor: pointer; }
+.lv-step.done { color: var(--text-dim); }
+.lv-mark { width: 16px; flex: none; color: var(--root); }
+.td-row.td-jam .td-name { color: var(--root); }
+.lv-note { font-weight: 600; }
+
