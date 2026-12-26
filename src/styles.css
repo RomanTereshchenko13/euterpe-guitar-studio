@@ -1031,6 +1031,7 @@
   .td-ring { position: relative; width: 72px; height: 72px; flex: none; }
   .td-ring svg { display: block; }
   .td-track { fill: none; stroke: var(--bg-raise); stroke-width: 8; }
+  .td-fill.zero { stroke-width: 0; }
   .td-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; transition: stroke-dasharray 0.5s ease; }
   .td-ring-n { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 15px; font-weight: 700; }
   .td-goal { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
@@ -1072,7 +1073,7 @@
   .nut { width: 8px; background: linear-gradient(90deg, #C9BD9C, #F4EBD3 50%, #C9BD9C); box-shadow: 2px 0 3px rgba(0, 0, 0, 0.5); }
   .cell { border-right-width: 3px; border-image: linear-gradient(180deg, #F1ECE2 0%, #9C968A 60%, #6E6A62 100%) 1; }
   .cell::before, .ocell::before { background: linear-gradient(180deg, #8A8479, #F3EEE2 45%, #7C766B); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45); }
-  .cell.inlay::after { width: 12px; height: 12px; background: radial-gradient(circle at 35% 30%, #FFFDF6, #D9D2C2 55%, #A79F8E); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+  .cell.inlay::after { width: 10px; height: 10px; background: radial-gradient(circle at 35% 30%, rgba(255, 253, 246, 0.85), rgba(217, 210, 194, 0.6) 55%, rgba(167, 159, 142, 0.5)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
   .board .dot { box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), inset 0 2px 2px rgba(255, 255, 255, 0.28), 0 3px 6px rgba(0, 0, 0, 0.5); }
   .board .dot.in-shape { box-shadow: 0 0 0 2px #1A120A, 0 0 0 4px var(--text), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 3px 6px rgba(0, 0, 0, 0.5); }
   .board .dot.playing { box-shadow: 0 0 0 3px #1A120A, 0 0 0 5px #fff, 0 0 18px 4px rgba(255, 255, 255, 0.45); }
@@ -1092,7 +1093,9 @@
     padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   }
   body.neck-focus .srow { height: clamp(38px, calc((100dvh - 130px) / 6), 72px); }
-  body.neck-focus .dot { width: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); height: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); font-size: 12px; }
+  /* the rows grow; the notes stay a fixed size so every fret keeps its width */
+  body.neck-focus .dot { width: 33px; height: 33px; font-size: 11px; }
+  body.neck-focus .cell { min-width: 0; }
 
   /* --- the drill screen: a calm setup card, a quiet hint, a stage that leads --- */
   .drill-ctx { gap: 8px; }

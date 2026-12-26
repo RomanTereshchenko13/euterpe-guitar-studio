@@ -45,7 +45,7 @@ function renderNextUp(){
   const C=2*Math.PI*30, dash=(C*frac).toFixed(1)+' '+C.toFixed(1);
   const ring='<div class="td-ring" role="img" aria-label="'+esc(t('td_ring').replace('{d}', Math.min(td.done, td.goal)).replace('{g}', td.goal))+'">'+
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
-    '<circle cx="36" cy="36" r="30" class="td-fill" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
+    '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
   // the head of the plan that is not done yet; with all done, the head of the queue
   const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
