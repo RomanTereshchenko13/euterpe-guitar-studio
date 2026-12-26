@@ -25,7 +25,11 @@ function scDeg(iv: number, ivs: number[]): string { return (iv===6 && ivs.includ
 export const GAP_DEG: Record<number, number>={0:1,1:2,2:2,3:3,4:3,5:4,6:5,7:5,8:6,9:6,10:7,11:7};
 /* Never reorder: scIdx is saved. `grp` is the key sheet's tier (the common keys, then
    "more"); `kn` is the short form the key chip reads ("A minor"). */
-interface Scale { iv: number[]; en: string; uk: string; grp: 'basic' | 'mode'; kn: { en: string; uk: string } }
+/* `parent`, on a mode of harmonic or melodic minor: the scale it comes from (`si`), that
+   scale's tonic `off` semitones up on letter `deg`, and the major its key signature is
+   written in, `sigOff` semitones up on letter `sigDeg` */
+interface ScaleParent { si: number; off: number; deg: number; sigOff: number; sigDeg: number }
+interface Scale { iv: number[]; en: string; uk: string; grp: 'basic' | 'mode'; kn: { en: string; uk: string }; parent?: ScaleParent }
 export const SCALES: Scale[]=[
   {iv:[0,2,4,5,7,9,11],en:'Major (Ionian)',uk:'Мажор (іонійський)',             grp:'basic', kn:{en:'major',uk:'мажор'}},
   {iv:[0,2,3,5,7,9,10],en:'Dorian',uk:'Дорійський',                             grp:'mode',  kn:{en:'Dorian',uk:'дорійський'}},
@@ -39,6 +43,11 @@ export const SCALES: Scale[]=[
   {iv:[0,3,5,6,7,10],en:'Blues (minor)',uk:'Блюзова (мінорна)',                 grp:'basic', kn:{en:'blues',uk:'блюз'}},
   {iv:[0,2,3,5,7,8,11],en:'Harmonic minor',uk:'Гармонічний мінор',              grp:'mode',  kn:{en:'harmonic minor',uk:'гарм. мінор'}},
   {iv:[0,2,3,5,7,9,11],en:'Melodic minor',uk:'Мелодичний мінор',                grp:'mode',  kn:{en:'melodic minor',uk:'мел. мінор'}},
+  // appended, so saved indices keep their meaning
+  {iv:[0,1,4,5,7,8,10],en:'Phrygian dominant',uk:'Фригійський домінантовий',      grp:'mode',  kn:{en:'Phrygian dominant',uk:'фриг. домінантовий'},
+   parent:{ si:10, off:5, deg:4, sigOff:8, sigDeg:6 }},
+  {iv:[0,2,4,6,7,9,10],en:'Lydian dominant',uk:'Лідійський домінантовий',         grp:'mode',  kn:{en:'Lydian dominant',uk:'лід. домінантовий'},
+   parent:{ si:11, off:7, deg:5, sigOff:10, sigDeg:7 }},
 ];
 export function sName(s: { en: string; uk: string }): string { return lang==='en'?s.en:s.uk; }
 export function sKeyName(s: Scale): string { return lang==='en'?s.kn.en:s.kn.uk; }
