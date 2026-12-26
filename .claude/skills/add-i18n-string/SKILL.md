@@ -5,7 +5,7 @@ description: Add or change a user-facing UI string in Euterpe with paired Ukrain
 
 # Add a UI string (UK + EN, symmetric)
 
-Every user-facing string lives in `src/js/03-i18n.js` in the `I18N` object, which
+Every user-facing string lives in `src/js/core/03-i18n.js` in the `I18N` object, which
 has two parallel blocks: `uk` (Ukrainian) and `en` (English). **The smoke suite
 fails if a key exists in one block but not the other** — symmetry is enforced.
 
@@ -26,7 +26,7 @@ fails if a key exists in one block but not the other** — symmetry is enforced.
 ## Steps
 
 1. Add the key + value in the `uk` block and the `en` block of
-   `src/js/03-i18n.js`.
+   `src/js/core/03-i18n.js`.
 2. Reference it from the rendering code the same way neighbouring strings are
    looked up (find an existing use of a sibling key and mirror it).
 3. Rebuild and test:

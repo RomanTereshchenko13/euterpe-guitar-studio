@@ -1,0 +1,162 @@
+  /* ---- landscape phones (wide, very short) ----
+     The portrait shell would bury the neck under the header. Here the header is static
+     (the condense and magnetic-neck JS stand down below this height) and the page splits:
+     controls scroll on the left, the neck stays pinned on the right. The :has() gate (an
+     id) outranks `.layout.no-aside`; after the portrait block so it wins. */
+  @media (max-width: 940px) and (max-height: 500px) {
+    header { position: static; padding-top: max(10px, env(safe-area-inset-top)); }
+    .brand-desc { display: none; }
+    .brand h1 { font-size: 22px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 7px; }
+    .layout:has(#board-region:not([hidden])) {
+      grid-template-columns: minmax(0,1fr) minmax(300px, 46%);
+      /* the left column keeps the portrait order; #shapes-card needs an explicit slot or it
+         auto-places to the end */
+      grid-template-areas:
+        "strip     board"
+        "main      board"
+        "shapes    board"
+        "aside     board"
+        "boardmeta boardmeta";
+      column-gap: 16px;
+      padding-top: 12px;
+    }
+    /* ...but not in Practice: #board-region's [hidden] follows the TAB, and an id inside
+       :has() outranks `body.mode-practice .layout`, so the single column is restated here
+       at that specificity */
+    body.mode-practice .layout:has(#board-region:not([hidden])) {
+      grid-template-columns: minmax(0,1fr);
+      grid-template-areas: "main";
+      column-gap: 0;
+    }
+    /* pinned to the top of the right column (static header, so 8px, not --hdr-h) */
+    .layout:has(#board-region:not([hidden])) #board-region {
+      position: sticky; top: 8px; align-self: start;
+      background: var(--bg); z-index: 5; box-shadow: none; padding-top: 0;
+    }
+    .aside { position: static; }
+    /* the changelog modal's padding leaves no room on a short screen */
+    .cl-overlay { padding: 16px; }
+    .cl-modal { max-height: calc(100vh - 32px); }
+    /* the tuner is most likely used with the phone propped sideways: shrink the note so the
+       needle fits without scrolling */
+    .mt-body { padding: 12px 20px 14px; gap: 8px; }
+    .mt-note-wrap { min-height: 40px; }
+    .mt-note { font-size: 38px; }
+    .mt-mic .mt-hint { display: none; }
+  }
+
+  /* the quality picker in labelled tiers (basic / sevenths / extended), in the chord sheet */
+  .row-quals { margin-bottom: 13px; }
+  /* the CHORD label left, the "more" toggle right on the same line */
+  .quals-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+  .quals-head .ctrl-label { margin-right: 0; }
+  #ch-quals { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-start; }
+  .qual-grp { display: flex; flex-direction: column; gap: 5px; }
+  .qual-grp-lab { font-size: 10px; font-weight: 600; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+  /* the "more" toggle for the seventh + extended tiers */
+  .qual-more { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-dim); background: transparent; border: 1px solid var(--border-strong); border-radius: 7px; padding: 4px 10px; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: all 0.12s; }
+  .qual-more:hover { color: var(--text); border-color: var(--text-faint); }
+  .qual-more[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+
+  /* ---- chord diagrams ---- */
+  .chorddia { display: flex; flex-wrap: wrap; gap: 14px; margin: 4px 0 18px; align-items: flex-start; }
+  .cd-head { display: flex; align-items: baseline; gap: 10px; margin: 4px 0 9px; flex-wrap: wrap; }
+  .cd-head .cd-h { font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cd-head .cd-hint { font-size: 11px; color: var(--text-faint); font-style: italic; }
+  .chordbox { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px 10px; font-family: inherit; text-align: left; transition: border-color 0.12s, box-shadow 0.12s, background 0.12s; }
+  /* a pickable card: a radio mark in the corner, filled on the selected one */
+  button.chordbox { position: relative; cursor: pointer; color: var(--text); }
+  button.chordbox::after { content: ''; position: absolute; top: 12px; right: 12px; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--text-faint); }
+  button.chordbox.sel::after { border-color: var(--root); background: var(--root); box-shadow: inset 0 0 0 2px var(--bg-panel); }
+  button.chordbox:hover { border-color: var(--text-faint); background: var(--bg-panel-2); transform: translateY(-1px); }
+  button.chordbox:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chordbox.sel { border-color: var(--root); box-shadow: 0 0 0 2px rgba(107,165,58,0.32); }
+  .chordbox.tri { cursor: default; }
+  .chordbox .cb-name { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; margin-bottom: 8px; color: var(--text); }
+  .chordbox svg { display: block; }
+  .chordbox .cb-cap { font-size: 11px; color: var(--text-faint); margin-top: 7px; max-width: 160px; }
+  .chordbox .cb-plays { font-size: 11px; font-weight: 600; color: var(--root); margin-top: 4px; }
+  /* "More / Fewer shapes", low-key on its own line */
+  .cd-more { margin-top: 2px; font-size: 12px; padding: 6px 12px; }
+  .cd-string { stroke: var(--line-string); stroke-width: 1.3; }
+  .cd-fret { stroke: var(--line-fret); stroke-width: 1.3; }
+  .cd-nut { stroke: #d8cba8; stroke-width: 4; }
+  .cd-dot { fill: var(--fifth); cursor: pointer; }
+  .cd-dot:hover { stroke: #fff; stroke-width: 1.5; }
+  .cd-dot.d-root { fill: var(--root); }
+  .cd-dot.d-third { fill: var(--third); }
+  .cd-dot.d-fifth { fill: var(--fifth); }
+  .cd-dot.d-sev { fill: var(--seventh); }
+  .cd-dot.d-ext { fill: var(--ext); }
+  .cd-mark { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; fill: var(--text-dim); }
+  .cd-pos { font-family: 'JetBrains Mono', monospace; font-size: 10px; fill: var(--text-faint); }
+  .cd-fing { font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; fill: #0e1408; dominant-baseline: central; pointer-events: none; }
+
+  /* ---- left-handed: mirror the neck, keep glyphs readable ---- */
+  .board.lefty, .fretnums.lefty { transform: scaleX(-1); }
+  .board.lefty .dot, .board.lefty .slabel { transform: scaleX(-1); }
+  .board.lefty .dot:hover { transform: scaleX(-1) scale(1.18); }
+  .board.lefty .dot.playing { transform: scaleX(-1) scale(1.34); }
+  .fretnums.lefty .fretnum { transform: scaleX(-1); }
+
+  /* ---- desktop board scale-up ----
+     Cell width already grows with the screen (cellW()), but the vertical size is CSS, so a
+     wide screen would get a thin strip. These tiers grow string spacing, dots and labels.
+     The 30px slabel/ocell widths stay (leftFixed() hardcodes them for alignment), and dots
+     stay ≤33px to fit the CELL_MIN=34 "All frets" cell. min-width only, so phones are untouched. */
+  @media (min-width: 941px) {
+    .srow { height: 46px; }
+    .dot { width: 30px; height: 30px; font-size: 11px; }
+    .slabel { font-size: 13px; }
+    .fretnum { font-size: 12px; }
+  }
+  @media (min-width: 1280px) {
+    .srow { height: 52px; }
+    .dot { width: 33px; height: 33px; font-size: 12px; }
+  }
+
+  /* ---- mobile ---- */
+  /* phones, portrait (narrow) and landscape (short): a one-row legend without degree
+     hints, and no "tap a card" hint, so both orientations read the same */
+  @media (max-width: 600px), (max-height: 500px) {
+    .legend { gap: 12px; margin-top: 13px; }
+    .leg { font-size: 11.5px; gap: 5px; }
+    .leg-deg { display: none; }
+    #shapes-body .cd-hint { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding: 0 14px; }
+    .brand h1 { font-size: 25px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 8px; }
+    /* brand only: the description goes, the nav is the bottom bar */
+    .brand-desc { display: none; }
+    /* panel control rows swipe instead of wrapping into tall blocks; the root pickers keep
+       wrapping so all 12 roots stay visible */
+    .row > .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    .row > .group::-webkit-scrollbar { display: none; }
+    /* in a row that scrolls sideways a button keeps its width; shrunk, "A ↔ D" broke over three lines */
+    .row > .group > .btn, #ch-quals .group > .btn, #sc-fams .group > .btn { flex-shrink: 0; white-space: nowrap; }
+    /* the key sheet's root picker wraps, so all 12 stay visible */
+    .row > .group.root-row { flex-wrap: wrap; overflow-x: visible; }
+    /* the quality and scale pickers: tiers stacked, each swiping horizontally */
+    #ch-quals, #sc-fams { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; overflow: visible; }
+    #ch-quals .group, #sc-fams .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+    /* fade the right edge only when a swipe group overflows (.scrollable, set by JS) */
+    .row > .group.scrollable, #ch-quals .group.scrollable, #sc-fams .group.scrollable {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+    }
+    #ch-quals .group::-webkit-scrollbar, #sc-fams .group::-webkit-scrollbar { display: none; }
+    .sheet.toolbar { gap: 8px 10px; }
+    input[type="range"] { width: 92px; }
+    .tempo-row input[type="range"] { flex: 1 1 auto; width: auto; min-width: 0; }
+    /* finger-sized dots: tapping a dot is the app's primary verb */
+    .dot { width: 33px; height: 33px; font-size: 11px; }
+    .btn { padding: 8px 12px; }
+    .langbtn { padding: 7px 12px; }
+    .seq-chip .x { padding: 4px 6px; opacity: 0.85; }
+  }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-faint); display: flex; align-items: center; gap: 18px; }
+

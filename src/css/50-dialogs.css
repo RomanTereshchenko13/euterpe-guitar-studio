@@ -1,0 +1,119 @@
+  /* ---- changelog modal ---- */
+  .cl-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: none; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 100; }
+  .cl-overlay.open { display: flex; animation: fade 0.18s ease; }
+  .cl-modal { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 14px; max-width: 560px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+  .cl-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; border-bottom: 1px solid var(--border); }
+  .cl-head h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 19px; }
+  .cl-close { font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1; color: var(--text-dim); background: transparent; border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 9px; cursor: pointer; transition: all 0.12s; }
+  .cl-close:hover { color: var(--text); border-color: var(--text-faint); }
+  .cl-body { padding: 6px 18px 18px; overflow-y: auto; }
+  .cl-rel { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .cl-rel:last-child { border-bottom: none; }
+  .cl-rel-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .cl-ver { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--text); }
+  .cl-rel.current .cl-ver { color: var(--accent); }
+  .cl-badge { font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0e1408; background: var(--accent); border-radius: 5px; padding: 2px 6px; }
+  .cl-date { font-size: 11px; color: var(--text-faint); margin-left: auto; }
+  .cl-rel ul { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .cl-rel li { position: relative; padding-left: 16px; font-size: 13px; color: var(--text-dim); line-height: 1.45; }
+  .cl-rel li::before { content: '—'; position: absolute; left: 0; color: var(--text-faint); }
+  /* only the newest releases ship (build.js); this links to the full history */
+  .cl-older { padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; }
+  .cl-older a { color: var(--text-faint); text-decoration: none; }
+  .cl-older a:hover, .cl-older a:focus-visible { color: var(--accent); text-decoration: underline; }
+
+  /* ---- keyboard-shortcuts cheat-sheet ---- */
+  .kbd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 100; }
+  .kbd-overlay.open { display: flex; animation: fade 0.18s ease; }
+  .kbd-modal { background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 14px; max-width: 430px; width: 100%; box-shadow: 0 18px 50px rgba(0,0,0,0.5); }
+  .kbd-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 11px; }
+  .kbd-row { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--text-dim); }
+  .kbd-keys { display: flex; align-items: center; gap: 4px; flex: 0 0 104px; }
+  .kbd-row kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text); background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; padding: 3px 7px; min-width: 22px; text-align: center; line-height: 1.2; }
+  /* the desktop link in the footer; no keyboard on phones */
+  .kbd-hint-bar { display: none; }
+  .kbd-open-btn { display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 12px; color: var(--text-faint); background: transparent; border: none; cursor: pointer; padding: 4px 0; transition: color 0.12s; }
+  .kbd-open-btn:hover { color: var(--text-dim); }
+  .kbd-open-btn kbd { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: var(--text-dim); background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-radius: 5px; padding: 1px 6px; }
+  @media (min-width: 941px) { .kbd-hint-bar { display: block; } }
+
+  /* ===================== Accessibility =====================
+     The note-function colours carry meaning by hue alone, so two opt-in body classes
+     (Settings, applyA11y), pure CSS:
+       .cb-palette — the Okabe–Ito colour-blind-safe set
+       .fn-shapes  — a distinct dot silhouette per function */
+  body.cb-palette {
+    --root: #0072B2; --third: #E69F00; --fifth: #009E73; --seventh: #D55E00;
+    --ext: #CC79A7; --sc-other: #9b9486; --natural: #56B4E9; --sharp: #E69F00;
+  }
+  /* the dark root/seventh fills get white text */
+  body.cb-palette .d-root, body.cb-palette .d-sev,
+  body.cb-palette .dot.quiz.hit, body.cb-palette .ear-choice.correct,
+  body.cb-palette .seq-chip.active, body.cb-palette .btn.metro.active,
+  body.cb-palette .co-beat.on { color: #fff; }
+  /* clip-path changes only the silhouette, so transforms and layout are untouched; the
+     root stays the circle */
+  body.fn-shapes .dot.d-third { border-radius: 4px; }                                                    /* square */
+  body.fn-shapes .dot.d-fifth { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }                  /* diamond */
+  body.fn-shapes .dot.d-sev   { clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); } /* hexagon */
+  body.fn-shapes .dot.d-ext   { clip-path: polygon(50% 0, 100% 100%, 0 100%); }                          /* triangle */
+
+  /* ---- first-run welcome (the .cl-overlay look) ---- */
+  .wc-modal { max-width: 440px; }
+  .wc-body { padding: 14px 20px 20px; }
+  .wc-lead { font-size: 14px; color: var(--text-dim); margin-bottom: 13px; }
+  /* its answers are .drill-cards, like the ones a visitor meets next */
+  .wc-choices { display: grid; gap: 10px; margin-bottom: 16px; }
+  .wc-actions { display: flex; justify-content: flex-end; }
+  .wc-actions .btn { font-size: 13px; }
+
+  /* ---- the tuner (the .cl-overlay look): read at arm's length, guitar in hand ---- */
+  .mt-modal { max-width: 420px; }
+  /* the modal is height-capped, so it scrolls on a short screen instead of clipping */
+  .mt-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .mt-readout { text-align: center; }
+  .mt-note-wrap { display: flex; align-items: baseline; justify-content: center; gap: 2px; min-height: 62px; }
+  .mt-note { font-family: 'Fraunces', serif; font-size: 58px; line-height: 1; font-weight: 500; color: var(--text); }
+  .mt-oct { font-family: 'JetBrains Mono', monospace; font-size: 19px; color: var(--text-faint); }
+  .mt-cents { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--text-dim); min-height: 19px; }
+  /* ±50 cents; the needle is placed by `left` %, offset by half its width */
+  .mt-track { position: relative; height: 42px; border-radius: 8px; background: var(--bg-panel-2); border: 1px solid var(--border); overflow: hidden; }
+  .mt-tick { position: absolute; top: 0; width: 1px; height: 11px; background: var(--border-strong); }
+  .mt-tick-mid { height: 100%; width: 2px; background: var(--border-strong); }
+  /* the in-tune band: ±5 cents = ±5% of the track */
+  .mt-zone { position: absolute; left: 45%; width: 10%; top: 0; bottom: 0; background: color-mix(in srgb, var(--root) 16%, transparent); }
+  .mt-needle { position: absolute; top: 4px; bottom: 4px; left: 50%; width: 4px; margin-left: -2px; border-radius: 3px; background: var(--text); transition: left 0.08s linear, background 0.18s ease; }
+  .mt-scale { display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; color: var(--text-faint); font-family: 'JetBrains Mono', monospace; }
+  /* state is colour AND the ♭/♯ of the scale row, never hue alone */
+  .mt-gauge.in-tune .mt-needle { background: var(--root); box-shadow: 0 0 12px color-mix(in srgb, var(--root) 70%, transparent); }
+  .mt-gauge[data-dir] .mt-needle { background: var(--third); }
+  .mt-gauge:not(.live) { opacity: 0.45; }
+  .mt-string { text-align: center; font-size: 12px; color: var(--text-dim); min-height: 17px; }
+  .mt-status { font-size: 12.5px; line-height: 1.5; color: var(--seventh); text-align: center; }
+  .mt-actions { display: flex; justify-content: center; }
+  .mt-actions .btn { font-size: 14px; padding: 9px 24px; }
+  .mt-hint { font-size: 11px; line-height: 1.5; color: var(--text-faint); text-align: center; }
+  /* the mic half keeps the body's own rhythm; the by-ear half sits under it */
+  .mt-mic { display: flex; flex-direction: column; gap: 14px; }
+  .mt-ear { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .mt-ear-body { display: flex; flex-direction: column; gap: 10px; }
+  .tuner-strings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .btn.tuner-str { min-width: 44px; min-height: 44px; padding: 8px 10px; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; }
+
+  /* ---- latency calibration row ---- */
+  .tb-cal { flex-wrap: wrap; }
+  .tb-cal input[type="range"] { width: 96px; }
+  .cal-status, .bk-status { font-size: 11px; line-height: 1.45; color: var(--text-dim); max-width: 260px; }
+
+  /* ---- scored timing readout: rendered only after a scored run ---- */
+  .scored-status { font-size: 12px; line-height: 1.5; color: var(--seventh); margin-top: 10px; }
+  .scored-panel { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 11px; background: var(--bg-panel); display: flex; flex-direction: column; gap: 5px; }
+  .sc-main { font-family: 'JetBrains Mono', monospace; }
+  .sc-main b { font-size: 30px; color: var(--text); }
+  .sc-main span { font-size: 12px; color: var(--text-dim); margin-left: 5px; }
+  .sc-verdict { font-size: 13px; font-weight: 600; color: var(--root); }
+  /* the self-hearing refusal is a caution, not a grade */
+  .sc-verdict.sc-warn { color: var(--seventh); font-weight: 500; line-height: 1.5; }
+  .sc-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
+  .sc-row b { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+

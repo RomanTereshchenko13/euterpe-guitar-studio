@@ -7,6 +7,7 @@
     "test": "npm --prefix tests test",
     "pretest": "node build.js",
     "lint": "node tools/lint.js",
+    "audit": "node tools/audit.js",
     "scroll-check": "node build.js && node tools/scroll-check.js"
   },
   "devDependencies": {

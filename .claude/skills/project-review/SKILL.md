@@ -30,10 +30,10 @@ know, reporting violations with `file:line` and a fix.
    edit to a generated file. (Editable sidecar exception: `manifest.webmanifest`.)
 
 2. **Edit `src/`, not `dist/`.** Changes to app behaviour/markup/styles belong in
-   `src/index.template.html`, `src/styles.css`, `src/js/NN-*.js`, `src/sw.template.js`.
+   `src/index.template.html`, `src/css/NN-*.css`, `src/js/<area>/NN-*.js`, `src/sw.template.js`.
 
 3. **i18n symmetry.** Every new/changed UI string must exist in **both** the `uk`
-   and `en` blocks of `src/js/03-i18n.js`, with matching meaning and (for
+   and `en` blocks of `src/js/core/03-i18n.js`, with matching meaning and (for
    changelog/list strings) matching bullet counts. An unpaired key fails tests —
    flag it before the suite does.
 
@@ -49,8 +49,8 @@ know, reporting violations with `file:line` and a fix.
    and concatenated by `build.js`, (c) solving a genuinely hard already-solved
    problem. Flag new runtime `fetch`/`import`/CDN URLs and any added dependency.
 
-6. **Version ↔ changelog coupling.** If `APP_VERSION` (`src/js/01-version.js`)
-   changed, there must be a matching top entry in `src/js/02-changelog.js` (and
+6. **Version ↔ changelog coupling.** If `APP_VERSION` (`src/js/core/01-version.js`)
+   changed, there must be a matching top entry in `src/js/core/02-changelog.js` (and
    vice-versa). User-facing changes should have a changelog entry. Sanity-check
    patch-vs-minor (polish = patch).
 

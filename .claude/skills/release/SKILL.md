@@ -5,7 +5,7 @@ description: Ship a new Euterpe version. Use when asked to release, cut a versio
 
 # Release a new Euterpe version
 
-Cut a release the safe way. `APP_VERSION` in `src/js/01-version.js` is the **single
+Cut a release the safe way. `APP_VERSION` in `src/js/core/01-version.js` is the **single
 source of truth** — everything else (generated `index.html`, `sw.js` cache name,
 `CHANGELOG.md`) is stamped from `src/` by `build.js`. Never hand-edit generated files.
 
@@ -19,8 +19,8 @@ When unsure, prefer patch — see the project's "small changes = patch" rule.
 
 ## 2. Edit the sources (never the generated files)
 
-1. `src/js/01-version.js` — set `APP_VERSION` to the new version.
-2. `src/js/02-changelog.js` — add a **new entry at the top** of the `CHANGELOG`
+1. `src/js/core/01-version.js` — set `APP_VERSION` to the new version.
+2. `src/js/core/02-changelog.js` — add a **new entry at the top** of the `CHANGELOG`
    array (newest first):
    ```js
    { v:'X.Y.Z', date:'YYYY-MM-DD',

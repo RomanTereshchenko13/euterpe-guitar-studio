@@ -145,7 +145,11 @@ function chordFingers(frets){
   const atMin=fretted.filter(o=>o.fr===minF);
   const higher=fretted.filter(o=>o.fr>minF);
   let next=1;
-  if(atMin.length>=2 && higher.length>=1){          // index bars the lowest fret
+  // the index bars the lowest fret when the hand has no other way (five or six fretted
+  // notes), or when the strings at that fret sit side by side (xx3211). Split by a
+  // higher note, as in D (xx0232), they get fingers of their own: 1-3-2, not 1-2-1.
+  const ix=atMin.map(o=>o.i), side=Math.max(...ix)-Math.min(...ix)+1===ix.length;
+  if(atMin.length>=2 && higher.length>=1 && (fretted.length>4 || side)){
     atMin.forEach(o=>{ map[o.i]=1; }); next=2;
     higher.forEach(o=>{ map[o.i]=Math.min(next++,4); });
   } else {

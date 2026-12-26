@@ -1,6 +1,6 @@
 /* Build: assemble the shipped single-file app from editable sources.
-   Concatenates src/js/*.js (alphabetical == intended order, files are
-   zero-padded 01..14) into one <script>, inlines src/styles.css into <style>,
+   Concatenates src/js/<area>/NN-*.js (in NN- order across the folders; tools/sources.js
+   is the one list) into one <script>, inlines src/css/NN-*.css into <style>,
    and writes index.html. No bundler, no transpile — pure string assembly, so
    the output stays a zero-runtime-dependency single file.
 
@@ -201,14 +201,16 @@ function parsesAsScript(code) {
 
 const tplSrc = fs.readFileSync(path.join(root, 'src', 'index.template.html'), 'utf8');
 const tpl = stripHtmlComments(tplSrc, c => c.includes('@@VERSION@@'));
-const css = fs.readFileSync(path.join(root, 'src', 'styles.css'), 'utf8');
+const sources = require('./tools/sources');
+const css = sources.readCss();
 
-const jsDir = path.join(root, 'src', 'js');
-const jsFiles = fs.readdirSync(jsDir).filter(f => f.endsWith('.js')).sort();
+const jsDir = sources.jsDir;
+const jsFiles = sources.jsFiles;
+const CHANGELOG_FILE = sources.jsFile('02-changelog.js');
 
 // The changelog is the single source of truth for BOTH the in-app modal and
 // CHANGELOG.md, so it's parsed once here and consumed twice below.
-const changelogSrc = fs.readFileSync(path.join(jsDir, '02-changelog.js'), 'utf8');
+const changelogSrc = fs.readFileSync(path.join(jsDir, CHANGELOG_FILE), 'utf8');
 const arrMatch = changelogSrc.match(/=\s*(\[[\s\S]*\]);/);
 if (!arrMatch) throw new Error('could not locate CHANGELOG array in 02-changelog.js');
 const CHANGELOG = new Function('return ' + arrMatch[1])();
@@ -231,7 +233,7 @@ if (fs.existsSync(samplesDir)) {
   });
 }
 const jsRaw = jsFiles
-  .map(f => (f === '02-changelog.js' ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
+  .map(f => (f === CHANGELOG_FILE ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
   .join('')
   .replace("'@@SAMPLES@@'", () => JSON.stringify(samples));
 
@@ -301,7 +303,7 @@ fs.writeFileSync(path.join(distDir, versioned), standalone);
 // bundle, this gets the FULL history — it costs the visitor nothing. Releases older
 // than the source's list are English only, in src/changelog-archive.md.
 let md = '# Changelog\n\n' +
-  '_Generated from `src/js/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._\n\n';
+  '_Generated from `src/js/' + CHANGELOG_FILE + '` and `src/changelog-archive.md` by `build.js` — do not edit by hand._\n\n';
 CHANGELOG.forEach(rel => {
   md += '## v' + rel.v + ' — ' + rel.date + '\n\n';
   rel.en.forEach(b => { md += '- ' + b + '\n'; });
@@ -310,6 +312,6 @@ CHANGELOG.forEach(rel => {
 md += fs.readFileSync(path.join(root, 'src', 'changelog-archive.md'), 'utf8').replace(/\r\n/g, '\n');
 fs.writeFileSync(path.join(root, 'CHANGELOG.md'), md);
 
-console.log('Built from styles.css + ' + jsFiles.length + ' JS modules:');
+console.log('Built from ' + sources.cssFiles.length + ' CSS files + ' + jsFiles.length + ' JS modules:');
 jsFiles.forEach(f => console.log('  src/js/' + f));
 console.log('Wrote index.html, sw.js, dist/' + versioned + ', and CHANGELOG.md');

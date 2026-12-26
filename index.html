@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!-- Euterpe (Guitar Studio) — generated single-file build (do not edit; edit src/ and run build.js).
-     Version: 3.0.0  (source of truth: APP_VERSION in src/js/01-version.js;
+     Version: 3.0.1  (source of truth: APP_VERSION in src/js/01-version.js;
      build.js fills this in). Release notes live in src/js/02-changelog.js (drives
      the in-app "What's new" modal and CHANGELOG.md). -->
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="version" content="3.0.0">
+<meta name="version" content="3.0.1">
 <meta name="description" content="Euterpe — a guitar studio for music theory and practice: scales, modes, chords, the fretboard, the circle of fifths, and a jam-along backing band. Works offline.">
 <meta name="theme-color" content="#16140f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -491,6 +491,7 @@
       transition: padding 0.22s ease, font-size 0.22s ease, margin 0.22s ease, max-height 0.22s ease, opacity 0.16s ease, width 0.22s ease, height 0.22s ease;
     }
     #board-region, .board-meta, .aside, .main { contain: layout; }
+    body.mode-practice .main { contain: none; }
     .brand-desc { max-height: 1.2em; overflow: hidden; }
     header.scrolled { padding-top: 6px; padding-bottom: 4px; }
     header.scrolled .brand-desc { max-height: 0; opacity: 0; }
@@ -601,6 +602,7 @@
     .brand-desc { display: none; }
     .row > .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
     .row > .group::-webkit-scrollbar { display: none; }
+    .row > .group > .btn, #ch-quals .group > .btn, #sc-fams .group > .btn { flex-shrink: 0; white-space: nowrap; }
     .row > .group.root-row { flex-wrap: wrap; overflow-x: visible; }
     #ch-quals, #sc-fams { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; overflow: visible; }
     #ch-quals .group, #sc-fams .group { flex-wrap: nowrap; overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
@@ -708,6 +710,7 @@
   .sc-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
   .sc-row b { font-family: 'JetBrains Mono', monospace; color: var(--text); }
   :root {
+    color-scheme: dark;
     --bg: #12110E; --bg-panel: #1C1A16; --bg-panel-2: #26231E; --bg-raise: #2E2A24;
     --text: #F2EDE3; --text-dim: #B3AB98; --text-faint: #958D7B;
     --border: rgba(255, 240, 215, 0.06); --border-strong: rgba(255, 240, 215, 0.12);
@@ -2100,8 +2103,8 @@ function ceilPow2(v) {
 }
 return PitchDetector;
 })();
-const APP_VERSION = '3.0.0';
-const CHANGELOG = [{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]},{"v":"2.19.0","date":"2026-10-13","en":["The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.","One metronome: \"Click with ▶\" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a \"Next up\" card in place of timed sessions.","The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck."],"uk":["Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.","Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.","Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф."]},{"v":"2.18.0","date":"2026-10-13","en":["One row above the neck now holds the key (with the circle of fifths as its picker), the chord, the tempo, a single ▶ for the chord or your progression with an optional band, the tuner and Settings — and drills use the same row.","Rhythm guitar replaces Strumming and Comp: play a pattern or your own rhythm over a chord or a progression, and your earlier strumming and comping history carries over.","Timing is now scored on how close you land, one-minute changes takes any two chords you pick, the ear drills start with a few intervals and widen as you master them, and each Practice card shows your last result and when it is due."],"uk":["Один рядок над грифом тепер містить тональність (з колом квінт для вибору), акорд, темп, одну кнопку ▶ для акорду чи твоєї прогресії з гуртом за бажанням, тюнер і налаштування — і вправи користуються тим самим рядком.","«Ритм-гітара» замінює «Бій» і «Акомпанемент»: грай малюнок або свій ритм над акордом чи прогресією, а попередня історія з бою й акомпанементу зберігається.","Таймінг тепер оцінюється за тим, наскільки точно ти влучаєш, «Зміна акордів за хвилину» бере будь-які два обрані акорди, вправи на слух починаються з кількох інтервалів і розширюються, коли їх опановуєш, а кожна картка «Практики» показує останній результат і коли час повторити."]},{"v":"2.17.0","date":"2026-10-09","en":["Fewer, better drills: Rhythm by ear, Chord tones over changes and Call & response are gone — for chord tones over a band, open Arpeggio and press \"Jam over this\" — and your history from them is kept.","One tuner: Settings ▸ Tools ▸ Tuner listens through the microphone, and \"Tune by ear\" in the same panel plays each open string when there is no mic.","Triads are now a switch on Chord tones that shows the triad inside the chosen chord; the Identify view and share links were removed, and an old share link still opens the app."],"uk":["Менше вправ, але кращих: «Ритм на слух», «Тони акорду в прогресії» та «Запитання-відповідь» прибрано — тони акорду під гурт тепер в «Арпеджіо» з кнопкою «Джем над цим», а твою історію з них збережено.","Один тюнер: «Налаштування ▸ Інструменти ▸ Тюнер» слухає через мікрофон, а «Налаштувати на слух» у тій самій панелі грає кожну відкриту струну, коли мікрофона немає.","Тризвуки тепер — перемикач у «Тонах акорду», що показує тризвук обраного акорду; вид «Розпізнати» і посилання «Поділитися» прибрано, а старе посилання все одно відкриває застосунок."]}];
+const APP_VERSION = '3.0.1';
+const CHANGELOG = [{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]},{"v":"3.0.0","date":"2026-12-26","en":["A new look: calmer dark colours, rounded buttons, line icons in place of emoji, and a wooden neck whose notes sit on the strings; it fills the screen at a tap and stands upright when you hold the phone upright.","Today opens the app: a daily goal of three drills that fills a ring and celebrates when you reach it, your streak and a plan with one Start button; drills fit one phone screen while they run.","A real acoustic guitar: recorded steel-string notes replace the synthesized string, the metronome clicks like a wood block, answers chime or knock softly, and Settings ▸ Sound has separate Guitar, Click and Effects volumes."],"uk":["Новий вигляд: спокійніші темні кольори, заокруглені кнопки, лінійні іконки замість емодзі та дерев'яний гриф, на якому ноти лежать на струнах; одним дотиком він розгортається на весь екран і стає вертикальним, коли тримаєш телефон рівно.","Програма відкривається на «Сьогодні»: денна ціль у три вправи заповнює кільце й святкує, коли її досягнуто, а поруч серія днів і план з однією кнопкою «Почати»; під час вправи все вміщається в один екран телефона.","Справжня акустична гітара: записані ноти сталевих струн замість синтезованої струни, метроном клацає, як дерев'яна коробочка, відповіді м'яко дзвенять або стукають, а в «Налаштування ▸ Звук» є окрема гучність гітари, метронома й ефектів."]},{"v":"2.20.0","date":"2026-12-25","en":["Keys and scales are spelled the way they are written: C♯ major reads D♭ major, C Dorian shares its notes with B♭ major, C minor pentatonic is C E♭ F G B♭, and Lydian's raised fourth is ♯4.","Every chord, from sus4 to 7♯9, now has the movable E- and A-shape grips guitarists use, and no shape leaves out the 3rd or the 7th.","The progression and Rhythm guitar strum real chord shapes that stay near each other on the neck, the band keeps time in a background tab, and the tuner reads strings tuned below Drop D."],"uk":["Тональності й гами записано так, як їх пишуть музиканти: C♯ мажор тепер D♭ мажор, C дорійський має ті самі ноти, що й B♭ мажор, мінорна пентатоніка від C — це C E♭ F G B♭, а підвищена кварта лідійського ладу — ♯4.","Кожен акорд, від sus4 до 7♯9, тепер має пересувні аплікатури від шостої й п'ятої струни, якими грають гітаристи, і жодна аплікатура не пропускає терцію чи септиму.","Прогресія й «Ритм-гітара» грають справжніми аплікатурами, що тримаються поруч на грифі, гурт не збивається з ритму у фоновій вкладці, а тюнер чує струни, налаштовані нижче за Drop D."]},{"v":"2.19.0","date":"2026-10-13","en":["The tuner and Settings now sit in the app header, Harmony switches between Chord tones, Triads and Arpeggio in one row above the neck, and on a phone the neck sits higher.","One metronome: \"Click with ▶\" in the tempo sheet (or M) clicks along with the chord, your progression or a drill, and Practice opens on a \"Next up\" card in place of timed sessions.","The key panel names modes correctly with their own key signature, Scales can show the current chord over the scale, and the circle of fifths uses the same colours as the neck."],"uk":["Тюнер і налаштування тепер у шапці застосунку, «Акорди» перемикаються між тонами акорду, тризвуками й арпеджіо в одному рядку над грифом, а на телефоні гриф стоїть вище.","Один метроном: «Клік із ▶» у вікні темпу (або M) клацає разом з акордом, твоєю прогресією чи вправою, а «Практика» відкривається карткою «Наступне» замість занять із таймером.","Панель тональності правильно називає лади з їхніми ключовими знаками, «Гами» можуть показати поточний акорд поверх гами, а коло квінт має ті самі кольори, що й гриф."]},{"v":"2.18.0","date":"2026-10-13","en":["One row above the neck now holds the key (with the circle of fifths as its picker), the chord, the tempo, a single ▶ for the chord or your progression with an optional band, the tuner and Settings — and drills use the same row.","Rhythm guitar replaces Strumming and Comp: play a pattern or your own rhythm over a chord or a progression, and your earlier strumming and comping history carries over.","Timing is now scored on how close you land, one-minute changes takes any two chords you pick, the ear drills start with a few intervals and widen as you master them, and each Practice card shows your last result and when it is due."],"uk":["Один рядок над грифом тепер містить тональність (з колом квінт для вибору), акорд, темп, одну кнопку ▶ для акорду чи твоєї прогресії з гуртом за бажанням, тюнер і налаштування — і вправи користуються тим самим рядком.","«Ритм-гітара» замінює «Бій» і «Акомпанемент»: грай малюнок або свій ритм над акордом чи прогресією, а попередня історія з бою й акомпанементу зберігається.","Таймінг тепер оцінюється за тим, наскільки точно ти влучаєш, «Зміна акордів за хвилину» бере будь-які два обрані акорди, вправи на слух починаються з кількох інтервалів і розширюються, коли їх опановуєш, а кожна картка «Практики» показує останній результат і коли час повторити."]}];
 const I18N = {
   uk: {
     brand:'Euterpe', brand_desc:'гітарна студія',
@@ -2174,7 +2177,7 @@ const I18N = {
     inv_root_desc:'Основне положення — у басу тоніка',
     inv_1st_desc:'Перше обернення — у басу терція',
     inv_2nd_desc:'Друге обернення — у басу квінта',
-    tb_settings:'Налаштування', tb_volume:'Гучність', vol_guitar:'Гітара', vol_click:'Метроном', vol_fx:'Ефекти', gtr_rec:'Гітара: записи справжньої гітари', gtr_syn:'Гітара: синтезований звук (записи ще вантажаться або недоступні)', tbc_sound:'Звук', tb_lang:'Мова',
+    tb_settings:'Налаштування', tb_volume:'Гучність', vol_guitar:'Гітара', vol_click:'Метроном', vol_fx:'Ефекти', gtr_rec:'Гітара: записи справжньої гітари', gtr_syn:'Гітара: синтезований звук (записи недоступні в цьому браузері)', gtr_wait:'Гітара: записи завантажаться з першою нотою', tbc_sound:'Звук', tb_lang:'Мова',
     tb_tuning:'Стрій', tb_lefty:'Ліворукий', tb_frets:'Лади', tb_tempo:'Темп', tb_capo:'Каподастр', capo_off:'без', tb_meter:'Розмір',
     tuner_open:'Тюнер', mic_title:'Тюнер',
     tuner_ear:'Налаштувати на слух', tuner_ear_hint:'Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.',
@@ -2326,7 +2329,7 @@ const I18N = {
     inv_root_desc:'Root position — root in the bass',
     inv_1st_desc:'First inversion — third in the bass',
     inv_2nd_desc:'Second inversion — fifth in the bass',
-    tb_settings:'Settings', tb_volume:'Volume', vol_guitar:'Guitar', vol_click:'Click', vol_fx:'Effects', gtr_rec:'Guitar: recordings of a real guitar', gtr_syn:'Guitar: synthesized (the recordings are loading or unavailable)', tbc_sound:'Sound', tb_lang:'Language',
+    tb_settings:'Settings', tb_volume:'Volume', vol_guitar:'Guitar', vol_click:'Click', vol_fx:'Effects', gtr_rec:'Guitar: recordings of a real guitar', gtr_syn:'Guitar: synthesized (this browser cannot play the recordings)', gtr_wait:'Guitar: the recordings load with the first note', tbc_sound:'Sound', tb_lang:'Language',
     tb_tuning:'Tuning', tb_lefty:'Left-handed', tb_frets:'Frets', tb_tempo:'Tempo', tb_capo:'Capo', capo_off:'off', tb_meter:'Meter',
     tuner_open:'Tuner', mic_title:'Tuner',
     tuner_ear:'Tune by ear', tuner_ear_hint:'Tap a string to hear its note; turn the peg until the two sounds merge.',
@@ -2650,10 +2653,10 @@ function loadSamples(){
     try{
       const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-      const done=()=>{ if(--left===0){ samplesState='ready'; paintGuitarSource(); } };
+      const done=()=>{ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } };
       const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
       if(p && p.catch) p.catch(()=>{});
-    }catch(e){ if(--left===0) samplesState='ready'; }
+    }catch(e){ if(--left===0){ samplesState=Object.keys(sampleBufs).length ? 'ready' : 'off'; paintGuitarSource(); } }
   });
 }
 function nearestSample(midi){
@@ -3221,7 +3224,8 @@ function chordFingers(frets){
   const atMin=fretted.filter(o=>o.fr===minF);
   const higher=fretted.filter(o=>o.fr>minF);
   let next=1;
-  if(atMin.length>=2 && higher.length>=1){          
+  const ix=atMin.map(o=>o.i), side=Math.max(...ix)-Math.min(...ix)+1===ix.length;
+  if(atMin.length>=2 && higher.length>=1 && (fretted.length>4 || side)){
     atMin.forEach(o=>{ map[o.i]=1; }); next=2;
     higher.forEach(o=>{ map[o.i]=Math.min(next++,4); });
   } else {
@@ -3640,12 +3644,12 @@ function chordBoxSVG(v, funcMap){
   s+=`</svg>`; return s;
 }
 function voicingCaption(v){
-  if(v.shape==='pos') return `${t('cd_pos')} · ${v.barre}${t('cd_fret')}`;
+  if(v.shape==='pos') return `${t('cd_pos')} · ${t('cd_fret')} ${v.barre}`;
   if(v.generated) return v.barre>0 ? `${t('cd_calc')} · ${t('cd_barre')} ${v.barre}` : t('cd_calc');
   if(v.shape==='open') return t('cd_open');
   const name = v.shape==='E' ? t('cd_eshape') : v.shape==='A' ? t('cd_ashape') : t('cd_barre');
   const tail = tuningIdx!==0 ? ` · ${t('cd_std')}` : '';
-  return `${name} · ${v.barre}${t('cd_fret')}${tail}`;
+  return `${name} · ${t('cd_fret')} ${v.barre}${tail}`;
 }
 function renderChordDiagram(){
   const cont=document.getElementById('ch-diagram');
@@ -6516,7 +6520,8 @@ function renderNextUp(){
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
-  const head=plan.find(p=>!p.done) || { track:tr.id, reason:nx.reason, n:nx.n };
+  const inPlan=plan.find(p=>!p.done);
+  const head=inPlan || { track:tr.id, reason:nx.reason, n:nx.n };
   const htr=trackById(head.track) || tr;
   const why=head.reason==='due' ? t('next_due').replace('{n}', head.n) : t('next_'+head.reason);
   host.innerHTML=
@@ -6535,7 +6540,7 @@ function renderNextUp(){
       '</button>';
     }).join('')+'</div>'+
     '<button type="button" class="btn play next-go" data-track="'+esc(htr.id)+'">'+ico('play')+'<span>'+esc(t('td_start'))+' · '+esc(t(htr.label))+'</span></button>'+
-    '<p class="next-why">'+esc(why)+'</p>';
+    (inPlan ? '' : '<p class="next-why">'+esc(why)+'</p>');
   const prev=renderNextUp._done;
   renderNextUp._done=td.done;
   if(prev!=null && prev<td.goal && td.done>=td.goal) celebrateGoal(host);
@@ -6834,7 +6839,7 @@ function partVolGet(part){ return part==='guitar' ? guitarVol : part==='click' ?
 function partVolSet(part, v){ if(part==='guitar') guitarVol=v; else if(part==='click') clickVol=v; else fxVol=v; }
 function paintGuitarSource(){
   const el=document.getElementById('tb-gtr-src'); if(!el) return;
-  el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : 'gtr_syn');
+  el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : samplesState==='off' ? 'gtr_syn' : 'gtr_wait');
 }
 function paintPartVolumes(){
   ['guitar','click','fx'].forEach(part=>{
@@ -6943,6 +6948,7 @@ const hadState = loadState();
 if(!hadState){
   try{ const nav=(navigator.languages&&navigator.languages[0])||navigator.language||''; lang = /^uk\b/i.test(nav) ? 'uk' : 'en'; }catch(_){  }
 }
+try{ if(window.matchMedia && window.matchMedia('(max-width: 940px)').matches){ toolbarOpen=false; backingOpen=false; keySheetOpen=false; chordSheetOpen=false; tempoSheetOpen=false; } }catch(_){  }
 ntRoot=keyLbl;   
 applyTuning();
 applyLang();

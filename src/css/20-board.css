@@ -1,0 +1,117 @@
+  /* ---- chord progression sequencer ---- */
+  .seq { margin: 14px 0 6px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
+  .seq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .seq-presets { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .btn.seq-preset { font-size: 11px; padding: 4px 9px; }
+  .seq-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; min-height: 32px; align-items: center; }
+  .seq-empty { font-size: 12px; color: var(--text-faint); font-style: italic; }
+  .seq-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 7px 5px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-panel-2); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; transition: all 0.12s; }
+  .seq-chip.active { background: var(--root); color: #07203a; border-color: var(--root); box-shadow: 0 0 0 2px rgba(107,165,58,0.35); }
+  .seq-chip .nm { cursor: pointer; }
+  .seq-chip .bars { font-size: 10px; font-weight: 500; padding: 1px 6px; border-radius: 6px; background: rgba(220,200,160,0.12); cursor: pointer; user-select: none; }
+  .seq-chip.active .bars { background: rgba(7,32,58,0.22); }
+  .seq-chip .x { cursor: pointer; opacity: 0.55; font-weight: 700; line-height: 1; padding: 0 1px; }
+  .seq-chip .x:hover { opacity: 1; }
+
+  select { font-family: 'Hanken Grotesk', sans-serif; font-size: 13px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-panel); color: var(--text); cursor: pointer; }
+  select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .info { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 16px; margin-bottom: 18px; }
+  .info .big { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; letter-spacing: 0.02em; }
+  .info .sub { color: var(--text-dim); margin-top: 5px; font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+
+  .scroll { overflow-x: auto; padding-bottom: 10px; }
+  /* fade the right edge only when the neck overflows; the left stays opaque for the
+     string names */
+  .scroll.scrollable { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent); }
+  .scroll::-webkit-scrollbar { height: 8px; }
+  .scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .board { background: var(--wood); border-radius: 8px; padding: 10px 0; box-shadow: inset 0 1px 0 rgba(255,230,190,0.08), 0 4px 18px rgba(0,0,0,0.4); }
+  .srow { display: flex; align-items: center; height: 38px; }
+  .slabel { width: 30px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: rgba(240,230,200,0.7); text-align: center; flex-shrink: 0; }
+  .ocell { width: 30px; height: 100%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+  .ocell::before { content: ''; position: absolute; top: 50%; right: 0; width: 55%; height: 1.6px; transform: translateY(-50%); background: var(--line-string); z-index: 0; }
+  .nut { width: 7px; background: #d8cba8; flex-shrink: 0; height: 100%; border-radius: 1px; }
+  /* fret wire: a top-lit metallic line */
+  .cell { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; border-right: 2px solid var(--line-fret); border-image: linear-gradient(90deg, rgba(60,46,28,0.6), rgba(255,244,212,0.55) 45%, var(--line-fret)) 1; }
+  .cell::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); background: var(--line-string); z-index: 0; }
+  /* inlay, centred on the boundary above the row */
+  .cell.inlay::after { content: ''; position: absolute; top: 0; left: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 38% 34%, rgba(247,233,202,0.32), rgba(214,194,154,0.13) 72%); z-index: 0; pointer-events: none; }
+  /* capo: the frets behind it dim, and its fret wears a brass bar — a movable nut. The
+     lefty mirror puts the bar on the right side by itself. */
+  .cell.subcapo, .ocell.subcapo { opacity: 0.24; }
+  .cell.capo-at { box-shadow: inset 4px 0 0 0 #caa14a; }
+  .srow:nth-child(1) .cell::before { height: 1px; }
+  .srow:nth-child(2) .cell::before { height: 1.2px; }
+  .srow:nth-child(3) .cell::before { height: 1.5px; }
+  .srow:nth-child(4) .cell::before { height: 1.9px; }
+  .srow:nth-child(5) .cell::before { height: 2.3px; }
+  .srow:nth-child(6) .cell::before { height: 2.8px; }
+  .dot { flex: none; width: 27px; height: 27px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; position: relative; z-index: 1; transition: transform 0.1s; color: #0e1408; box-shadow: 0 1px 3px rgba(0,0,0,0.4); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .dot:hover { transform: scale(1.18); }
+  /* the selected chord-shape card's notes, ringed among the chord tones */
+  .dot.in-shape { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
+  .dot.playing { transform: scale(1.34); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px #fff, 0 0 16px 3px rgba(255,255,255,0.55); z-index: 6; }
+  .d-root { background: var(--root); }
+  .d-third { background: var(--third); }
+  .d-fifth { background: var(--fifth); color: #07203a; }
+  .d-sev { background: var(--seventh); color: #2a0a16; }
+  .d-other { background: var(--sc-other); color: #1c1810; }
+  .d-ext { background: var(--ext); color: #160a2e; }
+  .d-natural { background: var(--natural); color: #07203a; }
+  .d-sharp { background: var(--sharp); color: #1f1405; }
+  .d-dim { background: rgba(220,200,160,0.22); color: rgba(240,235,224,0.6); box-shadow: none; }
+  /* board-change stagger: dots fade in left to right on a re-render. Opacity only, never
+     transform, so the lefty mirror and the .playing scale are untouched; the per-dot
+     delay is set in renderBoard. */
+  .board.anim .dot { animation: dot-in 0.2s ease both; }
+  @keyframes dot-in { from { opacity: 0; } to { opacity: 1; } }
+  /* pluck ripple: a one-shot halo from a tapped dot (JS adds it, gated on motionOK) */
+  .dot .ripple { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; border-radius: 50%; transform: translate(-50%,-50%); border: 2px solid #fff; opacity: 0.6; pointer-events: none; z-index: 5; animation: dot-ripple 0.6s ease-out forwards; }
+  @keyframes dot-ripple { to { transform: translate(-50%,-50%) scale(2.7); opacity: 0; } }
+  .fretnums { display: flex; margin-left: 67px; padding-left: 7px; }
+  .fretnum { flex: 1; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-faint); padding-top: 7px; }
+  .fretnum.mark { color: var(--text-dim); font-weight: 700; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+  .leg { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--text-dim); }
+  .leg-dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; align-self: center; }
+  .leg-deg { color: var(--text-faint); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  /* the board hint is folded by default (see .ph-help) */
+  .hint { display: none; font-size: 13px; color: var(--text-dim); margin-top: 18px; padding: 12px 15px; background: var(--bg-panel); border-radius: var(--radius); border-left: 2px solid var(--accent); }
+  body.help-open .hint { display: block; }
+
+  .aside-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 15px; }
+  .aside-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .aside-head span { font-size: 12px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .aside-toggle { background: transparent; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
+  /* inside the shapes card the pick-hint is a caption, and the card supplies the padding */
+  #shapes-body .cd-hint { display: block; font-size: 11px; color: var(--text-faint); font-style: italic; margin-bottom: 11px; }
+  #shapes-body .chorddia { margin: 0; }
+  /* "Play over this" suggester */
+  .sug-chord { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+  .sug-row { font-size: 13px; color: var(--text); margin-bottom: 8px; line-height: 1.5; }
+  .sug-row .ctrl-label { display: block; margin-bottom: 4px; }
+  .sug-scales { gap: 6px; }
+  .sug-scales .btn { font-size: 12px; padding: 4px 9px; }
+  /* The circle, in the key sheet: the picker grows with its column up to a size that
+     leaves the neck in view; below ~700px the panes stack and it is full width. */
+  .cof-wrap { flex: 0 1 320px; min-width: 0; }
+  #cof-svg { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; }
+  .cof-wrap .legend { margin-top: 10px; gap: 10px 14px; }
+  /* IV and the relative key: a ring on the circle, so a ring in its legend */
+  .leg-dot.leg-ring { background: transparent; box-shadow: inset 0 0 0 2px var(--text-dim); }
+  /* the circle's fold is a phone's (below) */
+  .cof-toggle { display: none; }
+  .cof-toggle[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+  .cof-node { cursor: pointer; }
+  .cof-node circle { transition: fill 0.15s, stroke 0.15s; }
+  .cof-node:hover circle { stroke: var(--text); }
+  .cof-node text { font-family: 'JetBrains Mono', monospace; font-weight: 700; pointer-events: none; }
+  /* the subdominant → tonic → dominant arc draws in on a key change */
+  .cof-arc { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; stroke-dasharray: 320; stroke-dashoffset: 320; animation: cof-draw 0.55s ease forwards; pointer-events: none; }
+  /* a repaint in the same key (the chord moved) leaves the arc drawn */
+  .cof-arc.still { animation: none; stroke-dashoffset: 0; }
+  @keyframes cof-draw { to { stroke-dashoffset: 0; } }
+  /* the chord, marked on top of the key: a dashed ring on its node */
+  .cof-node.cof-chord circle { stroke: var(--text); stroke-width: 3; stroke-dasharray: 5 3; }
+

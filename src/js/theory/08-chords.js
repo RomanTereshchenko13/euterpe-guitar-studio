@@ -419,12 +419,12 @@ function chordBoxSVG(v, funcMap){
   s+=`</svg>`; return s;
 }
 function voicingCaption(v){
-  if(v.shape==='pos') return `${t('cd_pos')} · ${v.barre}${t('cd_fret')}`;
+  if(v.shape==='pos') return `${t('cd_pos')} · ${t('cd_fret')} ${v.barre}`;
   if(v.generated) return v.barre>0 ? `${t('cd_calc')} · ${t('cd_barre')} ${v.barre}` : t('cd_calc');
   if(v.shape==='open') return t('cd_open');
   const name = v.shape==='E' ? t('cd_eshape') : v.shape==='A' ? t('cd_ashape') : t('cd_barre');
   const tail = tuningIdx!==0 ? ` · ${t('cd_std')}` : '';
-  return `${name} · ${v.barre}${t('cd_fret')}${tail}`;
+  return `${name} · ${t('cd_fret')} ${v.barre}${tail}`;
 }
 function renderChordDiagram(){
   const cont=document.getElementById('ch-diagram');

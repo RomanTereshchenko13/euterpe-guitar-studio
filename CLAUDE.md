@@ -32,6 +32,7 @@ Architecture write-up: `README.md`.
 ```bash
 node build.js      # regenerate everything from src/
 npm run lint       # src/js linted as ONE concatenated scope + hygiene checks
+node tools/audit.js  # cleanup candidates: unused declarations, CSS selectors written twice, large files
 npm test           # rebuilds, then the jsdom suites: tests/smoke.js (+ smoke/*.js by area) + tests/compat.js (old saves)
 ```
 
@@ -48,7 +49,11 @@ Browser tools (system Edge/Chrome, headless; build first):
 Skills: `release`, `preflight` (every gate), `visual-review`, `add-i18n-string`,
 `project-review`.
 
-## File map (`src/js/`, loaded in name order into one script scope)
+## File map (`src/js/<area>/`, loaded in `NN-` order across the folders into one script scope)
+
+`tools/sources.js` is the one list of source files and their order (build, lint and audit
+all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `board/`,
+`theory/`, `state/`, `practice/`, `ui/`. Module names stay unique across folders.
 
 | File | What |
 |---|---|
@@ -72,7 +77,8 @@ Skills: `release`, `preflight` (every gate), `visual-review`, `add-i18n-string`,
 | `15-8-init` | restore, first render, `__GS_TEST__` hook |
 | `16-pwa` | service worker + install prompt |
 
-Also: `src/styles.css`, `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
+Also: `src/css/NN-*.css` (cascade order: base, practice, board, strip-sheets-header,
+responsive, dialogs, the v3 layer, motion), `src/samples/` (CC0 guitar notes), `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
 `@@FAVICON@@` `@@VERSION@@`), `src/sw.template.js`, `src/icons/*.svg` (app icon, maskable icon, favicon, logo).
 
 ## Traps
@@ -83,7 +89,7 @@ Also: `src/styles.css`, `src/index.template.html` (markers `@@STYLES@@` `@@SCRIP
   TDZ error — that is why the registry sits at slot 13 and the mic tuner at 14.
 - **`[hidden]` always wins** via one global `!important` rule. Rules keyed on body classes
   (`.drill-setup`, `.drill-hint`) are invisible to jsdom — the suite pins them by regex.
-- **Adding a drill** = one `14-drill-*.js` calling `registerDrill({begin, end, ...tracks})` +
+- **Adding a drill** = one `practice/14-drill-*.js` calling `registerDrill({begin, end, ...tracks})` +
   its `*-area` markup + a practice card with `data-track`. The suite fails if an area or card
   has no registered drill. What the strip offers in it is declared (`key`, `chord`, `tempo`,
   `play`/`playing`/`playKey`); a drill has no Play button of its own. Drills open through

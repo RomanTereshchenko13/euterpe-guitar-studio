@@ -1,0 +1,144 @@
+  /* ---- THE CONTEXT STRIP: key · chord · tempo · ▶ (15-0-strip.js) ----
+     One row, the same above the neck and above a drill stage; four chips fit a phone. */
+  .strip { margin-bottom: 10px; }
+  @media (max-width: 940px) { .strip { margin-bottom: 6px; } }
+  .strip-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+  .strip-row::-webkit-scrollbar { display: none; }
+  .strip-row > * { flex-shrink: 0; }
+  .chip, .strip-row .btn.play { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--bg-panel); color: var(--text); cursor: pointer; white-space: nowrap; transition: border-color 0.12s, background 0.12s, color 0.12s; }
+  .chip:hover { border-color: var(--text-faint); background: var(--bg-panel-2); }
+  .chip.open { border-color: var(--accent); background: var(--bg-panel-2); }
+  .chip .chev { font-size: 10px; color: var(--text-dim); transition: transform 0.18s; }
+  .chip.open .chev { transform: rotate(180deg); }
+  .chip-ico { font-size: 13px; }
+  /* the caret tints while the band plays under ▶, the tempo chip while the metronome runs */
+  .chip.on { border-color: var(--root); color: var(--root); }
+  /* ▶ and its drawer caret read as one control */
+  .chip-pair { display: inline-flex; align-items: stretch; }
+  .chip-pair > .btn.play { border-radius: 9px 0 0 9px; }
+  .chip-pair > .chip-caret { border-radius: 0 9px 9px 0; border-left: none; padding: 6px 9px; }
+  .chip-pair > .btn.play:only-child, .chip-pair > .btn.play:has(+ [hidden]) { border-radius: 9px; }
+  .strip-row .btn.play.active { background: rgba(107,165,58,0.16); }
+  /* beat pulse: the ▶'s dot pumps on each scheduled beat, downbeat stronger */
+  .strip-pulse { display: none; width: 7px; height: 7px; border-radius: 50%; background: var(--root); }
+  #g-play.active .strip-pulse { display: inline-block; }
+  .strip-pulse.bp { animation: tb-beat 0.32s ease-out; }
+  .strip-pulse.bp-strong { animation: tb-beat-strong 0.36s ease-out; }
+  @keyframes tb-beat { 0% { transform: scale(1.7); } 100% { transform: scale(1); } }
+  @keyframes tb-beat-strong { 0% { transform: scale(2.3); box-shadow: 0 0 0 0 rgba(107,165,58,0.55); } 70% { box-shadow: 0 0 0 7px rgba(107,165,58,0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(107,165,58,0); } }
+
+  /* ---- the sheets: under the row on a wide screen, a bottom sheet on a phone ---- */
+  .sheets { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .sheet { padding: 12px 14px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--bg-panel); animation: fade 0.18s ease; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; flex-basis: 100%; }
+  .sheet-h { font-size: 11px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .sheet-x { font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1; color: var(--text-dim); background: transparent; border: 1px solid var(--border-strong); border-radius: 7px; padding: 5px 9px; cursor: pointer; }
+  .sheet-x:hover { color: var(--text); border-color: var(--text-faint); }
+  .sheet .row:last-child { margin-bottom: 0; }
+  /* the key sheet: the pickers and the key panel beside the circle */
+  .key-layout { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .key-pick { flex: 1 1 340px; min-width: 0; max-width: 620px; }
+  .key-pick .info { margin: 4px 0 12px; }
+  #sc-fams { display: flex; flex-direction: column; gap: 8px; }
+  #sc-fams .btn { white-space: nowrap; }
+  .tempo-row input[type="range"] { flex: 1 1 160px; max-width: 320px; }
+  /* the progression, in the ▶ drawer */
+  .seq-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  @media (max-width: 940px) {
+    /* the strip fits a phone, either way up: an icon for ▶ (its chord is the chord chip),
+       no chevrons on the chips, a long key name gives way; the header's tuner is an icon */
+    .strip-row { gap: 5px; }
+    .chip, .strip-row .btn.play { padding: 6px 8px; font-size: 12px; gap: 4px; }
+    .strip-row .chip-txt, .hdr-tools .chip-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .strip-row .chip:not(.chip-caret) .chev { display: none; }
+    .chip-val { max-width: 32vw; overflow: hidden; text-overflow: ellipsis; }
+    /* phone: the sheet rises over the page above the bottom nav, so the neck stays in
+       view while you pick */
+    .sheets { position: fixed; left: 0; right: 0; bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 40; margin: 0; max-height: min(62vh, 520px); overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 8px; }
+    .sheet { border-radius: 14px; box-shadow: 0 -10px 30px rgba(0,0,0,0.55); }
+    .key-layout { gap: 12px; }
+    .cof-wrap { flex-basis: 100%; }
+    .cof-toggle { display: inline-flex; }
+    .key-layout:not(.cof-open) .cof-wrap { display: none; }
+    #cof-svg { max-width: 260px; }
+  }
+
+  /* ---- Settings: labelled clusters; each wraps internally, so narrow screens stack
+     clusters instead of interleaving unrelated controls ---- */
+  .sheet.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .tb-cluster { display: flex; align-items: baseline; gap: 10px; flex: 1 1 auto; min-width: 0; }
+  .tbc-label { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; flex-shrink: 0; }
+  .tbc-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+  /* Phone: the cluster label gets its own line. It is nowrap + flex-shrink:0 on purpose,
+     so a long label would push the controls past the viewport edge. */
+  @media (max-width: 700px) {
+    .tb-cluster { flex: 1 1 100%; flex-wrap: wrap; }
+    .tb-cluster > .tbc-label { flex-basis: 100%; }
+  }
+  .toolbar .tb-group { display: flex; align-items: center; gap: 7px; }
+  .toolbar .tb-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+  .toolbar select { font-size: 12px; padding: 5px 9px; }
+  /* custom tuning: six compact selects on one wrapping row */
+  .custom-strings { display: flex; flex-wrap: wrap; gap: 4px; }
+  .toolbar .custom-str { font-size: 11px; padding: 3px 5px; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; border-radius: 3px; background: var(--border-strong); outline: none; width: 116px; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
+  input[type="range"]::-moz-range-thumb { width: 15px; height: 15px; border: none; border-radius: 50%; background: var(--accent); cursor: pointer; }
+  .bpm-val { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--text); min-width: 56px; }
+  .btn.metro.active { background: var(--root); color: #0e1408; border-color: var(--root); font-weight: 700; }
+  .btn.band.active { background: var(--ext); color: #11071f; border-color: var(--ext); font-weight: 700; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+  .audio-warn { font-size: 11px; color: var(--text-faint); align-self: center; white-space: normal; }
+  /* the view switch is a lens on the board: it hides, moves and sticks with the neck;
+     Names/Intervals sits at its far end */
+  .board-lens { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+  .board-lens .lens-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .board-lens .ctx-display { margin-left: auto; }
+  .board-lens .ph-help { align-self: center; }
+  .lens-short { display: none; }
+  /* phone: the lens is one row — short labels (the long ones stay the accessible name),
+     smaller buttons — so the neck sits right under the strip; a landscape phone too, where
+     the lens shares the neck's column */
+  @media (max-width: 600px), (max-width: 940px) and (max-height: 500px) {
+    .board-lens { flex-wrap: nowrap; gap: 5px; margin-bottom: 7px; align-items: center; }
+    .board-lens .lens-group { flex-wrap: nowrap; gap: 4px; }
+    .board-lens .btn { padding: 6px 9px; font-size: 12px; }
+    .lens-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .lens-short { display: inline; }
+  }
+  /* the one shared fretboard (Harmony + Scales) */
+  .board-region { margin-top: 4px; }
+  /* sticky neck (phone): pinned while the cards below scroll, so a tap shows its result */
+  @media (max-width: 940px) {
+    #board-region { position: sticky; top: var(--hdr-h, 0px); z-index: 5; background: var(--bg); padding-top: 4px; box-shadow: 0 8px 14px -10px rgba(0,0,0,0.7); }
+  }
+  /* condensing sticky header (phone): the brand alone (the nav is the bottom bar),
+     slimmed past the top; the board offsets below it via --hdr-h, kept in sync by JS */
+  @media (max-width: 940px) {
+    header { position: sticky; top: 0; z-index: 20; padding-top: 12px; padding-bottom: 6px; }
+    header > .wrap { align-items: center; }
+    header .brand, .hdr-tools { padding-bottom: 0; }
+    /* every height-contributing property animates (no display:none), so the header glides;
+       the board tracks it because --hdr-h is re-measured every frame */
+    header, header .brand h1, header .brand-desc, header .brand-mark {
+      transition: padding 0.22s ease, font-size 0.22s ease, margin 0.22s ease, max-height 0.22s ease, opacity 0.16s ease, width 0.22s ease, height 0.22s ease;
+    }
+    /* contain:layout makes each section's reposition cheap during the header animation
+       (it stuttered on Android Chrome). Layout only — paint/size containment would clip
+       shadows and the neck's edge fade. */
+    #board-region, .board-meta, .aside, .main { contain: layout; }
+    /* ...but not in Practice: there .main holds the strip, and a layout-contained box
+       becomes the containing block of its fixed children, so the phone's bottom sheets
+       (Settings, key, tempo) were pinned to the bottom of the long page instead of the
+       screen. Practice has no board to keep in step with the header anyway. */
+    body.mode-practice .main { contain: none; }
+    .brand-desc { max-height: 1.2em; overflow: hidden; }
+    header.scrolled { padding-top: 6px; padding-bottom: 4px; }
+    header.scrolled .brand-desc { max-height: 0; opacity: 0; }
+    header.scrolled .brand h1 { font-size: 19px; }
+    header.scrolled .brand-mark { width: 26px; height: 26px; border-radius: 6px; }
+    .layout { padding-top: 8px; }
+  }
+  @supports (top: max(0px, env(safe-area-inset-top))) {
+    @media (max-width: 940px) { header { padding-top: max(12px, env(safe-area-inset-top)); } header.scrolled { padding-top: max(6px, env(safe-area-inset-top)); } }
+  }
