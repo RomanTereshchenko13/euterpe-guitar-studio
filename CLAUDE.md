@@ -32,6 +32,11 @@ Architecture write-up: `README.md`.
   before modules. Hence: top-level names stay unique across all modules, and only
   `import { … } from '…';` and `export function|class|const|let|var` are allowed at the top
   level (no `export default`, `export { … }`, re-exports or side-effect imports).
+- **The browser only through `platform/`.** Storage (`store`), the screen (`display`: wake
+  lock, fullscreen), sound (`audioOut`: contexts, the iOS audio session, the device route)
+  and the mic (`micIn`) are the four adapters in `src/js/platform/`. Lint fails on
+  `localStorage`, `wakeLock`, Fullscreen, `AudioContext`, `getUserMedia` and the like
+  anywhere else: add what you need to an adapter instead.
 - The build strips a `.ts` file's types with amaro
   (`tools/sources.js → readJs`), which keeps every line and column, so only erasable
   TypeScript is allowed (no `enum`/`namespace`; `erasableSyntaxOnly`). `npm run typecheck`
@@ -80,13 +85,14 @@ Skills: `release`, `preflight` (every gate), `visual-review`, `add-i18n-string`,
 
 `tools/sources.js` is the one list of source files and their order (build, lint and audit
 all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `board/`,
-`theory/`, `state/`, `practice/`, `ui/`. Module names stay unique across folders.
+`theory/`, `state/`, `practice/`, `ui/`, `platform/`. Module names stay unique across folders.
 
 | File | What |
 |---|---|
 | `00-vendor-*` | pitch detection (vendored) |
 | `01-version` · `02-changelog` · `03-i18n` | version, release notes, strings |
 | `04-constants` | music tables, tuning, meter model, `noteTxt` (♭/♯ for display) |
+| `04-store` · `04-display` · `04-audio-out` · `04-mic-in` | the platform adapters: everything the app asks of the browser for storage, the screen (wake lock, fullscreen), sound (contexts, iOS audio session, the device route) and the mic goes through these four, so another shell (a native app) replaces them without touching the rest |
 | `05-audio` · `05-samples` · `06-backing` · `06-band-arrange` · `06-band-samples` | synth engine, scheduler (`deferVoice`: voices built a beat ahead); recorded guitar (decoded ahead, `samplesWhenReady`); band, metronome, sequencer, transport; the band's arrangement (`bandBarPlan`: comping, bass line, fills, ending; `GROOVE` offsets, shuffle); recorded drums and bass (layers, round robins) |
 | `07-render-shared` | fretboard renderer, legends, root buttons |
 | `08-chords` · `09-triads` · `10-scales` · `11-notes-circle-lang` | reference views, circle, `applyLang` |

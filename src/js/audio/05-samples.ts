@@ -1,6 +1,7 @@
 /* ===================== RECORDED GUITAR =====================
    The sampled steel-string voice that pluckAt (05-audio) plays when a recording is near
    the pitch; split out of 05-audio in v3.1. */
+import { audioOut } from '../platform/04-audio-out.ts';
 import { devWarn } from '../core/04-constants.ts';
 import { actx, panForMidi, sampleBus, sharedPanner } from './05-audio.ts';
 import { paintGuitarSource } from '../ui/15-5-settings.ts';
@@ -86,10 +87,8 @@ export function loadSamples(ctx: BaseAudioContext | null | undefined, offline: b
 /* ahead of time, off the audio output: an offline context only decodes */
 export function samplesPrewarm(): void {
   if(samplesState!=='idle' || actx || typeof window==='undefined') return;
-  const OAC=window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  if(!OAC) return;
-  let oc: OfflineAudioContext | null=null;
-  try{ oc=new OAC(1, 1, 44100); }catch(e){ return; }
+  const oc=audioOut.createOffline(1, 1, 44100);
+  if(!oc) return;
   loadSamples(oc, true);
 }
 /* run fn once the recordings are decoded (or can't be), at most maxMs from now; at once

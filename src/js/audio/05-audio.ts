@@ -4,6 +4,7 @@
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
 import { barSec, devWarn, mod } from '../core/04-constants.ts';
+import { audioOut } from '../platform/04-audio-out.ts';
 import { loadSamples, nearestSample, samplePluck } from './05-samples.ts';
 import { noiseBuf, syncWakeLock, updateGlobalTransport } from './06-backing.ts';
 
@@ -41,9 +42,10 @@ export function applyPartVolumes(){
 }
 export function audio(): AudioContext | null {
   if(!actx){
-    try{ actx = new (window.AudioContext||window.webkitAudioContext!)(); }catch(e){ return null; }
+    const c = audioOut.createContext(); if(!c) return null;
+    actx = c;
     setupBus(); loadSamples(actx, false);
-    audioSessionType('playback');
+    audioOut.session('playback');
     // iOS: a call or Siri leaves the context 'interrupted' — ▶ would claim to play in
     // silence. Repaint on any change; the next touch or return to the app resumes it.
     actx.onstatechange=()=>updateGlobalTransport();
@@ -54,12 +56,6 @@ export function audio(): AudioContext | null {
 /* 'suspended' (autoplay rules) and Safari's 'interrupted' both mean "resume on a gesture" */
 function audioResume(){
   if(actx && (actx.state==='suspended' || actx.state==='interrupted')){ try{ const p=actx.resume(); if(p && p.catch) p.catch(()=>{}); }catch(_){} }
-}
-/* iOS: 'playback' plays through the ring/silent switch, as a music app should;
-   'play-and-record' while the mic is open, or Safari picks it itself and moves the sound
-   to the earpiece. Absent elsewhere. */
-export function audioSessionType(type: AudioSession['type']): void {
-  try{ if(typeof navigator!=='undefined' && navigator.audioSession && navigator.audioSession.type!==type) navigator.audioSession.type=type; }catch(_){}
 }
 if(typeof document!=='undefined'){
   ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev, audioResume, { capture:true, passive:true }));

@@ -8,6 +8,7 @@
 import { t } from '../core/03-i18n.ts';
 import { assignFretCap, fretRange } from '../core/04-constants.ts';
 import { ico } from '../core/04-icons.ts';
+import { display } from '../platform/04-display.ts';
 import { renderAllBoards } from '../state/12-toolbar-state.ts';
 
 function neckFocusOn(){ return !!document.body && document.body.classList.contains('neck-focus'); }
@@ -27,17 +28,12 @@ function setNeckFocus(on: boolean): void {
   document.body.classList.toggle('neck-focus', on);
   assignFretCap(on ? neckFocusCap() : 0);
   requestAnimationFrame(()=>renderAllBoards());
-  const fsEl = document.fullscreenElement;
-  if(on && !fsEl && document.documentElement.requestFullscreen){
-    document.documentElement.requestFullscreen().catch(()=>{});
-  } else if(!on && fsEl && document.exitFullscreen){
-    document.exitFullscreen().catch(()=>{});
-  }
+  display.fullscreen(on);
   paintNeckFocus();
 }
 { const b = document.getElementById('neck-focus');
   if(b) b.addEventListener('click', ()=>setNeckFocus(!neckFocusOn()));
-  document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && neckFocusOn()) setNeckFocus(false); });
+  display.onFullscreenChange(()=>{ if(!display.isFullscreen() && neckFocusOn()) setNeckFocus(false); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && neckFocusOn()) setNeckFocus(false); });
   /* going fullscreen or turning the phone changes the room the neck has: refit it */
   let rz: ReturnType<typeof setTimeout> | undefined;

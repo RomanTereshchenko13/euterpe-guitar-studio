@@ -197,6 +197,7 @@ Releases are marked with git tags. The plan and the shipping version are in
 │   └── js/
 │       ├── vendor/         pitch detection (fft.js, pitchy), vendored as-is
 │       ├── core/           version, changelog, strings, constants, icons
+│       ├── platform/       what the app asks of the browser: storage, screen, sound, mic
 │       ├── audio/          guitar, cues, band, metronome, scheduler
 │       ├── board/          fretboard renderer
 │       ├── theory/         chords, triads, scales, notes, circle, language
@@ -211,6 +212,9 @@ Releases are marked with git tags. The plan and the shipping version are in
 ## Architecture notes
 
 - TypeScript modules (strict), concatenated by `build.js` into one script with no runtime dependencies.
+- Platform adapters (`src/js/platform/`): storage, the screen (wake lock, fullscreen), sound
+  (contexts, the iOS audio session, the device route) and the mic are reached only through
+  four small modules, so a native shell around the same code would replace those alone.
 - Web Audio: recorded guitar samples (decoded ahead of time in an OfflineAudioContext) with Karplus-Strong
   synthesis as the fallback, body-resonance EQ, compressor and convolution reverb, a
   lookahead scheduler for steady timing, and a backing band on recorded CC0 drums and bass

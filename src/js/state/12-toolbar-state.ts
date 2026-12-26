@@ -1,5 +1,6 @@
 /* ===================== TOOLBAR + PERSISTENCE ===================== */
 import { assignLang, lang, t } from '../core/03-i18n.ts';
+import { store } from '../platform/04-store.ts';
 import {
   ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen,
   assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes, assignFretRangeIdx, assignKbdOn,
@@ -418,25 +419,25 @@ export function assignSaveBlocked(v: typeof saveBlocked): void { saveBlocked=v; 
 export function saveState(): void { if(saveBlocked) return;
   let progressSaved=progressFrozen;
   if(!progressFrozen){
-    try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(learner)); progressSaved=true; }
+    try{ store.write(LS_PROGRESS, JSON.stringify(learner)); progressSaved=true; }
     catch(e){
       // keep the progress with the settings instead, and drop the stale copy so the next
       // load can't prefer it
       devWarn('progress could not be saved under its own key', e);
-      try{ localStorage.removeItem(LS_PROGRESS); }catch(_){ /* the settings copy still loads */ }
+      try{ store.remove(LS_PROGRESS); }catch(_){ /* the settings copy still loads */ }
     }
   }
   try{
     const s=settingsSnapshot();
     if(!progressSaved) s.learner=learner;
-    localStorage.setItem(LS_KEY, JSON.stringify(s));
-  }catch(e){ devWarn('state could not be saved (localStorage unavailable?)', e); saveFailed(); } }
+    store.write(LS_KEY, JSON.stringify(s));
+  }catch(e){ devWarn('state could not be saved (storage unavailable?)', e); saveFailed(); } }
 
 /* Returns whether there were saved settings (no settings → the first-visit language guess).
    Progress loads either way. */
 export function loadState(): boolean {
   let raw: SaveRaw | null=null;
-  try{ raw=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){ devWarn('saved settings could not be read; using defaults', e); }
+  try{ raw=JSON.parse(store.read(LS_KEY)||'null'); }catch(e){ devWarn('saved settings could not be read; using defaults', e); }
   if(!raw || typeof raw!=='object' || Array.isArray(raw)) raw=null;
   loadProgress(raw);
   if(!raw) return false;
@@ -449,7 +450,7 @@ export function loadState(): boolean {
 }
 function loadProgress(settings: SaveRaw | null): void {
   let p: any=null;
-  try{ p=JSON.parse(localStorage.getItem(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
+  try{ p=JSON.parse(store.read(LS_PROGRESS)||'null'); }catch(e){ devWarn('saved progress could not be read', e); }
   if(!p || typeof p!=='object') p = settings ? settings.learner : null;   // saved by an older build, with the settings
   progressFrozen = !!p && typeof p==='object' && typeof p.v==='number' && p.v>LEARNER_V;
   assignLearner(normalizeLearner(p));   // bounds-checked (garbage → fresh model)

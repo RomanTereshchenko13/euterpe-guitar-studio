@@ -8,6 +8,7 @@
    offsets, the snare a hair behind the beat as drummers lay it. */
 import { t } from '../core/03-i18n.ts';
 import { ROOTS, barBeats, barSec, meterGroupStarts, mod, noteTxt, pulseSec } from '../core/04-constants.ts';
+import { display } from '../platform/04-display.ts';
 import type { ClockSpec } from './05-audio.ts';
 import {
   actx, addClock, audio, bass, clearVisualQ, clocks, enqueueVisual, groove, makePanner,
@@ -250,27 +251,13 @@ export function updateGlobalTransport(){
 }
 
 /* ---- screen wake lock ----
-   Keep a phone awake while anything sounds; re-acquired on return to visibility (the
-   browser drops it when hidden). Silently absent where the API is (iOS < 16.4, http). */
-let _wakeLock: WakeLockSentinel | null=null, _wakeReq=false;
+   Keep a phone awake while anything sounds; asked again on return to visibility (the
+   browser drops it when hidden). The lock itself is the display's (04-display.ts). */
 export function transportActive(){ return !!(loopClock || seqClock); }
 /* awake while anything keeps time — a drill's clock as much as the loop — or the mic
    listens: both hands are on the guitar */
 export function wakeWanted(){ return clocks.size>0 || micLive(); }
-export function syncWakeLock(){
-  if(typeof navigator==='undefined' || !navigator.wakeLock) return;
-  const want=wakeWanted();
-  if(want && !_wakeLock && !_wakeReq){
-    _wakeReq=true;
-    navigator.wakeLock.request('screen').then(wl=>{
-      _wakeReq=false;
-      if(!wakeWanted()){ wl.release().catch(()=>{}); return; }   // stopped while the request was in flight
-      _wakeLock=wl; wl.addEventListener('release', ()=>{ _wakeLock=null; });
-    }).catch(()=>{ _wakeReq=false; });                                 // permission / gesture / unsupported — ignore
-  } else if(!want && _wakeLock){
-    const wl=_wakeLock; _wakeLock=null; wl.release().catch(()=>{});
-  }
-}
+export function syncWakeLock(){ display.keepAwake(wakeWanted()); }
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncWakeLock(); });
 }

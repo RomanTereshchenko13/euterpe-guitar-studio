@@ -17,6 +17,7 @@ import type { I18nKey } from '../core/03-i18n.ts';
 import { lang, t } from '../core/03-i18n.ts';
 import { devWarn } from '../core/04-constants.ts';
 import { ico } from '../core/04-icons.ts';
+import { store } from '../platform/04-store.ts';
 import type { SaveRaw } from './12-toolbar-state.ts';
 import { LS_KEY, LS_PROGRESS, assignSaveBlocked, snapshotState } from './12-toolbar-state.ts';
 import { LEARNER_V, learner, normalizeLearner } from '../practice/13-learner.ts';
@@ -27,7 +28,7 @@ const BACKUP_KIND = 'progress';
 export const BACKUP_FORMAT = 1;
 const BACKUP_MAX_BYTES = 5e6;   // a real file is tens of KB; anything this big isn't ours
 
-var persistAsked = false;       // navigator.storage.persist() asked this page load
+var persistAsked = false;       // store.persist() asked this page load
 var saveFailShown = false;      // the failed-save notice is shown once per page load
 export function assignSaveFailShown(v: typeof saveFailShown): void { saveFailShown=v; }
 
@@ -36,13 +37,7 @@ export function assignSaveFailShown(v: typeof saveFailShown): void { saveFailSho
 export function progressPersist(){
   if(persistAsked) return;
   persistAsked = true;
-  try{
-    const st = (typeof navigator!=='undefined') ? navigator.storage : null;
-    if(!st || typeof st.persist!=='function') return;
-    const ask = ()=>st.persist().catch(()=>false);
-    if(typeof st.persisted==='function') st.persisted().then(p=>{ if(!p) ask(); }).catch(_=>{});
-    else ask();
-  }catch(_){}
+  store.persist();
 }
 
 export function progressPayload(now?: number) {
@@ -99,7 +94,7 @@ function progressExport(): void {
 export function progressApply(state: SaveRaw): boolean {
   const settings=Object.assign({}, state); delete settings.learner;
   // progress first: if the settings then fail, the old settings simply stay
-  try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
+  try{ store.write(LS_PROGRESS, JSON.stringify(state.learner)); store.write(LS_KEY, JSON.stringify(settings)); }
   catch(e){ devWarn('import could not be stored', e); return false; }
   assignSaveBlocked(true);
   return true;

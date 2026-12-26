@@ -119,7 +119,7 @@ function deadResourceReport() {
   const topFns = new Set();
   jsFiles.forEach(f => {
     const re = /^function\s+([A-Za-z_$][\w$]*)\s*\(/gm; let m;
-    const s = sources.readJs(f);
+    const s = sources.readJs(f, { keepColumns: false });   // `export function` loses its export at column 0
     while ((m = re.exec(s))) topFns.add(m[1]);
   });
   jsFiles.filter(f => !/^00-vendor/.test(sources.base(f))).forEach(f => {
@@ -127,6 +127,23 @@ function deadResourceReport() {
       const re = /typeof\s+([A-Za-z_$][\w$]*)\s*[!=]==?\s*['"]function['"]/g; let m;
       while ((m = re.exec(ln))) if (topFns.has(m[1]))
         problems.push(`src/js/${f}:${k + 1} typeof ${m[1]}==='function' can never fail — ${m[1]} is a top-level function in the shared scope; call it directly`);
+    });
+  });
+
+  /* ---- the platform boundary. Storage, the screen, sound and the mic are reached only
+     through src/js/platform/ (04-store, 04-display, 04-audio-out, 04-mic-in), so a native
+     shell around the same code replaces those four modules and nothing else. A browser API
+     named anywhere else is a way around them. Comments don't count. */
+  const PLATFORM_ONLY = [
+    [/\blocalStorage\b|\bnavigator\.storage\b/, 'storage: use store (platform/04-store.ts)'],
+    [/\bwakeLock\b|\b(?:request|exit)Fullscreen\b|\bfullscreenElement\b|['"]fullscreenchange['"]/, 'the screen: use display (platform/04-display.ts)'],
+    [/\bwindow\.(?:webkit)?(?:Offline)?AudioContext\b|\bnew\s+(?:webkit)?(?:Offline)?AudioContext\b|\baudioSession\b|\benumerateDevices\b|['"]devicechange['"]/, 'sound: use audioOut (platform/04-audio-out.ts)'],
+    [/\bgetUserMedia\b|\bmediaDevices\b/, 'the mic: use micIn (platform/04-mic-in.ts)'],
+  ];
+  const blankComments = s => s.replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+  jsFiles.filter(f => !/^(vendor|platform)\//.test(f)).forEach(f => {
+    blankComments(sources.readJs(f)).split('\n').forEach((ln, k) => {
+      PLATFORM_ONLY.forEach(([re, why]) => { if (re.test(ln)) problems.push(`src/js/${f}:${k + 1} ${why}`); });
     });
   });
 
