@@ -921,7 +921,7 @@
   }
   header { background: var(--bg); border-bottom-color: transparent; }
   /* --- type: labels read as words, not as admin-panel captions --- */
-  .ctrl-label, .tbc-label, .pp-lab, .pp-sec, .aside-head span, .sheet-h, .co-lab, .iv-lab {
+  .ctrl-label, .tbc-label, .pp-lab, .pp-sec, .aside-head span, .sheet-h, .co-lab {
     text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--text-dim);
   }
   .sheet-h { font-size: 15px; font-weight: 600; color: var(--text); }
