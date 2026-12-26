@@ -68,16 +68,17 @@ node tools/make-icons.js   # regenerate icons/*.png after editing src/icons/*.sv
 
 ## Edit & build
 
-Edit the sources under `src/` (CSS in `src/styles.css`, JS modules in
-`src/js/NN-*.js`, markup in `src/index.template.html`), then regenerate the
+Edit the sources under `src/` (CSS in `src/css/NN-*.css`, JS modules in
+`src/js/<area>/NN-*.js`, markup in `src/index.template.html`), then regenerate the
 shipped file:
 
 ```bash
 node build.js      # or: npm run build
 ```
 
-`build.js` concatenates `src/js/*.js` (alphabetical = intended order; files are
-zero-padded `01`..`15`) into one `<script>`, inlines `src/styles.css` and the
+`build.js` concatenates the modules under `src/js/` (in the order of their `NN-`
+file-name prefix across the area folders; `tools/sources.js` is the one list) into one
+`<script>`, inlines `src/css/*.css` (in file-name order) and the
 favicon, and writes `index.html` (the stable, committed entry point that GitHub
 Pages serves) plus a versioned copy `dist/guitar-studio-vX.Y.Z.html` (name taken
 automatically from `APP_VERSION`) for file-based sharing or archiving a specific
@@ -118,12 +119,12 @@ runs the suite — so the gate always tests freshly-built output.
 ## Versioning
 
 The single source of truth for the version is `APP_VERSION` in
-[`src/js/01-version.js`](./src/js/01-version.js) (mirrored into the built
+[`src/js/core/01-version.js`](./src/js/core/01-version.js) (mirrored into the built
 `<meta name="version">` tag, the header comment, and the in-app changelog — tap
 the version badge to view it). `build.js` reads it to name the `dist/` copy. The
 stable `index.html` carries no version in its name; releases are also marked with
 git tags. Release notes live once in
-[`src/js/02-changelog.js`](./src/js/02-changelog.js) (localized EN/UK, drives the
+[`src/js/core/02-changelog.js`](./src/js/core/02-changelog.js) (localized EN/UK, drives the
 in-app modal); `build.js` regenerates [`CHANGELOG.md`](./CHANGELOG.md) from its
 English bullets, so the two never drift:
 
@@ -144,14 +145,25 @@ guitar-studio/
 ├── icons/                  served icon assets: icon.svg (copied) + generated PNGs
 ├── dist/                   generated versioned copies (gitignored; built on demand)
 ├── build.js                assembles index.html + sw.js + dist/ + CHANGELOG.md from src/
-├── CHANGELOG.md             generated from src/js/02-changelog.js (do not hand-edit)
+├── CHANGELOG.md             generated from src/js/core/02-changelog.js (do not hand-edit)
 ├── package.json            build + test scripts
 ├── src/                    editable sources (the things you change)
 │   ├── index.template.html markup shell with @@STYLES@@ / @@SCRIPT@@ / @@FAVICON@@ markers
-│   ├── styles.css          all CSS
+│   ├── css/                the CSS, in cascade order: 00-base, 10-practice, 20-board,
+│   │                       30-strip-sheets-header, 40-responsive, 50-dialogs,
+│   │                       60-v3-layer (the 3.0 look over the rules before it), 70-motion
+│   ├── samples/            the recorded guitar notes (CC0) embedded by build.js
 │   ├── sw.template.js      service-worker source (@@VERSION@@ → cache name)
 │   ├── icons/icon.svg      the app icon, authored once (favicon + PNG source)
-│   └── js/                 ordered modules (01-version, 02-changelog … 16-pwa)
+│   └── js/                 modules by area; the NN- prefix sets the load order
+│       ├── vendor/         pitch detection (fft.js, pitchy), vendored as-is
+│       ├── core/           version, changelog, strings, constants, icons
+│       ├── audio/          the guitar, cues, band, metronome, scheduler
+│       ├── board/          the fretboard renderer
+│       ├── theory/         chords, triads, scales, notes, circle, language
+│       ├── state/          settings, saved state, backup
+│       ├── practice/       drill registry, learner model, mic, scoring, the drills
+│       └── ui/             strip, Today, panels, nav, settings, modals, shortcuts, focus, init, PWA
 ├── README.md               this file
 ├── PLAN.md                 the plan; current shipping version at the top
 ├── .gitignore
@@ -179,7 +191,7 @@ guitar-studio/
   (`sw.js`, generated from `src/sw.template.js`) make it installable and
   offline-first. The SW precaches the app shell + icons (cache-first, with the
   cached `index.html` served for navigations) and runtime-caches Google Fonts.
-  Registration ([`src/js/16-pwa.js`](./src/js/16-pwa.js)) is guarded to a no-op
+  Registration ([`src/js/ui/16-pwa.js`](./src/js/ui/16-pwa.js)) is guarded to a no-op
   off HTTPS, so `file://` and the jsdom tests are unaffected.
 - Web Audio API: recorded guitar samples (embedded as base64, decoded on the first
   sound) with Karplus-Strong synthesis as the fallback, body-resonance EQ, compressor +

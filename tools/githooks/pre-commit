@@ -28,7 +28,7 @@ if ! git diff --quiet -- index.html sw.js CHANGELOG.md; then
 fi
 
 # Nudge a visual pass when the rendered surface changed — orientation review is manual.
-if git diff --cached --name-only | grep -Eq '^src/(styles\.css|index\.template\.html)$'; then
+if git diff --cached --name-only | grep -Eq '^src/(css/.*\.css|index\.template\.html)$'; then
   printf '\n[pre-commit] note: styles/markup changed — consider a visual pass before pushing\n'
   printf '              (screenshot all tabs across the orientation matrix, then have an AI review the PNGs):\n'
   printf '              node tools/shoot.js tabs 390x844 844x390 360x740 768x1024 1024x768 1280x800 1920x1080\n'

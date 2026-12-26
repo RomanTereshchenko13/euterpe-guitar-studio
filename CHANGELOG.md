@@ -1,6 +1,6 @@
 # Changelog
 
-_Generated from `src/js/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
+_Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
 ## v3.0.0 — 2026-12-26
 

@@ -14,12 +14,13 @@ const fs = require('fs');
 const path = require('path');
 const { ESLint } = require('eslint');
 
-const root = path.join(__dirname, '..');
-const jsDir = path.join(root, 'src', 'js');
+const sources = require('./sources');
+const root = sources.root;
+const jsDir = sources.jsDir;
 const concatPath = path.join(__dirname, '.eslint-concat.js');   // gitignored scratch
 
-// Same selection + order as build.js: zero-padded NN-*.js, alphabetical.
-const jsFiles = fs.readdirSync(jsDir).filter(f => f.endsWith('.js')).sort();
+// Same selection + order as build.js (tools/sources.js): NN- order across src/js/<area>/.
+const jsFiles = sources.jsFiles;
 
 // Build the concatenation while recording the concat line each file starts on,
 // so a reported line can be mapped back to "src/js/NN-foo.js:localLine".
@@ -60,8 +61,7 @@ function locate(concatLine) {
    trick for class names assembled as `'ear-'+type`.
    --------------------------------------------------------------------------- */
 const tplPath = path.join(root, 'src', 'index.template.html');
-const cssPath = path.join(root, 'src', 'styles.css');
-const I18N_FILE = '03-i18n.js';
+const I18N_FILE = sources.jsFile('03-i18n.js');
 
 // keys declared in a given `uk:{...}` / `en:{...}` block of 03-i18n.js
 function i18nBlock(src, name) {
@@ -89,7 +89,7 @@ function deadResourceReport() {
   const problems = [];
   const i18nSrc = fs.readFileSync(path.join(jsDir, I18N_FILE), 'utf8');
   const tpl = fs.existsSync(tplPath) ? fs.readFileSync(tplPath, 'utf8') : '';
-  const css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : '';
+  const css = sources.readCss();
   const otherJs = jsFiles.filter(f => f !== I18N_FILE)
     .map(f => fs.readFileSync(path.join(jsDir, f), 'utf8')).join('\n');
   const hay = otherJs + '\n' + tpl;
@@ -122,7 +122,7 @@ function deadResourceReport() {
     const s = fs.readFileSync(path.join(jsDir, f), 'utf8');
     while ((m = re.exec(s))) topFns.add(m[1]);
   });
-  jsFiles.filter(f => !/^00-vendor/.test(f)).forEach(f => {
+  jsFiles.filter(f => !/^00-vendor/.test(sources.base(f))).forEach(f => {
     fs.readFileSync(path.join(jsDir, f), 'utf8').split('\n').forEach((ln, k) => {
       const re = /typeof\s+([A-Za-z_$][\w$]*)\s*[!=]==?\s*['"]function['"]/g; let m;
       while ((m = re.exec(ln))) if (topFns.has(m[1]))
@@ -214,7 +214,7 @@ function deadResourceReport() {
         }
       }
       if (dead.length) {
-        console.log('\ndead resources (src/js/03-i18n.js · src/styles.css)');
+        console.log('\ndead resources (' + path.posix.join('src/js', I18N_FILE) + ' · src/css)');
         dead.forEach(p => console.log(`  error    ${p}`));
       }
       console.log(`\nlint: ${errors} error(s), ${warnings} warning(s).`);
