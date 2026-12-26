@@ -5,8 +5,13 @@
    fullscreen; leaving fullscreen (Esc, the system back) leaves focus too. Nothing is
    saved: focus is a moment, not a setting. The state is the body class itself, so
    applyLang can paint the button before this module has run. */
+import { t } from '../core/03-i18n.ts';
+import { assignFretCap, fretRange } from '../core/04-constants.ts';
+import { ico } from '../core/04-icons.ts';
+import { renderAllBoards } from '../state/12-toolbar-state.ts';
+
 function neckFocusOn(){ return !!document.body && document.body.classList.contains('neck-focus'); }
-function paintNeckFocus(){
+export function paintNeckFocus(){
   const b = document.getElementById('neck-focus'); if(!b) return;
   const on = neckFocusOn();
   b.innerHTML = ico(on ? 'shrink' : 'expand');

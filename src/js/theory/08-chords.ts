@@ -1,5 +1,20 @@
 /* ===================== CHORD TONES ===================== */
-const DEG_LABEL: Record<number, string>={0:'1',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5',10:'♭7',11:'7'};  // triad/overlay use (interval -> label)
+import { lang, t } from '../core/03-i18n.ts';
+import {
+  OPEN_MIDI, diatonicTriads, mod, noteAscii, noteTxt, simpleName, spellNote, tuningIdx,
+} from '../core/04-constants.ts';
+import {
+  chordFingers, chordLegendHTML, fretGrid, isBoardMode, makeDot, paintBoard, segButtons,
+} from '../board/07-render-shared.ts';
+import { renderTriads, triadsOn } from './09-triads.ts';
+import { SCALES, boxWindow, isMajorFamily, sName, scIdx, scalesOverChord, triadQi } from './10-scales.ts';
+import { MAJ_IV, MIN_IV } from './11-notes-circle-lang.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { drillKeyChanged } from '../practice/13-drill-registry.ts';
+import { renderStrip } from '../ui/15-0-strip.ts';
+import { paintHarmonyLens, renderActiveContext } from '../ui/15-1-context.ts';
+
+export const DEG_LABEL: Record<number, string>={0:'1',3:'♭3',4:'3',6:'♭5',7:'5',8:'♯5',10:'♭7',11:'7'};  // triad/overlay use (interval -> label)
 /* Three parallel arrays per quality, because one semitone interval means different
    things in different chords:
      iv  — semitone offsets (octave-aware: 9=14, 11=17, 13=21) for highlighting + audio
@@ -7,11 +22,11 @@ const DEG_LABEL: Record<number, string>={0:'1',3:'♭3',4:'3',6:'♭5',7:'5',8:'
      deg — diatonic letter degree (1-7) that drives spelling (9→2nd letter, 11→4th …) */
 /* `grp` is the picker tier (basic · sevenths & sixths · extended). Never reorder this
    list: chQual indices are saved and used by the presets. */
-interface Quality {
+export interface Quality {
   short: string; grp: 'basic' | 'seventh' | 'ext';
   iv: number[]; lab: string[]; deg: number[]; en: string; uk: string;
 }
-const QUALITIES: Quality[]=[
+export const QUALITIES: Quality[]=[
   {short:'',     grp:'basic',   iv:[0,4,7],          lab:['1','3','5'],                deg:[1,3,5],         en:'Major',uk:'Мажор'},
   {short:'m',    grp:'basic',   iv:[0,3,7],          lab:['1','♭3','5'],               deg:[1,3,5],         en:'Minor',uk:'Мінор'},
   {short:'sus2', grp:'basic',   iv:[0,2,7],          lab:['1','2','5'],                deg:[1,2,5],         en:'Sus2',uk:'Sus2'},
@@ -34,9 +49,9 @@ const QUALITIES: Quality[]=[
   {short:'7♭9',  grp:'ext',     iv:[0,4,7,10,13],    lab:['1','3','5','♭7','♭9'],      deg:[1,3,5,7,2],     en:'7♭9',uk:'7♭9'},
   {short:'7♯9',  grp:'ext',     iv:[0,4,7,10,15],    lab:['1','3','5','♭7','♯9'],      deg:[1,3,5,7,2],     en:'7♯9 (Hendrix)',uk:'7♯9 (Гендрікс)'},
 ];
-function qName(q: { en: string; uk: string }): string { return lang==='en'?q.en:q.uk; }
+export function qName(q: { en: string; uk: string }): string { return lang==='en'?q.en:q.uk; }
 /* colour by degree label */
-function labClass(lab: string): string {
+export function labClass(lab: string): string {
   if(lab==='1') return 'd-root';
   if(lab==='3'||lab==='♭3') return 'd-third';
   if(lab==='5'||lab==='♭5'||lab==='♯5') return 'd-fifth';
@@ -61,27 +76,27 @@ function labClass(lab: string): string {
    the chord and leaves the key alone. The circle's selection is derived from
    (keyRoot, scIdx), never stored. */
 /* gMode is the note-name/degree display toggle, not the musical mode (that is scIdx) */
-let keyRoot=9, keyLbl='A', gMode='names';
-function assignKeyRoot(v: typeof keyRoot): void { keyRoot=v; }
-function assignKeyLbl(v: typeof keyLbl): void { keyLbl=v; }
-function assignGMode(v: typeof gMode): void { gMode=v; }
-let chRoot=9, chLbl='A';
-function assignChRoot(v: typeof chRoot): void { chRoot=v; }
-function assignChLbl(v: typeof chLbl): void { chLbl=v; }
-let chQual=1;
-function assignChQual(v: typeof chQual): void { chQual=v; }
-let chVoicing=0;   // index of the selected voicing card (open / E-barre / A-barre / computed)
-function assignChVoicing(v: typeof chVoicing): void { chVoicing=v; }
-let chShapesExpanded=false;   // collapsed by default: show the first few shapes, expand for the rest
-function assignChShapesExpanded(v: typeof chShapesExpanded): void { chShapesExpanded=v; }
-let chTriads=false;   // Chord tones shows the chord's triad shapes instead of every chord tone
-function assignChTriads(v: typeof chTriads): void { chTriads=v; }
-let arpPos=0;      // Arpeggio view: isolated practice box (0 = whole neck, 1..5)
-function assignArpPos(v: typeof arpPos): void { arpPos=v; }
+export let keyRoot=9, keyLbl='A', gMode='names';
+export function assignKeyRoot(v: typeof keyRoot): void { keyRoot=v; }
+export function assignKeyLbl(v: typeof keyLbl): void { keyLbl=v; }
+export function assignGMode(v: typeof gMode): void { gMode=v; }
+export let chRoot=9, chLbl='A';
+export function assignChRoot(v: typeof chRoot): void { chRoot=v; }
+export function assignChLbl(v: typeof chLbl): void { chLbl=v; }
+export let chQual=1;
+export function assignChQual(v: typeof chQual): void { chQual=v; }
+export let chVoicing=0;   // index of the selected voicing card (open / E-barre / A-barre / computed)
+export function assignChVoicing(v: typeof chVoicing): void { chVoicing=v; }
+export let chShapesExpanded=false;   // collapsed by default: show the first few shapes, expand for the rest
+export function assignChShapesExpanded(v: typeof chShapesExpanded): void { chShapesExpanded=v; }
+export let chTriads=false;   // Chord tones shows the chord's triad shapes instead of every chord tone
+export function assignChTriads(v: typeof chTriads): void { chTriads=v; }
+export let arpPos=0;      // Arpeggio view: isolated practice box (0 = whole neck, 1..5)
+export function assignArpPos(v: typeof arpPos): void { arpPos=v; }
 
 /* The chord the "Play over this" suggester reacts to: the chosen root + quality,
    shared by Chord tones (and its triads) and Arpeggio. */
-function currentHarmonyChord(): { rootPc: number; rootLbl: string; short: string; pcs: number[] } {
+export function currentHarmonyChord(): { rootPc: number; rootLbl: string; short: string; pcs: number[] } {
   const q=QUALITIES[chQual]; return {rootPc:chRoot, rootLbl:chLbl, short:q.short, pcs:q.iv.map(iv=>mod(chRoot+iv,12))};
 }
 
@@ -90,11 +105,11 @@ function currentHarmonyChord(): { rootPc: number; rootLbl: string; short: string
    lower case for minor, ° dim, + aug), the root spelled in the key, and the quality
    index. A 5- or 6-note scale has no seven chords of its own, so it borrows its
    family's (major or natural minor). */
-const ROMAN=['I','II','III','IV','V','VI','VII'];
+export const ROMAN=['I','II','III','IV','V','VI','VII'];
 /** one chord of the key: its degree (0-6), semitones above the tonic, roman numeral,
     root (pitch class and spelled label) and QUALITIES index */
 interface KeyDegree { deg: number; off: number; roman: string; rootPc: number; lbl: string; qi: number }
-function keyDegrees(): KeyDegree[] {
+export function keyDegrees(): KeyDegree[] {
   const s=SCALES[scIdx].iv, sc = s.length===7 ? s : (isMajorFamily(scIdx) ? MAJ_IV : MIN_IV);
   return diatonicTriads(keyRoot, sc).map(c=>{
     const off=sc[c.deg]-MAJ_IV[c.deg];
@@ -106,25 +121,25 @@ function keyDegrees(): KeyDegree[] {
 /* The key's cadence, I–IV–V–I from its own chords: i–iv–v in natural minor, i–iv–V in
    harmonic minor, I–IV–v in Mixolydian. Returns [{off, iv}]: semitones above the
    tonic, and the triad. */
-function keyCadence(): { off: number; iv: number[]; qi: number; roman: string }[] {
+export function keyCadence(): { off: number; iv: number[]; qi: number; roman: string }[] {
   const d=keyDegrees();
   return [0,3,4,0].map((k,i)=>({ off: i===3 ? 12 : d[k].off, iv:QUALITIES[d[k].qi].iv, qi:d[k].qi, roman:d[k].roman }));
 }
-function keyCadenceName(): string { return keyCadence().slice(0,3).map(c=>c.roman).join('–'); }
+export function keyCadenceName(): string { return keyCadence().slice(0,3).map(c=>c.roman).join('–'); }
 /* The one way the chord changes without the key: a degree, a progression step, a
    scale's chord. Paints only what is on screen, and tells a drill that reads it. */
-function setChord(pc: number, lbl: string, qi: number): void {
+export function setChord(pc: number, lbl: string, qi: number): void {
   chRoot=pc; chLbl=lbl; chQual=qi;
   renderActiveContext(); renderStrip(); drillKeyChanged();
 }
 /* the chord sheet's quality picker: same root, another quality */
-function setChordQual(i: number): void {
+export function setChordQual(i: number): void {
   chVoicing=0; chShapesExpanded=false;
   setChord(chRoot, chLbl, i);
   saveState();
 }
 /* the degree row (the chord sheet): the chord's place in the key, one tap to another degree */
-function renderDegrees(): void {
+export function renderDegrees(): void {
   const c=document.getElementById('h-degrees'); if(!c) return;
   c.innerHTML=keyDegrees().map(d=>{
     const on=d.rootPc===chRoot;
@@ -135,8 +150,8 @@ function renderDegrees(): void {
 /* Only the basic tier shows by default; sevenths and extensions sit behind "more".
    They reveal themselves when the active quality lives in them, so the selection is
    never hidden. chQualsAdv is UI-only (not saved). */
-let chQualsAdv=false;
-function assignChQualsAdv(v: typeof chQualsAdv): void { chQualsAdv=v; }
+export let chQualsAdv=false;
+export function assignChQualsAdv(v: typeof chQualsAdv): void { chQualsAdv=v; }
 function qualSeg(g: Quality['grp'], onPick: (i: number) => void, showLabel: boolean): HTMLDivElement {
   const seg=document.createElement('div'); seg.className='qual-grp';
   if(showLabel){ const lab=document.createElement('span'); lab.className='qual-grp-lab'; lab.textContent=t('qg_'+g); seg.appendChild(lab); }
@@ -158,8 +173,8 @@ function renderQualPicker(containerId: string, toggleId: string, onPick: (i: num
   const tog=document.getElementById(toggleId);
   if(tog){ tog.setAttribute('aria-expanded', adv?'true':'false'); tog.textContent=(adv?t('qual_less')+' ▴':t('qual_more')+' ▾'); }
 }
-function buildChQuals(): void { renderQualPicker('ch-quals','ch-quals-toggle', setChordQual); }
-function renderChords(): void {
+export function buildChQuals(): void { renderQualPicker('ch-quals','ch-quals-toggle', setChordQual); }
+export function renderChords(): void {
   const q=QUALITIES[chQual];
   const notes=q.iv.map((iv,i)=>spellNote(chLbl,(chRoot+iv)%12,q.deg[i])).join(' – ');
   const degs=q.lab.join('  ');
@@ -186,11 +201,11 @@ function renderChords(): void {
 /* ---- Arpeggios ----
    The same chord tones framed as an arpeggio, which can be isolated to one box. Reads
    the chord like Chord tones, so switching keeps it. */
-function buildArpPos(): void {
+export function buildArpPos(): void {
   segButtons('arp-pos', [t('pos_all'),'1','2','3','4','5'].map(label=>({label})), arpPos,
     (i: number)=>{ arpPos=i; buildArpPos(); renderArp(); saveState(); });
 }
-function renderArp(): void {
+export function renderArp(): void {
   const q=QUALITIES[chQual];
   const notes=q.iv.map((iv,i)=>spellNote(chLbl,(chRoot+iv)%12,q.deg[i])).join(' – ');
   const degs=q.lab.join('  ');
@@ -233,7 +248,7 @@ function renderSuggester(): void {
    (and the 9th in a 13th) rather than the 3rd or 7th that name it. The lowest-sitting
    shape wins, open at fret 0. */
 /** a grip: one fret per string, low 6th → high 1st; null = muted */
-type Grip = (number | null)[];
+export type Grip = (number | null)[];
 /** a shape card: the grip, the fret it is named by, its kind ('open', 'E', 'A',
     'computed', 'pos'), and whether it was computed rather than curated */
 interface Voicing { frets: Grip; barre: number; shape: string; generated: boolean }
@@ -276,13 +291,13 @@ const OPEN_OVERRIDES: Record<string, Grip> = {
 /* MIDI of each string at fret 0, string6 -> string1 (standard tuning). The chord
    diagrams are an explicit standard-tuning reference, so card playback is voiced
    from here regardless of the board's current (possibly alternate) tuning. */
-const STD_LOW6_MIDI = [40,45,50,55,59,64];   // E2 A2 D3 G3 B3 E4
-function voicingMidi(v: { frets: Grip }): number[] { const out: number[]=[]; v.frets.forEach((fr,s)=>{ if(fr!=null) out.push(STD_LOW6_MIDI[s]+fr); }); return out; }  // low -> high
+export const STD_LOW6_MIDI = [40,45,50,55,59,64];   // E2 A2 D3 G3 B3 E4
+export function voicingMidi(v: { frets: Grip }): number[] { const out: number[]=[]; v.frets.forEach((fr,s)=>{ if(fr!=null) out.push(STD_LOW6_MIDI[s]+fr); }); return out; }  // low -> high
 
 /* The voicing set for a chord: the open shape where one exists, plus the E- and A-shape
    barres, deduped by fret array; qualities with no template get one computed voicing.
    Rendering and Listen/Loop both read THIS list, so they always agree. */
-function chordVoicings(rootPc: number, short: string, ivs: number[]): Voicing[] {
+export function chordVoicings(rootPc: number, short: string, ivs: number[]): Voicing[] {
   const out: Voicing[]=[], seen: Record<string, number>={};
   const add=(frets: Grip | null | undefined, barre: number, shape: string, generated?: boolean)=>{
     if(!frets) return;
@@ -322,7 +337,7 @@ function chordVoicings(rootPc: number, short: string, ivs: number[]): Voicing[] 
    the card nearest where the hand already is, so I–V–vi–IV stays in open position and a
    ii–V–I in B♭ doesn't leap between the nut and the 8th fret. Real MIDI, low → high. */
 function voicingCentre(v: { frets: Grip }): number { const f=v.frets.filter((x): x is number => x!=null); return f.reduce((a,b)=>a+b,0)/Math.max(1,f.length); }
-function gripsFor(steps: { pc: number; qi: number }[]): number[][] {
+export function gripsFor(steps: { pc: number; qi: number }[]): number[][] {
   let prev: Voicing | null=null;
   return steps.map(st=>{
     const q=QUALITIES[st.qi], list=chordVoicings(st.pc, q.short, q.iv);
@@ -339,7 +354,7 @@ function gripsFor(steps: { pc: number; qi: number }[]): number[][] {
 }
 /* The voicing the transport should sound: the selected card (clamped). Returns
    real MIDI (low->high) plus the pitch classes to light on the board. */
-function currentChordVoicing(): { midis: number[]; pcs: number[]; list: Voicing[]; idx: number } {
+export function currentChordVoicing(): { midis: number[]; pcs: number[]; list: Voicing[]; idx: number } {
   const q=QUALITIES[chQual];
   const list=chordVoicings(chRoot, q.short, q.iv);
   if(!list.length){                                   // safety net: stacked from the root
@@ -425,7 +440,7 @@ function upNeckVoicings(rootPc: number, ivs: number[]): Voicing[] {
   return out.sort((a,b)=>a.barre-b.barre);
 }
 /* One chord-box SVG; funcMap colours each dot by its role, like the fretboard. */
-function chordBoxSVG(v: Voicing, funcMap: Record<number, string>): string {
+export function chordBoxSVG(v: Voicing, funcMap: Record<number, string>): string {
   const frets=v.frets;                      // low6 .. high1
   const {svg, x, y, gh, baseFret, rows, padTop}=fretGrid(frets, 6, {W:120,H:140,padX:16,padTop:26,padBot:18,span:4,posDX:9});
   let s=svg;
@@ -453,7 +468,7 @@ function voicingCaption(v: Voicing): string {
   const tail = tuningIdx!==0 ? ` · ${t('cd_std')}` : '';
   return `${name} · ${t('cd_fret')} ${v.barre}${tail}`;
 }
-function renderChordDiagram(): void {
+export function renderChordDiagram(): void {
   const cont=document.getElementById('ch-diagram')!;
   const q=QUALITIES[chQual], short=q.short;
   const funcMap: Record<number, string>={}; q.iv.forEach((iv,i)=>{ funcMap[mod(chRoot+iv,12)]=labClass(q.lab[i]); });

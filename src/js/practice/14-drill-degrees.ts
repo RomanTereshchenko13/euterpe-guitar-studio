@@ -18,6 +18,25 @@
    row. A level reached is kept: a later miss sends that degree back for review, but does
    not narrow the round again; "chord tones" and "all twelve" skip the ladder. The root starts on the key's
    tonic, so the degrees are the key's; "any root" moves it round all twelve. */
+import { t } from '../core/03-i18n.ts';
+import {
+  NOTES, OPEN_MIDI, assignFretZoomOff, capo, fretZoomOff, mod, noteTxt, withFretCap,
+} from '../core/04-constants.ts';
+import { playCue, pluck } from '../audio/05-audio.ts';
+import { renderBoard, renderNums, revealFrets, rippleDot, segButtons } from '../board/07-render-shared.ts';
+import { keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import {
+  applyDrillCtx, drillRecord, drillRunStarted, registerDrill, renderDrillSummary,
+} from './13-drill-registry.ts';
+import { itemTop, recordAttempt } from './13-learner.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { EAR_MASTERED, buildEarQueue } from './14-drill-ear.ts';
+import { setGMode } from '../ui/15-1-context.ts';
+import { openReference } from '../ui/15-3-nav.ts';
+
 
 interface DgPlace { si: number; f: number }
 /** one prompt: the degree, the root it is found from, and where it sits in reach */
@@ -29,53 +48,53 @@ interface DgRound {
   t0: number; wrong: number; wrongThis: number; revealed: boolean; results: DgResult[];
   timer: ReturnType<typeof setTimeout> | null; nextTimer: ReturnType<typeof setTimeout> | null; finished: boolean;
 }
-const DG_LEN = 12;                  // prompts in a round
-const DG_LIMITS = [5, 3, 2];        // seconds: a find inside this counts as known (2 s is playing speed)
+export const DG_LEN = 12;                  // prompts in a round
+export const DG_LIMITS = [5, 3, 2];        // seconds: a find inside this counts as known (2 s is playing speed)
 const DG_BELOW = 3, DG_ABOVE = 4;   // the reach, in frets around the root
 const DG_ROOT_FRETS = [1, 8];       // the root's fret above the capo: the reach stays inside frets 0–12
 const DG_NEXT_MS = 900;             // a find stays on screen this long (its shape is the lesson)
 const DG_DEAF_MS = 650;           // the "correct" chime rings ~0.5 s, plus the speakers' own delay
 /* the twelve degrees by semitone; the ASCII name is the item id tail */
-const DG_NAMES = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const DG_LEVELS: string[][] = [['1'], ['5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
+export const DG_NAMES = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
+export const DG_LEVELS: string[][] = [['1'], ['5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
 const DG_CHORD = ['1','b3','3','5','b7','7'];
 const DG_SETS = ['grow', 'chord', 'all'];
 const DG_ROOTSETS = ['low', 'any'];   // root on the 6th/5th strings (where chord roots live) | 6th to 2nd
 const DG_ROOTPCS = ['key', 'any'];    // the root is the key's tonic | any of the twelve
 
 // saved
-let dgSet = 'grow';
-function assignDgSet(v: typeof dgSet): void { dgSet=v; }
-let dgRoots = 'low';
-function assignDgRoots(v: typeof dgRoots): void { dgRoots=v; }
-let dgLimit = 1;
-function assignDgLimit(v: typeof dgLimit): void { dgLimit=v; }
-let dgRootPc = 'key';
-function assignDgRootPc(v: typeof dgRootPc): void { dgRootPc=v; }
+export let dgSet = 'grow';
+export function assignDgSet(v: typeof dgSet): void { dgSet=v; }
+export let dgRoots = 'low';
+export function assignDgRoots(v: typeof dgRoots): void { dgRoots=v; }
+export let dgLimit = 1;
+export function assignDgLimit(v: typeof dgLimit): void { dgLimit=v; }
+export let dgRootPc = 'key';
+export function assignDgRootPc(v: typeof dgRootPc): void { dgRootPc=v; }
 
-let dg: DgRound | null = null;
+export let dg: DgRound | null = null;
 const dgMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- pure helpers ---- */
 /* as the neck drill names a degree: the root is lit, so its "1" is the octave, said as a
    word — a bare "8" reads as the 8th fret */
-function dgTxt(name: string): string { return name==='1' ? t('dg_octave') : name.replace('b','♭'); }
-function degTxt(name: string): string { return name.replace('b','♭'); }
+export function dgTxt(name: string): string { return name==='1' ? t('dg_octave') : name.replace('b','♭'); }
+export function degTxt(name: string): string { return name.replace('b','♭'); }
 function dgSt(name: string): number { return DG_NAMES.indexOf(name); }
-function dgItemId(name: string): string { return 'deg:'+name; }
+export function dgItemId(name: string): string { return 'deg:'+name; }
 /* mastered once found clean twice in a row, ever: a later miss brings the degree back
    for review, but the level you reached stays (itemTop) */
 function dgMastered(name: string): boolean { return itemTop(dgItemId(name))>=EAR_MASTERED; }
-function dgLevel(): number { let k=0; while(k<DG_LEVELS.length-1 && DG_LEVELS[k].every(dgMastered)) k++; return k; }
+export function dgLevel(): number { let k=0; while(k<DG_LEVELS.length-1 && DG_LEVELS[k].every(dgMastered)) k++; return k; }
 /* the degrees a round deals */
-function dgPool(): string[] {
+export function dgPool(): string[] {
   if(dgSet==='chord') return DG_CHORD.slice();
   if(dgSet==='all') return DG_NAMES.slice();
   return ([] as string[]).concat(...DG_LEVELS.slice(0, dgLevel()+1));
 }
 function dgRootStrings(): number[] { return dgRoots==='any' ? [5,4,3,2,1] : [5,4]; }   // si: 5 = the 6th string
 /* every place of the degree inside the reach of a root at (si, f) */
-function dgPlaces(rootSi: number, rootF: number, st: number): { pc: number; lo: number; hi: number; places: DgPlace[] } {
+export function dgPlaces(rootSi: number, rootF: number, st: number): { pc: number; lo: number; hi: number; places: DgPlace[] } {
   const pc=mod(OPEN_MIDI[rootSi]+rootF+st, 12), lo=Math.max(capo, rootF-DG_BELOW), hi=rootF+DG_ABOVE, out: DgPlace[]=[];
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){
     if(si===rootSi && f===rootF) continue;   // the root itself is not its own octave
@@ -96,7 +115,7 @@ function dgRootSpots(st: number): { rootSi: number; rootF: number }[] {
   });
   return out;
 }
-function dgPickRoot(st: number, prev: DgPrompt | null | undefined): { rootSi: number; rootF: number } {
+export function dgPickRoot(st: number, prev: DgPrompt | null | undefined): { rootSi: number; rootF: number } {
   let spots=dgRootSpots(st);
   if(!spots.length && dgRootPc==='key'){ const was=dgRootPc; dgRootPc='any'; spots=dgRootSpots(st); dgRootPc=was; }
   if(!spots.length) return { rootSi:dgRootStrings()[0], rootF:capo+3 };
@@ -105,7 +124,7 @@ function dgPickRoot(st: number, prev: DgPrompt | null | undefined): { rootSi: nu
   return from[Math.floor(Math.random()*from.length)];
 }
 function dgBuildQueue(): string[] { return buildEarQueue(dgPool(), DG_LEN); }
-function dgStringLabel(si: number): string { return t('dg_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
+export function dgStringLabel(si: number): string { return t('dg_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
 function dgMedianMs(rs: DgResult[]): number { const a=rs.map(r=>r.ms).sort((x,y)=>x-y); return a.length ? a[(a.length-1)>>1] : 0; }
 function dgRootName(c: DgPrompt): string { return noteTxt(NOTES[mod(OPEN_MIDI[c.rootSi]+c.rootF,12)]); }
 
@@ -124,7 +143,7 @@ function dgClearTimers(): void {
   if(dg.nextTimer){ clearTimeout(dg.nextTimer); dg.nextTimer=null; }
 }
 function dgToggle(): void { if(!dg) return; if(dg.running) dgStop(); else dgStart(); }
-function dgStart(): void {
+export function dgStart(): void {
   if(!dg) return;
   dgClearTimers();
   Object.assign(dg, { running:true, finished:false, queue:dgBuildQueue(), done:0, wrong:0, results:[], cur:null });
@@ -135,14 +154,14 @@ function dgStart(): void {
   dgNext();
   dgRender();
 }
-function dgStop(): void {
+export function dgStop(): void {
   if(!dg) return;
   dgClearTimers();
   dg.running=false; dg.cur=null;
   dgRenderBoard();
   dgRender();
 }
-function dgNext(): void {
+export function dgNext(): void {
   if(!dg || !dg.running) return;
   dgClearTimers();
   if(!dg.queue.length){ dgFinish(); return; }
@@ -157,7 +176,7 @@ function dgNext(): void {
   if(!dgMic.on) pluck(OPEN_MIDI[r.rootSi]+r.rootF, 0, 1.2);   // the root sounds, so the ear has the reference too
   dg.timer=setTimeout(dgReveal, DG_LIMITS[dgLimit]*1000);
 }
-function dgReveal(): void {
+export function dgReveal(): void {
   if(!dg || !dg.cur) return;
   dg.timer=null; dg.revealed=true;
   dg.cur.places.forEach(p=>dgMarkDot(p.si, p.f, 'dg-reveal'));
@@ -165,14 +184,14 @@ function dgReveal(): void {
   dgPaintPrompt();
 }
 /* one answer, from the mic (a pitch: any octave of the degree) or a tap (a place in reach) */
-function dgHeard(midi: number): void {
+export function dgHeard(midi: number): void {
   if(!dg || !dg.cur) return;
   const c=dg.cur, pc=mod(midi,12);
   if(pc===c.pc){ dgHit(); return; }
   if(pc===mod(OPEN_MIDI[c.rootSi]+c.rootF,12)) return;   // sounding the root to get your bearings is no answer
   dgMiss(pc);
 }
-function dgTap(si: number, f: number): void {
+export function dgTap(si: number, f: number): void {
   if(!dg || !dg.cur) return;
   const c=dg.cur;
   if(si===c.rootSi && f===c.rootF) return;              // the root: no answer
@@ -205,7 +224,7 @@ function dgHit(si?: number, f?: number): void {
   dgPaintPrompt();
   round.nextTimer=setTimeout(dgNext, DG_NEXT_MS);
 }
-function dgSkip(): void {
+export function dgSkip(): void {
   if(!dg || !dg.cur) return;
   const c=dg.cur;
   recordAttempt(dgItemId(c.deg), false);

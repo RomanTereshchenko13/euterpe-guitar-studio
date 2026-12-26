@@ -1,6 +1,15 @@
 /* ===================== MODALS: changelog, shortcuts sheet, first-run welcome ===================== */
+import { APP_VERSION } from '../core/01-version.js';
+import { CHANGELOG } from '../core/02-changelog.js';
+import { lang, t } from '../core/03-i18n.ts';
+import { assignWelcomeSeen } from '../core/04-constants.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { micOpen } from '../practice/14-mic-tuner.ts';
+import { closeSheets } from './15-0-strip.ts';
+import { navTo } from './15-3-nav.ts';
+
 /* ---- changelog modal ---- */
-function renderChangelog(){
+export function renderChangelog(){
   const body=document.getElementById('cl-body'); if(!body) return;
   body.innerHTML = CHANGELOG.map(r=>{
     const cur = r.v===APP_VERSION;
@@ -20,7 +29,7 @@ document.getElementById('cl-close')!.onclick=closeChangelog;
 document.getElementById('cl-overlay')!.addEventListener('click',e=>{ if((e.target as Element).id==='cl-overlay') closeChangelog(); });
 
 /* ---- keyboard-shortcuts cheat-sheet ---- */
-function openKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) return; o.hidden=false; o.classList.add('open'); }
+export function openKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) return; o.hidden=false; o.classList.add('open'); }
 function closeKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) return; o.classList.remove('open'); o.hidden=true; }
 { const c=document.getElementById('kbd-close'); if(c) c.onclick=closeKbd;
   const ov=document.getElementById('kbd-overlay'); if(ov) ov.addEventListener('click',e=>{ if((e.target as Element).id==='kbd-overlay') closeKbd(); });
@@ -28,9 +37,9 @@ function closeKbd(){ const o=document.getElementById('kbd-overlay'); if(!o) retu
 /* ---- first-run welcome ----
    A one-time card for new visitors; dismissing it records welcomeSeen. dismissWelcome
    is a no-op when the card isn't open, so the shared Escape handler can call it. */
-function showWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o) return; o.hidden=false; o.classList.add('open');
+export function showWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o) return; o.hidden=false; o.classList.add('open');
   const f=document.getElementById('wc-go-practice'); if(f) try{ f.focus(); }catch(_){} }
-function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; assignWelcomeSeen(true); saveState(); }
+export function dismissWelcome(){ const o=document.getElementById('welcome-overlay'); if(!o||o.hidden) return; o.classList.remove('open'); o.hidden=true; assignWelcomeSeen(true); saveState(); }
 { const g=document.getElementById('wc-got');   if(g) g.onclick=dismissWelcome;
   const c=document.getElementById('wc-close'); if(c) c.onclick=dismissWelcome;
   /* Each answer routes somewhere. Dismiss first, so the destination isn't rendered

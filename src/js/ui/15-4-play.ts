@@ -1,9 +1,17 @@
 /* ===================== PLAY: the reference ▶, and the fallback when there is no Web Audio ===================== */
+import { t } from '../core/03-i18n.ts';
+import { devWarn } from '../core/04-constants.ts';
+import { audio } from '../audio/05-audio.ts';
+import {
+  loopClock, loopToggle, playSrc, seq, seqClock, seqPlay, seqStop, stopLoop,
+} from '../audio/06-backing.ts';
+import { renderPlayBtn } from './15-0-strip.ts';
+
 /* ---- the one ▶ in Reference: a play/stop toggle for the backing ----
    It plays what the drawer says — the chord on a loop, or the progression when there is
    one — with whatever band the drawer has on (the Jam). Whatever is sounding, the same
    press stops it. */
-function refPlayToggle(){
+export function refPlayToggle(){
   if(seqClock) seqStop();
   else if(loopClock) stopLoop();
   else { audio(); if(playSrc==='prog' && seq.length) seqPlay(); else loopToggle(); }
@@ -11,7 +19,7 @@ function refPlayToggle(){
 }
 
 /* ---- no Web Audio: disable the playback controls with a hint, not dead buttons ---- */
-function applyAudioAvailability(){
+export function applyAudioAvailability(){
   if(typeof window==='undefined') return true;
   const ok = !!(window.AudioContext || window.webkitAudioContext);
   if(ok){ const w=document.getElementById('audio-warn'); if(w) w.remove(); return true; }

@@ -13,22 +13,29 @@
    It lives in the mic flow, not in Settings: the box is offered when a scored run is
    switched on or started with the round trip unknown, and the drill header's ⏱ (shown
    while the mic is on) brings it back to re-measure. */
+import { t } from '../core/03-i18n.ts';
+import { actx, audio, dry } from '../audio/05-audio.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { activeDrill, applyDrillCtx } from './13-drill-registry.ts';
+import { micSupported } from './13-mic.ts';
+import { onOnset, onsetStart, onsetStop } from './14-onset.ts';
+
 
 const CAL_CLICKS = 7;        // clicks per run; median of what comes back
 const CAL_SPACING = 0.55;    // s between clicks — beyond any plausible round trip
 const CAL_WINDOW = 0.45;     // s after a click to still count an echo as that click
-const CAL_MIN_HITS = 3;      // fewer than this and we refuse to store a number
-const CAL_MAX_MS = 400;      // sanity ceiling: beyond this it isn't latency, it's a bug
+export const CAL_MIN_HITS = 3;      // fewer than this and we refuse to store a number
+export const CAL_MAX_MS = 400;      // sanity ceiling: beyond this it isn't latency, it's a bug
 /* the clicks must agree: their median distance from the median (MAD) above this means a
    stray noise or the room's echo is in the numbers, and the median isn't the round trip */
-const CAL_MAX_MAD = 10;      // ms
+export const CAL_MAX_MAD = 10;      // ms
 
-let calMs = 0;               // the stored round-trip offset, ms (persisted)
-function assignCalMs(v: typeof calMs): void { calMs=v; }
-let calKnown = false;        // ever ESTABLISHED — measured or set by hand? (persisted)
-function assignCalKnown(v: typeof calKnown): void { calKnown=v; }
+export let calMs = 0;               // the stored round-trip offset, ms (persisted)
+export function assignCalMs(v: typeof calMs): void { calMs=v; }
+export let calKnown = false;        // ever ESTABLISHED — measured or set by hand? (persisted)
+export function assignCalKnown(v: typeof calKnown): void { calKnown=v; }
 let calRun: { cancelled: boolean } | null = null;           // in-flight run
-let calOpen = false;         // the box is up: offered, or opened from the header's ⏱
+export let calOpen = false;         // the box is up: offered, or opened from the header's ⏱
 let calDeclined = false;     // "Not now", this visit: not offered again until a reload
 /* The round trip belongs to the audio devices it was measured on: Bluetooth headphones
    add 150–250 ms the speaker never had. Two guards:
@@ -37,22 +44,22 @@ let calDeclined = false;     // "Not now", this visit: not offered again until a
    - calDevSig (this visit): the audio devices then. When they change (a headset plugged
      in, Bluetooth connected), the trip is stale until it is measured again: no score is
      recorded against it, and the box asks for a new measurement. */
-let calOutMs = -1;           // ms; -1 = not reported (persisted)
-function assignCalOutMs(v: typeof calOutMs): void { calOutMs=v; }
-let calDevSig = '';          // the device list it was measured against ('' = unknown)
-function assignCalDevSig(v: typeof calDevSig): void { calDevSig=v; }
-let calStale = false;        // the devices changed since
-function assignCalStale(v: typeof calStale): void { calStale=v; }
+export let calOutMs = -1;           // ms; -1 = not reported (persisted)
+export function assignCalOutMs(v: typeof calOutMs): void { calOutMs=v; }
+export let calDevSig = '';          // the device list it was measured against ('' = unknown)
+export function assignCalDevSig(v: typeof calDevSig): void { calDevSig=v; }
+export let calStale = false;        // the devices changed since
+export function assignCalStale(v: typeof calStale): void { calStale=v; }
 
 /* what the browser says the output side adds right now, in ms, or null */
-function calOutNow(): number | null {
+export function calOutNow(): number | null {
   if(!actx) return null;
   const o=actx.outputLatency, b=actx.baseLatency;
   if(typeof o!=='number' || !isFinite(o) || o<0) return null;
   return (o + (typeof b==='number' && isFinite(b) && b>0 ? b : 0))*1000;
 }
 /* The accessor the scorers use, in seconds like everything on the audio clock. */
-function calOffsetSec(): number {
+export function calOffsetSec(): number {
   let ms=calMs;
   const cur=calOutNow();
   if(calOutMs>=0 && cur!=null) ms += cur - calOutMs;
@@ -61,7 +68,7 @@ function calOffsetSec(): number {
 /* Pure: the clicks' delays (ms) → { ok:true, ms } or { ok:false, key }. Too few heard, a
    spread too wide to trust, or a trip past the ceiling: no number is stored. */
 type CalVerdict = { ok: true; ms: number; key?: undefined } | { ok: false; key: string; ms?: undefined };
-function calVerdict(deltas: number[] | null | undefined): CalVerdict {
+export function calVerdict(deltas: number[] | null | undefined): CalVerdict {
   if(!deltas || deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
   const ms=calMedian(deltas);
   if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
@@ -80,9 +87,9 @@ function calDevices(): Promise<string> {
     return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
   }).catch(()=>'');
 }
-function calSnapDevices(): void { calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+export function calSnapDevices(): void { calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
 /* a device change: stale if the list really differs from the one measured against */
-function calDevicesChanged(): Promise<boolean> {
+export function calDevicesChanged(): Promise<boolean> {
   if(!calKnown || !calDevSig) return Promise.resolve(false);
   return calDevices().then(sig=>{
     if(!sig || sig===calDevSig || calStale) return false;
@@ -155,16 +162,16 @@ async function calRunTest(onProgress?: (frac: number) => void): Promise<CalResul
   return { ok:true, ms:v.ms, hits:deltas.length };
 }
 
-function calCancel(): void { if(calRun) calRun.cancelled=true; }
+export function calCancel(): void { if(calRun) calRun.cancelled=true; }
 function calSleep(ms: number): Promise<void> { return new Promise(r=>setTimeout(r, ms)); }
-function calMedian(a: number[]): number { const s=a.slice().sort((x,y)=>x-y); const n=s.length;
+export function calMedian(a: number[]): number { const s=a.slice().sort((x,y)=>x-y); const n=s.length;
   return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
 
 /* Bounds-checked wherever it is set (measurement, slider, restored state).
    `known` separates "established" from the 0 it starts at: 0 would claim an instant
    round trip, and a player who never measured would be told, as fact, that they drag.
    A hand-set value counts as known — the player asserted it. */
-function calSetMs(ms: unknown, known?: boolean): void {
+export function calSetMs(ms: unknown, known?: boolean): void {
   calMs = Math.max(0, Math.min(CAL_MAX_MS, Math.round(Number(ms)||0)));
   if(known !== undefined) calKnown = !!known;
   if(calKnown){
@@ -176,7 +183,7 @@ function calSetMs(ms: unknown, known?: boolean): void {
   calRender();
 }
 /* Has the round trip been established, on the devices in use? (13-scored.ts) */
-function calMeasured(): boolean { return calKnown && !calStale; }
+export function calMeasured(): boolean { return calKnown && !calStale; }
 
 function calRender(): void {
   const v=document.getElementById('cal-val'); if(v) v.textContent=calMs+' '+t('on_ms');
@@ -187,15 +194,15 @@ function calRender(): void {
 }
 /* A scored tier is about to measure the player with the round trip unknown: offer the
    box (13-scored.ts). The drill's own repaint shows it. */
-function calOffer(): void { if(!calMeasured() && !calDeclined) calOpen=true; }
+export function calOffer(): void { if(!calMeasured() && !calDeclined) calOpen=true; }
 /* the header's ⏱, and the box's own Not now / Done */
-function calBoxToggle(): void {
+export function calBoxToggle(): void {
   calOpen=!calOpen;
   if(!calOpen && !calMeasured()) calDeclined=true;
   applyDrillCtx();
 }
 /* the box and its ⏱ follow the running drill's mic: no mic tier, no latency */
-function applyCalBox(micOn: boolean): void {
+export function applyCalBox(micOn: boolean): void {
   const box=document.getElementById('cal-box'); if(box) box.hidden=!(micOn && calOpen);
   const b=document.getElementById('drill-ctx-cal');
   if(b){ b.hidden=!micOn; b.setAttribute('aria-expanded', micOn && calOpen ? 'true' : 'false'); }
@@ -214,7 +221,7 @@ function calStatusText(key: string, ms: number | null | undefined): string {
   return t(key) + (ms!=null ? ' ' + Math.round(ms) + ' ' + t('on_ms') : '');
 }
 /* re-localize a message already on screen */
-function calRefreshLang(): void {
+export function calRefreshLang(): void {
   calRender();
   const el=document.getElementById('cal-status');
   if(el && !el.hidden && el.dataset.key)

@@ -8,12 +8,17 @@
 
    Slot 13, after 13-mic and before the slot-14 drills: `const PL_*` would be in the TDZ
    for a drill reading it at load time. */
+import { audio } from '../audio/05-audio.ts';
+import type { MicAcquired } from './13-mic.ts';
+import { micAcquire, micRelease, micSupported } from './13-mic.ts';
+import { MT_HZ_HI, MT_RMS, micBand, micMedian, micMidiFromHz } from './14-mic-tuner.ts';
+
 
 /* A reading must hold this many frames (~80 ms) to count as a played note: a pick's
    attack, a slide passing through frets and a one-frame octave flip all read shorter. */
-const PL_LOCK_FRAMES = 5;
+export const PL_LOCK_FRAMES = 5;
 /* silence that ends a note (~100 ms): the next reading of the same pitch is a new pluck */
-const PL_RELEASE_FRAMES = 6;
+export const PL_RELEASE_FRAMES = 6;
 /* a reading this far (in semitones) from the nearest note is between frets: a bend, a
    slide or a badly tuned string — not a note to judge */
 const PL_MAX_DEV = 0.4;
@@ -27,7 +32,7 @@ const PL_MEDIAN = 3;
    fresh attack. The level is a frame's RMS; a re-pluck lifts it this much over the
    quietest the held note has been since it locked (~6 dB), which a decaying string,
    vibrato or a cue's echo never does. */
-const PL_REATTACK = 2;
+export const PL_REATTACK = 2;
 
 /* The lock, pure: feed it one reading per frame (a MIDI number, or null for nothing
    usable, plus the frame's RMS level when there is one) and it calls onLock(midi) once
@@ -46,8 +51,8 @@ interface PitchLocker {
   held(): number | null;
 }
 /** a drill's own pitch listener: switched on, live once the mic opens, its lock */
-interface DrillMic { on: boolean; live: Extract<PitchListen, { ok: true }> | null; starting: boolean; locker: PitchLocker | null }
-function pitchLocker(onLock: (midi: number) => void): PitchLocker {
+export interface DrillMic { on: boolean; live: Extract<PitchListen, { ok: true }> | null; starting: boolean; locker: PitchLocker | null }
+export function pitchLocker(onLock: (midi: number) => void): PitchLocker {
   let cand: number | null = null, run=0, held: number | null = null, quiet=0, deafUntil=0, floor=Infinity;
   const hist: number[]=[];
   function reset(){ cand=null; run=0; quiet=0; hist.length=0; }
@@ -82,13 +87,13 @@ function pitchLocker(onLock: (midi: number) => void): PitchLocker {
    ratio (10^(dB/10)), so 20·log10 of an RMS set a gate ~42 dB below the one meant: room
    tone, mains hum and the app's own tails read as notes. The absolute RMS is the unit it
    compares against, so it is set directly. */
-function pitchDetectorFor(size: number): PitchDetector {
+export function pitchDetectorFor(size: number): PitchDetector {
   const d=PitchDetector.forFloat32Array(size);
   d.minVolumeAbsolute=MT_RMS;
   return d;
 }
 /* a frame's RMS, the level the lock watches for a fresh attack */
-function frameRms(buf: ArrayLike<number>): number { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
+export function frameRms(buf: ArrayLike<number>): number { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
 
 /* The live listener: the mic → an analyser → the detector → onMidi(midi|null) per frame.
    onMidi also gets the frame's RMS, for the lock's re-attack test.
@@ -98,8 +103,8 @@ function frameRms(buf: ArrayLike<number>): number { let s=0; for(let i=0;i<buf.l
 /** What pitchListen resolves to: listening (stop() hands the mic back), or why not (an
    i18n key). Each side names the other's field as absent, so the plain-JS callers, which
    test `r.ok` and then read `r.key` or `r.stop`, type-check too. */
-type PitchListen = { ok: true; stop(): void; key?: undefined } | { ok: false; key: string; stop?: undefined };
-function pitchListen(onMidi: (midi: number | null, rms: number) => void): Promise<PitchListen> {
+export type PitchListen = { ok: true; stop(): void; key?: undefined } | { ok: false; key: string; stop?: undefined };
+export function pitchListen(onMidi: (midi: number | null, rms: number) => void): Promise<PitchListen> {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
   if(!ctx) return Promise.resolve({ ok:false, key:'mic_unsupported' });

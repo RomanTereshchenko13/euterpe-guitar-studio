@@ -22,32 +22,62 @@
    ii–V–I. The hints fade as you climb: the whole picture, then only the targets, then
    nothing but what you play. A stage counts a mic run of 8+ changes at ST_PASS_PCT that
    kept the rests quiet, two in a row. */
+import { t } from '../core/03-i18n.ts';
+import {
+  NOTES, OPEN_MIDI, barBeats, mod, noteTxt, pulseSec, simpleName, spellNote,
+} from '../core/04-constants.ts';
+import type { ClockSpec } from '../audio/05-audio.ts';
+import { addClock, audio, clearVisualQ, enqueueVisual, removeClock, strumMidi } from '../audio/05-audio.ts';
+import type { BarChord, SeqPreset } from '../audio/06-backing.ts';
+import {
+  SEQ_PRESETS, bassNote, bassOn, clickOn, fifthInterval, grooveOn, hatHit, kickHit, metroClick,
+  seq, seqStop, snareHit, stopLoop,
+} from '../audio/06-backing.ts';
+import {
+  makeDot, renderBoard, renderNums, revealFrets, segButtons, withFretsFor,
+} from '../board/07-render-shared.ts';
+import {
+  QUALITIES, chLbl, chQual, chRoot, gripsFor, keyLbl, keyRoot, labClass,
+} from '../theory/08-chords.ts';
+import { SCALES, boxWindow, isMajorFamily, scIdx } from '../theory/10-scales.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, drillRunStarted, registerDrill } from './13-drill-registry.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import {
+  ST_PASS_PCT, ST_PASS_RUNS, renderStageRow, stageAt, stageProg, stageRec, stageRun,
+} from './13-stages.ts';
+import { calMeasured, calOffsetSec } from './14-calibration.ts';
+import { presetBars } from './14-drill-rhythm-2-guitar.ts';
+import { LV_JAM_PCT, lvAfterJam, lvName, lvNow } from './14-levels.ts';
+
 
 const IV_LAND_BEATS = 1;        // a change is landed by a target played within this many beats of it
 const IV_EARLY_BEATS = 0.25;    // ...or this little ahead of it (anticipating the change is good playing)
-const IV_LOCK_LAT = 0.1;        // s: a lock fires ~this long after the note began (frames held + window)
+export const IV_LOCK_LAT = 0.1;        // s: a lock fires ~this long after the note began (frames held + window)
 const IV_FLASH_MS = 650;
-const IV_MIN_CHANGES = 4;       // fewer changes than this is not a result worth charting
-const IV_STAGE_MIN = 8;         // a stage counts runs of at least this many judged changes
+export const IV_MIN_CHANGES = 4;       // fewer changes than this is not a result worth charting
+export const IV_STAGE_MIN = 8;         // a stage counts runs of at least this many judged changes
 const IV_TARGETS = ['root', 'chord', 'third', 'guide'];
 const IV_HINTS = ['all', 'target', 'none'];
 const IV_OVERS = ['stage', 'chord', 'prog'];
 
 // saved
-let ivOver = 'stage';           // 'stage' (the stage's harmony) | 'chord' (the strip's chord) | 'prog'
-function assignIvOver(v: typeof ivOver): void { ivOver=v; }
-let ivProg = 0;                 // a SEQ_PRESETS index (default ii–V–I), or -1 = the ▶ drawer's
-function assignIvProg(v: typeof ivProg): void { ivProg=v; }
-let ivTarget = 'chord';
-function assignIvTarget(v: typeof ivTarget): void { ivTarget=v; }
-let ivPos = 1;                  // 0 = the whole neck, 1..5 = a scale position of the key
-function assignIvPos(v: typeof ivPos): void { ivPos=v; }
-let ivLabels = 'deg';           // 'deg' (against the chord) | 'names'
-function assignIvLabels(v: typeof ivLabels): void { ivLabels=v; }
-let ivHints = 'all';            // what the neck shows: 'all' · 'target' (only the targets) · 'none'
-function assignIvHints(v: typeof ivHints): void { ivHints=v; }
-let ivRest = false;             // play two bars, rest two
-function assignIvRest(v: typeof ivRest): void { ivRest=v; }
+export let ivOver = 'stage';           // 'stage' (the stage's harmony) | 'chord' (the strip's chord) | 'prog'
+export function assignIvOver(v: typeof ivOver): void { ivOver=v; }
+export let ivProg = 0;                 // a SEQ_PRESETS index (default ii–V–I), or -1 = the ▶ drawer's
+export function assignIvProg(v: typeof ivProg): void { ivProg=v; }
+export let ivTarget = 'chord';
+export function assignIvTarget(v: typeof ivTarget): void { ivTarget=v; }
+export let ivPos = 1;                  // 0 = the whole neck, 1..5 = a scale position of the key
+export function assignIvPos(v: typeof ivPos): void { ivPos=v; }
+export let ivLabels = 'deg';           // 'deg' (against the chord) | 'names'
+export function assignIvLabels(v: typeof ivLabels): void { ivLabels=v; }
+export let ivHints = 'all';            // what the neck shows: 'all' · 'target' (only the targets) · 'none'
+export function assignIvHints(v: typeof ivHints): void { ivHints=v; }
+export let ivRest = false;             // play two bars, rest two
+export function assignIvRest(v: typeof ivRest): void { ivRest=v; }
 
 /** what a heard note is against the chord */
 type IvKind = 'target' | 'chord' | 'scale' | 'out';
@@ -61,14 +91,14 @@ interface IvRun {
   grips: (number[][] & { bars?: BarChord[] }) | null; showNext: boolean; lastRun: IvScore | null; fresh: boolean;
   lvMoved?: ReturnType<typeof lvAfterJam>;
 }
-let iv: IvRun | null = null;
-const ivMic: DrillMic = { on:false, live:null, starting:false, locker:null };
+export let iv: IvRun | null = null;
+export const ivMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- what it is played over ----
    A major key takes the band's presets; a minor key gets its own, so a ii–V–I in A minor
    is Bm7♭5 · E7 · Am7 and not a major I that clashes with the scale. Same count, so the
    saved index means "the n-th progression of the key's family". */
-const IV_MINOR_PRESETS: SeqPreset[] = [
+export const IV_MINOR_PRESETS: SeqPreset[] = [
   { name:'iiø–V–i',      steps:[[2,9,1],[7,6,1],[0,8,2]] },
   { name:'i–VI–III–VII', steps:[[0,1,1],[8,0,1],[3,0,1],[10,0,1]] },
   { name:'i–iv–v',       steps:[[0,1,1],[5,1,1],[7,1,1]] },
@@ -77,29 +107,29 @@ const IV_MINOR_PRESETS: SeqPreset[] = [
 ];
 function ivPresets(): SeqPreset[] { return isMajorFamily(scIdx) ? SEQ_PRESETS : IV_MINOR_PRESETS; }
 /* the stages: harmony in the key's family, the target, how much the neck shows, rests */
-const IV_STAGES: IvStage[] = [
+export const IV_STAGES: IvStage[] = [
   { id:'root',  target:'root',  hints:'all',    rest:true,  penta:true,  maj:[[0,0,4]],          min:[[0,1,4]] },
   { id:'two',   target:'chord', hints:'target', rest:false, penta:true,  maj:[[0,0,2],[5,0,2]],  min:[[0,1,2],[5,1,2]] },
   { id:'blues', target:'chord', hints:'target', rest:false, penta:true,  maj:SEQ_PRESETS[4].steps, min:IV_MINOR_PRESETS[4].steps },
   { id:'third', target:'third', hints:'target', rest:false, penta:false, maj:SEQ_PRESETS[1].steps, min:IV_MINOR_PRESETS[1].steps },
   { id:'guide', target:'guide', hints:'none',   rest:false, penta:false, maj:SEQ_PRESETS[0].steps, min:IV_MINOR_PRESETS[0].steps },
 ];
-function ivStageNow(): number { return stageAt('improv', IV_STAGES.length); }
+export function ivStageNow(): number { return stageAt('improv', IV_STAGES.length); }
 function ivStage(): IvStage { return IV_STAGES[ivStageNow()]; }
-function ivStageName(st: IvStage): string { return t('iv_st_'+st.id); }
+export function ivStageName(st: IvStage): string { return t('iv_st_'+st.id); }
 /* picking a stage sets the drill up as the stage asks */
-function ivApplyStage(i: number): void {
+export function ivApplyStage(i: number): void {
   const st=IV_STAGES[i];
   ivOver='stage'; ivTarget=st.target; ivHints=st.hints; ivRest=st.rest;
 }
 /* a run counts toward the stage only when the drill is set up as the stage (fewer hints
    than it shows are fine) */
-function ivMatchesStage(): boolean {
+export function ivMatchesStage(): boolean {
   const st=ivStage();
   return ivOver==='stage' && ivTarget===st.target && ivRest===st.rest && IV_HINTS.indexOf(ivHints)>=IV_HINTS.indexOf(st.hints);
 }
 function ivYoursOffered(): boolean { return seq.length>0; }
-function ivBars(): BarChord[] {
+export function ivBars(): BarChord[] {
   if(ivOver==='stage'){ const st=ivStage(); return presetBars({ steps: isMajorFamily(scIdx) ? st.maj : st.min }); }
   if(ivOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
   if(ivProg<0 && ivYoursOffered()){
@@ -109,7 +139,7 @@ function ivBars(): BarChord[] {
   const ps=ivPresets();
   return presetBars(ps[ivProg] || ps[0]);
 }
-function ivChordName(ch: BarChord | null | undefined): string { return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
+export function ivChordName(ch: BarChord | null | undefined): string { return ch ? noteTxt(ch.lbl)+QUALITIES[ch.qi].short : ''; }
 /* the chord's tones as pc → { lab, deg } */
 function ivTones(ch: { pc: number; qi: number }): Record<number, { lab: string; deg: number }> {
   const q=QUALITIES[ch.qi], m: Record<number, { lab: string; deg: number }>={};
@@ -117,7 +147,7 @@ function ivTones(ch: { pc: number; qi: number }): Record<number, { lab: string; 
   return m;
 }
 /* is pc a target of chord ch under the current setting? */
-function ivIsTarget(pc: number, ch: { pc: number; qi: number }, target?: string): boolean {
+export function ivIsTarget(pc: number, ch: { pc: number; qi: number }, target?: string): boolean {
   const m=ivTones(ch)[pc]; if(!m) return false;
   target=target||ivTarget;
   if(target==='root') return m.deg===1;
@@ -127,12 +157,12 @@ function ivIsTarget(pc: number, ch: { pc: number; qi: number }, target?: string)
 }
 /* the scale the neck shows: the key's, or on the early stages its pentatonic */
 function ivPenta(): boolean { return ivOver==='stage' && ivStage().penta; }
-function ivScalePcs(): Set<number> {
+export function ivScalePcs(): Set<number> {
   const iv = ivPenta() ? (isMajorFamily(scIdx) ? [0,2,4,7,9] : [0,3,5,7,10]) : SCALES[scIdx].iv;
   return new Set(iv.map(x=>mod(keyRoot+x,12)));
 }
 /* what a heard note is against the chord: 'target' · 'chord' · 'scale' · 'out' */
-function ivClassify(pc: number, ch: { pc: number; qi: number }): IvKind {
+export function ivClassify(pc: number, ch: { pc: number; qi: number }): IvKind {
   if(ivIsTarget(pc, ch)) return 'target';
   if(ivTones(ch)[pc]) return 'chord';
   if(ivScalePcs().has(pc)) return 'scale';
@@ -149,7 +179,7 @@ function ivChangeAt(tt: number): IvChange | null {
 }
 /* changes whose landing window has closed by audio time `now` */
 function ivClosed(now: number): IvChange[] { const w=IV_LAND_BEATS*pulseSec(); return iv!.changes.filter(c=>!c.rest && c.t+w < now); }
-function ivScore(now: number): IvScore {
+export function ivScore(now: number): IvScore {
   const closed=ivClosed(now), landed=closed.filter(c=>c.landed).length;
   return { changes:closed.length, landed, pct: closed.length ? Math.round(landed/closed.length*100) : 0, restNoise:iv!.restNoise,
            notes:iv!.notes, chordPct: iv!.notes ? Math.round(iv!.chordN/iv!.notes*100) : 0,
@@ -168,8 +198,8 @@ function endImprov(): void {
   ivMicStop();
   iv=null;
 }
-function ivToggle(): void { if(iv && iv.playing) ivStop(); else ivPlay(); }
-function ivPlay(): void {
+export function ivToggle(): void { if(iv && iv.playing) ivStop(); else ivPlay(); }
+export function ivPlay(): void {
   if(!iv || iv.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -179,7 +209,7 @@ function ivPlay(): void {
   addClock(iv.clock);
   renderImprov();
 }
-function ivStop(): void {
+export function ivStop(): void {
   if(!iv || !iv.playing) return;
   if(iv.clock){ removeClock(iv.clock); iv.clock=null; }
   clearVisualQ();
@@ -211,7 +241,7 @@ function ivMidis(): number[] {
    itself), the drawer's Bass and Drums, the bass an octave down while the mic listens
    (below where the pitch detector hears), and the click when asked — or when the mic
    listens with no band, so there is still a beat. Shared by Improvise within limits. */
-function ivBand(time: number, pulse: number, n: number, ch: { pc: number; qi: number }, midis: () => number[], micOn: boolean): void {
+export function ivBand(time: number, pulse: number, n: number, ch: { pc: number; qi: number }, midis: () => number[], micOn: boolean): void {
   const p=pulseSec(), mid=Math.floor(n/2);
   if(!micOn){
     if(pulse===0) strumMidi(midis(), time, 0.62, 0.026, +1);
@@ -229,7 +259,7 @@ function ivBand(time: number, pulse: number, n: number, ch: { pc: number; qi: nu
   }
   if((clickOn || (!bassOn && !grooveOn && micOn))) metroClick(time, pulse===0);
 }
-function ivTick(time: number, count: number): void {
+export function ivTick(time: number, count: number): void {
   if(!iv) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0){ iv.bar=(iv.bar+1)%iv.bars.length; iv.barN++; }
@@ -246,10 +276,10 @@ function ivTick(time: number, count: number): void {
   });
 }
 /* play two bars, rest two: is bar n (counted from the start) a rest? */
-function ivRestBar(n: number): boolean { return ivRest && Math.floor(n/2)%2===1; }
+export function ivRestBar(n: number): boolean { return ivRest && Math.floor(n/2)%2===1; }
 /* the chord the next change brings (the next bar with a different chord), or none when
    the whole loop is one chord */
-function ivNextChord(bar: number): BarChord | null {
+export function ivNextChord(bar: number): BarChord | null {
   const bs=iv!.bars, cur=bs[bar];
   for(let k=1;k<bs.length;k++){ const c=bs[(bar+k)%bs.length]; if(c.pc!==cur.pc || c.qi!==cur.qi) return c; }
   return null;
@@ -284,7 +314,7 @@ function ivStatus(key: string | null): void {
 }
 /* One note heard. `at` is the audio time the note began (tests pass it; live it is now,
    less the lock's own delay and the measured round trip). */
-function ivHeard(midi: number, at?: number): IvKind | 'rest' | null {
+export function ivHeard(midi: number, at?: number): IvKind | 'rest' | null {
   if(!iv) return null;
   // below the lowest open string is the bass bleeding in, not the guitar
   if(midi < Math.min(...OPEN_MIDI)) return null;
@@ -309,7 +339,7 @@ function ivHeard(midi: number, at?: number): IvKind | 'rest' | null {
 
 /* ---- DOM paint ---- */
 function ivWindow(): [number, number] | null { return ivPos ? boxWindow(ivPos) : null; }
-function ivPaintBoard(): void {
+export function ivPaintBoard(): void {
   const el=document.getElementById('iv-board'); if(!el || !iv) return;
   const ch=iv.bars[iv.bar], nxt=ivNextChord(iv.bar);
   const cur=ivTones(ch), next=iv.showNext && nxt ? ivTones(nxt) : null, scale=ivScalePcs(), win=ivWindow();
@@ -382,7 +412,7 @@ function ivPaintHud(): void {
       : iv.lvMoved==='top' ? t('lv_top') : iv.lvMoved==='wait' ? t('lv_jam_wait_run') : iv.lvMoved==='miss' ? t('lv_jam_miss').replace('{p}', LV_JAM_PCT)
       : t('lv_jam_count').replace('{k}', stageRec('levels').ok).replace('{n}', ST_PASS_RUNS))+'</p>' : '');
 }
-function renderImprov(): void {
+export function renderImprov(): void {
   if(!iv) return;
   renderStageRow('iv-stages', 'iv-stage-desc', 'improv', IV_STAGES.map(s=>({ name:ivStageName(s) })), 'st_how_scored',
     i=>{ ivSet(()=>ivApplyStage(i)); if(iv) iv.fresh=false; }, iv.fresh, ivMatchesStage());

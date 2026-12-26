@@ -19,8 +19,31 @@
    with the same pitches on other strings is the same voicing and counts; the same notes
    an octave off, or spread wider than a hand, do not. Each (quality, inversion) is a
    learner item ("tri:m-1"). */
+import { t } from '../core/03-i18n.ts';
+import {
+  NOTES, OPEN_MIDI, ROOTS, assignFretZoomOff, capo, diatonicTriads, fretZoomOff, mod, noteAscii,
+  noteTxt, spellNote, withFretCap,
+} from '../core/04-constants.ts';
+import { playCue, pluck } from '../audio/05-audio.ts';
+import { renderBoard, renderNums } from '../board/07-render-shared.ts';
+import { ROMAN, assignChTriads, assignChVoicing, keyLbl, keyRoot, setChord } from '../theory/08-chords.ts';
+import { ROT, STRING_SETS, TRIADS, assignTrInv, assignTrSet, nearestFret } from '../theory/09-triads.ts';
+import { isMajorFamily, scIdx } from '../theory/10-scales.ts';
+import { MAJ_IV, MIN_IV } from '../theory/11-notes-circle-lang.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import {
+  applyDrillCtx, drillRecord, drillRunStarted, registerDrill, renderDrillSummary,
+} from './13-drill-registry.ts';
+import { recordAttempt } from './13-learner.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
+import { ST_PASS_PCT, renderStageRow, stageAt, stageRun } from './13-stages.ts';
+import { dgStringLabel } from './14-drill-degrees.ts';
+import { openReference } from '../ui/15-3-nav.ts';
 
-const TS_LEN = 8;               // prompts in a round
+
+export const TS_LEN = 8;               // prompts in a round
 const TS_SPAN = 4;              // frets: a shape wider than this is not one hand position
 const TS_TOP_FRET = 15;         // the neck the drill uses, above the capo
 const TS_NEAR = 3;              // frets: "the nearest inversion" moves the hand no further
@@ -38,7 +61,7 @@ interface TsRound {
   micAns?: TsMicAnswer | null; far?: boolean; shown?: number[] | null; lastOk?: boolean;
 }
 const TS_QUALS = [{ id:'maj', tri:0 }, { id:'m', tri:1 }, { id:'dim', tri:2 }];   // TRIADS indices
-const TS_STAGES: TsStage[] = [
+export const TS_STAGES: TsStage[] = [
   { id:'maj-top', quals:['maj'],          sets:[0] },
   { id:'maj-all', quals:['maj'],          sets:[0,1,2,3] },
   { id:'min',     quals:['maj','m'],      sets:[0,1,2,3] },
@@ -48,15 +71,15 @@ const TS_STAGES: TsStage[] = [
 /* the progressions of the last stage, by scale degree of the key's plain major / minor */
 const TS_PROGS: Record<'maj' | 'min', number[][]> = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
 
-let ts: TsRound | null = null;
+export let ts: TsRound | null = null;
 const tsMic: DrillMic & { heard: number[] } = { on:false, live:null, starting:false, locker:null, heard:[] };
 
 function tsStageId(): string { return 'triads'; }
 function tsStageNow(): number { return stageAt(tsStageId(), TS_STAGES.length); }
-function tsStageName(st: TsStage): string { return t('ts_st_'+st.id.replace('-','_')); }
+export function tsStageName(st: TsStage): string { return t('ts_st_'+st.id.replace('-','_')); }
 function tsItemId(p: TsPrompt): string { return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri)!.id+'-'+p.inv; }
 /* the triad's pitch classes low → high in its inversion */
-function tsOrder(p: TsPrompt): number[] { const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
+export function tsOrder(p: TsPrompt): number[] { const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
 function tsInvName(inv: number): string { return t('ts_inv_'+inv); }
 function tsSetStrings(set: number): number[] { return STRING_SETS[set].idx; }    // [low, mid, high] board rows (si)
 
@@ -89,14 +112,14 @@ function tsProgPrompts(): TsPrompt[] {
   }
   return out;
 }
-function tsBuildQueue(st: TsStage): TsPrompt[] {
+export function tsBuildQueue(st: TsStage): TsPrompt[] {
   if(st.prog) return tsProgPrompts();
   const out: TsPrompt[]=[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
   return out;
 }
 /* Is three frets on the set's strings (low, mid, high) the asked triad? Returns the
    inversion it is in (0–2), or -1. */
-function tsShapeInv(p: TsPrompt, frets: (number | null | undefined)[]): number {
+export function tsShapeInv(p: TsPrompt, frets: (number | null | undefined)[]): number {
   const strs=tsSetStrings(p.set);
   if(frets.some(f=>f==null)) return -1;
   const fr=frets as number[];
@@ -109,7 +132,7 @@ function tsShapeInv(p: TsPrompt, frets: (number | null | undefined)[]): number {
   return -1;
 }
 /* every place of the triad on the set within the neck: [{inv, frets:[l,m,h]}] */
-function tsShapes(p: TsPrompt): { inv: number; frets: number[] }[] {
+export function tsShapes(p: TsPrompt): { inv: number; frets: number[] }[] {
   const strs=tsSetStrings(p.set), out=[];
   for(let inv=0; inv<3; inv++){
     if(p.inv>=0 && inv!==p.inv) continue;
@@ -139,7 +162,7 @@ function tsBegin(): void {
 }
 function tsEnd(): void { if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
 function tsToggle(): void { if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
-function tsStart(): void {
+export function tsStart(): void {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   const st=TS_STAGES[tsStageNow()];
@@ -150,13 +173,13 @@ function tsStart(): void {
   drillRunStarted();
   tsNext();
 }
-function tsStop(): void {
+export function tsStop(): void {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   ts.running=false; ts.cur=null;
   tsRender();
 }
-function tsNext(): void {
+export function tsNext(): void {
   if(!ts || !ts.running) return;
   ts.timer=null;
   if(!ts.queue.length){ tsFinish(); return; }
@@ -166,7 +189,7 @@ function tsNext(): void {
   tsRender();
 }
 /* a tap: one fret per string of the set; the third string answers */
-function tsTap(si: number, f: number): void {
+export function tsTap(si: number, f: number): void {
   if(!ts || !ts.cur || ts.answered) return;
   const strs=tsSetStrings(ts.cur.set);
   if(!strs.includes(si)) return;
@@ -178,7 +201,7 @@ function tsTap(si: number, f: number): void {
 /* Three heard pitches, low to high, as frets on the set's strings (low, mid, high): the
    only place each pitch has on its string. null when one of them is off that string's
    part of the neck — the notes cannot be this shape on these strings. */
-function tsMicFrets(p: TsPrompt, midis: number[]): number[] | null {
+export function tsMicFrets(p: TsPrompt, midis: number[]): number[] | null {
   const strs=tsSetStrings(p.set);
   const frets=midis.map((m,i)=>m-OPEN_MIDI[strs[i]]);
   return frets.every(f=>f>=capo && f<=capo+TS_TOP_FRET) ? frets : null;
@@ -194,7 +217,7 @@ function tsPcsOk(p: TsPrompt, midis: number[]): boolean {
   return false;
 }
 /* the mic: three notes low to high, judged as the shape they make on the set */
-function tsHeard(midi: number): void {
+export function tsHeard(midi: number): void {
   if(!ts || !ts.cur || ts.answered) return;
   const h=tsMic.heard;
   if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   // starting again from the bottom
@@ -238,7 +261,7 @@ function tsResolve(ok: boolean, frets: number[] | null, mic?: TsMicAnswer): void
   tsRender();
   ts!.timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
 }
-function tsSkip(): void { if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
+export function tsSkip(): void { if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
 function tsFinish(): void {
   ts!.running=false; ts!.finished=true; ts!.cur=null;
   const pct=ts!.total ? Math.round(ts!.right/ts!.total*100) : 0;

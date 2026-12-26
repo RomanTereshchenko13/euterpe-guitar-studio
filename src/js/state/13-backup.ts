@@ -12,19 +12,28 @@
 
    Flags are `var`, not `let`: saveState() can fail from any module, and a `let` would
    be in the TDZ for anything running before slot 13. */
+import { APP_VERSION } from '../core/01-version.js';
+import type { I18nKey } from '../core/03-i18n.ts';
+import { lang, t } from '../core/03-i18n.ts';
+import { devWarn } from '../core/04-constants.ts';
+import { ico } from '../core/04-icons.ts';
+import type { SaveRaw } from './12-toolbar-state.ts';
+import { LS_KEY, LS_PROGRESS, assignSaveBlocked, snapshotState } from './12-toolbar-state.ts';
+import { LEARNER_V, learner, normalizeLearner } from '../practice/13-learner.ts';
+
 
 const BACKUP_APP = 'guitar-studio';
 const BACKUP_KIND = 'progress';
-const BACKUP_FORMAT = 1;
+export const BACKUP_FORMAT = 1;
 const BACKUP_MAX_BYTES = 5e6;   // a real file is tens of KB; anything this big isn't ours
 
 var persistAsked = false;       // navigator.storage.persist() asked this page load
 var saveFailShown = false;      // the failed-save notice is shown once per page load
-function assignSaveFailShown(v: typeof saveFailShown): void { saveFailShown=v; }
+export function assignSaveFailShown(v: typeof saveFailShown): void { saveFailShown=v; }
 
 /* Ask the browser to exempt our storage from eviction — after a finished session, never
    at boot, since Firefox may prompt. */
-function progressPersist(){
+export function progressPersist(){
   if(persistAsked) return;
   persistAsked = true;
   try{
@@ -36,12 +45,12 @@ function progressPersist(){
   }catch(_){}
 }
 
-function progressPayload(now?: number) {
+export function progressPayload(now?: number) {
   now = (typeof now==='number') ? now : Date.now();
   return { app:BACKUP_APP, kind:BACKUP_KIND, format:BACKUP_FORMAT, version:APP_VERSION,
            exported:new Date(now).toISOString(), state:snapshotState() };
 }
-function progressFileName(now?: number): string {
+export function progressFileName(now?: number): string {
   const d = new Date((typeof now==='number') ? now : Date.now());
   const p = (n: number)=>(n<10?'0':'')+n;
   return 'euterpe-progress-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
@@ -51,7 +60,7 @@ function progressFileName(now?: number): string {
    or {ok:false, err:<i18n key>}, and touches neither storage nor the live model. */
 type BackupParse = { ok: true; state: SaveRaw; exported: number | null; err?: undefined }
                  | { ok: false; err: I18nKey; state?: undefined; exported?: undefined };
-function progressParse(text: unknown): BackupParse {
+export function progressParse(text: unknown): BackupParse {
   if(typeof text!=='string' || text.length > BACKUP_MAX_BYTES) return { ok:false, err:'bk_err_notours' };
   let raw: any;
   try{ raw = JSON.parse(text); }catch(_){ return { ok:false, err:'bk_err_parse' }; }
@@ -87,7 +96,7 @@ function progressExport(): void {
 
 /* Write an already-validated state and reload into it. Returns false (and changes
    nothing) if storage refuses the write. */
-function progressApply(state: SaveRaw): boolean {
+export function progressApply(state: SaveRaw): boolean {
   const settings=Object.assign({}, state); delete settings.learner;
   // progress first: if the settings then fail, the old settings simply stay
   try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(state.learner)); localStorage.setItem(LS_KEY, JSON.stringify(settings)); }
@@ -116,7 +125,7 @@ function backupStatus(msg: string): void {
 
 /* Called by saveState() when the write throws. Once per page load, with an Export
    action — this tab is the only place the progress still exists. */
-function saveFailed(){
+export function saveFailed(){
   if(saveFailShown) return;
   const toast = document.getElementById('app-toast');
   if(!toast) return;

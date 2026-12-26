@@ -2966,7 +2966,7 @@ function assignCapo(v             )       { capo=v; }
 let tempo = 90;
 function assignTempo(v              )       { tempo=v; }
 function beat()         { return 60/tempo; }
-;                                                                                                             
+;                                                                                                                    
 const METERS          = [
   { id:'2/4',  beats:2,  unit:4, groups:[2],       kick:[0],   snare:[1] },
   { id:'3/4',  beats:3,  unit:4, groups:[3],       kick:[0],   snare:[1,2] },
@@ -3716,8 +3716,8 @@ function syncWakeLock(){
 if(typeof document!=='undefined'){
   document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') syncWakeLock(); });
 }
-;                                                         
-;                                                                                                    
+;                                                                
+;                                                                                                           
 const SEQ_PRESETS              = [
   { name:'ii–V–I',     steps:[[2,8,1],[7,6,1],[0,7,2]] },                 
   { name:'I–V–vi–IV',  steps:[[0,0,1],[7,0,1],[9,1,1],[5,0,1]] },         
@@ -3794,7 +3794,7 @@ function setSeqTransport(){
   const l=document.getElementById('seq-loopbtn'); if(l){ l.innerHTML='&#8635; '+t('seq_loop'); l.setAttribute('aria-label', t('seq_loop_tip')); l.title=t('seq_loop_tip'); l.classList.toggle('active', seqLoopOn); l.setAttribute('aria-pressed', seqLoopOn?'true':'false'); }
   updateGlobalTransport();
 }
-;                                           
+;                                                    
 let _openHat                                     =null;
 function openHatHit(when        , vel                )       {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
@@ -4056,7 +4056,6 @@ function scheduleBar(o            , when        , force          )           {
   playBandPlan(plan, when, o.midis, o.count);
   return plan;
 }
-;                                                                                      
 const DRUM_LAYERS                              ={
   kick:  [['bd-kick-1'], ['bd-kick-2','bd-kick-3'], ['bd-kick-4']],
   snare: [['bd-snare-1'], ['bd-snare-2','bd-snare-3'], ['bd-snare-4','bd-snare-5']],
@@ -4157,7 +4156,7 @@ function cellW()         {
   return Math.max(CELL_MIN, Math.min(CELL_MAX, fit));
 }
 function boardWidth()         { return leftFixed() + (FRET_HI()-FRET_LO()+1)*cellW(); }
-;                                                         
+;                                                                
 ;                                                                                   
 ;                                
 function renderBoard(boardEl             , cellFn        )       {
@@ -4511,7 +4510,7 @@ function renderSuggester()       {
     `<div class="group sug-scales">${chips}</div>`+
     `<button type="button" class="btn dia sug-improv" data-seam="improv">${t('sug_improv')}</button>`;
 }
-;                             
+;                                    
 ;                                                                                  
 const CHORD_SHAPES                                         = {
   '':     { E:[0,2,2,1,0,0],          A:[null,0,2,2,2,0] },
@@ -4712,7 +4711,6 @@ function renderChordDiagram()       {
     else { more.hidden=false; more.textContent = chShapesExpanded ? t('cd_less') : `${t('cd_more')} (${list.length-CHORD_SHAPES_COLLAPSED})`; more.setAttribute('aria-expanded', String(chShapesExpanded)); }
   }
 }
-;                                                                      
 const TRIADS         =[
   {short:'',iv:[0,4,7],en:'Major',uk:'Мажор'},
   {short:'m',iv:[0,3,7],en:'Minor',uk:'Мінор'},
@@ -5185,10 +5183,10 @@ let currentTab='harmony';
 function assignCurrentTab(v                   )       { currentTab=v; }
 let currentMode='reference';
 function assignCurrentMode(v                    )       { currentMode=v; }
-;                                  
+;                                         
 ;                                                       
 ;                                                                                                 
-;                                                                      
+;                                                                             
 function sf   (key        , read           , get         , set                )             { return [key, read, get, set]; }
 const svBool                  = v => typeof v==='boolean' ? v : undefined;
 const svOneOf =                            (...xs     )            => v => xs.includes(v) ? v : undefined;
@@ -5482,7 +5480,6 @@ function saveFailed(){
     };
   }
 }
-;                   
 const DRILLS          = [];
 function registerDrill(d       )        { DRILLS.push(d); return d; }
 function drillIsActive(d       )          { try{ return !!d.isActive(); }catch(_){ return false; } }
@@ -6005,7 +6002,7 @@ function micSupported()          {
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
   return !!(window.AudioContext || window.webkitAudioContext);
 }
-;                                                                                                                               
+;                                                                                                                                      
 let micStream                     = null;    
 let micSrc                                    = null;       
 let micUsers = 0;        
@@ -6092,7 +6089,7 @@ function pitchDetectorFor(size        )                {
   return d;
 }
 function frameRms(buf                   )         { let s=0; for(let i=0;i<buf.length;i++) s+=buf[i]*buf[i]; return Math.sqrt(s/Math.max(1, buf.length)); }
-;                                                                                                             
+;                                                                                                                    
 function pitchListen(onMidi                                            )                       {
   if(!micSupported()) return Promise.resolve({ ok:false, key:'mic_unsupported' });
   const ctx=audio();
@@ -6124,7 +6121,6 @@ function pitchListen(onMidi                                            )        
     } };
   });
 }
-;                                                                   
 const SC_TOL_MAX = 0.12;    
 const SC_MAX_MARKS = 512;   
 function scoredErr(score                               )                              {
@@ -6540,7 +6536,6 @@ function calRefreshLang()       {
     navigator.mediaDevices.addEventListener('devicechange', ()=>{ calDevicesChanged(); });
   calRender();
 })();
-;                                          
 const DG_LEN = 12;                  
 const DG_LIMITS = [5, 3, 2];        
 const DG_BELOW = 3, DG_ABOVE = 4;   
@@ -7330,7 +7325,6 @@ registerDrill({ id:'echo', area:'ec-area', setup:'ec-setup',
   const sk=document.getElementById('ec-skip'); if(sk) sk.onclick=echoSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && echoMic.on){ echoMicStop(); if(echo) renderEcho(); } });
 })();
-;                                         
 const FF_LEN = 12;                 
 const FF_LIMITS = [8, 5, 3];       
 const FF_FRET_SPAN = 12;           
@@ -7698,7 +7692,6 @@ registerDrill({ id:'fretfind', area:'ff-area', setup:'ff-setup',
   const sk=document.getElementById('ff-skip'); if(sk) sk.onclick=ffSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ffMic.on) ffMicStop(); });
 })();
-;                                                                                                                                                       
 const RN_STAGES                   = [
   { id:'box' }, { id:'two' }, { id:'neck' }, { id:'one' }, { id:'pair' },
 ];
@@ -8449,7 +8442,6 @@ registerDrill({ id:'limits', area:'lm-area', tempo:true, setup:'lm-setup',
   if(!document.getElementById('lm-area')) return;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && lmMic.on){ lmMicStop(); if(lm) renderLimits(); } });
 })();
-;                                                                                   
 const STRUM_PATTERNS = [
   { id:'downs',   en:'Quarter downstrokes', uk:'Чвертки вниз',         seg:['D','','D','','D','','D',''] },
   { id:'eighths', en:'Eighth down-up',      uk:'Вісімки вниз-вгору',   seg:['D','U','D','U','D','U','D','U'] },
@@ -8928,7 +8920,6 @@ registerDrill({ id:'songchords', area:'sch-area', setup:'sch-setup',
   if(ch) ch.addEventListener('click', e=>{ const b=(e.target           ).closest                   ('.sch-choice'); if(b && !b.disabled) schPick(+b.dataset.deg ); });
   const nx=document.getElementById('sch-next'); if(nx) nx.onclick=()=>{ if(sch && sch.answered) schNext(); };
 })();
-;                                                                   
 const SUBDIVS           = [
   { id:'quarter',   div:1, en:'Quarter notes', uk:'Чвертки' },
   { id:'eighth',    div:2, en:'Eighth notes',  uk:'Вісімки' },
@@ -10546,6 +10537,7 @@ function applyAudioAvailability(){
   devWarn('Web Audio unavailable; playback controls disabled');
   return false;
 }
+;                                              
 document.getElementById('lang-switch') .addEventListener('click',e=>{
   const b=(e.target           ).closest             ('.langbtn'); if(!b||b.dataset.lang===lang) return;
   assignLang(b.dataset.lang        ); applyLang(); saveState();

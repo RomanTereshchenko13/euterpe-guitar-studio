@@ -12,6 +12,28 @@
    it would score the app instead of you. A run of ≥1 bar records
    rhythm:<over>:<pattern>; the track also reads the strum:* and comp:* history of the
    two drills it replaced. DOM ids stay `sp-*`. */
+import { lang, t } from '../core/03-i18n.ts';
+import { ROOTS, beat, mod, noteTxt, tempo } from '../core/04-constants.ts';
+import type { ClockSpec } from '../audio/05-audio.ts';
+import {
+  addClock, audio, clearVisualQ, enqueueVisual, pluckAt, removeClock, strumMidi,
+} from '../audio/05-audio.ts';
+import type { BarChord, SeqPreset } from '../audio/06-backing.ts';
+import {
+  SEQ_PRESETS, bassNote, bassOn, bassToggle, clickOn, drumsToggle, fifthInterval, grooveOn, hatHit,
+  kickHit, metroClick, seq, seqStop, snareHit, stopLoop,
+} from '../audio/06-backing.ts';
+import { segButtons } from '../board/07-render-shared.ts';
+import type { Quality } from '../theory/08-chords.ts';
+import {
+  QUALITIES, chLbl, chQual, chRoot, chordBoxSVG, chordVoicings, currentChordVoicing, gripsFor,
+  keyDegrees, keyRoot, labClass,
+} from '../theory/08-chords.ts';
+import { saveState, setTempo } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, drillRunStarted, registerDrill } from './13-drill-registry.ts';
+import { scoredErr, scoredRun } from './13-scored.ts';
+import { renderStageRow, stageAt, stageRun, stageScoredPass } from './13-stages.ts';
+
 
 /* 8th-note slots over one bar (0..7 = 1 & 2 & 3 & 4 &): 'D' down, 'U' up, '' miss.
    en/uk inline so the i18n check only guards I18N. */
@@ -22,7 +44,7 @@ interface SpRun {
   barsPlayed: number; clock: ClockSpec | null; playing: boolean; fresh: boolean;
   grips?: (number[][] & { bars?: BarChord[] }) | null;
 }
-const STRUM_PATTERNS = [
+export const STRUM_PATTERNS = [
   { id:'downs',   en:'Quarter downstrokes', uk:'Чвертки вниз',         seg:['D','','D','','D','','D',''] },
   { id:'eighths', en:'Eighth down-up',      uk:'Вісімки вниз-вгору',   seg:['D','U','D','U','D','U','D','U'] },
   { id:'common',  en:'The common one',      uk:'Найпоширеніший',       seg:['D','','D','U','','U','D','U'] },   // D · D-U · _-U-D-U
@@ -30,7 +52,7 @@ const STRUM_PATTERNS = [
   { id:'folk',    en:'Folk / pop',          uk:'Фолк / поп',           seg:['D','','D','U','','U','','U'] },
 ];
 /* how far the off-beats are pushed late, as a fraction of an 8th */
-const SP_SWINGS = [
+export const SP_SWINGS = [
   { id:'straight', amt:0,    en:'Straight', uk:'Рівно' },
   { id:'swing',    amt:0.20, en:'Swing',    uk:'Свінг' },
   { id:'shuffle',  amt:0.33, en:'Shuffle',  uk:'Шафл' },
@@ -49,34 +71,34 @@ function spName(p: { en: string; uk: string }): string { return lang==='en'?p.en
 function strumArrow(d: string): string { return d==='D'?'↓':d==='U'?'↑':''; }   // ↓ / ↑
 
 let spIdx = 0;          // selected pattern; -1 = free (your own rhythm, scored on the changes)
-function assignSpIdx(v: typeof spIdx): void { spIdx=v; }
+export function assignSpIdx(v: typeof spIdx): void { spIdx=v; }
 let spOver = 'chord';   // what it is played over: 'chord' (the strip's chord) | 'prog'
-function assignSpOver(v: typeof spOver): void { spOver=v; }
+export function assignSpOver(v: typeof spOver): void { spOver=v; }
 let spProg = 1;         // the progression: a SEQ_PRESETS index (default I–V–vi–IV), or -1 = the ▶ drawer's
-function assignSpProg(v: typeof spProg): void { spProg=v; }
+export function assignSpProg(v: typeof spProg): void { spProg=v; }
 let spSwing = 0;        // index into SP_SWINGS — straight by default, so a pattern reads as written
-function assignSpSwing(v: typeof spSwing): void { spSwing=v; }
+export function assignSpSwing(v: typeof spSwing): void { spSwing=v; }
 let spAccent = false;   // backbeat (2 & 4) accent
-function assignSpAccent(v: typeof spAccent): void { spAccent=v; }
+export function assignSpAccent(v: typeof spAccent): void { spAccent=v; }
 let spMute = false;     // palm-mute the strum
-function assignSpMute(v: typeof spMute): void { spMute=v; }
+export function assignSpMute(v: typeof spMute): void { spMute=v; }
 /* How long each chord of a progression lasts, in bars: a new player changes every 4 bars,
    a song often changes every bar or twice in one. The stages (SP_STAGES) climb it and the
    tempo; a run counts toward its stage at the stage's change rate and at least its tempo,
    scored with the mic (stageScoredPass). */
-const SP_CHANGES = [4, 2, 1, 0.5];
-let spChange = 2;       // index into SP_CHANGES (1 bar, as the presets are written)
-function assignSpChange(v: typeof spChange): void { spChange=v; }
-const SP_STAGES = [
+export const SP_CHANGES = [4, 2, 1, 0.5];
+export let spChange = 2;       // index into SP_CHANGES (1 bar, as the presets are written)
+export function assignSpChange(v: typeof spChange): void { spChange=v; }
+export const SP_STAGES = [
   { id:'4',    ch:0, bpm:70 }, { id:'2',    ch:1, bpm:70 }, { id:'1', ch:2, bpm:80 },
   { id:'1f',   ch:2, bpm:100 }, { id:'half', ch:3, bpm:90 },
 ];
-let spDrill: SpRun | null = null;
+export let spDrill: SpRun | null = null;
 
 function spFree(): boolean { return spIdx < 0; }
 /* Half an 8th for a pattern — its own resolution, so a hit means "that strum"; half a
    beat for a change, a coarser target. */
-const spScore = scoredRun({
+export const spScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'sp-status', scoreId:'sp-score',
   countKey:()=>spFree() ? 'on_changes' : 'on_played',
   tol:()=>spFree() ? beat()/2 : beat()/4,
@@ -85,7 +107,7 @@ const spScore = scoredRun({
 
 /* ---- what it is played over ---- */
 /* a preset laid on the key, one chord per bar, spelled in it */
-function presetBars(preset: Pick<SeqPreset, 'steps'>): BarChord[] {
+export function presetBars(preset: Pick<SeqPreset, 'steps'>): BarChord[] {
   const dg=keyDegrees(), out: BarChord[]=[];
   preset.steps.forEach(([off,qi,b])=>{
     const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc);
@@ -95,7 +117,7 @@ function presetBars(preset: Pick<SeqPreset, 'steps'>): BarChord[] {
 }
 /* the ▶ drawer's progression is offered once there is one */
 function spYoursOffered(): boolean { return seq.length>0; }
-function spBars(): BarChord[] {
+export function spBars(): BarChord[] {
   if(spOver!=='prog') return [{ pc:chRoot, qi:chQual, lbl:chLbl }];
   if(spProg<0 && spYoursOffered()){
     const out: BarChord[]=[]; seq.forEach(st=>{ for(let k=0;k<Math.max(1,st.bars);k++) out.push({ pc:st.pc, qi:st.qi, lbl:st.lbl }); });
@@ -114,19 +136,19 @@ function spMidis(ch: BarChord): number[] {
   return gripsFor([ch])[0];
 }
 /* the progression in half bars: each entry is the index into bars of the chord sounding */
-function spUnits(bars: BarChord[], over: string): number[] {
+export function spUnits(bars: BarChord[], over: string): number[] {
   if(over!=='prog') return [0];
   const halves=Math.max(1, Math.round(SP_CHANGES[spChange]*2));
   return ([] as number[]).concat(...bars.map((_,i)=>Array(halves).fill(i)));
 }
 function spStageNow(): number { return stageAt('rhythm-guitar', SP_STAGES.length); }
-function spStageName(st: { id: string; ch: number; bpm: number }): string { return t('sp_st_'+st.id).replace('{b}', st.bpm); }
-function spApplyStage(): void {
+export function spStageName(st: { id: string; ch: number; bpm: number }): string { return t('sp_st_'+st.id).replace('{b}', st.bpm); }
+export function spApplyStage(): void {
   const st=SP_STAGES[spStageNow()];
   spSet(()=>{ spOver='prog'; spChange=st.ch; });
   if(tempo!==st.bpm) setTempo(st.bpm);
 }
-function spSessId(): string {
+export function spSessId(): string {
   const d=spDrill!, what = d.over!=='prog' ? 'chord' : (d.prog<0 ? 'yours' : SEQ_PRESETS[d.prog].name);
   return 'rhythm:'+what+':'+(d.patIdx<0 ? 'free' : STRUM_PATTERNS[d.patIdx].id);
 }
@@ -143,8 +165,8 @@ function endStrum(): void {
   spScore.release();     // never leave the mic open behind a closed drill
   spDrill=null;
 }
-function spToggle(): void { if(spDrill && spDrill.playing) spStop(); else spPlay(); }
-function spPlay(): void {
+export function spToggle(): void { if(spDrill && spDrill.playing) spStop(); else spPlay(); }
+export function spPlay(): void {
   if(!spDrill || spDrill.playing) return;
   audio();
   stopLoop();   // don't fight the reference loop / progression
@@ -157,7 +179,7 @@ function spPlay(): void {
   addClock(spDrill.clock);   // ...land in a run we then reset
   renderStrum();
 }
-function spStop(): void {
+export function spStop(): void {
   if(!spDrill || !spDrill.playing) return;
   if(spDrill.clock){ removeClock(spDrill.clock); spDrill.clock=null; }
   clearVisualQ();
@@ -177,7 +199,7 @@ function spStop(): void {
 }
 /* A setup change mid-run follows along — except one that changes what a scored run is
    measuring (pattern ↔ free), which stops it first. */
-function spSet(fn: () => void): void {
+export function spSet(fn: () => void): void {
   const wasFree=spFree();
   fn();
   if(spDrill && spDrill.playing && wasFree!==spFree()) spStop();
@@ -197,7 +219,7 @@ function spStrum(midis: number[], when: number, vel: number, dir: number, muted:
   const spread = muted?0.012:0.02, dur = muted?0.14:1.6;
   order.forEach((m,i)=>{ const tt=when + i*spread + (Math.random()*0.004-0.002); pluckAt(m, tt, dur, Math.max(0.25, vel - i*0.012)); });
 }
-function spTick(time: number, count: number): void {
+export function spTick(time: number, count: number): void {
   if(!spDrill) return;
   const slot=count%8, half=slot===0 || slot===4;
   const was=spDrill.bar;

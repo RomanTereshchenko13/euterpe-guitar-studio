@@ -1,5 +1,69 @@
 /* ===================== TOOLBAR + PERSISTENCE ===================== */
-function buildToolbar(): void {
+import { assignLang, lang, t } from '../core/03-i18n.ts';
+import {
+  ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen,
+  assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes, assignFretRangeIdx, assignKbdOn,
+  assignKeySheetOpen, assignLefty, assignMeterIdx, assignShapesOpen, assignTempo,
+  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette,
+  customTuning, devWarn, fnShapes, fretRangeIdx, kbdOn, lefty, meterIdx, mod, shapesOpen, tempo,
+  toolbarOpen, tuningIdx, welcomeSeen,
+} from '../core/04-constants.ts';
+import {
+  assignClickVol, assignFxVol, assignGuitarVol, assignMasterVol, clickVol, fxVol, guitarVol,
+  masterVol,
+} from '../audio/05-audio.ts';
+import {
+  SEQ_PRESETS, assignBassOn, assignClickOn, assignGrooveOn, assignPlaySrc, assignSeq,
+  assignSeqLoopOn, bassOn, clickOn, grooveOn, playSrc, seq, seqLoopOn,
+} from '../audio/06-backing.ts';
+import { assignShuffleOn, shuffleOn } from '../audio/06-band-arrange.ts';
+import {
+  QUALITIES, arpPos, assignArpPos, assignChLbl, assignChQual, assignChRoot, assignChTriads,
+  assignChVoicing, assignGMode, assignKeyLbl, assignKeyRoot, chLbl, chQual, chRoot, chTriads,
+  chVoicing, gMode, keyLbl, keyRoot,
+} from '../theory/08-chords.ts';
+import {
+  STRING_SETS, TRIADS, TRI_TO_QUAL, assignTrInv, assignTrSet, trInv, trSet,
+} from '../theory/09-triads.ts';
+import { SCALES, assignScIdx, assignScPos, assignScView, scIdx, scPos, scView } from '../theory/10-scales.ts';
+import {
+  FLAT, NAT, SHARP, assignNtFilter, assignNtRoot, ntFilter, ntRoot,
+} from '../theory/11-notes-circle-lang.ts';
+import { saveFailed } from './13-backup.ts';
+import { assignDrillSeen, drillSeen } from '../practice/13-drill-registry.ts';
+import { LEARNER_V, assignLearner, learner, normalizeLearner } from '../practice/13-learner.ts';
+import type { StageRec } from '../practice/13-stages.ts';
+import { assignStageProg, stageProg } from '../practice/13-stages.ts';
+import {
+  CAL_MAX_MS, assignCalKnown, assignCalMs, assignCalOutMs, calKnown, calMs, calOutMs,
+} from '../practice/14-calibration.ts';
+import {
+  DG_LIMITS, assignDgLimit, assignDgRootPc, assignDgRoots, assignDgSet, dgLimit, dgRootPc, dgRoots,
+  dgSet,
+} from '../practice/14-drill-degrees.ts';
+import {
+  ECHO_SIZES, assignEchoMotion, assignEchoPos, assignEchoSize, echoMotion, echoPos, echoSize,
+} from '../practice/14-drill-echo.ts';
+import {
+  FF_LIMITS, assignFfLimit, assignFfMode, assignFfNotes, assignFfStrings, ffLimit, ffMode, ffNotes,
+  ffStrings,
+} from '../practice/14-drill-fretfind.ts';
+import { assignRnPos, assignRnStr, rnPos, rnStr } from '../practice/14-drill-fretrun.ts';
+import {
+  IV_MINOR_PRESETS, assignIvHints, assignIvLabels, assignIvOver, assignIvPos, assignIvProg,
+  assignIvRest, assignIvTarget, ivHints, ivLabels, ivOver, ivPos, ivProg, ivRest, ivTarget,
+} from '../practice/14-drill-improv.ts';
+import { assignLmStr, lmStr } from '../practice/14-drill-limits.ts';
+import { SP_CHANGES, assignSpChange, spChange } from '../practice/14-drill-rhythm-2-guitar.ts';
+import {
+  SD_GROUPS, SD_SEQS, assignSdGroup, assignSdRamp, assignSdSeq, sdGroup, sdRamp, sdSeq,
+} from '../practice/14-drill-timing.ts';
+import { buildTuner } from '../practice/14-mic-tuner.ts';
+import { applySheets, paintTempoChip } from '../ui/15-0-strip.ts';
+import { assignHView, hView, renderActiveContext } from '../ui/15-1-context.ts';
+import { applyA11y, paintPartVolumes } from '../ui/15-5-settings.ts';
+
+export function buildToolbar(): void {
   const tun=document.getElementById('tb-tuning')!;
   tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
   const fr=document.getElementById('tb-frets')!;
@@ -22,7 +86,7 @@ function buildToolbar(): void {
 /* ---- tempo: one setter, every readout ----
    The strip's tempo sheet is the one control (slider and ±5 steppers, in Reference and
    drills alike); this clamps to the slider's own range and repaints the chip too. */
-function setTempo(bpm: number): void {
+export function setTempo(bpm: number): void {
   assignTempo(Math.max(40, Math.min(200, Math.round(bpm))));
   const r=document.getElementById('tb-tempo') as HTMLInputElement | null;  if(r) r.value=String(tempo);
   const b=document.getElementById('tb-bpm');    if(b) b.textContent=tempo+' BPM';
@@ -30,8 +94,8 @@ function setTempo(bpm: number): void {
 }
 /* custom tuning: six per-string selects (high → low, like the board), shown only for
    the Custom tuning; each option is a MIDI pitch labelled note + octave. */
-function midiLabel(m: number): string { return NOTES[mod(m,12)].replace('#','♯') + (Math.floor(m/12)-1); }
-function buildCustomTuning(): void {
+export function midiLabel(m: number): string { return NOTES[mod(m,12)].replace('#','♯') + (Math.floor(m/12)-1); }
+export function buildCustomTuning(): void {
   const host=document.getElementById('tb-custom-strings'); if(!host) return;
   host.innerHTML = customTuning.map((m,i)=>{
     let opts='';
@@ -39,14 +103,14 @@ function buildCustomTuning(): void {
     return `<select class="custom-str" data-i="${i}" aria-label="string ${i+1}">${opts}</select>`;
   }).join('');
 }
-function applyCustomTuningVis(): void { const g=document.getElementById('tb-custom'); if(g) g.hidden = !TUNINGS[tuningIdx].custom; }
+export function applyCustomTuningVis(): void { const g=document.getElementById('tb-custom'); if(g) g.hidden = !TUNINGS[tuningIdx].custom; }
 /* the chord-shape card's open/closed state is persisted (shapesOpen) */
-function applyShapesPanel(): void {
+export function applyShapesPanel(): void {
   const body=document.getElementById('shapes-body'), tg=document.getElementById('shapes-toggle');
   if(body) body.style.display = shapesOpen ? '' : 'none';
   if(tg){ tg.textContent = shapesOpen ? '−' : '+'; tg.setAttribute('aria-expanded', String(shapesOpen)); }
 }
-function applyAsideState(): void {
+export function applyAsideState(): void {
   const show = ASIDE_TABS.includes(currentTab);
   const aside=document.querySelector<HTMLElement>('.aside');
   if(aside) aside.style.display = show ? '' : 'none';
@@ -55,7 +119,7 @@ function applyAsideState(): void {
 }
 /* After a tuning / fret-range / capo / lefty change: the view on screen repaints now,
    the others when they are shown (renderActiveContext). */
-function renderAllBoards(): void { renderActiveContext(); }
+export function renderAllBoards(): void { renderActiveContext(); }
 /* re-fit the fret cells when the viewport width changes */
 if(typeof window!=='undefined'){
   let _rzT: ReturnType<typeof setTimeout> | undefined, _rzW=window.innerWidth;
@@ -137,12 +201,12 @@ if(typeof window!=='undefined'){
   setHdrH();
 }
 
-const LS_KEY='guitarStudio.v1';
-let currentTab='harmony';
-function assignCurrentTab(v: typeof currentTab): void { currentTab=v; }
+export const LS_KEY='guitarStudio.v1';
+export let currentTab='harmony';
+export function assignCurrentTab(v: typeof currentTab): void { currentTab=v; }
 // the mode axis, orthogonal to currentTab; a save with no `mode` opens on Reference
-let currentMode='reference';
-function assignCurrentMode(v: typeof currentMode): void { currentMode=v; }
+export let currentMode='reference';
+export function assignCurrentMode(v: typeof currentMode): void { currentMode=v; }
 /* ---- what is saved: declared once ----
    One row per saved field: [key in the save, read, get, set]. `read` takes the value
    out of a save, bounds-checked, and returns undefined to keep the default, so a
@@ -152,13 +216,13 @@ function assignCurrentMode(v: typeof currentMode): void { currentMode=v; }
    keeps. Adding a saved setting is one row here. Built per call: the tables the checks
    name live in later files. */
 /** a save as parsed from JSON: anything at all; each field's reader checks its own key */
-type SaveRaw = Record<string, any>;
+export type SaveRaw = Record<string, any>;
 /** reads one field out of a save: the checked value, or undefined to keep the default */
 type Reader<T> = (v: any, s?: SaveRaw) => T | undefined;
 /** one saved field: [key in the save, read, get, set] */
 type SavedField = [key: string, read: Reader<unknown>, get: () => unknown, set: (v: any) => void];
 /** one chord of the progression: root (pitch class and spelled label), QUALITIES index, bars */
-interface SeqStep { pc: number; lbl: string; qi: number; bars: number }
+export interface SeqStep { pc: number; lbl: string; qi: number; bars: number }
 /* One row of savedFields(). T ties the three together, so the type checker sees that a
    reader can only fill the variable its row is for, with a value of that variable's type. */
 function sf<T>(key: string, read: Reader<T>, get: () => T, set: (v: T) => void): SavedField { return [key, read, get, set]; }
@@ -174,7 +238,7 @@ const svIdx = (arr: readonly unknown[]): Reader<number> => v => Number.isInteger
    save still opens on the right root. */
 const LBL_RE = /^[A-G](?:#{1,2}|b{1,2})?$/;
 const LBL_LETTER: Record<string, number> = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 };
-function lblSpells(v: unknown, pc: number): v is string {
+export function lblSpells(v: unknown, pc: number): v is string {
   if(typeof v!=='string' || !LBL_RE.test(v)) return false;
   const acc=v.slice(1), shift=acc[0]==='#' ? acc.length : -acc.length;
   return mod(LBL_LETTER[v[0]]+shift, 12)===pc;
@@ -304,7 +368,7 @@ function savedFields(): SavedField[] { return [
 /* Old saves, brought up to the current shape before the fields read them. Each rule
    rewrites keys this build reads from keys an older build wrote; tests/compat.js runs
    real saves from past releases through it. */
-function migrateSave(raw: SaveRaw): SaveRaw {
+export function migrateSave(raw: SaveRaw): SaveRaw {
   const s=Object.assign({}, raw);
   if(s.mode==='ear') s.mode='practice';                        // the ear drills moved into Practice
   if(s.tab==='chords') s.tab='harmony';                        // the Chords tab merged into Harmony
@@ -334,7 +398,7 @@ function migrateSave(raw: SaveRaw): SaveRaw {
    from the settings: a settings save that throws, or a settings blob that won't parse,
    can't take it along. Older builds kept it inside the settings (`learner`); that copy is
    read until the first save writes this key. */
-const LS_PROGRESS='guitarStudio.progress.v1';
+export const LS_PROGRESS='guitarStudio.progress.v1';
 /* A newer app's progress that this build can't read is left alone rather than
    overwritten with an empty model (someone opening an older copy, or a rollback). */
 let progressFrozen=false;
@@ -346,12 +410,12 @@ function settingsSnapshot(): SaveRaw {
 }
 /* Everything that is saved, settings and progress, in one object: what export writes
    and import reads. */
-function snapshotState(): SaveRaw { return Object.assign(settingsSnapshot(), { learner }); }
+export function snapshotState(): SaveRaw { return Object.assign(settingsSnapshot(), { learner }); }
 
 /* Set by an import just before it reloads, so no save can put the old progress back. */
-let saveBlocked=false;
-function assignSaveBlocked(v: typeof saveBlocked): void { saveBlocked=v; }
-function saveState(): void { if(saveBlocked) return;
+export let saveBlocked=false;
+export function assignSaveBlocked(v: typeof saveBlocked): void { saveBlocked=v; }
+export function saveState(): void { if(saveBlocked) return;
   let progressSaved=progressFrozen;
   if(!progressFrozen){
     try{ localStorage.setItem(LS_PROGRESS, JSON.stringify(learner)); progressSaved=true; }
@@ -370,7 +434,7 @@ function saveState(): void { if(saveBlocked) return;
 
 /* Returns whether there were saved settings (no settings → the first-visit language guess).
    Progress loads either way. */
-function loadState(): boolean {
+export function loadState(): boolean {
   let raw: SaveRaw | null=null;
   try{ raw=JSON.parse(localStorage.getItem(LS_KEY)||'null'); }catch(e){ devWarn('saved settings could not be read; using defaults', e); }
   if(!raw || typeof raw!=='object' || Array.isArray(raw)) raw=null;
@@ -394,7 +458,7 @@ function loadProgress(settings: SaveRaw | null): void {
 /* ---- old share links ----
    Cut in v2.17.0. An old #k=…&t=… link still opens the app: the hash is ignored and
    cleared, so it never pins or breaks anything. */
-function clearOldShareHash(): void {
+export function clearOldShareHash(): void {
   if(typeof location==='undefined') return;
   const h=(location.hash||'').replace(/^#/, ''); if(!h) return;
   let p; try{ p=new URLSearchParams(h); }catch(_){ return; }

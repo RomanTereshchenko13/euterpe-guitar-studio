@@ -13,23 +13,41 @@
    on the path (scoredNoteCheck): a wrong note on time is a miss, not a hit. Stages
    (13-stages.ts) advance only on a scored run the scoring trusts, two in a row
    (stageScoredPass); without the mic the drill cannot hear you, so you move on yourself. */
+import { t } from '../core/03-i18n.ts';
+import { OPEN_MIDI, beat, capo, mod, noteTxt } from '../core/04-constants.ts';
+import type { ClockSpec } from '../audio/05-audio.ts';
+import {
+  addClock, audio, clearVisualQ, enqueueVisual, pluckAt, removeClock, woodClick,
+} from '../audio/05-audio.ts';
+import { seqStop, stopLoop } from '../audio/06-backing.ts';
+import type { NeckNote } from '../board/07-render-shared.ts';
+import {
+  renderBoard, renderNums, revealFrets, rippleDot, segButtons, withFretsFor,
+} from '../board/07-render-shared.ts';
+import { keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { SCALES, boxWindow, sName, scIdx } from '../theory/10-scales.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { applyDrillCtx, drillRecord, drillRunStarted, registerDrill } from './13-drill-registry.ts';
+import { scoredErr, scoredRun } from './13-scored.ts';
+import { renderStageRow, stageAt, stageRun, stageScoredPass } from './13-stages.ts';
+
 
 /** a run, while the drill is open */
 interface RnRun { playing: boolean; clock: ClockSpec | null; path: NeckNote[]; idx: number; ticks: number; bars: number; stage: number; fresh: boolean }
-const RN_STAGES: { id: string }[] = [
+export const RN_STAGES: { id: string }[] = [
   { id:'box' }, { id:'two' }, { id:'neck' }, { id:'one' }, { id:'pair' },
 ];
 const RN_DIV = 2;               // notes per beat: 8ths
 const RN_TOP_FRET = 15;
 
-let rnPos = 1;                  // the position (box 1–5) the first two stages start in
-function assignRnPos(v: typeof rnPos): void { rnPos=v; }
-let rnStr = 3;                  // the string (board row, 0 = 1st) the one- and two-string stages run on
-function assignRnStr(v: typeof rnStr): void { rnStr=v; }
-let rn: RnRun | null = null;
+export let rnPos = 1;                  // the position (box 1–5) the first two stages start in
+export function assignRnPos(v: typeof rnPos): void { rnPos=v; }
+export let rnStr = 3;                  // the string (board row, 0 = 1st) the one- and two-string stages run on
+export function assignRnStr(v: typeof rnStr): void { rnStr=v; }
+export let rn: RnRun | null = null;
 let rnLit: HTMLElement | null = null;
 
-const rnScore = scoredRun({
+export const rnScore = scoredRun({
   micId:'drill-ctx-mic', statusId:'rn-status', scoreId:'rn-score', countKey:'on_played',
   tol:()=>beat()/RN_DIV/2,
   pitch:true,                   // each slot asks for the path's note
@@ -37,11 +55,11 @@ const rnScore = scoredRun({
 });
 
 function rnStageNow(): number { return stageAt('fretrun', RN_STAGES.length); }
-function rnStageName(st: { id: string }): string { return t('rn_st_'+st.id); }
+export function rnStageName(st: { id: string }): string { return t('rn_st_'+st.id); }
 function rnScalePcs(): Set<number> { const s=SCALES[scIdx]; return new Set(s.iv.map(iv=>mod(keyRoot+iv,12))); }
 function rnInScale(si: number, f: number, pcs: Set<number>): boolean { return pcs.has(mod(OPEN_MIDI[si]+f,12)); }
 /* the scale inside one box, lowest first */
-function rnBoxUp(pos: number): NeckNote[] {
+export function rnBoxUp(pos: number): NeckNote[] {
   const win=boxWindow(pos)||[0,4], pcs=rnScalePcs(), out: NeckNote[]=[];
   for(let si=5; si>=0; si--) for(let f=win[0]; f<=win[1]; f++){
     if(f<0 || !rnInScale(si, f, pcs)) continue;
@@ -53,7 +71,7 @@ function rnBoxUp(pos: number): NeckNote[] {
 }
 /* k notes a string, from the lowest scale note on the 6th string at or above `from`:
    the next string starts on the next scale note, so the line climbs the neck */
-function rnDiagonal(k: number, from: number): NeckNote[] {
+export function rnDiagonal(k: number, from: number): NeckNote[] {
   const pcs=rnScalePcs(), out: NeckNote[]=[];
   let si=5, f=from;
   while(f<=RN_TOP_FRET && !rnInScale(si, f, pcs)) f++;
@@ -71,13 +89,13 @@ function rnDiagonal(k: number, from: number): NeckNote[] {
   return out;
 }
 /* along one string: every scale note from the nut (or capo) to RN_TOP_FRET */
-function rnString(si: number): NeckNote[] {
+export function rnString(si: number): NeckNote[] {
   const pcs=rnScalePcs(), out: NeckNote[]=[];
   for(let f=capo; f<=RN_TOP_FRET; f++) if(rnInScale(si, f, pcs)) out.push({ si, f, midi:OPEN_MIDI[si]+f });
   return out;
 }
 /* along two strings: two notes on the lower, two on the upper, climbing */
-function rnPair(hi: number): NeckNote[] {
+export function rnPair(hi: number): NeckNote[] {
   const lo=Math.min(5, hi+1), pcs=rnScalePcs(), out: NeckNote[]=[];
   let midi=OPEN_MIDI[lo]+capo, onLow=true, n=0;
   while(out.length<40){
@@ -94,7 +112,7 @@ function rnPair(hi: number): NeckNote[] {
 }
 function rnUpDown(up: NeckNote[]): NeckNote[] { return up.length<2 ? up : up.concat(up.slice(1,-1).reverse()); }
 /* the stage's whole lap, as played */
-function rnPath(stageIdx: number): NeckNote[] {
+export function rnPath(stageIdx: number): NeckNote[] {
   const id=RN_STAGES[stageIdx].id, k=SCALES[scIdx].iv.length>=7 ? 3 : 2;
   if(id==='box') return rnUpDown(rnBoxUp(rnPos));
   if(id==='two'){
@@ -118,7 +136,7 @@ function rnBegin(): void {
 }
 function rnEnd(): void { rnStop(); rnScore.release(); rn=null; rnLit=null; }
 function rnToggle(): void { if(rn && rn.playing) rnStop(); else rnPlay(); }
-function rnPlay(): void {
+export function rnPlay(): void {
   if(!rn || rn.playing) return;
   audio(); stopLoop(); seqStop();
   drillRunStarted();
@@ -129,7 +147,7 @@ function rnPlay(): void {
   addClock(rn.clock);
   rnRender();
 }
-function rnStop(): void {
+export function rnStop(): void {
   if(!rn || !rn.playing) return;
   if(rn.clock){ removeClock(rn.clock); rn.clock=null; }
   clearVisualQ();
@@ -144,7 +162,7 @@ function rnStop(): void {
   }
   rnRender();
 }
-function rnTick(when: number, count: number): void {
+export function rnTick(when: number, count: number): void {
   if(!rn) return;
   const perBar=RN_DIV*4, pos=count%perBar;
   if(pos===0 && count>0) rn.bars++;

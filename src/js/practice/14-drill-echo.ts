@@ -17,20 +17,37 @@
 
    Scored on phrases echoed right first time; a round is ECHO_LEN phrases, recorded as
    echo:<notes>:<motion>. */
+import { t } from '../core/03-i18n.ts';
+import { NOTES, OPEN_MIDI, beat, mod, noteTxt, simpleName } from '../core/04-constants.ts';
+import { audio, playCue, pluck } from '../audio/05-audio.ts';
+import type { NeckNote } from '../board/07-render-shared.ts';
+import {
+  makeDot, renderBoard, renderNums, revealFrets, segButtons, withFretsFor,
+} from '../board/07-render-shared.ts';
+import { keyLbl, keyRoot } from '../theory/08-chords.ts';
+import { SCALES, boxWindow, scIdx } from '../theory/10-scales.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import {
+  applyDrillCtx, drillRecord, drillRunStarted, registerDrill, renderDrillSummary,
+} from './13-drill-registry.ts';
+import { micSupported } from './13-mic.ts';
+import type { DrillMic } from './13-pitch.ts';
+import { pitchListen, pitchLocker } from './13-pitch.ts';
 
-const ECHO_LEN = 8;
-const ECHO_SIZES = [3, 4, 5];
+
+export const ECHO_LEN = 8;
+export const ECHO_SIZES = [3, 4, 5];
 const ECHO_MOTIONS = ['step', 'skip'];
 const ECHO_GAP_MS = 350;        // after the phrase ends, before the mic listens
 const ECHO_REVEAL_AFTER = 3;    // wrong tries before the whole phrase is shown
 
 // saved
-let echoSize = 0;               // index into ECHO_SIZES
-function assignEchoSize(v: typeof echoSize): void { echoSize=v; }
-let echoMotion = 'step';
-function assignEchoMotion(v: typeof echoMotion): void { echoMotion=v; }
-let echoPos = 1;                // a scale position of the key, 1..5
-function assignEchoPos(v: typeof echoPos): void { echoPos=v; }
+export let echoSize = 0;               // index into ECHO_SIZES
+export function assignEchoSize(v: typeof echoSize): void { echoSize=v; }
+export let echoMotion = 'step';
+export function assignEchoMotion(v: typeof echoMotion): void { echoMotion=v; }
+export let echoPos = 1;                // a scale position of the key, 1..5
+export function assignEchoPos(v: typeof echoPos): void { echoPos=v; }
 
 /** how much of the phrase the neck shows after a try */
 type EchoHint = 'all' | 'first' | 'none';
@@ -40,13 +57,13 @@ interface EchoRound {
   results: { ok: boolean; tries: number; skipped?: boolean; phrase: number[] }[];
   listening: boolean; timer: ReturnType<typeof setTimeout> | null; finished: boolean;
 }
-let echo: EchoRound | null = null;
+export let echo: EchoRound | null = null;
 const echoMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- the phrase ---- */
 /* every scale note inside the position, lowest first, one entry per pitch (its lowest
    string place inside the box, the one a hand in position reaches) */
-function echoPool(): NeckNote[] {
+export function echoPool(): NeckNote[] {
   const win=boxWindow(echoPos) || [0,4], scPcs=new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12)));
   const byMidi=new Map<number, NeckNote>();
   for(let si=5; si>=0; si--) for(let f=Math.max(0,win[0]); f<=win[1]; f++){
@@ -55,14 +72,14 @@ function echoPool(): NeckNote[] {
   }
   return [...byMidi.values()].sort((a,b)=>a.midi-b.midi);
 }
-function echoTonicPcs(): Set<number> {
+export function echoTonicPcs(): Set<number> {
   const s=SCALES[scIdx].iv, third=s.includes(4) ? 4 : 3, fifth=s.includes(7) ? 7 : (s.includes(6) ? 6 : 8);
   return new Set([0, third, fifth].map(x=>mod(keyRoot+x,12)));
 }
 /* A phrase of n notes: a tonic-chord tone to start, steps of one scale note (or up to
    three at the "skip" level, never two leaps in a row), no note twice running, and a
    tonic-chord tone to end when one is in reach. `rnd` is injectable for tests. */
-function echoPhrase(n: number, motion: string, rnd?: () => number): NeckNote[] {
+export function echoPhrase(n: number, motion: string, rnd?: () => number): NeckNote[] {
   rnd=rnd||Math.random;
   const pool=echoPool(), home=echoTonicPcs();
   if(pool.length<3) return pool.slice(0, n);
@@ -109,12 +126,12 @@ function endEcho(): void {
   echoMicStop();
   echo=null;
 }
-function echoToggle(): void {
+export function echoToggle(): void {
   if(!echo) return;
   if(echo.running && echo.phrase.length){ echoPlayPhrase(); return; }   // ▶ mid-round: hear it again
   echoStart();
 }
-function echoStart(): void {
+export function echoStart(): void {
   if(!echo) return;
   Object.assign(echo, { running:true, finished:false, done:0, okN:0, results:[] });
   const act=document.getElementById('ec-active'), sum=document.getElementById('ec-summary');
@@ -122,7 +139,7 @@ function echoStart(): void {
   drillRunStarted();
   echoNext();
 }
-function echoNext(): void {
+export function echoNext(): void {
   if(!echo || !echo.running) return;
   if(echo.done>=ECHO_LEN){ echoFinish(); return; }
   echo.phrase=echoPhrase(ECHO_SIZES[echoSize], echoMotion);
@@ -146,7 +163,7 @@ function echoPlayPhrase(): void {
   renderEchoStage();
 }
 /* one note of the answer, heard (a pitch) or tapped (a place) */
-function echoHeard(midi: number): void {
+export function echoHeard(midi: number): void {
   if(!echo || !echo.running || !echo.phrase.length) return;
   if(!echo.listening) return;
   echo.played.push(midi);
@@ -156,7 +173,7 @@ function echoHeard(midi: number): void {
   if(midi!==want){ echoJudge(false, mod(midi,12)===mod(want,12)); return; }
   if(echo.played.length===echo.phrase.length) echoJudge(true);
 }
-function echoTap(si: number, f: number): void { echoHeard(OPEN_MIDI[si]+f); }
+export function echoTap(si: number, f: number): void { echoHeard(OPEN_MIDI[si]+f); }
 function echoJudge(ok: boolean, octave?: boolean): void {
   echo!.listening=false;
   echo!.tries++;
@@ -186,9 +203,9 @@ function echoHint(ok: boolean): EchoHint {
   if(ok || echo!.tries>=ECHO_REVEAL_AFTER) return 'all';
   return echo!.tries>=2 ? 'first' : 'none';
 }
-function echoTryAgain(): void { echo!.played=[]; echo!.listening=true; renderEchoStage(); }
+export function echoTryAgain(): void { echo!.played=[]; echo!.listening=true; renderEchoStage(); }
 /* give up on this phrase: it is shown, counted as missed, and the next one comes */
-function echoSkip(): void {
+export function echoSkip(): void {
   if(!echo || !echo.running || !echo.phrase.length) return;
   if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; }
   echo.results.push({ ok:false, tries:echo.tries, skipped:true, phrase:echo.phrase.map(n=>n.midi) });

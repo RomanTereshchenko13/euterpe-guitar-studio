@@ -44,6 +44,15 @@
 
    Slot 13 is load-bearing: DRILLS is a const, so it must exist before the slot-14
    drill files register into it. */
+import { t } from '../core/03-i18n.ts';
+import { ico } from '../core/04-icons.ts';
+import { motionOK } from '../board/07-render-shared.ts';
+import { saveState } from '../state/12-toolbar-state.ts';
+import { GOAL_MIN_BARS, learner, recordSession, sessCounts, trendScore } from './13-learner.ts';
+import { applyCalBox } from './14-calibration.ts';
+import { closePopSheets, renderStrip } from '../ui/15-0-strip.ts';
+import { renderPractice } from '../ui/15-1-context.ts';
+
 
 /** a track as a drill declares it (see the comment above) */
 interface TrackDef {
@@ -63,30 +72,30 @@ interface Drill {
   latency?: false; tracks?: TrackDef[];
 }
 /** a track as the learner model reads it: the declaration plus the drill that hosts it */
-type DrillTrack = TrackDef & { drill: Drill };
+export type DrillTrack = TrackDef & { drill: Drill };
 /** one "go back to what teaches this" button on a finished drill's summary */
-interface ReviewItem { label: string; open: () => void }
+export interface ReviewItem { label: string; open: () => void }
 
-const DRILLS: Drill[] = [];
+export const DRILLS: Drill[] = [];
 
-function registerDrill(d: Drill): Drill { DRILLS.push(d); return d; }
+export function registerDrill(d: Drill): Drill { DRILLS.push(d); return d; }
 
 // guarded, so one broken drill can never take down a mode switch
 function drillIsActive(d: Drill): boolean { try{ return !!d.isActive(); }catch(_){ return false; } }
 
 // the running drill, or null
-function activeDrill(): Drill | null {
+export function activeDrill(): Drill | null {
   return DRILLS.find(drillIsActive) || null;
 }
 
 // end every running drill (leaving Practice)
-function exitAllDrills(): void {
+export function exitAllDrills(): void {
   DRILLS.forEach(d=>{ if(drillIsActive(d)) drillClose(d); });
   drillShellLeft();
 }
 /* The header's Quit: the player abandons the drill. Both ways out (this and exitAllDrills) end in drillShellLeft(), so the header never keeps
    naming a drill that isn't running. Focus goes back to the card that opened it. */
-function quitDrill(): void {
+export function quitDrill(): void {
   const d=activeDrill(), tr=curTrack;
   closePopSheets();   // a picker opened inside the drill does not follow you out
   if(d) drillClose(d);
@@ -103,7 +112,7 @@ function drillShellLeft(): void {
    (stop its clocks, release the mic, drop its state). Everything around them is here:
    one area shown and the home hidden, the header named and focused; on the way out the
    area hidden, the home repainted, focus back on the card. */
-function drillOpen(d: Drill | null | undefined, arg?: unknown): void {
+export function drillOpen(d: Drill | null | undefined, arg?: unknown): void {
   if(!d) return;
   DRILLS.forEach(o=>{ if(drillIsActive(o)) o.end(); });   // one drill at a time; Again restarts
   const home=document.getElementById('practice-home'); if(home) home.hidden=true;
@@ -128,7 +137,7 @@ function drillClose(d: Drill): void {
   renderPractice();
 }
 /* A finished drill's Done: closes it like Quit, back to its card */
-function drillDone(d?: Drill | null): void {
+export function drillDone(d?: Drill | null): void {
   d = d || activeDrill(); if(!d) return;
   const tr=curTrack;
   closePopSheets();
@@ -141,11 +150,11 @@ function focusTrackCard(id: string | null): void {
   const card=document.querySelector<HTMLElement>('#practice-home .drill-card[data-track="'+id+'"]');
   if(card && !card.closest('[hidden]')) card.focus();
 }
-function drillById(id: string): Drill | null { return DRILLS.find(d=>d.id===id) || null; }
+export function drillById(id: string): Drill | null { return DRILLS.find(d=>d.id===id) || null; }
 
 /* A run that counts: recorded, saved, the home behind the drill repainted, and the
    result said aloud in the live region — the summary and score lines are only seen. */
-function drillRecord(sessId: string, score: number, err?: { err: number } | null): void {
+export function drillRecord(sessId: string, score: number, err?: { err: number } | null): void {
   recordSession(sessId, score, undefined, err);
   saveState();
   renderPractice();
@@ -161,7 +170,7 @@ function drillRecord(sessId: string, score: number, err?: { err: number } | null
 
 /* The finite drills' summary (notes, ear): stats, a way back to what teaches the misses,
    Again and Done. `stats` is [[value, label]…]; Again reopens the same track. */
-function renderDrillSummary(hostId: string, activeId: string, o: { stats: [string | number, string][]; review?: ReviewItem[]; again: () => void }): void {
+export function renderDrillSummary(hostId: string, activeId: string, o: { stats: [string | number, string][]; review?: ReviewItem[]; again: () => void }): void {
   const el=document.getElementById(hostId); if(!el) return;
   const act=document.getElementById(activeId); if(act) act.hidden=true;
   const stat=(v: string | number,l: string)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
@@ -192,7 +201,7 @@ function countUp(el: Element): void {
 
 /* The shared key picker changed the context key: tell the running drill to re-derive
    (bars, round, board). Drills with nothing key-dependent omit onKey. */
-function drillKeyChanged(): void {
+export function drillKeyChanged(): void {
   const d=activeDrill();
   if(d && typeof d.onKey==='function'){ try{ d.onKey(); }catch(_){} }
 }
@@ -201,16 +210,16 @@ function drillKeyChanged(): void {
    Which track is running. Every door into a drill goes through startTrack(), so the
    header can name the TRACK the player picked — not the drill hosting it (ear
    training hosts two). */
-let curTrack: string | null = null;
-function setCurTrack(id: string | null | undefined): void { curTrack = id || null; }
+export let curTrack: string | null = null;
+export function setCurTrack(id: string | null | undefined): void { curTrack = id || null; }
 function curTrackObj(): DrillTrack | null { return curTrack ? trackById(curTrack) : null; }
 
 // the setup and hint disclosures; one drill runs at a time, re-derived on every start
 let drillSetupOpen = true, drillHintOpen = false;
 /* Tracks the player has run at least once (persisted). The hint opens only on a
    first meeting: it is the only instruction a first-timer has. */
-let drillSeen: Record<string, number> = {};
-function assignDrillSeen(v: typeof drillSeen): void { drillSeen=v; }
+export let drillSeen: Record<string, number> = {};
+export function assignDrillSeen(v: typeof drillSeen): void { drillSeen=v; }
 
 // every drill's start(): the setup opens, the hint opens only if this track is new
 function drillShellEnter(): void {
@@ -224,7 +233,7 @@ function drillShellEnter(): void {
    already used and a paragraph you have already read are the least useful things on
    screen while playing, and the stage moves up under the strip. Re-opening either
    mid-run is one tap. */
-function drillRunStarted(): void {
+export function drillRunStarted(): void {
   if(!drillSetupOpen && !drillHintOpen) return;
   drillSetupOpen=false; drillHintOpen=false;
   applyDrillCtx();
@@ -233,14 +242,14 @@ function drillRunStarted(): void {
 /* A header button's word beside its icon: shown where the row has room (CSS hides it on
    a phone, where the icon and its tooltip/label carry it), so "what is this?" has an
    answer on sight. */
-function btnTxt(s: string): string { return '<span class="btn-txt">'+s+'</span>'; }
+export function btnTxt(s: string): string { return '<span class="btn-txt">'+s+'</span>'; }
 /* the setup handle's sliders */
 const SETUP_ICON='<svg class="ico-setup" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
   '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--bg-panel)"/><circle cx="13" cy="10" r="2" fill="var(--bg-panel)"/><circle cx="9" cy="15" r="2" fill="var(--bg-panel)"/></svg>';
 /* The header and the strip are derived from the running drill: the strip's key, chord
    and tempo chips and its ▶ from what the entry declares, the mic only when mic() says
    so. A drill declares what it needs and never touches this markup. */
-function applyDrillCtx(): void {
+export function applyDrillCtx(): void {
   const d=activeDrill();
   const q=document.getElementById('drill-ctx-quit');
   if(q){ q.setAttribute('aria-label', t('drill_quit')); q.title=t('drill_quit'); }
@@ -311,36 +320,36 @@ function drillMicOn(): boolean {
   try{ return !!d.micOn(); }catch(_){ return false; }
 }
 // the shared mic button was pressed → hand it to whichever drill is running
-function drillMicToggle(): void {
+export function drillMicToggle(): void {
   const d=activeDrill();
   if(d && typeof d.onMic==='function'){ try{ d.onMic(); }catch(_){} }
 }
 // the setup / hint disclosures, from the two header buttons
-function drillSetupToggle(): void { drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
-function drillHintToggle(): void { drillHintOpen=!drillHintOpen; applyDrillCtx(); }
+export function drillSetupToggle(): void { drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
+export function drillHintToggle(): void { drillHintOpen=!drillHintOpen; applyDrillCtx(); }
 
 /* ---- tracks: the learner model's view of the registry ----
    Read lazily (never cached): drills register at slot 14, after this file. */
-function drillTracks(): DrillTrack[] {
+export function drillTracks(): DrillTrack[] {
   const out: DrillTrack[]=[];
   DRILLS.forEach(d=>{ (d.tracks||[]).forEach(tr=>{ out.push(Object.assign({ drill:d }, tr)); }); });
   return out;
 }
 // the track whose recall items live under this id namespace ("note", "interval")
-function trackByItems(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.items===ns) || null; }
+export function trackByItems(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.items===ns) || null; }
 // the track whose sessions are recorded under this drill-id namespace ("timing"), or
 // that carries it on from a drill it replaced ("comp" → rhythm)
-function trackBySess(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
+export function trackBySess(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
 // the namespaces a track's history lives under: its own, then the ones it carries on
-function sessFamily(ns: string): string[] { const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess!].concat(tr.reads||[]) : [ns]; }
+export function sessFamily(ns: string): string[] { const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess!].concat(tr.reads||[]) : [ns]; }
 // a track by its own id
-function trackById(id: string): DrillTrack | null { return drillTracks().find(tr => tr.id===id) || null; }
+export function trackById(id: string): DrillTrack | null { return drillTracks().find(tr => tr.id===id) || null; }
 /* Does this track listen? The card's one 🎤, derived from the registry, so a card can't
    claim a mic its drill doesn't have. */
-function trackMic(tr: DrillTrack | null | undefined): boolean { return !!(tr && tr.scored==='mic'); }
+export function trackMic(tr: DrillTrack | null | undefined): boolean { return !!(tr && tr.scored==='mic'); }
 /* Session ids are "<namespace>:<variant>" ("timing:8ths"), except the ear tracks,
    which have no variant. One splitter, so every reader agrees. */
-function sessNs(drillId: unknown): string {
+export function sessNs(drillId: unknown): string {
   const s=String(drillId||''), i=s.indexOf(':');
   return i<0 ? s : s.slice(0,i);
 }
@@ -358,7 +367,7 @@ function wireDrillReview(host: HTMLElement, items: ReviewItem[]): void {
 }
 
 // show the practice home and hide every drill area
-function showDrillHome(): void {
+export function showDrillHome(): void {
   const home=document.getElementById('practice-home');
   if(home) home.hidden=false;
   setCurTrack(null);
@@ -370,6 +379,6 @@ function showDrillHome(): void {
 }
 
 /* re-paint the drill in flight, on a language switch or a meter change */
-function refreshDrillsLang(): void {
+export function refreshDrillsLang(): void {
   DRILLS.forEach(d=>{ if(typeof d.refreshLang==='function' && drillIsActive(d)) d.refreshLang(); });
 }

@@ -1,6 +1,6 @@
 /* Build: assemble the shipped single-file app from editable sources.
-   Concatenates src/js/<area>/NN-*.js (in NN- order across the folders; tools/sources.js
-   is the one list) into one <script>, inlines src/css/NN-*.css into <style>,
+   Concatenates src/js/<area>/NN-*.{ts,js} (in NN- order across the folders; tools/sources.js
+   is the one list, and its readJs strips types, imports and exports) into one <script>, inlines src/css/NN-*.css into <style>,
    and writes index.html. No bundler, no transpile — pure string assembly, so
    the output stays a zero-runtime-dependency single file.
 
@@ -241,7 +241,7 @@ if (fs.existsSync(samplesDir)) {
   });
 }
 const jsRaw = jsFiles
-  .map(f => (f === CHANGELOG_FILE ? changelogJs : sources.readJs(f)))
+  .map(f => (f === CHANGELOG_FILE ? changelogJs : sources.readJs(f, { keepColumns: false })))
   .join('')
   .replace("'@@SAMPLES@@'", () => JSON.stringify(samples))
   .replace("'@@BAND_SAMPLES@@'", () => JSON.stringify(bandSamples));

@@ -1,4 +1,27 @@
 /* ===================== SETTINGS: language, the Settings sheet, tempo, the band ===================== */
+import type { Lang } from '../core/03-i18n.ts';
+import { assignLang, lang, t } from '../core/03-i18n.ts';
+import {
+  OPEN_MIDI, TUNINGS, applyTuning, assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes,
+  assignFretRangeIdx, assignKbdOn, assignLefty, assignTuningIdx, cbPalette, customTuning, fnShapes,
+  kbdOn, lefty, setMeter, tempo, tuningIdx,
+} from '../core/04-constants.ts';
+import {
+  actx, applyPartVolumes, assignClickVol, assignFxVol, assignGuitarVol, assignMasterVol, clickVol,
+  fxVol, guitarVol, masterOut, masterVol, playCue,
+} from '../audio/05-audio.ts';
+import { sampleBufs, samplesState } from '../audio/05-samples.ts';
+import { bassToggle, clickToggle, drumsToggle, shuffleToggle } from '../audio/06-backing.ts';
+import { markScrollables } from '../board/07-render-shared.ts';
+import { assignChQualsAdv, buildChQuals, chQualsAdv } from '../theory/08-chords.ts';
+import { applyLang } from '../theory/11-notes-circle-lang.ts';
+import {
+  applyCustomTuningVis, buildCustomTuning, renderAllBoards, saveState, setTempo,
+} from '../state/12-toolbar-state.ts';
+import { refreshDrillsLang } from '../practice/13-drill-registry.ts';
+import { buildTuner } from '../practice/14-mic-tuner.ts';
+import { paintTempoChip } from './15-0-strip.ts';
+
 document.getElementById('lang-switch')!.addEventListener('click',e=>{
   const b=(e.target as Element).closest<HTMLElement>('.langbtn'); if(!b||b.dataset.lang===lang) return;
   assignLang(b.dataset.lang as Lang); applyLang(); saveState();
@@ -29,11 +52,11 @@ function partVolGet(part: string): number { return part==='guitar' ? guitarVol :
 function partVolSet(part: string, v: number): void { if(part==='guitar') assignGuitarVol(v); else if(part==='click') assignClickVol(v); else assignFxVol(v); }
 /* say which guitar plays: the recordings once any decoded; before the first sound they
    are still waiting; where they cannot decode, the synthesized string */
-function paintGuitarSource(){
+export function paintGuitarSource(){
   const el=document.getElementById('tb-gtr-src'); if(!el) return;
   el.textContent=t(Object.keys(sampleBufs).length ? 'gtr_rec' : samplesState==='off' ? 'gtr_syn' : 'gtr_wait');
 }
-function paintPartVolumes(){
+export function paintPartVolumes(){
   ['guitar','click','fx'].forEach(part=>{
     const r=document.getElementById('tb-vol-'+part) as HTMLInputElement | null, val=document.getElementById('tb-vol-'+part+'-val');
     const pc=Math.round(partVolGet(part)*100);
@@ -55,7 +78,7 @@ document.getElementById('tb-frets')!.onchange=function(){ assignFretRangeIdx(+(t
 { const mt=document.getElementById('tb-meter'); if(mt) mt.onchange=function(){ setMeter(+(this as HTMLInputElement).value); paintTempoChip(); refreshDrillsLang(); saveState(); }; }
 /* accessibility: a colour-blind-safe palette and per-function dot shapes, both pure
    body-class switches, both persisted */
-function applyA11y(){
+export function applyA11y(){
   if(typeof document==='undefined' || !document.body) return;
   document.body.classList.toggle('cb-palette', cbPalette);
   document.body.classList.toggle('fn-shapes', fnShapes);

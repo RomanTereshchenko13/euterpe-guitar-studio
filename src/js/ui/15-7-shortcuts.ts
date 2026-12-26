@@ -1,4 +1,13 @@
 /* ===================== KEYBOARD SHORTCUTS ===================== */
+import { ROOTS, kbdOn, mod } from '../core/04-constants.ts';
+import { clickToggle } from '../audio/06-backing.ts';
+import { keyRoot } from '../theory/08-chords.ts';
+import { activeDrill } from '../practice/13-drill-registry.ts';
+import { chipOffered, stripPlay, toggleSheet } from './15-0-strip.ts';
+import { setKey } from './15-1-context.ts';
+import { navTo } from './15-3-nav.ts';
+import { openKbd } from './15-6-modals.ts';
+
 /* ---- keyboard shortcuts ----
    Space=the strip's ▶ · M=click with ▶ · 1–3=nav · K=key sheet · A–G=key · [ ]=transpose · ?=help.
    1–3, K, A–G and [ ] wait while a drill is open. Settings → Display turns them all off.
@@ -9,7 +18,7 @@ const NOTE_KEY: Record<string, number> = { a:9, b:11, c:0, d:2, e:4, f:5, g:7 };
 function transposeKey(delta: number): void { const pc=mod(keyRoot+delta,12); setKey(pc, ROOTS[pc]); }
 /* The key a shortcut means, whatever the layout: a Latin letter or digit as typed, else
    the physical key — in a Ukrainian layout A types "ф", and e.code is still "KeyA". */
-function shortcutKey(e: KeyboardEvent): string {
+export function shortcutKey(e: KeyboardEvent): string {
   const k=e.key||'';
   if(/^[a-z0-9]$/i.test(k)) return k.toLowerCase();
   const c=e.code||'';
