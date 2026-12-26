@@ -70,6 +70,7 @@ all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `boa
 | `13-drill-registry` | `DRILLS`/`registerDrill`, the drill lifecycle (`drillOpen`/`drillDone`/`quitDrill`), header, summary, `drillRecord` |
 | `13-learner` | learner model (SRS items, sessions, bests), `nextUp`, progress card |
 | `13-mic` · `13-scored` | shared mic (refcounted) · shared scored-run layer |
+| `13-stages` | drill stages: two qualifying runs in a row move a drill on (`stageRun`, `renderStageRow`) |
 | `14-calibration` · `14-onset` · `14-mic-tuner` | latency, onset detection, tuner |
 | `14-drill-*` | the drills (each self-registers) |
 | `15-0-strip` | the context strip (key · chord · tempo · ▶ · tuner · ⚙), its sheets, `placeStrip`, the one ▶ |

@@ -477,12 +477,12 @@ module.exports = function (ctx) {
     ok('step 7: a card opens its drill\'s area, and only that one', areas().join() === 'dg-area' &&
        doc.getElementById('practice-home').hidden === true, areas().join());
     ok('step 7: focus moves to the drill header, which names the track',
-       doc.activeElement === doc.getElementById('drill-ctx-name') && doc.activeElement.textContent === 'Degrees on the neck',
+       doc.activeElement === doc.getElementById('drill-ctx-name') && doc.activeElement.textContent === 'Degrees & octaves',
        doc.activeElement && doc.activeElement.id);
     T.dgStart(); while (T.getDg().running) { const c = T.getDg().cur; T.dgTap(c.places[0].si, c.places[0].f); T.dgNext(); }
     const live = doc.getElementById('drill-live');
     ok('step 7: a recorded result is said in the live region',
-       live.getAttribute('role') === 'status' && /^Degrees on the neck: \d+%$/.test(live.textContent), live.textContent);
+       live.getAttribute('role') === 'status' && /^Degrees & octaves: \d+%$/.test(live.textContent), live.textContent);
     doc.getElementById('drill-ctx-quit').click();
     ok('step 7: Quit closes the area and shows the home', areas().length === 0 && !doc.getElementById('practice-home').hidden);
     ok('step 7: ...and focus goes back to the card that opened it',
@@ -490,7 +490,7 @@ module.exports = function (ctx) {
        doc.activeElement && (doc.activeElement.id || doc.activeElement.className));
 
     // the finite drills share one summary: Again reopens the same track, Done closes it
-    T.startTrack('chordq');
+    T.startTrack('scaledeg');
     const e = T.getEar();
     while (T.getEar() && !T.getEar().finished) { T.earAnswer(T.getEar().cur.key); T.earNext(); }
     const sum = doc.getElementById('ear-summary');
@@ -498,12 +498,12 @@ module.exports = function (ctx) {
        !sum.hidden && !!sum.querySelector('[data-sum="again"]') && !!sum.querySelector('[data-sum="done"]') &&
        doc.getElementById('ear-active').hidden);
     sum.querySelector('[data-sum="again"]').click();
-    ok('step 7: Again reopens the same track, fresh', !!T.getEar() && T.getEar() !== e && T.getEar().type === 'chordq' &&
-       !T.getEar().finished && sum.hidden && T.getCurTrack() === 'chordq');
+    ok('step 7: Again reopens the same track, fresh', !!T.getEar() && T.getEar() !== e && T.getEar().type === 'degree' &&
+       !T.getEar().finished && sum.hidden && T.getCurTrack() === 'scaledeg');
     while (T.getEar() && !T.getEar().finished) { T.earAnswer(T.getEar().cur.key); T.earNext(); }
     sum.querySelector('[data-sum="done"]').click();
     ok('step 7: Done closes it back to its card', !T.activeDrill() && areas().length === 0 &&
-       doc.activeElement === doc.querySelector('#practice-home .drill-card[data-track="chordq"]'));
+       doc.activeElement === doc.querySelector('#practice-home .drill-card[data-track="scaledeg"]'));
 
     // opening a drill while another runs ends the first (one drill at a time)
     T.startTrack('timing'); T.startTrack('note');

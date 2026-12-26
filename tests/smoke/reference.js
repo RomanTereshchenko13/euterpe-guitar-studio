@@ -117,12 +117,12 @@ module.exports = function (ctx) {
     const NOW = 1000000000000;
     T.resetLearner();
     T.recordAttempt('note:A:str5', false, NOW);     // due NOW+60000 (overdue soon)
-    T.recordAttempt('interval:P5', false, NOW);     // due NOW+60000
+    T.recordAttempt('sdeg:5', false, NOW);          // due NOW+60000
     T.recordAttempt('note:C:str5', true, NOW);      // due ~1 day out (not yet)
     const rev = T.learnerReview(NOW + 60001);
     ok('review: counts only past-due items', rev.total === 2, JSON.stringify(rev.by));
-    ok('review: splits by namespace', rev.by.note === 1 && rev.by.interval === 1);
-    ok('review: top is a due namespace', rev.top === 'note' || rev.top === 'interval');
+    ok('review: splits by namespace', rev.by.note === 1 && rev.by.sdeg === 1);
+    ok('review: top is a due namespace', rev.top === 'note' || rev.top === 'sdeg');
     ok('review: nothing due → total 0', T.learnerReview(NOW).total === 0);
     // activity: distinct calendar days within the window
     T.resetLearner();

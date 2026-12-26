@@ -69,37 +69,24 @@ module.exports = function (ctx) {
        !!doc.querySelector('#panel-practice #ear-area'));
     ok('P4: reference shell: 2 subjects / 2 reference panels',
        dests.filter(d => d !== 'practice').length === 2 && doc.querySelectorAll('.main > .panel').length === 2);
-    // two ear drill starters, now cards in the practice home
-    ['start-interval', 'start-chordq'].forEach(id =>
+    // v3.1: the ear group is Scale degrees by ear and Song chords by ear; Intervals and
+    // Chord quality by ear are retired (their items and sessions stay in the store)
+    ['start-scaledeg', 'start-songchords'].forEach(id =>
       ok('P4: ear drill starter present in practice home: ' + id,
          !!doc.querySelector('#practice-home #' + id)));
-
-    // the ear drills ride the Practice mode: body classes + button state + persistence
-    T.setMode('practice');
-    ok('P4: body marks practice mode only',
-       doc.body.classList.contains('mode-practice')
-       && !doc.body.classList.contains('mode-ear') && !doc.body.classList.contains('mode-activity')
-       && !doc.body.classList.contains('mode-reference'));
-    const eBtn = nav.querySelector('.navbtn[data-panel="practice"]');
-    ok('P4: the Practice destination reads as current',
-       eBtn.classList.contains('active') && eBtn.getAttribute('aria-selected') === 'true');
-    ok('P4: state() / persistence carry mode practice',
-       T.state().currentMode === 'practice' &&
-       JSON.parse(win.localStorage.getItem('guitarStudio.v1') || '{}').mode === 'practice');
-
-    // ---- interval drill: ids namespaced interval:*, fixed 12-choice grid ----
+    ok('v3.1: no Intervals or Chord quality card any more',
+       !doc.getElementById('start-interval') && !doc.getElementById('start-chordq'));
+    // ---- the ear engine, on its one prompt type: scale degrees (sdeg:*) ----
     T.resetLearner();
-    T.startEar('interval');
+    T.startEar('degree');
     let e = T.getEar();
-    ok('P4: interval drill starts active', !!e && !e.finished && e.type === 'interval');
-    ok('P4: interval session length = 8 (a narrow pool is dealt again)', e.total === 8);
-    ok('P4: interval prompt has an interval + base midi',
-       e.cur && typeof e.cur.iv === 'object' && Number.isInteger(e.cur.base));
-    ok('P4: interval id is namespaced interval:*', /^interval:/.test(e.cur.key));
-    ok('step 9: a new player starts narrow: three intervals (M3, P5, P8)', T.earChoices().map(c => c.html).join() === 'M3,P5,P8');
+    ok('P4: the ear drill starts active on scale degrees', !!e && !e.finished && e.type === 'degree');
+    ok('P4: a round is 10 prompts (a narrow pool is dealt again)', e.total === 10);
+    ok('P4: a prompt id is namespaced sdeg:*', /^sdeg:/.test(e.cur.key));
+    ok('step 9: a new player starts narrow: the key\'s 1, 3rd and 5th', T.earChoices().length === 3);
 
     // a wrong guess records a miss and never the prompt's item as correct
-    const wrongKey = T.INTERVALS.map(iv => 'interval:' + iv.name).find(k => k !== e.cur.key);
+    const wrongKey = T.earChoices().map(c => c.key).find(k => k !== e.cur.key);
     T.earAnswer(wrongKey);
     e = T.getEar();
     ok('P4: wrong guess counts a miss + marks answered', e.totalWrong === 1 && e.answered === true);
@@ -113,24 +100,17 @@ module.exports = function (ctx) {
       const cur = T.getEar().cur; T.earAnswer(cur.key); T.earNext();
     }
     const fin = T.getEar();
-    ok('P4: interval drill finishes after all prompts', fin.finished && fin.done === fin.total);
+    ok('P4: the round finishes after all prompts', fin.finished && fin.done === fin.total);
     ok('P4: exactly one prompt was non-clean (the wrong guess)', fin.correctPrompts === fin.total - 1);
     ok('P4: every prompt is an attempt in the learner, on the narrow pool',
        T.learnerStats().seen === fin.total && T.learnerStats().items <= 3);
     const sess = T.getLearner().sessions;
-    ok('P4: an ear session was recorded with ear-interval label',
-       sess.length === 1 && sess[0].drill === 'ear-interval');
+    ok('P4: an ear session was recorded under its historic id ear-degree',
+       sess.length === 1 && sess[0].drill === 'ear-degree');
     ok('P4: session score = correct-prompt accuracy %',
        sess[0].score === Math.round((fin.correctPrompts / fin.total) * 100));
-
-    // ---- chord-quality drill: chordq:* ids, 8-choice grid ----
-    T.resetLearner();
-    T.startEar('chordq');
-    const ec = T.getEar();
-    ok('P4: chordq drill starts, 8 prompts', ec.type === 'chordq' && ec.total === 8);
-    ok('P4: chordq id is namespaced chordq:*', /^chordq:/.test(ec.cur.key));
-    ok('step 9: ...and major vs minor', T.earChoices().map(c => c.html).join() === 'maj,m');
-    ok('P4: chordq prompt carries a quality index + root', Number.isInteger(ec.cur.qi) && Number.isInteger(ec.cur.root));
+    T.exitEar();
+    ok('v3.1: the retired prompt types no longer start', (T.startEar('interval'), T.getEar() === null) && (T.startEar('chordq'), T.getEar() === null));
 
     // the rhythm-ear drill was cut in step 1: no starter, no card
     T.exitEar();
@@ -226,32 +206,35 @@ module.exports = function (ctx) {
     ok('step 3: a clean round has no review row', !doc.querySelector('#drill-summary .drill-review'));
     T.exitDrill();
 
-    T.startEar('interval');
+    T.startEar('degree');
     guard = 0;
     while (!T.getEar().finished && guard++ < 50) {
       const cur = T.getEar().cur;
-      T.earAnswer(T.getEar().done === 0 ? T.INTERVALS.map(iv => 'interval:' + iv.name).find(k => k !== cur.key) : cur.key); T.earNext();
+      T.earAnswer(T.getEar().done === 0 ? T.earChoices().map(c => c.key).find(k => k !== cur.key) : cur.key); T.earNext();
     }
     rv = [...doc.querySelectorAll('#ear-summary [data-rv]')];
-    ok('step 3: a missed interval offers Chord tones', rv.length === 1);
+    ok('step 3: a missed degree offers the key\'s scale', rv.length === 1);
     rv[0].click();
-    ok('step 3: ...opened with the Intervals display',
-       T.state().currentTab === 'harmony' && T.state().hView === 'chords' && T.state().gMode === 'deg');
+    ok('step 3: ...opened as degrees',
+       T.state().currentTab === 'scales' && T.state().gMode === 'deg');
     T.setGMode('names');
 
-    T.setMode('practice'); T.startEar('chordq');
-    let missQ = null; guard = 0;
-    while (!T.getEar().finished && guard++ < 50) {
-      const cur = T.getEar().cur;
-      if (T.getEar().done === 0) { missQ = cur.qi; T.earAnswer(T.earChoices().map(c => c.key).find(k => k !== cur.key)); }
-      else T.earAnswer(cur.key);
-      T.earNext();
+    // song chords: a missed chord offers that chord, in the key
+    T.setMode('practice'); T.startSongChords();
+    let missC = null; guard = 0;
+    while (!T.getSch().finished && guard++ < 80) {
+      const c = T.getSch().cur;
+      if (T.getSch().answered) { T.schNext(); continue; }
+      const want = c.prog[c.slot];
+      if (missC === null) { missC = want; T.schPick(want === 0 ? 3 : 0); }
+      else T.schPick(want);
     }
-    rv = [...doc.querySelectorAll('#ear-summary [data-rv]')];
-    ok('step 3: a missed chord quality offers that chord', rv.length === 1);
+    rv = [...doc.querySelectorAll('#sch-summary [data-rv]')];
+    ok('step 3: a missed song chord offers that chord', rv.length >= 1);
     rv[0].click();
-    ok('step 3: ...opened in Chord tones on that quality, in the player’s key',
-       T.state().currentTab === 'harmony' && T.state().chQual === missQ && T.state().keyRoot === 9 && T.state().chRoot === 9);
+    const mc = T.schChord(missC, false);
+    ok('step 3: ...opened in Chord tones on that chord, in the player’s key',
+       T.state().currentTab === 'harmony' && T.state().chRoot === mc.pc && T.state().chQual === mc.qi, JSON.stringify([T.state().chRoot, mc]));
     T.setChQual(1); T.renderAllBoards();
     T.resetLearner();
   })();
@@ -264,8 +247,8 @@ module.exports = function (ctx) {
     const doc = win.document, OM = T.getOpenMidi();
     ok('v3.1: One-minute changes is gone: no card, no area, no drill',
        !doc.getElementById('start-changes') && !doc.getElementById('cm-area') && !T.DRILLS.some(d => d.id === 'changes'));
-    ok('step 11: the practice home is one list of seven cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 7
+    ok('step 11: the practice home is one list of eight cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 8
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
     ok('v3.1: a degrees card and area', !!doc.getElementById('start-degfind') && !!doc.getElementById('dg-area') && !!doc.getElementById('dg-board'));
     ok('v3.1: the degrees card sits next to note naming',
@@ -273,9 +256,12 @@ module.exports = function (ctx) {
 
     T.resetLearner(); T.setMode('practice');
     T.setDg({ set: 'grow', roots: 'low', limit: 1 });
-    ok('v3.1: degrees start narrow: octave, 5th and both 3rds', T.dgLevel() === 0 && T.dgPool().join() === '1,5,3,b3');
+    ok('3.1 set: degrees start on the octave alone, the frame every other degree is found from', T.dgLevel() === 0 && T.dgPool().join() === '1' && T.DG_LEVELS.length === 5);
     T.DG_LEVELS[0].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
-    ok('v3.1: ...and widen once each is found clean twice running', T.dgLevel() === 1 && T.dgPool().length === 7);
+    ok('3.1 set: ...then the 5th and both 3rds, once the octave is found clean twice running', T.dgLevel() === 1 && T.dgPool().join() === '1,5,3,b3');
+    T.DG_LEVELS[1].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
+    ok('v3.1: ...and widen again', T.dgLevel() === 2 && T.dgPool().length === 7);
+    ok('3.1 set: the time per note goes down to 2 s, playing speed', T.DG_LIMITS.join() === '5,3,2');
     T.setDg({ set: 'chord' });
     ok('v3.1: "chord tones" skips the ladder', T.dgPool().join() === '1,b3,3,5,b7,7');
     T.setDg({ set: 'all' });
@@ -290,10 +276,19 @@ module.exports = function (ctx) {
     const oct = T.dgPlaces(5, 5, 0);
     ok('v3.1: the root is not its own octave', !oct.places.some(x => x.si === 5 && x.f === 5) && oct.places.length > 0);
 
+    T.DG_LEVELS[0].forEach(d => { T.recordAttempt(T.dgItemId(d), true); T.recordAttempt(T.dgItemId(d), true); });
     T.startDegrees();
-    ok('v3.1: the setup lists the round\'s degrees, the octave as 8 (1 is the lit root)', /8 · 5 · 3 · ♭3/.test(doc.getElementById('dg-pool').textContent), doc.getElementById('dg-pool').textContent);
+    const octW = T.I18N[T.state().lang].dg_octave;
+    ok('3.1 set: the setup lists the round\'s degrees, the octave as a word (a bare 8 reads as a fret)',
+       doc.getElementById('dg-pool').textContent.indexOf(octW + ' · 5 · 3 · ♭3') >= 0 && !/(^|\s)8(\s|$)/.test(doc.getElementById('dg-pool').textContent), doc.getElementById('dg-pool').textContent);
     ok('v3.1: it opens on its setup, no round yet', !!T.getDg() && !T.getDg().running && !doc.getElementById('dg-setup').hidden);
-    ok('v3.1: no key chip — it is relative to the root it shows', !T.chipOffered('key'));
+    ok('3.1 set: the root follows the key, so the key chip is offered', T.getDgSetup().rootPc === 'key' && T.chipOffered('key'));
+    let keyRootsOk = true;
+    for (let i = 0; i < 40; i++) { const r = T.dgPickRoot(7, null); if ((OM[r.rootSi] + r.rootF) % 12 !== T.state().keyRoot || r.rootF < 1 || r.rootF > 8) keyRootsOk = false; }
+    ok('3.1 set: every root is the key\'s tonic, on the 6th or 5th string, frets 1–8', keyRootsOk);
+    T.setDgRootPc('any');
+    ok('3.1 set: "any note" frees the root and drops the key chip', !T.chipOffered('key') && new Set(Array.from({ length: 60 }, () => { const r = T.dgPickRoot(7, null); return (OM[r.rootSi] + r.rootF) % 12; })).size > 1);
+    T.setDgRootPc('key');
     T.dgStart();
     let c = T.getDg().cur;
     ok('v3.1: a round names a degree from a lit root', !!c && c.places.length > 0 && !!doc.querySelector('#dg-board .dot.dg-root')
@@ -334,7 +329,7 @@ module.exports = function (ctx) {
     ok('v3.1: ...and in a major key on 1 3 5', T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5');
     ['sdeg:1', 'sdeg:3', 'sdeg:5'].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
     ok('v3.1: ...then 2 and 4', T.earLevel('degree') === 1 && T.earPool('degree').join() === 'sdeg:1,sdeg:3,sdeg:5,sdeg:2,sdeg:4');
-    ok('v3.1: a track of its own, an SRS queue of its own', T.trackById('scaledeg') && T.trackById('scaledeg').kind === 'recall' && T.trackById('scaledeg').drill === T.trackById('interval').drill);
+    ok('v3.1: a track of its own, an SRS queue of its own', T.trackById('scaledeg') && T.trackById('scaledeg').kind === 'recall' && T.trackById('scaledeg').drill.id === 'ear');
     doc.getElementById('start-scaledeg').click();
     ok('v3.1: the card opens the ear drill on degrees', T.getEar() && T.getEar().type === 'degree' && T.getEar().total === 10);
     ok('v3.1: the prompt names the key', doc.getElementById('ear-prompt').textContent.indexOf('C') >= 0);
@@ -497,25 +492,37 @@ module.exports = function (ctx) {
        /^±\d+ ms/.test(card('timing').querySelector('.dc-last').textContent) && !!card('timing').querySelector('.dc-last .pp-dir.up'));
     ok('step 9: an untouched drill shows no result, and no dot for merely being new',
        card('rhythm-guitar').querySelector('.dc-last').textContent === '' && !card('rhythm-guitar').querySelector('.dc-due'));
-    T.recordAttempt('interval:M3', false, Date.now() - 120000);   // overdue
+    T.recordAttempt('sdeg:b3', false, Date.now() - 120000);   // overdue
     T.recordSession('rhythm:chord:common', 6, Date.now() - 9 * DAY);     // gone cold
     T.renderPractice();
     ok('step 9: a due dot on a drill with overdue items, and on one gone cold',
-       !!card('interval').querySelector('.dc-due') && !!card('rhythm-guitar').querySelector('.dc-due') && !card('timing').querySelector('.dc-due'));
+       !!card('scaledeg').querySelector('.dc-due') && !!card('rhythm-guitar').querySelector('.dc-due') && !card('timing').querySelector('.dc-due'));
 
-    /* --- ear: narrow first, wider as each level is mastered, more directions with it --- */
+    /* --- ear: narrow first, wider as each level is mastered --- */
     T.resetLearner();
-    ok('step 9: intervals start at level 1 of 4', T.earLevel('interval') === 0 && T.earPool('interval').length === 3);
-    T.EAR_LEVELS.interval[0].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
-    ok('step 9: mastering a level widens the pool', T.earLevel('interval') === 1 && T.earPool('interval').length === 5);
-    T.startEar('interval');
-    const dirs = new Set(); for (let i = 0; i < 40; i++) { dirs.add(T.getEar().cfg.make('interval:P5').dir); }
-    ok('step 9: descending joins ascending at level 2, harmonic not yet', dirs.has('up') && dirs.has('down') && !dirs.has('harm'), [...dirs].join());
+    T.setKey(0, 'C', 0);
+    ok('step 9: degrees by ear start at level 1 of 4', T.earLevel() === 0 && T.earPool().length === 3);
+    T.earLevels()[0].forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); });
+    ok('step 9: mastering a level widens the pool', T.earLevel() === 1 && T.earPool().length === 5);
+    T.startEar('degree');
     ok('step 9: the drill says the level', new RegExp('^' + T.I18N[T.state().lang].ear_level.replace('{n}', '2').replace('{m}', '4')).test(doc.getElementById('ear-count').textContent),
        doc.getElementById('ear-count').textContent);
+    /* v3.1: the guitar answers. A played note is its degree in the key, any octave; the
+       mic is deaf while the prompt sounds, or it would answer with the app's own note */
+    const cur = T.getEar().cur;
+    T.earHeard(60 + cur.st + 12);   // C major: the degree an octave up
+    ok('v3.1: a note played on the guitar answers, in any octave', T.getEar().answered && T.getEar().correctPrompts === 1);
+    T.earNext();
+    const cur2 = T.getEar().cur;
+    T.earHeard(60 + ((cur2.st + 1) % 12));
+    ok('v3.1: ...and a wrong note is a wrong answer', T.getEar().answered && T.getEar().totalWrong === 1);
+    ok('v3.1: the mic stays deaf for the whole prompt (cadence, then the note ringing)', T.earPromptSec() >= 4 * 0.48 + 0.75 + 1.8);
+    ok('v3.1: the scale-degrees card listens (🎤), the drill offers the mic', T.trackById('scaledeg').scored === 'mic' && T.DRILLS.find(d => d.id === 'ear').mic() === T.micSupported());
+    T.setKey(9, 'A', 5);   // A natural minor (Aeolian)
+    const cad = T.earCadence();
+    ok('v3.1: in a minor key the cadence leans on the major V (A minor: E, not Em)', cad[2].qi === 0 && cad[1].qi === 1, JSON.stringify(cad.map(c => c.qi)));
+    T.setKey(0, 'C', 0);
     T.exitEar();
-    T.EAR_LEVELS.chordq.forEach(l => l.forEach(k => { T.recordAttempt(k, true); T.recordAttempt(k, true); }));
-    ok('step 9: chord quality widens to all eight', T.earPool('chordq').length === 8);
     T.setMode('reference');
     T.resetLearner();
     T.setCalKnown(true);
@@ -531,8 +538,8 @@ module.exports = function (ctx) {
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
     /* v3.1.0: degrees on the neck and by ear came in, One-minute changes went out */
-    ok('step 1: Practice has 7 cards or fewer (since v3.1.0: degrees on the neck and by ear)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 7);
+    ok('step 1: Practice has 8 cards or fewer (the v3.1 set: 4 fretboard, 2 rhythm, 2 ear)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 8);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;
@@ -601,8 +608,8 @@ module.exports = function (ctx) {
     T.setMode('practice');
     T.setKey(0, 'C');       // C Aeolian by default context
     T.setSdPos(1);
-    T.setSdSub(1);          // eighths
     T.startTiming();
+    T.setSdSub(1);          // eighths (the drill opens on its stage; the row below can still change it)
     let s = T.getSd();
     ok('7a: start opens the drill (paused)', s && s.playing === false);
 
@@ -689,7 +696,7 @@ module.exports = function (ctx) {
 
     // the ear drills are ordinary practice drills now: same home, same teardown
     T.setMode('practice');
-    T.startEar('interval');
+    T.startEar('degree');
     ok('registry: an ear drill hides the shared practice home',
        vis('ear-area') && !vis('practice-home'));
     T.setMode('reference');
@@ -739,7 +746,7 @@ module.exports = function (ctx) {
        doc.getElementById('practice-home').hidden === false);
     // ...including an ear drill, which used to carry its own
     T.setMode('practice');
-    T.startEar('interval');
+    T.startEar('degree');
     doc.getElementById('drill-ctx-quit').click();
     ok('drill ctx: the shared Quit exits an ear drill too',
        T.getEar() === null && doc.getElementById('practice-home').hidden === false);
@@ -753,10 +760,10 @@ module.exports = function (ctx) {
     T.applyDrillCtx();
     ok('drill ctx: a key-dependent drill (timing) shows the key picker', keyShown());
     T.exitTiming();
-    T.startEar('interval');
+    T.startDrill();
     T.applyDrillCtx();
-    ok('drill ctx: a key-independent drill (ear) hides the key picker', !keyShown());
-    T.exitEar(); T.startEar('degree'); T.applyDrillCtx();
+    ok('drill ctx: a key-independent drill (note naming) hides the key picker', !keyShown());
+    T.exitDrill(); T.startEar('degree'); T.applyDrillCtx();
     ok('drill ctx: ...but scale degrees by ear are heard in the key, so it shows', keyShown());
     /* B2: no dividers left in the strip. The key picker is twelve buttons and wraps at
        phone widths, so a divider between the groups reliably landed at the START of a

@@ -404,14 +404,24 @@
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-degfind" data-track="degfind">
-          <span class="dc-name" data-i18n="dg_title">Ступені на грифі</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="dg_meta">Корінь на грифі · знайди 3-тю, 5-ту, ♭7 поруч</span>
+          <span class="dc-name" data-i18n="dg_title">Ступені й октави</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="dg_meta">Від тоніки на грифі · октава, 5-та, 3-тя, ♭7 поруч</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-triads" data-track="triads">
+          <span class="dc-name" data-i18n="ts_title">Тризвуки на струнах</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ts_meta">Мажор, мінор, зменшений · 3 обернення на 4 групах струн</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-fretrun" data-track="fretrun">
+          <span class="dc-name" data-i18n="rn_title">Пробіжка грифом</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="rn_meta">Гама під метроном · від однієї позиції до всього грифа</span>
           <span class="dc-last"></span>
         </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · секвенції гами · темп росте</span>
+          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · групи через тактову риску · темп росте</span>
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-rhythm-guitar" data-track="rhythm-guitar">
@@ -425,14 +435,9 @@
           <span class="dc-meta" data-i18n="ear_degrees_meta">Каденція задає тоніку · назви ступінь ноти</span>
           <span class="dc-last"></span>
         </button></li>
-        <li><button type="button" class="drill-card" id="start-interval" data-track="interval">
-          <span class="dc-name" data-i18n="ear_intervals">Інтервали на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ear_intervals_meta">Почуй дві ноти · назви інтервал</span>
-          <span class="dc-last"></span>
-        </button></li>
-        <li><button type="button" class="drill-card" id="start-chordq" data-track="chordq">
-          <span class="dc-name" data-i18n="ear_chords">Якість акорду на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ear_chords_meta">Почуй акорд · визнач його тип</span>
+        <li><button type="button" class="drill-card" id="start-songchords" data-track="songchords">
+          <span class="dc-name" data-i18n="sch_title">Акорди пісні на слух</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="sch_meta">Почуй прогресію · назви її акорди за ступенями</span>
           <span class="dc-last"></span>
         </button></li>
       </ul>
@@ -445,8 +450,11 @@
     <div id="sp-area" hidden>
       <!-- SETUP: folded away once you press ▶ -->
       <div class="drill-setup" id="sp-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sp-stages"></div></div>
+        <p class="stage-desc" id="sp-stage-desc"></p>
         <div class="row"><span class="ctrl-label" data-i18n="sp_over">Грати над</span><div class="group" id="sp-over"></div></div>
         <div class="row" id="sp-progs-row" hidden><span class="ctrl-label" data-i18n="tg_prog">Прогресія</span><div class="group" id="sp-progs"></div></div>
+        <div class="row" id="sp-changes-row" hidden><span class="ctrl-label" data-i18n="sp_change">Акорд змінюється</span><div class="group" id="sp-changes"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="sp_pattern">Малюнок</span><div class="group" id="sp-patterns"></div></div>
         <div class="row">
           <span class="ctrl-label" data-i18n="sp_swing">Свінг</span><div class="group" id="sp-swings"></div>
@@ -484,9 +492,12 @@
          key's scale is walked in one box. Its own display board. -->
     <div id="sd-area" hidden>
       <div class="drill-setup" id="sd-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sd-stages"></div></div>
+        <p class="stage-desc" id="sd-stage-desc"></p>
         <div class="row"><span class="ctrl-label" data-i18n="sd_subdiv">Поділ</span><div class="group" id="sd-subs"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="sd_accent">Акценти</span><div class="group" id="sd-groups"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="sd-pos"></div></div>
-        <div class="row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
+        <div class="row" id="sd-seqs-row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
         <div class="row">
           <button type="button" class="btn" id="sd-notes" aria-pressed="true"></button>
           <button type="button" class="btn" id="sd-ramp" aria-pressed="false"></button>
@@ -520,6 +531,7 @@
       <div class="drill-setup" id="dg-setup">
         <div class="row"><span class="ctrl-label" data-i18n="dg_set">Ступені</span><div class="group" id="dg-sets"></div></div>
         <p class="dg-pool" id="dg-pool"></p>
+        <div class="row"><span class="ctrl-label" data-i18n="dg_rootpc">Корінь</span><div class="group" id="dg-rootpcs"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="dg_roots">Корінь на</span><div class="group" id="dg-roots"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="dg_limit">Час на ноту</span><div class="group" id="dg-limits"></div></div>
       </div>
@@ -537,11 +549,66 @@
       <div class="drill-summary" id="dg-summary" hidden></div>
     </div>
 
+    <!-- triads on strings: a triad named on a string set, played there (tap or mic) -->
+    <div id="ts-area" hidden>
+      <div class="drill-setup" id="ts-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="ts-stages"></div></div>
+        <p class="stage-desc" id="ts-stage-desc"></p>
+      </div>
+      <div id="ts-active">
+        <p class="drill-hint" id="ts-hint"></p>
+        <p class="scored-status" id="ts-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="ts-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="ts-count"></span>
+        </div>
+        <div class="dg-row"><div class="dg-feedback" id="ts-feedback" role="status"></div><button type="button" class="btn" id="ts-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="ts-board"></div></div><div class="fretnums" id="ts-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="ts-summary" hidden></div>
+    </div>
+
+    <!-- fretboard run: the key's scale to the metronome, one position up to the whole neck -->
+    <div id="rn-area" hidden>
+      <div class="drill-setup" id="rn-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="rn-stages"></div></div>
+        <p class="stage-desc" id="rn-stage-desc"></p>
+        <div class="row" id="rn-pos-row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="rn-pos"></div></div>
+        <div class="row" id="rn-str-row" hidden><span class="ctrl-label" data-i18n="rn_string">Струна</span><div class="group" id="rn-strs"></div></div>
+      </div>
+      <p class="drill-hint" id="rn-hint"></p>
+      <div class="drill-count" id="rn-title"></div>
+      <div class="scroll"><div class="board"><div class="fretboard" id="rn-board"></div></div><div class="fretnums" id="rn-nums"></div></div>
+      <p class="scored-status" id="rn-status" role="status" hidden></p>
+      <div class="scored-panel" id="rn-score" hidden></div>
+    </div>
+
+    <!-- song chords by ear: a progression heard, its chords named slot by slot -->
+    <div id="sch-area" hidden>
+      <div class="drill-setup" id="sch-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="sch-stages"></div></div>
+        <p class="stage-desc" id="sch-stage-desc"></p>
+      </div>
+      <div id="sch-active">
+        <p class="drill-hint" id="sch-hint"></p>
+        <div class="drill-stage-head">
+          <div class="ear-prompt" id="sch-prompt"></div>
+          <span class="drill-count" id="sch-count"></span>
+        </div>
+        <div class="sch-slots" id="sch-slots"></div>
+        <div class="ear-choices sch-choices" id="sch-choices"></div>
+        <div class="ear-feedback" id="sch-feedback"></div>
+        <div class="ear-next-row"><button type="button" class="btn play" id="sch-next" hidden></button></div>
+      </div>
+      <div class="drill-summary" id="sch-summary" hidden></div>
+    </div>
+
     <!-- ear drills: prompt, the answer grid, feedback, Next; then #ear-summary. Replay is
          the strip's ▶. -->
     <div id="ear-area" hidden>
       <div id="ear-active">
         <p class="drill-hint" id="ear-hint"></p>
+        <p class="scored-status" id="ear-status" role="status" hidden></p>
         <div class="drill-stage-head">
           <div class="ear-prompt" id="ear-prompt"></div>
           <span class="drill-count" id="ear-count"></span>

@@ -12,27 +12,31 @@
    a family, not a single dot. The mic hears pitch, not place, so with it any octave of
    the degree counts.
 
-   Each degree is a learner item ("deg:b7"). The degrees start narrow — the octave, 5th
-   and the two 3rds — and widen like the ear drills once each is found cleanly twice in
-   a row; "chord tones" and "all twelve" skip the ladder. */
+   Each degree is a learner item ("deg:b7"). The ladder starts with the octave alone —
+   the two octave shapes are the frame every other degree is found from — then the 5th
+   and the two 3rds, and widens like the ear drills once each is found cleanly twice in a
+   row; "chord tones" and "all twelve" skip the ladder. The root starts on the key's
+   tonic, so the degrees are the key's; "any root" moves it round all twelve. */
 
 const DG_LEN = 12;                  // prompts in a round
-const DG_LIMITS = [8, 5, 3];        // seconds: a find inside this counts as known
+const DG_LIMITS = [5, 3, 2];        // seconds: a find inside this counts as known (2 s is playing speed)
 const DG_BELOW = 3, DG_ABOVE = 4;   // the reach, in frets around the root
 const DG_ROOT_FRETS = [1, 8];       // the root's fret above the capo: the reach stays inside frets 0–12
 const DG_NEXT_MS = 900;             // a find stays on screen this long (its shape is the lesson)
 const DG_DEAF_MS = 650;           // the "correct" chime rings ~0.5 s, plus the speakers' own delay
 /* the twelve degrees by semitone; the ASCII name is the item id tail */
 const DG_NAMES = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
-const DG_LEVELS = [['1','5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
+const DG_LEVELS = [['1'], ['5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
 const DG_CHORD = ['1','b3','3','5','b7','7'];
 const DG_SETS = ['grow', 'chord', 'all'];
 const DG_ROOTSETS = ['low', 'any'];   // root on the 6th/5th strings (where chord roots live) | 6th to 2nd
+const DG_ROOTPCS = ['key', 'any'];    // the root is the key's tonic | any of the twelve
 
 // saved
 let dgSet = 'grow';
 let dgRoots = 'low';
 let dgLimit = 1;
+let dgRootPc = 'key';
 
 let dg = null;
 // dg = { running, queue:[deg], total, done, cur:{deg,st,rootSi,rootF,pc,lo,hi,places}, t0, wrong, wrongThis,
@@ -40,8 +44,9 @@ let dg = null;
 const dgMic = { on:false, live:null, starting:false, locker:null };
 
 /* ---- pure helpers ---- */
-/* as the neck drill names a degree: the octave is 8, since 1 is the root that is lit */
-function dgTxt(name){ return name==='1' ? '8' : name.replace('b','♭'); }
+/* as the neck drill names a degree: the root is lit, so its "1" is the octave, said as a
+   word — a bare "8" reads as the 8th fret */
+function dgTxt(name){ return name==='1' ? t('dg_octave') : name.replace('b','♭'); }
 function degTxt(name){ return name.replace('b','♭'); }
 function dgSt(name){ return DG_NAMES.indexOf(name); }
 function dgItemId(name){ return 'deg:'+name; }
@@ -63,16 +68,26 @@ function dgPlaces(rootSi, rootF, st){
   }
   return { pc, lo, hi, places:out };
 }
-/* a root that leaves the degree reachable: random string from the set, fret 1..8 above the capo */
+/* a root that leaves the degree reachable: a string from the set, fret 1..8 above the
+   capo; on the key's tonic when the root follows the key (every pitch class sits in that
+   range on the 6th or the 5th string, so a place always exists) */
+function dgRootSpots(st){
+  const out=[];
+  dgRootStrings().forEach(si=>{
+    for(let f=capo+DG_ROOT_FRETS[0]; f<=capo+DG_ROOT_FRETS[1]; f++){
+      if(dgRootPc==='key' && mod(OPEN_MIDI[si]+f,12)!==keyRoot) continue;
+      if(dgPlaces(si, f, st).places.length) out.push({ rootSi:si, rootF:f });
+    }
+  });
+  return out;
+}
 function dgPickRoot(st, prev){
-  const strs=dgRootStrings();
-  for(let k=0; k<40; k++){
-    const si=strs[Math.floor(Math.random()*strs.length)];
-    const f=capo+DG_ROOT_FRETS[0]+Math.floor(Math.random()*(DG_ROOT_FRETS[1]-DG_ROOT_FRETS[0]+1));
-    if(prev && prev.rootSi===si && prev.rootF===f) continue;
-    if(dgPlaces(si, f, st).places.length) return { rootSi:si, rootF:f };
-  }
-  return { rootSi:strs[0], rootF:capo+3 };
+  let spots=dgRootSpots(st);
+  if(!spots.length && dgRootPc==='key'){ const was=dgRootPc; dgRootPc='any'; spots=dgRootSpots(st); dgRootPc=was; }
+  if(!spots.length) return { rootSi:dgRootStrings()[0], rootF:capo+3 };
+  const fresh=spots.filter(s=>!(prev && prev.rootSi===s.rootSi && prev.rootF===s.rootF));
+  const from=fresh.length ? fresh : spots;
+  return from[Math.floor(Math.random()*from.length)];
 }
 function dgBuildQueue(){ return buildEarQueue(dgPool(), DG_LEN); }
 function dgStringLabel(si){ return t('dg_string_n').replace('{n}', si+1).replace('{s}', noteTxt(NOTES[mod(OPEN_MIDI[si],12)])); }
@@ -298,6 +313,8 @@ function dgRender(){
     DG_SETS.indexOf(dgSet), i=>dgSetup(()=>{ dgSet=DG_SETS[i]; }));
   segButtons('dg-roots', [{label:t('dg_roots_low')}, {label:t('dg_roots_any')}], DG_ROOTSETS.indexOf(dgRoots),
     i=>dgSetup(()=>{ dgRoots=DG_ROOTSETS[i]; }));
+  segButtons('dg-rootpcs', [{label:t('dg_rootpc_key').replace('{k}', noteTxt(keyLbl))}, {label:t('dg_rootpc_any')}], DG_ROOTPCS.indexOf(dgRootPc),
+    i=>dgSetup(()=>{ dgRootPc=DG_ROOTPCS[i]; }));
   segButtons('dg-limits', DG_LIMITS.map(s=>({label:s+' '+t('cm_sec')})), dgLimit, i=>dgSetup(()=>{ dgLimit=i; }));
   const pool=document.getElementById('dg-pool');
   if(pool) pool.textContent=t('dg_pool').replace('{d}', dgPool().map(dgTxt).join(' · '));
@@ -329,6 +346,8 @@ registerDrill({ id:'degfind', area:'dg-area', setup:'dg-setup',
                 play:dgToggle, playing:()=>!!(dg && dg.running), playKey:()=>(dg && dg.running) ? 'cm_stop' : 'cm_start',
                 begin:dgBegin, end:dgEnd, isActive:()=>!!dg, refreshLang:dgRender,
                 latency:false,
+                // the root follows the key: the strip offers it, and a new key is the next prompt's root
+                key:()=>dgRootPc==='key', onKey:()=>{ if(dg) dgRender(); },
                 mic:()=>micSupported(), micOn:()=>dgMic.on, micListening:()=>!!dgMic.live, onMic:dgMicToggle,
                 tracks:[{ id:'degfind', kind:'recall', items:'deg', sess:'degfind', label:'dg_title',
                           better:'high', unit:'pct', scored:'mic' }] });

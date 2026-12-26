@@ -246,7 +246,24 @@ function savedFields(){ return [
   // degrees on the neck (new in v3.1.0; absent = the defaults)
   ['dgSet',        svOneOf('grow','chord','all'),         ()=>dgSet,        v=>{ dgSet=v; }],
   ['dgRoots',      svOneOf('low','any'),                  ()=>dgRoots,      v=>{ dgRoots=v; }],
-  ['dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ dgLimit=v; }]
+  ['dgLimit',      svIdx(DG_LIMITS),                      ()=>dgLimit,      v=>{ dgLimit=v; }],
+  // the 3.1 exercise set (absent = the defaults): where the degrees' root sits, and each
+  // staged drill's stage, rebuilt key by key and bounded
+  ['dgRootPc',     svOneOf('key','any'),                  ()=>dgRootPc,     v=>{ dgRootPc=v; }],
+  ['sdGroup',      svOneOf(...SD_GROUPS),                 ()=>sdGroup,      v=>{ sdGroup=v; }],
+  ['rnPos',        svInt(1, 5),                           ()=>rnPos,        v=>{ rnPos=v; }],
+  ['rnStr',        svInt(0, 5),                           ()=>rnStr,        v=>{ rnStr=v; }],
+  ['spChange',     svIdx(SP_CHANGES),                     ()=>spChange,     v=>{ spChange=v; }],
+  ['stageProg',    v=>{ if(!v || typeof v!=='object' || Array.isArray(v)) return undefined;
+                        const out={}; let n=0;
+                        for(const k of Object.keys(v)){
+                          const r=v[k];
+                          if(!k.length || k.length>32 || ++n>32 || !r || typeof r!=='object') continue;
+                          const at=svInt(0, 19)(r.at), ok=svInt(0, 9)(r.ok), top=svInt(0, 20)(r.top);
+                          if(at===undefined || ok===undefined || top===undefined) continue;
+                          out[k]={ at, ok, top };
+                        }
+                        return out; },                    ()=>stageProg,    v=>{ stageProg=v; }]
 ]; }
 
 /* Old saves, brought up to the current shape before the fields read them. Each rule

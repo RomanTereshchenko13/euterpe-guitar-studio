@@ -203,11 +203,12 @@ if (T) {
     ok('1b: old per-tab board gone: ' + id, !win.document.getElementById(id)));
   // 1b's single shared reference board (#board) is still exactly one; the Practice
   // drills add their own boards — note-naming (#drill-board), subdivision/timing
-  // (#sd-board) and degrees on the neck (#dg-board) — so four fretboards total.
+  // (#sd-board), degrees on the neck (#dg-board), triads on strings (#ts-board) and the
+  // fretboard run (#rn-board) — so six fretboards total.
   ok('1b: one shared reference board (#board)',
      win.document.querySelectorAll('#board.fretboard').length === 1);
-  ok('3c: drill has its own board, four fretboards total',
-     win.document.querySelectorAll('.fretboard').length === 4 && !!win.document.getElementById('drill-board') && !!win.document.getElementById('dg-board'),
+  ok('3c: drill has its own board, six fretboards total',
+     win.document.querySelectorAll('.fretboard').length === 6 && !!win.document.getElementById('drill-board') && !!win.document.getElementById('dg-board'),
      win.document.querySelectorAll('.fretboard').length + ' found');
   // A2: the tab strip became the one nav; step 8 folded the circle into the key sheet
   ok('step 8: two reference subjects (Notes and the circle folded away)',
@@ -233,11 +234,11 @@ if (T) {
    'drill_misses','drill_time','drill_again','drill_done','seam_drill',
    'next_due','next_new','next_stale','next_slipping','next_any',
    'badge_mic','unit_bars','drill_rhythm','drill_rhythm_meta','sp_over','sp_free','sp_yours',
-   'ear_level','ear_dir_down','ear_dir_harm','prog_unscored',
+   'ear_level','prog_unscored',
    'prog_title','prog_accuracy','prog_streak','prog_sessions',
    'prog_yours','prog_best','prog_runs','prog_timing',
-   'ear_intervals','ear_intervals_meta','ear_chords','ear_chords_meta',
-   'ear_int_prompt','ear_chord_prompt',
+   'sch_title','sch_meta','ts_title','ts_meta','rn_title','rn_meta','st_n','st_how_round','st_how_scored',
+   'ear_deg_prompt','sch_prompt',
    'ear_replay','ear_next','ear_right','ear_wrong','ear_got',
    'pwa_install','pwa_install_tip','pwa_update','pwa_update_btn','pwa_dismiss',
    'tb_volume','tuner_open','tuner_ear','tuner_ear_hint',
@@ -274,7 +275,7 @@ if (T) {
      In this order: they share the one booted page and its state. */
   const byShort = {}; T.QUALITIES.forEach((q, i) => { byShort[q.short] = i; });
   const ctx = { ok, approx, html, dom, win, T, byShort };
-  ['practice','drills','layout','music','plan','reference','mic','data','clarity','honesty']
+  ['practice','drills','layout','music','plan','reference','mic','data','exercises','clarity','honesty']
     .forEach(area => require('./smoke/' + area + '.js')(ctx));
 }
 
