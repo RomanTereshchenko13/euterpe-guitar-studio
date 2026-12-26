@@ -5,7 +5,7 @@
    anywhere on the neck without barres, and what comping, chord-melody and targeting
    chord tones in a solo are built from.
 
-   Stages (13-stages.js): major on the top three strings, all three inversions; major on
+   Stages (13-stages.ts): major on the top three strings, all three inversions; major on
    all four string sets; minor too; diminished too; then the key's own progression,
    each next triad in the inversion nearest the last one — voice leading, which is how
    triads are used in a song. A stage is passed by two rounds in a row at ST_PASS_PCT.

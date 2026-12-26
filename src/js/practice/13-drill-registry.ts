@@ -275,7 +275,7 @@ function applyDrillCtx(): void {
     hb.classList.toggle('on', drillHintOpen); hb.setAttribute('aria-expanded', drillHintOpen?'true':'false'); }
 
   /* the mic: visibility is the shell's call; the label and pressed state belong to
-     13-scored.js, which knows whether it is listening */
+     13-scored.ts, which knows whether it is listening */
   const mb=document.getElementById('drill-ctx-mic');
   if(mb){
     let on=false;

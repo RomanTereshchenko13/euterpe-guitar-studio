@@ -14,7 +14,7 @@
 
    Intervals by ear and Chord quality by ear lived here until 3.1: the intervals drill
    was retired (it built the least for the neck and improvising), and chord quality grew
-   into Song chords by ear (14-drill-songchords.js). Their items (interval:*, chordq:*)
+   into Song chords by ear (14-drill-songchords.ts). Their items (interval:*, chordq:*)
    and sessions (ear-interval, ear-chordq) stay in the learner store. */
 
 /* Scale degrees by ear: the levels follow the key's own scale — its 1 3 5, then 2 4,

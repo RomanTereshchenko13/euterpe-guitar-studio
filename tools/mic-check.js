@@ -13,7 +13,7 @@
    mic, and check what the tuner says.
 
    Why an HTTP server: getUserMedia needs a secure context and file:// is not
-   one (that's the same rule that makes 14-mic-tuner.js remove its own button in
+   one (that's the same rule that makes 14-mic-tuner.ts remove its own button in
    the dist copy). 127.0.0.1 IS treated as trustworthy, so we serve the built
    index.html over a throwaway localhost port.
 

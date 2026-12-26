@@ -2,7 +2,7 @@
    Pick a subdivision (quarters → 16ths) and a tempo; an accented click ticks the grid
    (bar downbeat > beat > subdivision), a visual grid pulses each slot, and the key's
    scale is walked note by note in one box so there is something to play. With the mic
-   on, a scored run (13-scored.js). A run of ≥1 bar records a session: its score is the
+   on, a scored run (13-scored.ts). A run of ≥1 bar records a session: its score is the
    bars, its `err` the mean timing error — and the track is read on that error (metric
    'err'), so a coach run is recorded unscored, which still keeps it from falling due.
    Stages (SD_STAGES) walk the subdivisions and then groupings across the barline. */
@@ -40,7 +40,7 @@ const SD_BEATS = 4;   // the grid is always one 4/4 bar — it does not follow t
    back to the downbeat after three bars — the feel of a phrase that ignores the barline,
    which is what playing "over the bar" in a solo needs. */
 const SD_GROUPS = [0, 3, 5];
-/* The stages (13-stages.js): the subdivision ladder, then the groupings over sixteenths.
+/* The stages (13-stages.ts): the subdivision ladder, then the groupings over sixteenths.
    A stage counts a mic run the scoring trusts (stageScoredPass), at its own settings. */
 const SD_STAGES: { id: string; sub: number; group: number }[] = [
   { id:'q',  sub:0, group:0 }, { id:'8', sub:1, group:0 }, { id:'3', sub:2, group:0 },

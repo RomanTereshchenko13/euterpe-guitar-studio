@@ -47,7 +47,7 @@ let mtNear: number | null = null;
    gives the mic back instead of starting. */
 let mtClosing = false;
 
-/* Acquisition, permission and errors live in 13-mic.js (one mic, one prompt, shared
+/* Acquisition, permission and errors live in 13-mic.ts (one mic, one prompt, shared
    with onset detection and calibration). */
 
 /* ---- pitch → musical readout ---------------------------------------------- */
@@ -172,7 +172,7 @@ function micStop(): void {
   const s=mt;
   mt=null;
   if(s.raf) cancelAnimationFrame(s.raf);
-  // disconnect OUR analyser only: the source is shared (13-mic.js), and micRelease()
+  // disconnect OUR analyser only: the source is shared (13-mic.ts), and micRelease()
   // stops the device once the last consumer lets go
   try{ s.analyser.disconnect(); }catch(_){}
   try{ s.src.disconnect(s.analyser); }catch(_){}

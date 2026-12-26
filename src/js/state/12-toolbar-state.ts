@@ -146,7 +146,7 @@ let currentMode='reference';
    out of a save, bounds-checked, and returns undefined to keep the default, so a
    tampered or half-written save can't set a value the UI has no state for.
    snapshotState() and loadState() are both derived from this list, and export
-   (13-backup.js) reads the same snapshot, so a backup can't drift from what the browser
+   (13-backup.ts) reads the same snapshot, so a backup can't drift from what the browser
    keeps. Adding a saved setting is one row here. Built per call: the tables the checks
    name live in later files. */
 /** a save as parsed from JSON: anything at all; each field's reader checks its own key */

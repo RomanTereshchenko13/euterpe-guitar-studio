@@ -45,7 +45,7 @@ function labClass(lab: string): string {
 }
 /* ---- the persisted musical state ----
    A small set of top-level lets, each next to the view that owns it, all saved through
-   savedFields() (12-toolbar-state.js) with a bounds-checked restore:
+   savedFields() (12-toolbar-state.ts) with a bounds-checked restore:
      key       : keyRoot, keyLbl + scIdx (its scale)          (set via setKey)
      chord     : chRoot, chLbl + chQual, chVoicing, chTriads   (set via setChord)
      display   : gMode (note-names vs degrees)

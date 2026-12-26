@@ -329,7 +329,7 @@ fs.writeFileSync(path.join(root, 'sw.js'), swTpl
 // Versioned standalone copy for file-based sharing / archival. It travels with
 // no sidecar files, so strip the served-only <link>s (manifest + apple-touch
 // icon) that would otherwise 404 when opened directly. The favicon stays — it's
-// an inlined data URI — and 14-pwa.js self-disables on file://, so this copy is
+// an inlined data URI — and 16-pwa.ts self-disables on file://, so this copy is
 // fully self-contained.
 const distDir = path.join(root, 'dist');
 fs.mkdirSync(distDir, { recursive: true });

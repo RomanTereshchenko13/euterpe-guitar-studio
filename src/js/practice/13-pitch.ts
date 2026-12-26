@@ -1,5 +1,5 @@
 /* ===================== PITCH LISTENING =====================
-   What a drill needs to hear a NOTE played on the guitar: the shared mic (13-mic.js),
+   What a drill needs to hear a NOTE played on the guitar: the shared mic (13-mic.ts),
    the vendored pitch detector, and a "lock" that turns ~60 readings a second into one
    event per note played.
 

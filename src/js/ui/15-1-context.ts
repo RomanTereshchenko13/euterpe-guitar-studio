@@ -46,7 +46,7 @@ function renderNextUp(): void {
     '<svg viewBox="0 0 72 72" width="72" height="72" aria-hidden="true"><circle cx="36" cy="36" r="30" class="td-track"/>'+
     '<circle cx="36" cy="36" r="30" class="td-fill'+(frac>0?'':' zero')+'" stroke-dasharray="'+dash+'" transform="rotate(-90 36 36)"/></svg>'+
     '<span class="td-ring-n">'+Math.min(td.done, td.goal)+'/'+td.goal+'</span></div>';
-  /* The level leads (14-levels.js): its name and goal, its key and tempo, its steps; the
+  /* The level leads (14-levels.ts): its name and goal, its key and tempo, its steps; the
      plan is the level's (warm-up, review, two new steps, the jam). The head is the plan's
      first row not done today, or the jam. */
   const lv=lvNow(), L=LEVELS[lv], nSteps=L.steps.length, kDone=lvStepsDone(lv);

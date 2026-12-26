@@ -1,4 +1,4 @@
-  /* ---- THE CONTEXT STRIP: key · chord · tempo · ▶ (15-0-strip.js) ----
+  /* ---- THE CONTEXT STRIP: key · chord · tempo · ▶ (15-0-strip.ts) ----
      One row, the same above the neck and above a drill stage; four chips fit a phone. */
   .strip { margin-bottom: 10px; }
   @media (max-width: 940px) { .strip { margin-bottom: 6px; } }

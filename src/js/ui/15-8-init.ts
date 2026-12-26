@@ -137,7 +137,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     spTickNow:(t: any,c: any)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i: any)=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
     // ear levels
     earLevels, earLevel, earPool,
-    // drill stages (13-stages.js)
+    // drill stages (13-stages.ts)
     stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v: any)=>{ stageProg=v; },
     ST_PASS_PCT, ST_PASS_RUNS,
     // song chords by ear

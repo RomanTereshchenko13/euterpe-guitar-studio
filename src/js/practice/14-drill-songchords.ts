@@ -9,7 +9,7 @@
    ii (ii–V–I); then iii; then the same functions as seventh chords. A minor key has its
    own: i iv V (harmonic minor's major V, as songs play it); then ♭VI ♭VII; then ♭III;
    then ii°; then sevenths. A stage is passed by two rounds in a row at ST_PASS_PCT or
-   better (13-stages.js).
+   better (13-stages.ts).
 
    Each named chord is a learner item ("sch:IV", "sch:bVI"), the round a session
    (songchords:<stage>). */

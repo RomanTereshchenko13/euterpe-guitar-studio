@@ -8,10 +8,10 @@
 
    A fretboard drill, not a speed one: what it checks is that you play the scale's notes
    along the path. The lit dot is the note to play now; the rest of the path stays dim.
-   With the mic on, a scored run (13-scored.js): every 8th is a slot you are expected to
+   With the mic on, a scored run (13-scored.ts): every 8th is a slot you are expected to
    play, and the run listens for pitch too, so a slot counts only when its note is the one
    on the path (scoredNoteCheck): a wrong note on time is a miss, not a hit. Stages
-   (13-stages.js) advance only on a scored run the scoring trusts, two in a row
+   (13-stages.ts) advance only on a scored run the scoring trusts, two in a row
    (stageScoredPass); without the mic the drill cannot hear you, so you move on yourself. */
 
 /** a run, while the drill is open */

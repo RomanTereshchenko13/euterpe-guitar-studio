@@ -10,7 +10,7 @@
    in (a limit kept by not playing is not improvising). On the stages with rests a note
    in a rest bar is counted too, and keeps the run from passing.
 
-   Stages (13-stages.js): one note (the root) with rests · two notes (root and 5th) with
+   Stages (13-stages.ts): one note (the root) with rests · two notes (root and 5th) with
    rests · three notes (the tonic triad) · one string (the key's pentatonic along it).
    A stage counts a mic run of 8+ play bars at ST_PASS_PCT, two in a row. */
 

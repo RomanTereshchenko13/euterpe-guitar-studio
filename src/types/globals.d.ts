@@ -27,7 +27,7 @@ interface Window {
   /** Old Safari prefix for AudioContext. */
   webkitAudioContext?: typeof AudioContext;
   webkitOfflineAudioContext?: typeof OfflineAudioContext;
-  /** Set by the test harness before load; builds window.__GS_TEST__ (src/js/ui/15-8-init.js). */
+  /** Set by the test harness before load; builds window.__GS_TEST__ (src/js/ui/15-8-init.ts). */
   __GS_ALLOW_TEST__?: boolean;
   /** Test-only introspection hook. Never present in production. */
   __GS_TEST__?: Record<string, unknown>;
