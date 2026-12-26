@@ -242,7 +242,8 @@ function spTick(time, count){
 function renderStrum(){
   if(!spDrill) return;
   renderStageRow('sp-stages', 'sp-stage-desc', 'rhythm-guitar', SP_STAGES.map(st=>({ name:spStageName(st) })), 'st_how_scored',
-    ()=>{ if(!spDrill) return; if(spDrill.playing) spStop(); spDrill.fresh=false; spApplyStage(); }, spDrill.fresh);
+    ()=>{ if(!spDrill) return; if(spDrill.playing) spStop(); spDrill.fresh=false; spApplyStage(); }, spDrill.fresh,
+    spOver==='prog' && spChange===SP_STAGES[spStageNow()].ch);
   const chr=document.getElementById('sp-changes-row'); if(chr) chr.hidden = spOver!=='prog';
   segButtons('sp-changes', SP_CHANGES.map(b=>({ label:t('sp_change_'+(b===0.5 ? 'half' : b)) })), spChange,
     i=>spSet(()=>{ spChange=i; }));

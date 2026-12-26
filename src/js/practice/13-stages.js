@@ -49,13 +49,14 @@ function stageScoredPass(score, bars){
 }
 /* A stage row: numbered buttons (a passed stage carries ✓), and under it what the stage
    is and what moves you on. `stages` is [{ name }…] (already localized); `how` is the
-   i18n key that says what qualifies; `fresh` names a stage just opened. */
-function renderStageRow(hostId, descId, id, stages, how, onPick, fresh){
+   i18n key that says what qualifies; `fresh` names a stage just opened; `matches` false
+   says the drill is set up off the stage, where a run does not count toward it. */
+function renderStageRow(hostId, descId, id, stages, how, onPick, fresh, matches){
   const n=stages.length, at=stageAt(id, n), r=stageRec(id);
   segButtons(hostId, stages.map((s,i)=>({ label:(i<r.top ? '✓ ' : '')+(i+1), title:s.name,
     aria:t('st_n').replace('{n}', i+1).replace('{m}', n)+': '+s.name })), at, i=>{ stagePick(id, i); onPick(i); });
   const d=document.getElementById(descId); if(!d) return;
   const head=t('st_n').replace('{n}', at+1).replace('{m}', n)+' · '+stages[at].name;
-  const tail = r.top>=n && at===n-1 ? t('st_all') : t(how).replace('{p}', ST_PASS_PCT).replace('{k}', ST_PASS_RUNS - r.ok);
+  const tail = matches===false ? t('st_off') : r.top>=n && at===n-1 ? t('st_all') : t(how).replace('{p}', ST_PASS_PCT).replace('{k}', ST_PASS_RUNS - r.ok);
   d.innerHTML='<b>'+(fresh ? t('st_new')+' ' : '')+head+'</b> <span>'+tail+'</span>';
 }

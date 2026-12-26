@@ -287,6 +287,8 @@ module.exports = function (ctx) {
     T.setMode('practice'); T.initAudio(); T.setCtxNow(0);
     T.setKey(0, 'C', 0);
     T.startRhythm();
+    T.setSpOver('chord');
+    ok('rhythm: set up off its stage, the stage line says a run there will not count', doc.getElementById('sp-stage-desc').textContent.indexOf(T.I18N[T.state().lang].st_off) >= 0);
     T.setSpOver('prog'); T.setSpProg(0);
     const bars = T.getSp().bars.length;
     T.setSpChange(0);
