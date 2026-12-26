@@ -257,7 +257,11 @@ if(typeof document!=='undefined'){
    Walked bar by bar: re-strums each bar, moves the CHORD (never the key) so Harmony
    follows it, highlights the chip, optionally cycles; Stop puts the chord back.
    Mutually exclusive with the single-chord loop. */
-const SEQ_PRESETS: { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }[] = [
+/** a preset progression: steps [semitones above the key, quality, bars], laid on the key */
+/** one bar's chord, as a drill lays a progression out bar by bar */
+interface BarChord { pc: number; qi: number; lbl: string }
+interface SeqPreset { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }
+const SEQ_PRESETS: SeqPreset[] = [
   { name:'ii–V–I',     steps:[[2,8,1],[7,6,1],[0,7,2]] },                 // Dm7 · G7 · Cmaj7
   { name:'I–V–vi–IV',  steps:[[0,0,1],[7,0,1],[9,1,1],[5,0,1]] },         // C · G · Am · F
   { name:'I–IV–V',     steps:[[0,0,1],[5,0,1],[7,0,1]] },                 // C · F · G
@@ -278,7 +282,7 @@ function renderSeq(){
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p: { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }): void { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+function applyPreset(p: SeqPreset): void { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
 function seqStrumStep(i: number, when: number, bar?: { count: number; at: number; ending: boolean }): void {

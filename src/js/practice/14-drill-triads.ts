@@ -26,8 +26,19 @@ const TS_TOP_FRET = 15;         // the neck the drill uses, above the capo
 const TS_NEAR = 3;              // frets: "the nearest inversion" moves the hand no further
 const TS_NEXT_MS = 1100;
 const TS_DEAF_MS = 450;
+interface TsStage { id: string; quals?: string[]; sets: number[]; prog?: boolean }
+/** one prompt: a triad (root, TRIADS index) in an inversion (-1: any) on a string set */
+interface TsPrompt { pc: number; lbl: string; tri: number; inv: number; set: number; prog: boolean; roman?: string; first?: boolean }
+/** what the mic heard for an answer, and whether those notes would not lie on the set */
+interface TsMicAnswer { heard: number[]; offSet?: boolean }
+interface TsRound {
+  stage: number; queue: TsPrompt[]; total: number; done: number; right: number; cur: TsPrompt | null;
+  picks: Record<number, number>; answered: boolean; prev: number | null; missed: Record<string, TsPrompt>;
+  timer: ReturnType<typeof setTimeout> | null; finished: boolean; fresh: boolean; running: boolean;
+  micAns?: TsMicAnswer | null; far?: boolean; shown?: number[] | null; lastOk?: boolean;
+}
 const TS_QUALS = [{ id:'maj', tri:0 }, { id:'m', tri:1 }, { id:'dim', tri:2 }];   // TRIADS indices
-const TS_STAGES = [
+const TS_STAGES: TsStage[] = [
   { id:'maj-top', quals:['maj'],          sets:[0] },
   { id:'maj-all', quals:['maj'],          sets:[0,1,2,3] },
   { id:'min',     quals:['maj','m'],      sets:[0,1,2,3] },
@@ -35,29 +46,26 @@ const TS_STAGES = [
   { id:'prog',    prog:true,              sets:[0,1,2,3] },
 ];
 /* the progressions of the last stage, by scale degree of the key's plain major / minor */
-const TS_PROGS = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
+const TS_PROGS: Record<'maj' | 'min', number[][]> = { maj:[[0,3,4,0],[0,5,3,4],[0,4,5,3],[1,4,0,0]], min:[[0,3,4,0],[0,5,6,0],[0,6,5,4],[0,3,6,2]] };
 
-let ts = null;
-// ts = { stage, queue:[prompt…], total, done, right, cur, picks:{si:f}, answered, prev:{lo,hi}|null,
-//        missed:{}, timer, finished, fresh }
-// prompt = { pc, lbl, tri, inv, set, prog:bool, roman }
-const tsMic = { on:false, live:null, starting:false, locker:null, heard:[] };
+let ts: TsRound | null = null;
+const tsMic: DrillMic & { heard: number[] } = { on:false, live:null, starting:false, locker:null, heard:[] };
 
-function tsStageId(){ return 'triads'; }
-function tsStageNow(){ return stageAt(tsStageId(), TS_STAGES.length); }
-function tsStageName(st){ return t('ts_st_'+st.id.replace('-','_')); }
-function tsItemId(p){ return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri).id+'-'+p.inv; }
+function tsStageId(): string { return 'triads'; }
+function tsStageNow(): number { return stageAt(tsStageId(), TS_STAGES.length); }
+function tsStageName(st: TsStage): string { return t('ts_st_'+st.id.replace('-','_')); }
+function tsItemId(p: TsPrompt): string { return 'tri:'+TS_QUALS.find(q=>q.tri===p.tri)!.id+'-'+p.inv; }
 /* the triad's pitch classes low → high in its inversion */
-function tsOrder(p){ const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
-function tsInvName(inv){ return t('ts_inv_'+inv); }
-function tsSetStrings(set){ return STRING_SETS[set].idx; }    // [low, mid, high] board rows (si)
+function tsOrder(p: TsPrompt): number[] { const iv=TRIADS[p.tri].iv; return ROT[p.inv].map(i=>mod(p.pc+iv[i],12)); }
+function tsInvName(inv: number): string { return t('ts_inv_'+inv); }
+function tsSetStrings(set: number): number[] { return STRING_SETS[set].idx; }    // [low, mid, high] board rows (si)
 
 /* a random prompt of the stage */
-function tsRandomPrompt(st, last){
+function tsRandomPrompt(st: TsStage, last: TsPrompt | undefined): TsPrompt {
   for(let k=0; k<20; k++){
-    const q=TS_QUALS.find(x=>x.id===st.quals[Math.floor(Math.random()*st.quals.length)]);
+    const q=TS_QUALS.find(x=>x.id===st.quals![Math.floor(Math.random()*st.quals!.length)])!;
     const pc=Math.floor(Math.random()*12), inv=Math.floor(Math.random()*3), set=st.sets[Math.floor(Math.random()*st.sets.length)];
-    const p={ pc, lbl:ROOTS[pc], tri:q.tri, inv, set, prog:false };
+    const p: TsPrompt={ pc, lbl:ROOTS[pc], tri:q.tri, inv, set, prog:false };
     if(last && last.pc===pc && last.tri===p.tri && last.inv===inv && last.set===set) continue;
     return p;
   }
@@ -65,7 +73,7 @@ function tsRandomPrompt(st, last){
 }
 /* the key's progression on one string set: the first triad in any inversion, then
    each in the inversion nearest the one before */
-function tsProgPrompts(){
+function tsProgPrompts(): TsPrompt[] {
   const mode=isMajorFamily(scIdx) ? 'maj' : 'min', sc=mode==='maj' ? MAJ_IV : MIN_IV;
   const degs=diatonicTriads(keyRoot, sc).map(c=>{
     let tri=TRIADS.findIndex(x=>x.iv[1]===c.iv[1] && x.iv[2]===c.iv[2]);
@@ -74,25 +82,26 @@ function tsProgPrompts(){
     if(mode==='min' && c.deg===4 && tri===1){ tri=0; r='V'; }
     return { pc:c.rootPc, lbl:noteAscii(spellNote(keyLbl, c.rootPc, c.deg+1)), tri, roman:r };
   });
-  const progs=TS_PROGS[mode], out=[];
+  const progs=TS_PROGS[mode], out: TsPrompt[]=[];
   while(out.length<TS_LEN){
     const pr=progs[Math.floor(Math.random()*progs.length)], set=TS_STAGES[4].sets[Math.floor(Math.random()*4)];
     pr.forEach((d,i)=>{ if(out.length<TS_LEN) out.push(Object.assign({}, degs[d], { inv:-1, set, prog:true, first:i===0 })); });
   }
   return out;
 }
-function tsBuildQueue(st){
+function tsBuildQueue(st: TsStage): TsPrompt[] {
   if(st.prog) return tsProgPrompts();
-  const out=[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
+  const out: TsPrompt[]=[]; while(out.length<TS_LEN) out.push(tsRandomPrompt(st, out[out.length-1]));
   return out;
 }
 /* Is three frets on the set's strings (low, mid, high) the asked triad? Returns the
    inversion it is in (0–2), or -1. */
-function tsShapeInv(p, frets){
+function tsShapeInv(p: TsPrompt, frets: (number | null | undefined)[]): number {
   const strs=tsSetStrings(p.set);
   if(frets.some(f=>f==null)) return -1;
-  if(Math.max(...frets)-Math.min(...frets)>TS_SPAN) return -1;
-  const pcs=frets.map((f,i)=>mod(OPEN_MIDI[strs[i]]+f,12));
+  const fr=frets as number[];
+  if(Math.max(...fr)-Math.min(...fr)>TS_SPAN) return -1;
+  const pcs=fr.map((f,i)=>mod(OPEN_MIDI[strs[i]]+f,12));
   for(let inv=0; inv<3; inv++){
     const want=tsOrder(Object.assign({}, p, { inv }));
     if(want.every((x,i)=>x===pcs[i])) return inv;
@@ -100,7 +109,7 @@ function tsShapeInv(p, frets){
   return -1;
 }
 /* every place of the triad on the set within the neck: [{inv, frets:[l,m,h]}] */
-function tsShapes(p){
+function tsShapes(p: TsPrompt): { inv: number; frets: number[] }[] {
   const strs=tsSetStrings(p.set), out=[];
   for(let inv=0; inv<3; inv++){
     if(p.inv>=0 && inv!==p.inv) continue;
@@ -116,21 +125,21 @@ function tsShapes(p){
   return out;
 }
 /* a note of the triad by its job in it, so the shape teaches the inversion: 1, 3 or ♭3, 5 or ♭5 */
-function tsFuncTxt(p, pc){ const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
-function tsCentre(fr){ return (Math.min(...fr)+Math.max(...fr))/2; }
+function tsFuncTxt(p: TsPrompt, pc: number): string { const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
+function tsCentre(fr: number[]): number { return (Math.min(...fr)+Math.max(...fr))/2; }
 /* a progression step after the first: the right triad, and the hand moved no more than TS_NEAR */
-function tsNearOk(frets){ return !ts.prev || Math.abs(tsCentre(frets)-ts.prev)<=TS_NEAR; }
+function tsNearOk(frets: number[]): boolean { return !ts!.prev || Math.abs(tsCentre(frets)-ts!.prev)<=TS_NEAR; }
 
 /* ---- the round ---- */
-function tsBegin(){
+function tsBegin(): void {
   ts={ stage:tsStageNow(), queue:[], total:0, done:0, right:0, cur:null, picks:{}, answered:false, prev:null, missed:{}, timer:null, finished:false, fresh:false, running:false };
   const act=document.getElementById('ts-active'), sum=document.getElementById('ts-summary');
   if(act) act.hidden=false; if(sum) sum.hidden=true;
   tsRender();
 }
-function tsEnd(){ if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
-function tsToggle(){ if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
-function tsStart(){
+function tsEnd(): void { if(ts && ts.timer) clearTimeout(ts.timer); tsMicStop(); ts=null; }
+function tsToggle(): void { if(!ts) return; if(ts.running) tsStop(); else tsStart(); }
+function tsStart(): void {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   const st=TS_STAGES[tsStageNow()];
@@ -141,42 +150,42 @@ function tsStart(){
   drillRunStarted();
   tsNext();
 }
-function tsStop(){
+function tsStop(): void {
   if(!ts) return;
   if(ts.timer){ clearTimeout(ts.timer); ts.timer=null; }
   ts.running=false; ts.cur=null;
   tsRender();
 }
-function tsNext(){
+function tsNext(): void {
   if(!ts || !ts.running) return;
   ts.timer=null;
   if(!ts.queue.length){ tsFinish(); return; }
-  ts.cur=ts.queue.shift(); ts.picks={}; ts.answered=false;
+  ts.cur=ts.queue.shift()!; ts.picks={}; ts.answered=false;
   if(ts.cur.prog && ts.cur.first) ts.prev=null;
   tsMic.heard=[]; if(tsMic.locker) tsMic.locker.reset();
   tsRender();
 }
 /* a tap: one fret per string of the set; the third string answers */
-function tsTap(si, f){
+function tsTap(si: number, f: number): void {
   if(!ts || !ts.cur || ts.answered) return;
   const strs=tsSetStrings(ts.cur.set);
   if(!strs.includes(si)) return;
   ts.picks[si]=f;
   if(!tsMic.on) pluck(OPEN_MIDI[si]+f, 0, 0.9, 0.8);
-  if(strs.every(s=>ts.picks[s]!=null)) tsJudge(strs.map(s=>ts.picks[s]));
+  if(strs.every(s=>ts!.picks[s]!=null)) tsJudge(strs.map(s=>ts!.picks[s]));
   else tsRenderBoard();
 }
 /* Three heard pitches, low to high, as frets on the set's strings (low, mid, high): the
    only place each pitch has on its string. null when one of them is off that string's
    part of the neck — the notes cannot be this shape on these strings. */
-function tsMicFrets(p, midis){
+function tsMicFrets(p: TsPrompt, midis: number[]): number[] | null {
   const strs=tsSetStrings(p.set);
   const frets=midis.map((m,i)=>m-OPEN_MIDI[strs[i]]);
   return frets.every(f=>f>=capo && f<=capo+TS_TOP_FRET) ? frets : null;
 }
 /* the right notes in the asked order (any octave), the old, pitch-class-only test: here
    it only names why a heard triad that is no shape on the set was wrong */
-function tsPcsOk(p, midis){
+function tsPcsOk(p: TsPrompt, midis: number[]): boolean {
   const pcs=midis.map(m=>mod(m,12));
   for(let k=0; k<3; k++){
     if(p.inv>=0 && k!==p.inv) continue;
@@ -185,7 +194,7 @@ function tsPcsOk(p, midis){
   return false;
 }
 /* the mic: three notes low to high, judged as the shape they make on the set */
-function tsHeard(midi){
+function tsHeard(midi: number): void {
   if(!ts || !ts.cur || ts.answered) return;
   const h=tsMic.heard;
   if(h.length && midi<=h[h.length-1]){ tsMic.heard=[midi]; tsRender(); return; }   // starting again from the bottom
@@ -197,22 +206,22 @@ function tsHeard(midi){
 }
 /* a shape on the set: the asked triad, in the asked inversion (any, first in a
    progression), and after the first chord of a progression, near the last one */
-function tsShapeOk(p, frets){
+function tsShapeOk(p: TsPrompt, frets: number[]): boolean {
   const inv=tsShapeInv(p, frets);
   let ok=inv>=0 && (p.inv<0 || inv===p.inv);
   if(ok && p.prog && !p.first && !tsNearOk(frets)) ok=false;
   return ok;
 }
-function tsJudge(frets){ tsResolve(tsShapeOk(ts.cur, frets), frets); }
+function tsJudge(frets: number[]): void { tsResolve(tsShapeOk(ts!.cur!, frets), frets); }
 /* `mic` is { heard:[midi…], offSet } when the guitar answered: what was heard is shown,
    and offSet says the notes were right but would not lie on the named strings */
-function tsResolve(ok, frets, mic){
-  const p=ts.cur;
-  ts.answered=true; ts.done++;
-  ts.micAns=mic || null;
+function tsResolve(ok: boolean, frets: number[] | null, mic?: TsMicAnswer): void {
+  const p=ts!.cur!;
+  ts!.answered=true; ts!.done++;
+  ts!.micAns=mic || null;
   // the right chord, played far from the last one: a progression's nearest-inversion miss
-  ts.far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
-  if(ok) ts.right++; else ts.missed[p.prog ? p.roman : tsItemId(p)]=p;
+  ts!.far=!ok && !!frets && p.prog && !p.first && tsShapeInv(p, frets)>=0;
+  if(ok) ts!.right++; else ts!.missed[p.prog ? p.roman! : tsItemId(p)]=p;
   recordAttempt(p.prog ? 'tri:prog' : tsItemId(p), ok);
   if(tsMic.locker) tsMic.locker.deafen(TS_DEAF_MS);
   playCue(ok ? 'correct' : 'wrong');
@@ -220,31 +229,31 @@ function tsResolve(ok, frets, mic){
   let shape=null;
   if(ok && frets) shape={ frets };
   else {
-    const all=tsShapes(p), ref=frets ? tsCentre(frets) : (ts.prev!=null ? ts.prev : 5);
+    const all=tsShapes(p), ref=frets ? tsCentre(frets) : (ts!.prev!=null ? ts!.prev : 5);
     if(all.length) shape=all.reduce((a,b)=>Math.abs(tsCentre(b.frets)-ref)<Math.abs(tsCentre(a.frets)-ref) ? b : a);
   }
-  if(shape){ ts.prev=tsCentre(shape.frets); ts.shown=shape.frets; } else ts.shown=null;
+  if(shape){ ts!.prev=tsCentre(shape.frets); ts!.shown=shape.frets; } else ts!.shown=null;
   if(shape && !tsMic.on){ const strs=tsSetStrings(p.set); shape.frets.forEach((f,i)=>pluck(OPEN_MIDI[strs[i]]+f, 0.05+i*0.12, 1.2, 0.8)); }
-  ts.lastOk=ok;
+  ts!.lastOk=ok;
   tsRender();
-  ts.timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
+  ts!.timer=setTimeout(tsNext, ok ? TS_NEXT_MS : TS_NEXT_MS*1.8);
 }
-function tsSkip(){ if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
-function tsFinish(){
-  ts.running=false; ts.finished=true; ts.cur=null;
-  const pct=ts.total ? Math.round(ts.right/ts.total*100) : 0;
-  const st=TS_STAGES[ts.stage];
+function tsSkip(): void { if(ts && ts.cur && !ts.answered) tsResolve(false, null); }
+function tsFinish(): void {
+  ts!.running=false; ts!.finished=true; ts!.cur=null;
+  const pct=ts!.total ? Math.round(ts!.right/ts!.total*100) : 0;
+  const st=TS_STAGES[ts!.stage];
   drillRecord('triads:'+st.id, pct);
   const moved=stageRun(tsStageId(), pct>=ST_PASS_PCT, TS_STAGES.length);
   saveState();
-  ts.fresh = moved==='up';
+  ts!.fresh = moved==='up';
   tsRenderSummary(pct);
   tsRender();
 }
 
 /* ---- the mic ---- */
-function tsMicToggle(){ if(tsMic.on) tsMicStop(); else tsMicStart(); }
-function tsMicStart(){
+function tsMicToggle(): void { if(tsMic.on) tsMicStop(); else tsMicStart(); }
+function tsMicStart(): void {
   if(tsMic.on || tsMic.starting) return;
   tsMic.starting=true; tsMic.on=true; tsMic.heard=[];
   tsStatus('mic_asking');
@@ -258,13 +267,13 @@ function tsMicStart(){
   });
   tsRender();
 }
-function tsMicStop(){
+function tsMicStop(): void {
   tsMic.on=false; tsMic.starting=false; tsMic.locker=null; tsMic.heard=[];
   if(tsMic.live){ tsMic.live.stop(); tsMic.live=null; }
   tsStatus(null);
   if(ts) tsRender();
 }
-function tsStatus(key){
+function tsStatus(key: string | null): void {
   const el=document.getElementById('ts-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : '';
@@ -273,16 +282,16 @@ function tsStatus(key){
 
 /* ---- DOM paint ---- */
 /* heard notes, low to high, with their octave so a wrong register reads as one ("C4 E4 G4") */
-function tsNotesTxt(midis){ return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
-function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
-function tsPromptText(p){
+function tsNotesTxt(midis: number[]): string { return midis.map(m=>noteTxt(NOTES[mod(m,12)])+(Math.floor(m/12)-1)).join(' '); }
+function tsQualTxt(p: TsPrompt): string { return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri)!.id); }
+function tsPromptText(p: TsPrompt): string {
   const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
   const where=t('ts_on_set').replace('{s}', STRING_SETS[p.set].label);
   if(p.prog) return '<span class="drill-target">'+p.roman+' · '+name+'</span> <span class="dg-on">'+
     (p.first ? t('ts_any_inv') : t('ts_nearest'))+' · '+where+'</span>';
   return '<span class="drill-target">'+name+'</span> <span class="dg-on">'+tsInvName(p.inv)+' · '+where+'</span>';
 }
-function tsRenderBoard(){
+function tsRenderBoard(): void {
   const el=document.getElementById('ts-board'); if(!el) return;
   const p=ts && ts.cur, strs=p ? tsSetStrings(p.set) : [];
   const shownStrs=p ? strs : [];
@@ -295,18 +304,18 @@ function tsRenderBoard(){
       d.className='dot quiz'+(on ? ' ts-on' : ' ts-off');
       d.dataset.si=String(si); d.dataset.f=String(f); d.tabIndex=on ? 0 : -1; d.setAttribute('role','button');
       d.setAttribute('aria-label', dgStringLabel(si)+', '+t('dg_fret_n').replace('{n}', f));
-      if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
-      if(p && ts.answered && ts.shown){
+      if(p && ts!.picks[si]===f && !ts!.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
+      if(p && ts!.answered && ts!.shown){
         const k=strs.indexOf(si);
-        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
-        else if(ts.picks[si]===f && !ts.lastOk) d.classList.add('ts-wrong');
+        if(k>=0 && ts!.shown[k]===f){ d.classList.add(ts!.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
+        else if(ts!.picks[si]===f && !ts!.lastOk) d.classList.add('ts-wrong');
       }
       return d;
     });
-    renderNums(document.getElementById('ts-nums'));
+    renderNums(document.getElementById('ts-nums')!);
   }); } finally{ fretZoomOff=was; }
 }
-function tsRender(){
+function tsRender(): void {
   if(!ts) return;
   const st=TS_STAGES[ts.stage];
   renderStageRow('ts-stages', 'ts-stage-desc', tsStageId(), TS_STAGES.map(s=>({ name:tsStageName(s) })), 'st_how_round',
@@ -335,13 +344,13 @@ function tsRender(){
   tsRenderBoard();
   applyDrillCtx();
 }
-function tsRenderSummary(pct){
-  const review=Object.values(ts.missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
+function tsRenderSummary(pct: number): void {
+  const review=Object.values(ts!.missed).slice(0, 4).map(p=>({ label:noteTxt(p.lbl)+TRIADS[p.tri].short+(p.prog ? '' : ' · '+tsInvName(p.inv)),
     open:()=>{ const qi=[0,1,10][p.tri]; chVoicing=0; chTriads=true; trSet=p.set; trInv=p.inv>=0 ? p.inv+1 : 0; setChord(p.pc, p.lbl, qi); openReference('harmony','chords'); } }));
   renderDrillSummary('ts-summary', 'ts-active', { review, again:tsStart, stats:[
     [pct+'%', t('drill_score')],
-    [ts.right+' / '+ts.total, t('ts_played')],
-    [t('st_n').replace('{n}', tsStageNow()+1).replace('{m}', TS_STAGES.length), ts.fresh ? t('st_new') : tsStageName(TS_STAGES[tsStageNow()])] ] });
+    [ts!.right+' / '+ts!.total, t('ts_played')],
+    [t('st_n').replace('{n}', tsStageNow()+1).replace('{m}', TS_STAGES.length), ts!.fresh ? t('st_new') : tsStageName(TS_STAGES[tsStageNow()])] ] });
 }
 
 registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
@@ -356,9 +365,9 @@ registerDrill({ id:'triads', area:'ts-area', setup:'ts-setup',
 
 (function initTriads(){
   const b=document.getElementById('ts-board'); if(!b) return;
-  const fire=d=>{ if(d) tsTap(parseInt(d.dataset.si,10), parseInt(d.dataset.f,10)); };
-  b.addEventListener('click', e=>fire(e.target.closest('.dot.quiz')));
-  b.addEventListener('keydown', e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=e.target.closest('.dot.quiz'); if(!d) return; e.preventDefault(); fire(d); });
+  const fire=(d: HTMLElement | null)=>{ if(d) tsTap(parseInt(d.dataset.si!,10), parseInt(d.dataset.f!,10)); };
+  b.addEventListener('click', e=>fire((e.target as Element).closest<HTMLElement>('.dot.quiz')));
+  b.addEventListener('keydown', e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const d=(e.target as Element).closest<HTMLElement>('.dot.quiz'); if(!d) return; e.preventDefault(); fire(d); });
   const sk=document.getElementById('ts-skip'); if(sk) sk.onclick=tsSkip;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tsMic.on) tsMicStop(); });
 })();

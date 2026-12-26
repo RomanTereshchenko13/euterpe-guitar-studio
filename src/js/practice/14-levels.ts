@@ -20,9 +20,21 @@
    Slot 14, after the drills: it reads their tables at run time only. */
 
 const LV_JAM_PCT = 75;          // a jam lands this share of the changes
-const LV_KEYS_CYCLE = [[0,'C'],[5,'F'],[10,'Bb'],[3,'Eb'],[8,'Ab'],[1,'Db'],[6,'Gb'],[11,'B'],[4,'E'],[9,'A'],[2,'D'],[7,'G']];
+/** one step of a level (see the comment above): which drill, and what passes it */
+interface LvStep {
+  cat: 'fret' | 'ear' | 'rhythm' | 'improv'; track: string;
+  stage?: number; sets?: number; best?: string; sid?: string;
+  set?: { mode?: string; strings?: boolean[]; notes?: string; size?: number; motion?: string };
+}
+interface Level { id: string; pc?: number; lbl?: string; cycle?: boolean; sc: number; bpm: number; jam: number; steps: LvStep[] }
+/** a row of Today's plan */
+interface LvRow {
+  kind: 'warm' | 'review' | 'new' | 'jam'; track: string; step: number | null; done: boolean;
+  n?: number; reason?: string; ready?: boolean;
+}
+const LV_KEYS_CYCLE: [pc: number, lbl: string][] = [[0,'C'],[5,'F'],[10,'Bb'],[3,'Eb'],[8,'Ab'],[1,'Db'],[6,'Gb'],[11,'B'],[4,'E'],[9,'A'],[2,'D'],[7,'G']];
 /* sc: a SCALES index (0 major, 4 Mixolydian, 5 natural minor, 7 minor pentatonic) */
-const LEVELS = [
+const LEVELS: Level[] = [
   { id:'vamp',  pc:9, lbl:'A', sc:7, bpm:70, jam:0, steps:[
       { cat:'fret',   track:'fretfind', best:'fretfind:string', set:{ mode:'string', strings:[false,false,false,false,true,true], notes:'nat' } },
       { cat:'fret',   track:'degfind',  sets:1 },
@@ -85,81 +97,81 @@ const LEVELS = [
 ];
 
 /* the level you are on (0-based), and how many are passed */
-function lvNow(){ return stageAt('levels', LEVELS.length); }
-function lvPassed(){ return stageRec('levels').top; }
-function lvName(i){ return t('lv_'+LEVELS[i].id); }
-function lvGoal(i){ return t('lv_'+LEVELS[i].id+'_goal'); }
+function lvNow(): number { return stageAt('levels', LEVELS.length); }
+function lvPassed(): number { return stageRec('levels').top; }
+function lvName(i: number): string { return t('lv_'+LEVELS[i].id); }
+function lvGoal(i: number): string { return t('lv_'+LEVELS[i].id+'_goal'); }
 /* The level's key. The last one moves round the circle of fourths a key a day, so the
    same ii–V–I is played everywhere in turn. */
-function lvKey(i, now){
+function lvKey(i: number, now?: number): { pc: number; lbl: string; sc: number } {
   const L=LEVELS[i];
-  if(!L.cycle) return { pc:L.pc, lbl:L.lbl, sc:L.sc };
+  if(!L.cycle) return { pc:L.pc!, lbl:L.lbl!, sc:L.sc };
   now=(typeof now==='number') ? now : Date.now();
   const k=LV_KEYS_CYCLE[mod(Math.floor(now/DAY_MS), 12)];
   return { pc:k[0], lbl:k[1], sc:L.sc };
 }
-function lvKeyTxt(i){ const k=lvKey(i); return noteTxt(k.lbl)+' '+sKeyName(SCALES[k.sc]); }
+function lvKeyTxt(i: number): string { const k=lvKey(i); return noteTxt(k.lbl)+' '+sKeyName(SCALES[k.sc]); }
 
 /* ---- a step ---- */
-function lvStageId(s){ return s.sid || s.track; }
+function lvStageId(s: LvStep): string { return s.sid || s.track; }
 /* how many sets of degrees are mastered, in order (a set counts once all its degrees are) */
-function lvSetsDone(track){
+function lvSetsDone(track: string): number {
   const sets = track==='degfind' ? DG_LEVELS.map(l=>l.map(dgItemId)) : earLevels();
   let k=0; while(k<sets.length && sets[k].every(id=>itemTop(id)>=EAR_MASTERED)) k++;
   return k;
 }
-function lvBest(sess){ const b=learner.best[sess]; return b ? b.score : 0; }
-function lvStepDone(s){
+function lvBest(sess: string): number { const b=learner.best[sess]; return b ? b.score : 0; }
+function lvStepDone(s: LvStep): boolean {
   if(s.stage!=null) return stageRec(lvStageId(s)).top > s.stage;
   if(s.sets!=null) return lvSetsDone(s.track) >= s.sets;
   if(s.best) return lvBest(s.best) >= ST_PASS_PCT;
   return false;
 }
-function lvStepsDone(i){ return LEVELS[i].steps.filter(lvStepDone).length; }
-function lvAllDone(i){ return LEVELS[i].steps.every(lvStepDone); }
+function lvStepsDone(i: number): number { return LEVELS[i].steps.filter(lvStepDone).length; }
+function lvAllDone(i: number): boolean { return LEVELS[i].steps.every(lvStepDone); }
 /* what a step asks, in a few words: the drill's own name for the stage or set */
-function lvStepTxt(s){
+function lvStepTxt(s: LvStep): string {
   const tr=trackById(s.track); if(!tr) return '';
   let what='';
   if(s.stage!=null){
-    const name={ timing:()=>sdStageName(SD_STAGES[s.stage]), 'rhythm-guitar':()=>spStageName(SP_STAGES[s.stage]),
-      triads:()=>tsStageName(TS_STAGES[s.stage]), fretrun:()=>rnStageName(RN_STAGES[s.stage]),
-      limits:()=>lmStageName(LM_STAGES[s.stage]), improv:()=>ivStageName(IV_STAGES[s.stage]),
-      songchords:()=>{ const m=s.sid.slice(-3); return t('sch_st_'+m+'_'+SCH_STAGES[m][s.stage].id); } }[s.track];
+    const name=({ timing:()=>sdStageName(SD_STAGES[s.stage!]), 'rhythm-guitar':()=>spStageName(SP_STAGES[s.stage!]),
+      triads:()=>tsStageName(TS_STAGES[s.stage!]), fretrun:()=>rnStageName(RN_STAGES[s.stage!]),
+      limits:()=>lmStageName(LM_STAGES[s.stage!]), improv:()=>ivStageName(IV_STAGES[s.stage!]),
+      songchords:()=>{ const m=s.sid!.slice(-3); return t('sch_st_'+m+'_'+(SCH_STAGES as Record<string, { id: string }[]>)[m][s.stage!].id); } } as Record<string, () => string>)[s.track];
     what=t('st_n').replace('{n}', s.stage+1).replace('{m}', lvStageCount(s))+' · '+name();
   } else if(s.sets!=null){
-    what = s.track==='degfind' ? t('lv_sets_deg').replace('{d}', [].concat(...DG_LEVELS.slice(0, s.sets)).map(dgTxt).join(' '))
+    what = s.track==='degfind' ? t('lv_sets_deg').replace('{d}', ([] as string[]).concat(...DG_LEVELS.slice(0, s.sets)).map(dgTxt).join(' '))
                                : t('lv_sets_ear').replace('{n}', s.sets).replace('{m}', earLevels().length);
-  } else if(s.track==='fretfind') what=t('ff_mode_'+s.set.mode)+(s.set.notes==='all' ? ' · '+t('lv_all12') : '');
-  else if(s.track==='echo') what=t('lv_echo_n').replace('{n}', ECHO_SIZES[s.set.size])+' · '+t('ec_motion_'+s.set.motion);
-  return t(tr.label)+' · '+what;
+  } else if(s.track==='fretfind') what=t('ff_mode_'+s.set!.mode)+(s.set!.notes==='all' ? ' · '+t('lv_all12') : '');
+  else if(s.track==='echo') what=t('lv_echo_n').replace('{n}', ECHO_SIZES[s.set!.size!])+' · '+t('ec_motion_'+s.set!.motion);
+  return t(tr.label!)+' · '+what;
 }
-function lvStageCount(s){
-  if(s.track==='songchords') return SCH_STAGES[s.sid.slice(-3)].length;
-  return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES })[s.track].length;
+function lvStageCount(s: LvStep): number {
+  if(s.track==='songchords') return (SCH_STAGES as Record<string, unknown[]>)[s.sid!.slice(-3)].length;
+  return ({ timing:SD_STAGES, 'rhythm-guitar':SP_STAGES, triads:TS_STAGES, fretrun:RN_STAGES, limits:LM_STAGES, improv:IV_STAGES } as Record<string, unknown[]>)[s.track].length;
 }
 
 /* ---- opening a step or the jam, set up as the level asks ---- */
-let lvJamFor = null;            // the level whose jam is open (null: improvise freely)
-function lvApplyKey(i){
+let lvJamFor: number | null = null;            // the level whose jam is open (null: improvise freely)
+function lvApplyKey(i: number): void {
   const k=lvKey(i);
   if(keyRoot!==k.pc || scIdx!==k.sc) setKey(k.pc, k.lbl, k.sc);
   if(tempo!==LEVELS[i].bpm) setTempo(LEVELS[i].bpm);
 }
-function lvPickStage(id, n, k){ if(stageAt(id, n)!==k || !stageProg[id]) stagePick(id, k); }
-function lvOpenStep(i, s){
+function lvPickStage(id: string, n: number, k: number): void { if(stageAt(id, n)!==k || !stageProg[id]) stagePick(id, k); }
+function lvOpenStep(i: number, s: LvStep): void {
   lvJamFor=null;
   lvApplyKey(i);
   if(s.stage!=null) lvPickStage(lvStageId(s), lvStageCount(s), s.stage);
-  if(s.track==='fretfind'){ ffMode=s.set.mode; ffNotes=s.set.notes; if(s.set.strings) ffStrings=s.set.strings.slice(); }
-  if(s.track==='echo'){ echoSize=s.set.size; echoMotion=s.set.motion; }
+  if(s.track==='fretfind'){ ffMode=s.set!.mode!; ffNotes=s.set!.notes!; if(s.set!.strings) ffStrings=s.set!.strings.slice(); }
+  if(s.track==='echo'){ echoSize=s.set!.size!; echoMotion=s.set!.motion!; }
   if(s.track==='degfind') dgSet='grow';
   saveState();
   startTrack(s.track);
   if(s.track==='timing' && sd){ sdApplyStage(); renderTiming(); }
   if(s.track==='rhythm-guitar' && spDrill) spApplyStage();
 }
-function lvOpenJam(i){
+function lvOpenJam(i: number): void {
   lvApplyKey(i);
   const k=LEVELS[i].jam;
   lvPickStage('improv', IV_STAGES.length, k);
@@ -174,7 +186,7 @@ function lvOpenJam(i){
    when the next level opened, 'top' when the last was passed, 'counted' for a passing
    jam that is not yet the second in a row, 'miss' for one that did not pass, 'wait'
    when the steps are not all passed yet, or null when it was no jam of the level. */
-function lvAfterJam(run){
+function lvAfterJam(run: { short?: boolean; changes: number; pct: number; restNoise: number } | null | undefined): 'up' | 'top' | 'counted' | 'miss' | 'wait' | null {
   const i=lvJamFor;
   if(i==null || !run || run.short || i!==lvNow()) return null;
   if(ivStageNow()!==LEVELS[i].jam || !ivMatchesStage() || run.changes<IV_STAGE_MIN) return null;
@@ -191,16 +203,16 @@ function lvAfterJam(run){
    The new steps are the level's open ones, the group played longest ago first, the two
    from different groups. With every step passed the jam is the whole plan's point: the
    new rows give way to a second go at it. */
-function lvLastPlayed(track){
+function lvLastPlayed(track: string): number {
   const tr=trackById(track); if(!tr || !tr.sess) return 0;
   const fam=sessFamily(tr.sess); let t0=0;
   learner.sessions.forEach(s=>{ if(fam.includes(sessNs(s.drill)) && s.t>t0) t0=s.t; });
   return t0;
 }
-function lvPlan(now){
+function lvPlan(now?: number): LvRow[] {
   now=(typeof now==='number')?now:Date.now();
-  const i=lvNow(), L=LEVELS[i], today=localDay(now), out=[], used=new Set();
-  const row=(kind, track, step)=>{ const tr=trackById(track); if(!tr || used.has(track)) return;
+  const i=lvNow(), L=LEVELS[i], today=localDay(now), out: LvRow[]=[], used=new Set<string>();
+  const row=(kind: LvRow['kind'], track: string, step: number | null)=>{ const tr=trackById(track); if(!tr || used.has(track)) return;
     used.add(track); out.push({ kind, track, step, done:trackRunOn(tr, today) }); };
   const open=L.steps.map((s,k)=>({ s, k })).filter(x=>!lvStepDone(x.s));
   // warm-up: the level's rhythm step still open, else its first rhythm step
@@ -218,22 +230,22 @@ function lvPlan(now){
   out.push({ kind:'jam', track:'improv', step:null, done:lvJamDoneToday(today), ready:lvAllDone(i) });
   return out;
 }
-function lvJamDoneToday(day){
+function lvJamDoneToday(day: number): boolean {
   return learner.sessions.some(s=>localDay(s.t)===day && /^improv:stage-/.test(s.drill));
 }
-function lvRowWhy(r){
+function lvRowWhy(r: LvRow): string {
   if(r.done) return t('td_done_row');
   if(r.kind==='jam') return r.ready ? t('lv_jam_counts').replace('{p}', LV_JAM_PCT) : t('lv_jam_wait');
-  if(r.kind==='review') return t('lv_review')+' · '+(r.reason==='due' ? t('next_due').replace('{n}', r.n) : t('next_'+r.reason));
-  const s=LEVELS[lvNow()].steps[r.step];
+  if(r.kind==='review') return t('lv_review')+' · '+(r.reason==='due' ? t('next_due').replace('{n}', r.n!) : t('next_'+r.reason));
+  const s=LEVELS[lvNow()].steps[r.step!];
   return (r.kind==='warm' ? t('lv_warm')+' · ' : '')+lvStepTxt(s).split(' · ').slice(1).join(' · ');
 }
 /* a plan row or a step pressed on Today: opened set up as the level asks */
-function lvOpenRow(code){
+function lvOpenRow(code: string): void {
   const i=lvNow(), L=LEVELS[i];
   if(code==='jam'){ lvOpenJam(i); return; }
   const m=/^step:(\d+)$/.exec(code);
   if(m && L.steps[+m[1]]){ lvOpenStep(i, L.steps[+m[1]]); return; }
   lvJamFor=null;
 }
-function lvPick(i){ stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i))); lvJamFor=null; }
+function lvPick(i: number): void { stagePick('levels', Math.max(0, Math.min(LEVELS.length-1, i))); lvJamFor=null; }
