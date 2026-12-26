@@ -1093,3 +1093,24 @@
   }
   body.neck-focus .srow { height: clamp(38px, calc((100dvh - 130px) / 6), 72px); }
   body.neck-focus .dot { width: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); height: clamp(27px, calc((100dvh - 130px) / 6 - 8px), 46px); font-size: 12px; }
+
+  /* --- the drill screen: a calm setup card, a quiet hint, a stage that leads --- */
+  .drill-ctx { gap: 8px; }
+  .drill-name { font-family: var(--ui); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+  .drill-ctx > .btn { min-width: 40px; min-height: 40px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; }
+  .drill-setup { background: var(--bg-panel); border-radius: var(--radius); padding: 14px 16px 2px; margin-bottom: 12px; }
+  .drill-hint { font-size: 14px; color: var(--text-dim); line-height: 1.55; max-width: 640px; }
+  .drill-prompt, .ear-prompt { font-family: var(--ui); }
+  .drill-count { font-family: var(--mono); color: var(--text-dim); }
+  .drill-summary { border-color: transparent; border-radius: var(--radius); background: var(--bg-panel); box-shadow: var(--shadow-1); }
+  .ear-choice { font-family: var(--ui); border-color: transparent; border-radius: 14px; background: var(--bg-panel-2); transition: background 0.15s, transform 0.1s; }
+  .ear-choice:hover:not(:disabled) { background: var(--bg-raise); }
+  .ear-choice.correct { animation: pop 0.28s ease; }
+  .ear-choice.wrong { animation: shake 0.3s ease; }
+  .cm-tally { border-radius: 24px; }
+  /* micro-motion: a correct answer pops, a wrong one shakes (reduced motion turns both off) */
+  @keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .dot.quiz.hit { animation: pop 0.28s ease; }
+  .dot.quiz.miss { animation: shake 0.3s ease; }
+  .panel, .practice-panel { animation-duration: 0.22s; }

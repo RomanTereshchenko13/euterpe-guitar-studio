@@ -241,7 +241,14 @@ function cueBlip(when, freq, peak, len, type){
   g.gain.exponentialRampToValueAtTime(0.0001, when+len);
   o.connect(g).connect(cue); o.start(when); o.stop(when+len+0.02);
 }
+/* a short buzz under the right/wrong cue on a phone that has one (v3); count-in ticks stay
+   silent to the hand, so a scored run's timing never feels them */
+function haptic(kind){
+  if(typeof navigator==='undefined' || !navigator.vibrate) return;
+  try{ navigator.vibrate(kind==='correct' ? 12 : [22, 40, 22]); }catch(e){ /* not allowed here */ }
+}
 function playCue(kind, when){
+  if(kind==='correct' || kind==='wrong') haptic(kind);
   const ctx=audio(); if(!ctx) return; when=when||ctx.currentTime;
   if(kind==='correct'){ cueBlip(when, 880, 0.26, 0.09, 'triangle'); cueBlip(when+0.085, 1318.5, 0.26, 0.12, 'triangle'); }  // rising two-tone
   else if(kind==='wrong'){ cueBlip(when, 220, 0.28, 0.16, 'sawtooth'); cueBlip(when+0.005, 207, 0.2, 0.18, 'sawtooth'); }     // low detuned buzz
