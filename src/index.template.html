@@ -402,15 +402,15 @@
           <span class="dc-meta" data-i18n="drill_notes_meta">Грифознавство · рахунок за точністю</span>
           <span class="dc-last"></span>
         </button></li>
+        <li><button type="button" class="drill-card" id="start-degfind" data-track="degfind">
+          <span class="dc-name" data-i18n="dg_title">Ступені на грифі</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="dg_meta">Корінь на грифі · знайди 3-тю, 5-ту, ♭7 поруч</span>
+          <span class="dc-last"></span>
+        </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_timing_meta">Вісімки · тріолі · шістнадцятки · коуч</span>
-          <span class="dc-last"></span>
-        </button></li>
-        <li><button type="button" class="drill-card" id="start-changes" data-track="changes">
-          <span class="dc-name" data-i18n="drill_changes">Зміна акордів за хвилину</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_changes_meta">Чисті зміни за хвилину · коуч (без оцінки)</span>
+          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · секвенції гами · темп росте</span>
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-rhythm-guitar" data-track="rhythm-guitar">
@@ -419,6 +419,11 @@
           <span class="dc-last"></span>
         </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_ear">Слух</h3></li>
+        <li><button type="button" class="drill-card" id="start-scaledeg" data-track="scaledeg">
+          <span class="dc-name" data-i18n="ear_degrees">Ступені на слух</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ear_degrees_meta">Каденція задає тоніку · назви ступінь ноти</span>
+          <span class="dc-last"></span>
+        </button></li>
         <li><button type="button" class="drill-card" id="start-interval" data-track="interval">
           <span class="dc-name" data-i18n="ear_intervals">Інтервали на слух</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="ear_intervals_meta">Почуй дві ноти · назви інтервал</span>
@@ -431,42 +436,6 @@
         </button></li>
       </ul>
       </div>
-    </div>
-
-    <!-- One-minute changes: setup → timed run → summary. Counts your taps, not audio. -->
-    <div id="cm-area" hidden>
-      <!-- its setup is a whole step, not a disclosure, so it declares no shell setup element -->
-      <div id="cm-setup">
-        <div class="row"><span class="ctrl-label" data-i18n="cm_pair">Пара акордів</span><div class="group" id="cm-pairs"></div></div>
-        <!-- your own pair: root + quality for each chord (barre chords included) -->
-        <div class="row cm-custom" id="cm-custom" hidden></div>
-        <div class="row">
-          <span class="ctrl-label" data-i18n="cm_dur">Тривалість</span><div class="group" id="cm-durs"></div>
-        </div>
-        <div class="cm-best-line" id="cm-setup-best"></div>
-        <!-- Start is the strip's ▶ -->
-        <p class="drill-hint" id="cm-setup-note" data-i18n="cm_setup_note">Перемикайся між акордами якомога чистіше й натискай велику кнопку на кожній чистій зміні. Лічильник рахує твої натискання, а не звук гітари — оцінку з мікрофоном додамо згодом.</p>
-      </div>
-      <div id="cm-active" hidden>
-        <!-- Finish is the strip's ▶ (■ while the clock runs) -->
-        <div class="cm-top">
-          <span class="cm-timer" id="cm-timer">1:00</span>
-        </div>
-        <div class="cm-chords">
-          <div class="cm-chord" id="cm-chord-a"></div>
-          <div class="cm-swap" aria-hidden="true">↔</div>
-          <div class="cm-chord" id="cm-chord-b"></div>
-        </div>
-        <button type="button" class="cm-tally" id="cm-tally">
-          <span class="cm-count-val" id="cm-count-val">0</span>
-          <span class="cm-count-lab" id="cm-count-lab"></span>
-        </button>
-        <div class="drill-bar">
-          <button type="button" class="btn" id="cm-untap"></button>
-        </div>
-        <p class="drill-hint" id="cm-sub"></p>
-      </div>
-      <div class="drill-summary" id="cm-summary" hidden></div>
     </div>
 
     <!-- Rhythm guitar: a pattern of down/up strums, or your own rhythm, over the chord or a
@@ -516,8 +485,10 @@
       <div class="drill-setup" id="sd-setup">
         <div class="row"><span class="ctrl-label" data-i18n="sd_subdiv">Поділ</span><div class="group" id="sd-subs"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="sd-pos"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
         <div class="row">
           <button type="button" class="btn" id="sd-notes" aria-pressed="true"></button>
+          <button type="button" class="btn" id="sd-ramp" aria-pressed="false"></button>
         </div>
       </div>
       <p class="drill-hint" id="sd-hint"></p>
@@ -541,6 +512,28 @@
         <div class="scroll"><div class="board"><div class="fretboard" id="drill-board"></div></div><div class="fretnums" id="drill-nums"></div></div>
       </div>
       <div class="drill-summary" id="drill-summary" hidden></div>
+    </div>
+
+    <!-- degrees on the neck: a root lit, a degree named, found within the hand's reach -->
+    <div id="dg-area" hidden>
+      <div class="drill-setup" id="dg-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="dg_set">Ступені</span><div class="group" id="dg-sets"></div></div>
+        <p class="dg-pool" id="dg-pool"></p>
+        <div class="row"><span class="ctrl-label" data-i18n="dg_roots">Корінь на</span><div class="group" id="dg-roots"></div></div>
+        <div class="row"><span class="ctrl-label" data-i18n="dg_limit">Час на ноту</span><div class="group" id="dg-limits"></div></div>
+      </div>
+      <div id="dg-active">
+        <p class="drill-hint" id="dg-hint"></p>
+        <p class="scored-status" id="dg-status" role="status" hidden></p>
+        <div class="drill-stage-head">
+          <div class="drill-prompt" id="dg-prompt" aria-live="polite"></div>
+          <span class="drill-count" id="dg-count"></span>
+        </div>
+        <div class="dg-clock" id="dg-clock" hidden></div>
+        <div class="dg-row"><div class="dg-feedback" id="dg-feedback" role="status"></div><button type="button" class="btn" id="dg-skip" hidden></button></div>
+        <div class="scroll"><div class="board"><div class="fretboard" id="dg-board"></div></div><div class="fretnums" id="dg-nums"></div></div>
+      </div>
+      <div class="drill-summary" id="dg-summary" hidden></div>
     </div>
 
     <!-- ear drills: prompt, the answer grid, feedback, Next; then #ear-summary. Replay is

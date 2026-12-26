@@ -47,7 +47,8 @@ const RETIRED = {
   cofSel: 'the circle reads its selection from the key (gRoot + scIdx)',
   cofMinor: 'the circle reads its selection from the key (gRoot + scIdx)',
   scOverlay: 'Scales shows the strip\x27s chord with one unsaved toggle (PLAN step 10); the scale opens plain',
-  sessMins: 'the timed session became a Next-up card (PLAN step 12); there is no length to choose'
+  sessMins: 'the timed session became a Next-up card (PLAN step 12); there is no length to choose',
+  cmCustom: 'One-minute changes was retired (v3.1.0); its own pair had no other use, and its sessions stay in the progress store'
 };
 /* What old builds showed that the current one has no screen for: [seen field]: why. */
 const RETIRED_SEEN = {
