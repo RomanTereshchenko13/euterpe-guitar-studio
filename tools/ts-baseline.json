@@ -1,9 +1,7 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 120,
+  "total": 118,
   "errors": {
-    "src/js/audio/05-audio.js | TS18047 | 'SAMPLE_DATA' is possibly 'null'.": 1,
-    "src/js/audio/05-audio.js | TS2363 | The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.": 1,
     "src/js/audio/06-backing.js | TS2339 | Property 'offsetWidth' does not exist on type 'Element'.": 1,
     "src/js/board/07-render-shared.js | TS2339 | Property '_held' does not exist on type 'Element'.": 2,
     "src/js/board/07-render-shared.js | TS2339 | Property '_heldUntil' does not exist on type 'Element'.": 1,

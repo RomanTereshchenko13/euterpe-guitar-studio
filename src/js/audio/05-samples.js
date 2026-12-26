@@ -15,13 +15,15 @@
    the live one plays them. Where that is missing, they decode on the live context as
    before, and the transport waits for them (samplesWhenReady) instead of starting on
    the synth. */
-const SAMPLE_DATA = '@@SAMPLES@@';
+/** @type {Record<string, string>} build.js puts the recordings here (base64 by MIDI note) */
+const SAMPLE_DATA = /** @type {any} */ ('@@SAMPLES@@');
 const sampleBufs = {};
 /* the band's recordings (v3.1, CC0; src/samples/README.md): drums `bd-<piece>-<n>` from
    the Versilian Community Sample Library and bass `bs-<midi>-<rr>` from Karoryfer's
    Growlybass. They decode beside the guitar; until they do (or where they can't), the
    band's synthesized voices play. */
-const BAND_SAMPLE_DATA = '@@BAND_SAMPLES@@';
+/** @type {Record<string, string>} build.js puts the band's recordings here (base64 by file name) */
+const BAND_SAMPLE_DATA = /** @type {any} */ ('@@BAND_SAMPLES@@');
 const bandBufs = {}, bandOnset = {};
 /* where each recording's attack starts (s into the buffer): the notes were cut with
    0–45 ms of lead-in that differs per note, so a strum came out smeared and late, and a
@@ -55,7 +57,10 @@ function loadSamples(ctx, offline){
   if(!ctx || typeof ctx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ if(!offline){ samplesState='off'; samplesSettled(); } return; }
   samplesState='loading';
   const band = BAND_SAMPLE_DATA && typeof BAND_SAMPLE_DATA==='object' ? BAND_SAMPLE_DATA : {};
-  const entries=Object.keys(SAMPLE_DATA).map(k=>[+k, SAMPLE_DATA[k]]).concat(Object.keys(band).map(k=>[k, band[k]]));
+  /** @type {Array<[number|string, string]>} guitar notes by MIDI number, the band's by name */
+  const entries=[];
+  Object.keys(SAMPLE_DATA).forEach(k=>entries.push([+k, SAMPLE_DATA[k]]));
+  Object.keys(band).forEach(k=>entries.push([k, band[k]]));
   let left=entries.length;
   const finish=()=>{
     if(Object.keys(sampleBufs).length) samplesState='ready';
@@ -102,7 +107,7 @@ if(typeof window!=='undefined' && typeof document!=='undefined'){
 }
 function nearestSample(midi){
   let best=null, d=99;
-  for(const k in sampleBufs){ const dd=Math.abs(midi-k); if(dd<d){ d=dd; best=+k; } }
+  for(const k in sampleBufs){ const dd=Math.abs(midi-(+k)); if(dd<d){ d=dd; best=+k; } }
   return d<=1.5 ? best : null;
 }
 /* one recorded note. A real string rings until something stops it, so a note rings for
