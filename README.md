@@ -115,6 +115,7 @@ Edit the sources under `src/`, never the generated files:
 ```bash
 node build.js        # or: npm run build
 npm run lint         # src/js linted as one concatenated scope
+npm run typecheck    # TypeScript checks the plain JS (tsconfig.json), against tools/ts-baseline.json
 node tools/audit.js  # cleanup candidates: unused code, duplicate CSS, large files
 ```
 
@@ -124,9 +125,9 @@ node tools/audit.js  # cleanup candidates: unused code, duplicate CSS, large fil
 `dist/guitar-studio-vX.Y.Z.html` (`dist/` is gitignored). The recorded guitar samples
 in `src/samples/` are embedded into `index.html`.
 
-One-time setup: `npm install` (ESLint), `cd tests && npm install` (jsdom), and
-`git config core.hooksPath tools/githooks` for the pre-commit hook (lint, build and
-test, generated files in sync with `src/`).
+One-time setup: `npm install` (ESLint, TypeScript), `cd tests && npm install` (jsdom), and
+`git config core.hooksPath tools/githooks` for the pre-commit hook (lint, type check,
+build and test, generated files in sync with `src/`).
 
 ### Icons
 
