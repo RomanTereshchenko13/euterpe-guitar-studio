@@ -113,7 +113,7 @@ function setupBus(){
   bandComp.attack.value=0.015; bandComp.release.value=0.18;
   bandComp.connect(masterOut);
   bass=actx.createGain();       bass.gain.value=1.1;       bass.connect(bandComp);
-  groove=actx.createGain();     groove.gain.value=1.0;     groove.connect(bandComp);
+  groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(bandComp);
 }
 /* stereo width by register (low strings centred, trebles wider), plus a little jitter
    so repeated notes don't stack on one spot. Mono where StereoPannerNode is missing. */

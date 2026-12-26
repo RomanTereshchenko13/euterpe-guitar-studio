@@ -20,7 +20,7 @@ const DRUM_LAYERS={
 /* level, place in the stereo field and pitch per piece; the mid tom is the high one tuned
    down, the recordings having two */
 const DRUM_MIX={
-  kick:  { g:0.95, pan:0 },     snare: { g:0.72, pan:0.04 },
+  kick:  { g:0.72, pan:0 },     snare: { g:0.72, pan:0.04 },
   hat:   { g:0.34, pan:0.2 },   ohat:  { g:0.3, pan:0.2 },    crash: { g:0.42, pan:-0.3 },
   tom0:  { g:0.66, pan:0.22 },  tom1:  { g:0.66, pan:0, rate:0.84 }, tom2: { g:0.7, pan:-0.2 },
 };
@@ -72,7 +72,7 @@ function bassSample(when, midi, dur, vel){
   const ctx=actx, src=ctx.createBufferSource(); src.buffer=bandBufs[k];
   src.playbackRate.value=Math.pow(2, (midi-base)/12);
   const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.6; lp.frequency.value=700+2600*vel;
-  const g=ctx.createGain(), peak=0.62*(0.35+0.65*vel);
+  const g=ctx.createGain(), peak=0.54*(0.35+0.65*vel);
   const end=when+Math.max(0.08, dur);
   g.gain.setValueAtTime(peak, when);
   g.gain.setValueAtTime(peak, end);
