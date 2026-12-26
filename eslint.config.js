@@ -2,7 +2,7 @@
 
    The app is authored as 14 separate src/js/NN-*.js modules but build.js
    concatenates them into ONE <script> with ONE shared scope (no per-file module
-   boundary). So a `const` in 10-scales.js is visible to 13-wiring-init.js, and a
+   boundary). So a `const` in 10-scales.ts is visible to 15-8-init.ts, and a
    typo'd reference or accidental global only blows up at runtime — exactly the
    class of bug the jsdom suite can miss because it only exercises the paths it
    touches.
@@ -43,7 +43,7 @@ module.exports = [
       // cross-file-used names count as "used" in the one scope, so what's left is
       // real dead code. Ignore leading-underscore args and unused catch bindings.
       'no-unused-vars': ['warn', { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none' }],
-      // `catch (_) {}` is the codebase's deliberate best-effort idiom (see 14-pwa.js).
+      // `catch (_) {}` is the codebase's deliberate best-effort idiom (see 16-pwa.ts).
       'no-empty': ['error', { allowEmptyCatch: true }],
 
       // Deliberately OFF for this architecture: the modules are authored in

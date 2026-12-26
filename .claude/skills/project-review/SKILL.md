@@ -33,7 +33,7 @@ know, reporting violations with `file:line` and a fix.
    `src/index.template.html`, `src/css/NN-*.css`, `src/js/<area>/NN-*.js`, `src/sw.template.js`.
 
 3. **i18n symmetry.** Every new/changed UI string must exist in **both** the `uk`
-   and `en` blocks of `src/js/core/03-i18n.js`, with matching meaning and (for
+   and `en` blocks of `src/js/core/03-i18n.ts`, with matching meaning and (for
    changelog/list strings) matching bullet counts. An unpaired key fails tests —
    flag it before the suite does.
 

@@ -12,7 +12,7 @@
    failed jam takes nothing away: passed steps stay passed and the level never drops.
 
    Levels are never locked, like stages: any can be picked. The current level is kept in
-   the stage store under 'levels' ({ at, ok, top }, 13-stages.js), so nothing new is
+   the stage store under 'levels' ({ at, ok, top }, 13-stages.ts), so nothing new is
    saved. A step is passed when its drill says so:
      { stage:k }    the drill's stage k carries ✓ (stageRec(id).top > k)
      { sets:k }     Degrees on the neck / by ear: the first k sets of degrees mastered
@@ -181,7 +181,7 @@ function lvOpenJam(i: number): void {
   lvJamFor=i;
   if(iv) renderImprov();
 }
-/* An improvisation run just ended (14-drill-improv.js): if it was this level's jam, set
+/* An improvisation run just ended (14-drill-improv.ts): if it was this level's jam, set
    up as its stage, it counts toward the level once the steps are passed. Returns 'up'
    when the next level opened, 'top' when the last was passed, 'counted' for a passing
    jam that is not yet the second in a row, 'miss' for one that did not pass, 'wait'

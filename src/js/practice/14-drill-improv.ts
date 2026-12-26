@@ -16,7 +16,7 @@
    milliseconds: a note counts for a change from a quarter beat before it to one beat
    after, with the mic's own delay taken off.
 
-   Stages (13-stages.js) climb a harmony ladder with a target ladder beside it: a one-chord
+   Stages (13-stages.ts) climb a harmony ladder with a target ladder beside it: a one-chord
    vamp where you land the root and leave rests (play two bars, rest two), two chords and
    any chord tone, the blues, the 3rd in a pop progression, then the 3rd or 7th through
    ii–V–I. The hints fade as you climb: the whole picture, then only the targets, then
@@ -190,7 +190,7 @@ function ivStop(): void {
       saveState();
     }
   } else iv.lastRun = ivMic.on && sc.changes ? Object.assign({ short:true }, sc) : null;
-  // the level's jam (14-levels.js): what the run did for the level, said under the result
+  // the level's jam (14-levels.ts): what the run did for the level, said under the result
   iv.lvMoved = ivMic.on ? lvAfterJam(iv.lastRun) : null;
   iv.bar=0; iv.barN=0;
   renderImprov();

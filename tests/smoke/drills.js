@@ -1030,7 +1030,7 @@ module.exports = function (ctx) {
   })();
 
   /* ---- Drill registry: the shell must never carry a hand-written drill list ----
-     Every drill self-registers (13-drill-registry.js) and setMode/applyLang iterate
+     Every drill self-registers (13-drill-registry.ts) and setMode/applyLang iterate
      DRILLS. These checks are the drift guard: before the registry, two inline lists
      in setMode had already gone stale (the 7a timing drill was missing from both),
      which painted the practice home ON TOP of the running drill. */

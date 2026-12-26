@@ -100,7 +100,7 @@ function recordSession(drill: string, score: number, now?: number, extra?: { err
   learner.sessions.push(s);
   learnerNoteBest(id, s);
   pruneSessions();
-  progressPersist();   // 13-backup.js: there is now something worth keeping
+  progressPersist();   // 13-backup.ts: there is now something worth keeping
 }
 /* Keep the newest SESS_PER_ID of each session id, then trim to the global ceiling. */
 function pruneSessions(): void {

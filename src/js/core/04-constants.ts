@@ -82,7 +82,7 @@ function midPulseSec(): number { return Math.floor(barBeats()/2)*pulseSec(); }  
 function meterGroupStarts(): Set<number> { const g=curMeter().groups, s=new Set<number>(); let a=0; for(const n of g){ s.add(a); a+=n; } return s; }
 function setMeter(i: number): void { if(Number.isInteger(i) && i>=0 && i<METERS.length) meterIdx=i; }
 
-/* The strip's sheets (15-0-strip.js). Settings start closed: they are setup, not
+/* The strip's sheets (15-0-strip.ts). Settings start closed: they are setup, not
    actions, and one tap away is the right distance. Settings and the ▶ drawer are
    persisted; the key, chord and tempo pickers are opened for a pick and never saved. */
 let toolbarOpen = false;

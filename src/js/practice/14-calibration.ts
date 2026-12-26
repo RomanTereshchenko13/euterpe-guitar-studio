@@ -170,7 +170,7 @@ function calSetMs(ms: unknown, known?: boolean): void {
   saveState();
   calRender();
 }
-/* Has the round trip been established, on the devices in use? (13-scored.js) */
+/* Has the round trip been established, on the devices in use? (13-scored.ts) */
 function calMeasured(): boolean { return calKnown && !calStale; }
 
 function calRender(): void {
@@ -181,7 +181,7 @@ function calRender(): void {
   const c=document.getElementById('cal-close'); if(c) c.textContent=t(calMeasured() ? 'drill_done' : 'cal_later');
 }
 /* A scored tier is about to measure the player with the round trip unknown: offer the
-   box (13-scored.js). The drill's own repaint shows it. */
+   box (13-scored.ts). The drill's own repaint shows it. */
 function calOffer(): void { if(!calMeasured() && !calDeclined) calOpen=true; }
 /* the header's ⏱, and the box's own Not now / Done */
 function calBoxToggle(): void {

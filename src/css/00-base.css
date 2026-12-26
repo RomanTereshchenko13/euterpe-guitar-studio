@@ -60,7 +60,7 @@
   .ver { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--text-faint); border: 1px solid rgba(45, 182, 166, 0.4); border-radius: 6px; padding: 2px 7px; margin-left: 6px; cursor: pointer; background: transparent; transition: all 0.12s; }
   .ver:hover { color: var(--accent); border-color: var(--accent); }
   .lang { display: flex; gap: 2px; background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 2px; }
-  /* PWA install button (header) + update toast (bottom), hidden until signalled (16-pwa.js) */
+  /* PWA install button (header) + update toast (bottom), hidden until signalled (16-pwa.ts) */
   .install-btn { margin-left: auto; align-self: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: #07203a; background: var(--accent); border: none; border-radius: 7px; padding: 5px 11px; cursor: pointer; transition: opacity 0.12s; }
   .install-btn:hover { opacity: 0.88; }
   .toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 200; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px); background: var(--bg-panel-2); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px 10px 16px; box-shadow: 0 12px 36px rgba(0,0,0,0.5); animation: toast-in 0.22s ease; }

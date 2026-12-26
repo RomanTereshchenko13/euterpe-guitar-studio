@@ -40,7 +40,7 @@
         <h1 data-i18n="brand">Euterpe</h1>
         <p class="brand-desc" data-i18n="brand_desc">гітарна студія</p>
       </div>
-      <!-- PWA install: hidden until the browser fires beforeinstallprompt (16-pwa.js) -->
+      <!-- PWA install: hidden until the browser fires beforeinstallprompt (16-pwa.ts) -->
       <button class="install-btn" id="pwa-install" data-i18n="pwa_install" hidden>Встановити</button>
     </div>
     <!-- The one navigation: Today (the practice home) first, then the two reference subjects. Each button carries
@@ -50,7 +50,7 @@
       <button class="navbtn active" data-panel="harmony"><svg class="ico nav-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8h12M6 14h12M10 2v20M14 2v20"/></svg><span class="nav-txt" data-i18n="tab_harmony">Акорди</span></button>
       <button class="navbtn" data-panel="scales"><svg class="ico nav-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 18c3 0 3-4 6-4s3 4 6 4 3-8 6-8"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="18" r="1.2"/><circle cx="21" cy="10" r="1.2"/></svg><span class="nav-txt" data-i18n="tab_scales">Гами</span></button>
     </nav>
-    <!-- the app's tools, in every mode: the one tuner (14-mic-tuner.js) and Settings (a
+    <!-- the app's tools, in every mode: the one tuner (14-mic-tuner.ts) and Settings (a
          sheet of the strip's, toggled like its chips) -->
     <div class="hdr-tools">
       <button type="button" class="chip" id="tb-tuner"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9M9 22h6"/></svg><span class="chip-txt" data-i18n="tuner_open">Тюнер</span></button>
@@ -62,7 +62,7 @@
 <main class="wrap">
 <div class="layout">
 
-<!-- THE CONTEXT STRIP (15-0-strip.js): key · chord · tempo · ▶, one row in
+<!-- THE CONTEXT STRIP (15-0-strip.ts): key · chord · tempo · ▶, one row in
      Reference and Practice alike. This slot is its Reference home; placeStrip() moves the
      one #strip into #strip-drill while Practice is up, so its listeners and sheets go
      with it. Each chip opens a sheet below the row (a bottom sheet on a phone). -->
@@ -238,7 +238,7 @@
             </div>
           </div>
         </div>
-        <!-- progress backup (13-backup.js): a local JSON file, out and back in -->
+        <!-- progress backup (13-backup.ts): a local JSON file, out and back in -->
         <div class="tb-cluster" id="tb-progress">
           <span class="tbc-label" data-i18n="tbc_progress">Прогрес</span>
           <div class="tbc-items">
@@ -278,7 +278,7 @@
     </div>
     <!-- the view's description and the board hint, folded by default -->
     <button class="ph-help" id="view-help" type="button" aria-expanded="false" aria-controls="view-desc">?</button>
-    <!-- the neck alone, filling the screen (15-9-focus.js) -->
+    <!-- the neck alone, filling the screen (15-9-focus.ts) -->
     <button class="neck-focus-btn" id="neck-focus" type="button" aria-pressed="false"></button>
   </div>
   <div class="scroll"><div class="board"><div class="fretboard" id="board"></div></div><div class="fretnums" id="nums"></div></div>
@@ -304,7 +304,7 @@
         <div class="cd-head"><span class="cd-h" data-i18n="tr_shapes">Форми тризвуку</span></div>
         <div class="chorddia" id="tr-diagram"></div>
       </div>
-      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.js) -->
+      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.ts) -->
       <div class="row"><button class="btn seam-btn" data-seam="chords" data-i18n="seam_drill">Тренувати це →</button></div>
     </div>
 
@@ -323,7 +323,7 @@
       <!-- the strip's chord over the scale: its tones lit, the rest dimmed -->
       <div class="row"><button type="button" class="btn" id="sc-chord" aria-pressed="false"></button></div>
       <div class="info" id="sc-info"></div>
-      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.js) -->
+      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.ts) -->
       <div class="row"><button class="btn seam-btn" data-seam="scale" data-i18n="seam_drill">Тренувати це →</button></div>
     </div>
 
@@ -334,7 +334,7 @@
         <button class="btn" id="nt-nat" aria-pressed="false" data-i18n="b_natonly">Тільки натуральні</button>
         <span class="cd-hint" data-i18n="nt_pick_hint">Підсвічена нота йде за тональністю · «Тільки натуральні» ховає дієзи й бемолі</span>
       </div>
-      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.js) -->
+      <!-- "drill this" (SEAM_TRACKS in 15-3-nav.ts) -->
       <div class="row"><button class="btn seam-btn" data-seam="notes" data-i18n="seam_drill">Тренувати це →</button></div>
     </div>
   </section>
@@ -359,7 +359,7 @@
       <button type="button" class="drill-help" id="drill-ctx-help" aria-expanded="false" title="?">?</button>
       <!-- the setup handle, only for a drill that declares a setup element -->
       <button type="button" class="btn" id="drill-ctx-setup" aria-expanded="true" hidden></button>
-      <!-- one mic toggle for every scored drill: 13-scored.js paints it, applyDrillCtx()
+      <!-- one mic toggle for every scored drill: 13-scored.ts paints it, applyDrillCtx()
            shows it when the running drill's mic() says so; the latency beside it shows
            while the mic is on -->
       <button type="button" class="btn" id="drill-ctx-mic" aria-pressed="false" hidden></button>
@@ -369,7 +369,7 @@
     </div>
     <!-- the strip's Practice home (placeStrip) -->
     <div class="strip-slot" id="strip-drill"></div>
-    <!-- Latency, in the mic flow (14-calibration.js): offered when a scored run starts
+    <!-- Latency, in the mic flow (14-calibration.ts): offered when a scored run starts
          with the round trip unmeasured. Removed where there is no mic path. -->
     <div class="cal-box" id="cal-box" hidden>
       <p class="cal-lead" data-i18n="cal_offer">Спершу виміряй затримку звуку — без неї кожен «відстає» на розмір буфера.</p>
@@ -500,7 +500,7 @@
       </div>
       <div class="sp-grid" id="sp-grid"></div>
       <div class="co-beats" id="sp-beats" hidden></div>
-      <!-- filled after a scored run only (13-scored.js), plus the mic-error line -->
+      <!-- filled after a scored run only (13-scored.ts), plus the mic-error line -->
       <p class="scored-status" id="sp-status" role="status" hidden></p>
       <div class="scored-panel" id="sp-score" hidden></div>
     </div>
@@ -852,9 +852,9 @@
   </div>
 </div>
 
-<!-- update toast, unhidden by 16-pwa.js when a new version is waiting -->
+<!-- update toast, unhidden by 16-pwa.ts when a new version is waiting -->
 <div class="toast" id="pwa-toast" role="status" aria-live="polite" hidden></div>
-<!-- app notices (13-backup.js): "your progress isn't being saved" -->
+<!-- app notices (13-backup.ts): "your progress isn't being saved" -->
 <div class="toast" id="app-toast" role="alert" hidden></div>
 
 <script>@@SCRIPT@@</script>

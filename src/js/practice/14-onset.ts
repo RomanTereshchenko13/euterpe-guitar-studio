@@ -12,7 +12,7 @@
    in-memory object, not a fetch; the app stays one offline file.
 
    A detected time means something only after the round-trip latency is subtracted
-   (14-calibration.js); raw times measure the audio stack, not the player. */
+   (14-calibration.ts); raw times measure the audio stack, not the player. */
 
 /* Tuned for a steel string in a room, and conservative: a missed onset costs one
    unscored note, a false one corrupts the score of a note you played right. */

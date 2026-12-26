@@ -5,7 +5,7 @@
    accent, palm muting and a band shape the feel; over a progression NOW/NEXT show the
    shapes to fret. The bar is always 8 eighths (4/4).
 
-   With the mic on, a scored run (13-scored.js). What is expected depends on the rhythm:
+   With the mic on, a scored run (13-scored.ts). What is expected depends on the rhythm:
    a pattern's own strums, swing applied — where the drill actually put them — or, free,
    the bar downbeats: landing the change is the job, the strums in between are yours.
    Scoring MUTES the guide guitar, which lands on exactly the slots being measured, so

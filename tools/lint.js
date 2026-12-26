@@ -61,9 +61,9 @@ function locate(concatLine) {
    trick for class names assembled as `'ear-'+type`.
    --------------------------------------------------------------------------- */
 const tplPath = path.join(root, 'src', 'index.template.html');
-const I18N_FILE = sources.jsFile('03-i18n.js');
+const I18N_FILE = sources.jsFile('03-i18n.ts');
 
-// keys declared in a given `uk:{...}` / `en:{...}` block of 03-i18n.js
+// keys declared in a given `uk:{...}` / `en:{...}` block of 03-i18n.ts
 function i18nBlock(src, name) {
   const at = src.search(new RegExp('\\b' + name + '\\s*:\\s*\\{'));
   if (at < 0) return null;

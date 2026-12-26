@@ -21,11 +21,10 @@ npm run lint
 ## 2. Type check (tsc over src/js)
 
 ```bash
-npm run typecheck   # fails on a type error not in tools/ts-baseline.json, or on a stale baseline
+npm run typecheck   # strict over the .ts modules; the .js against tools/ts-baseline.json, which is empty
 ```
 
-If it reports errors that no longer occur, lower the baseline with
-`npm run typecheck -- --update-baseline` and commit `tools/ts-baseline.json`.
+Any error fails. Fix it in the code; don't add to `tools/ts-baseline.json`.
 
 ## 3. Build + smoke suite
 

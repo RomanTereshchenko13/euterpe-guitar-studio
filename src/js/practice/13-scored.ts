@@ -1,6 +1,6 @@
 /* ===================== SCORED RUNS =====================
    The one scoring tier shared by the scored drills. It owns: the mic toggle (hidden
-   where onset detection can't run), the HEARD times from 14-onset.js, turning heard vs
+   where onset detection can't run), the HEARD times from 14-onset.ts, turning heard vs
    expected into a latency-corrected score, and the panel, status line and toggle.
 
    The drill keeps what is drill-specific: which slots you are expected to play, the
@@ -11,7 +11,7 @@
    Slot 13, before the slot-14 drills that use it: `const SC_*` would be in the TDZ
    for a drill touching it at load time. */
 
-/** what onsetMatch / onsetScore (14-onset.js) return; the note check adds wrong/unheard */
+/** what onsetMatch / onsetScore (14-onset.ts) return; the note check adds wrong/unheard */
 interface OnsetHit { expected: number; actual: number; err: number }
 interface OnsetMatch { hits: OnsetHit[]; missed: number[]; extra: number[]; wrong?: number; unheard?: number }
 interface OnsetScore { n: number; meanAbsMs: number; biasMs: number; spreadMs: number; hitRate: number; extra: number; wrong?: number; unheard?: number }
@@ -48,7 +48,7 @@ function scoredSlots(grid: number[], sounds: number[], from: number, to: number,
 /* THE NOTE CHECK (pure, for the tests). A drill that asks for particular notes (the
    fretboard run) passes the note it expects at each slot; onsets alone say only that
    something was played on time, so a wrong note on the beat would score as a hit. The
-   pitch listener (13-pitch.js) locks one note per pluck, a little after its attack: a
+   pitch listener (13-pitch.ts) locks one note per pluck, a little after its attack: a
    locked pitch belongs to the latest heard attack before it, no more than SC_PITCH_LAG
    earlier. A hit stays a hit only if a pitch heard for it is the note asked for, or that
    note an octave off (the detector's one common slip on a low string). A hit whose note

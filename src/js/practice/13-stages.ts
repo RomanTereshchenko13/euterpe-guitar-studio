@@ -45,7 +45,7 @@ function stageRun(id: string, pass: boolean, n: number): 'up' | 'top' | null {
   stageProg[id]=r;
   return out;
 }
-/* a scored run (13-scored.js) that counts toward a stage */
+/* a scored run (13-scored.ts) that counts toward a stage */
 function stageScoredPass(score: OnsetScore | null, bars: number): boolean {
   if(!scoredErr(score) || bars<ST_MIN_BARS) return false;
   return score!.hitRate*100>=ST_PASS_PCT && score!.meanAbsMs<=ST_MAX_MS;

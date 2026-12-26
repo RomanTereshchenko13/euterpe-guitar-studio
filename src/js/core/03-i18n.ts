@@ -225,7 +225,7 @@ const I18N = {
       pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', pl_g_improv:'Імпровізація', td_min:'≈{n} хв',
       neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
       next_due:'{n} до повтору', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом',
-    // progress backup (13-backup.js)
+    // progress backup (13-backup.ts)
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
     bk_exported:'Збережено:', bk_err_export:'Не вдалося створити файл.',
     bk_err_parse:'Це не файл JSON.', bk_err_notours:'Це не файл прогресу Euterpe.',
@@ -486,7 +486,7 @@ const I18N = {
       pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', pl_g_improv:'Improvisation', td_min:'≈{n} min',
       neck_full:'Full-screen neck', neck_exit:'Exit full screen',
       next_due:'{n} due to review', next_stale:'not practised for a while', next_slipping:'slipping lately',
-    // progress backup (13-backup.js)
+    // progress backup (13-backup.ts)
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
     bk_exported:'Saved:', bk_err_export:'Could not create the file.',
     bk_err_parse:"That isn't a JSON file.", bk_err_notours:"That isn't a Euterpe progress file.",

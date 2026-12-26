@@ -16,7 +16,7 @@ normalized to −3 dBFS, mono 44.1 kHz, MP3 at 64 kbps. File name = MIDI note: `
 # Band samples (v3.1)
 
 The backing band's drums and bass, embedded by `build.js` the same way (token
-`@@BAND_SAMPLES@@`, keyed by file name) and played by `src/js/audio/06-band-samples.js`.
+`@@BAND_SAMPLES@@`, keyed by file name) and played by `src/js/audio/06-band-samples.ts`.
 Until they decode, or where they can't, the band's synthesized voices play.
 
 **Drums, `bd-<piece>-<n>.mp3`:** from the **Versilian Community Sample Library (VCSL)**

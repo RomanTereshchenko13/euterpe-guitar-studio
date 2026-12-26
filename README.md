@@ -109,16 +109,17 @@ shows a new icon at once.
 Edit the sources under `src/`, never the generated files:
 
 - CSS: `src/css/NN-*.css`, in cascade order by the `NN-` prefix
-- JS: `src/js/<area>/NN-*.js` or `NN-*.ts` (TypeScript, types stripped at build time), one
+- JS: `src/js/<area>/NN-*.ts` (strict TypeScript, types stripped at build time; the version
+  and changelog stay `.js`), one
   shared script scope loaded in `NN-` order across the folders ([`tools/sources.js`](./tools/sources.js) is the one list)
 - markup: `src/index.template.html`
 - every UI string needs both a Ukrainian and an English entry in
-  `src/js/core/03-i18n.js` (lint and tests enforce it)
+  `src/js/core/03-i18n.ts` (lint and tests enforce it)
 
 ```bash
 node build.js        # or: npm run build
 npm run lint         # src/js linted as one concatenated scope
-npm run typecheck    # TypeScript checks the plain JS (tsconfig.json), against tools/ts-baseline.json
+npm run typecheck    # strict TypeScript over the .ts modules, plus the remaining .js (must stay error-free)
 node tools/audit.js  # cleanup candidates: unused code, duplicate CSS, large files
 ```
 

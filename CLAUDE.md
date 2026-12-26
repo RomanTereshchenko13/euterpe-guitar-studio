@@ -8,7 +8,7 @@ Architecture write-up: `README.md`.
 ## Rules
 
 - **Edit `src/`, never generated files.** `build.js` (string assembly, no bundler) writes:
-  `index.html` (template + CSS + `src/js/*.js`; JS/CSS/HTML comments stripped, changelog
+  `index.html` (template + CSS + `src/js/**/*.{ts,js}`, types stripped; JS/CSS/HTML comments stripped, changelog
   sliced to the newest releases), `sw.js`, `manifest.webmanifest` (from
   `src/manifest.webmanifest`), `CHANGELOG.md`, `icons/icon.svg`, `dist/*`.
   `icons/*.png` come from `tools/make-icons.js`. Served icon URLs carry `?v=<hash of the
@@ -19,18 +19,21 @@ Architecture write-up: `README.md`.
   and solving a genuinely hard problem. Today: `00-vendor-fft.js` (fft.js 4.0.4) +
   `00-vendor-pitchy.js` (pitchy 4.1.0). Don't edit them; an upgrade re-applies the IIFE
   wrapper (an unwrapped `'use strict'` would turn the whole app strict).
-- **Moving to TypeScript, one module at a time.** A module is `NN-name.js` or `NN-name.ts`;
-  both are plain scripts in the one shared scope (no `import`/`export` yet). The build strips
-  a `.ts` file's types with amaro (`tools/sources.js → readJs`), which keeps every line and
-  column, so only erasable TypeScript is allowed (no `enum`/`namespace`; `erasableSyntaxOnly`).
-  `npm run typecheck` runs two passes: `tsconfig.json` checks the `.js` loosely against
-  `tools/ts-baseline.json` (errors that predate the check: never add to it, lower it when you
-  fix one), and `tsconfig.strict.json` checks the `.ts` modules under `strict` with no
-  baseline. Moving a module: `git mv` it to `.ts`, type it until the strict pass is clean,
-  change no behaviour. `src/types/*.d.ts` declares browser APIs lib.dom lacks and the
-  vendored libraries' surface. Keep `01-version` and `02-changelog` as `.js`: build.js and
-  the static tests read them with regexes.
-- **Every UI string in both `uk` and `en`** (`03-i18n.js`; lint + tests enforce it).
+- **TypeScript, strict.** Every app module is `NN-name.ts`, except `01-version.js` and
+  `02-changelog.js` (plain data: build.js, the release step and the static tests read them
+  with regexes) and the vendored libraries. All modules are plain scripts in the one shared
+  scope (no `import`/`export` yet). The build strips a `.ts` file's types with amaro
+  (`tools/sources.js → readJs`), which keeps every line and column, so only erasable
+  TypeScript is allowed (no `enum`/`namespace`; `erasableSyntaxOnly`). `npm run typecheck`
+  runs two passes: `tsconfig.strict.json` checks the `.ts` modules under `strict` (any error
+  fails), and `tsconfig.json` checks the remaining `.js` loosely against
+  `tools/ts-baseline.json`, which is empty: keep it so. Use `!` only where the code already
+  assumes a value exists (an element of index.html, a run object inside its own handler).
+  `src/types/*.d.ts` declares browser APIs lib.dom lacks and the vendored libraries' surface.
+  Shared shapes live beside the code that owns them (`Drill`/`TrackDef` in
+  `13-drill-registry.ts`, `DrillMic` in `13-pitch.ts`, `NeckNote` in `07-render-shared.ts`,
+  `ClockSpec` in `05-audio.ts`, `BarChord`/`SeqPreset` in `06-backing.ts`).
+- **Every UI string in both `uk` and `en`** (`03-i18n.ts`; lint + tests enforce it).
 - **Saved data is never lost.** A change to saved data or session ids ships an additive
   migration, tested against old saves: `tests/compat.js` boots real saves captured from
   past releases (`tests/fixtures/`, written by `tools/capture-fixtures.js`). A change meant to
@@ -45,7 +48,7 @@ Architecture write-up: `README.md`.
 ```bash
 node build.js      # regenerate everything from src/
 npm run lint       # src/js linted as ONE concatenated scope + hygiene checks
-npm run typecheck  # tsc over src/js (tsconfig.json, checkJs); fails on errors not in tools/ts-baseline.json
+npm run typecheck  # tsc over src/js: the .ts strict (tsconfig.strict.json), the .js against the empty tools/ts-baseline.json
 node tools/audit.js  # cleanup candidates: unused declarations, CSS selectors written twice, large files
 npm test           # rebuilds, then the jsdom suites: tests/smoke.js (+ smoke/*.js by area) + tests/compat.js (old saves)
 ```
@@ -104,7 +107,7 @@ responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (C
   TDZ error — that is why the registry sits at slot 13 and the mic tuner at 14.
 - **`[hidden]` always wins** via one global `!important` rule. Rules keyed on body classes
   (`.drill-setup`, `.drill-hint`) are invisible to jsdom — the suite pins them by regex.
-- **Adding a drill** = one `practice/14-drill-*.js` calling `registerDrill({begin, end, ...tracks})` +
+- **Adding a drill** = one `practice/14-drill-*.ts` calling `registerDrill({begin, end, ...tracks})` +
   its `*-area` markup + a practice card with `data-track`. The suite fails if an area or card
   has no registered drill. What the strip offers in it is declared (`key`, `chord`, `tempo`,
   `play`/`playing`/`playKey`); a drill has no Play button of its own. Drills open through
