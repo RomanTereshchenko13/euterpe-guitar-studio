@@ -30,9 +30,9 @@ function renderPractice(){
    days, today's plan, and one Start into the head of the plan. The plan and the goal are
    derived from stored sessions (learnerToday / todayPlan), so nothing new is saved. */
 const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
-                      scaledeg:'ear', interval:'ear', chordq:'ear', improv:'note', echo:'echo' };
+                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'metronome', improv:'note', echo:'echo' };
 // roughly how long one run takes, for the cards
-const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, improv:6, echo:4 };
+const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
 function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){

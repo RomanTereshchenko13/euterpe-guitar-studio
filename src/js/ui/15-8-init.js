@@ -96,10 +96,10 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     startDegrees:()=>startTrack('degfind'), dgStart, dgNext, dgStop, dgTap, dgHeard, dgSkip, dgReveal, dgPlaces, dgPool, dgLevel, dgItemId,
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
-    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit }),
+    getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
     // ear-training drills
     startEar:(type)=>drillOpen(drillById('ear'), type), earAnswer, earNext, earReplay, exitEar:()=>drillDone(drillById('ear')), getEar:()=>ear,
-    earChoices:()=>(ear?ear.cfg.choices():[]), INTERVALS, EAR_QUAL_IDX,
+    earChoices:()=>(ear?ear.cfg.choices():[]), earHeard, earMicOn:()=>earMic.on, earCadence, earPromptSec,
     // chord-change fluency drill
     // rhythm guitar (strumming & comping as one drill)
     startRhythm:()=>drillOpen(drillById('rhythm-guitar')), spPlay, spStop, spToggle, exitRhythm:()=>drillDone(drillById('rhythm-guitar')), getSp:()=>spDrill,
@@ -107,13 +107,24 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     setSpOver:(v)=>spSet(()=>{ spOver=v; }), setSpProg:(i)=>spSet(()=>{ spProg=i; }),
     SP_SWINGS, setSpSwing:(i)=>{ spSwing=i; }, setSpAccent:(v)=>{ spAccent=!!v; },
     setSpMute:(v)=>{ spMute=!!v; }, setSpBand:(v)=>{ bassOn=!!v; grooveOn=!!v; },
-    spTickNow:(t,c)=>spTick(t,c),
+    spTickNow:(t,c)=>spTick(t,c), SP_CHANGES, SP_STAGES, setSpChange:(i)=>spSet(()=>{ spChange=i; }), getSpChange:()=>spChange, spApplyStage, spUnits,
     // ear levels
-    EAR_LEVELS, earLevel, earPool,
+    earLevels, earLevel, earPool,
+    // drill stages (13-stages.js)
+    stageRec, stageAt, stagePick, stageRun, stageScoredPass, getStageProg:()=>stageProg, setStageProg:(v)=>{ stageProg=v; },
+    ST_PASS_PCT, ST_PASS_RUNS,
+    // song chords by ear
+    startSongChords:()=>startTrack('songchords'), getSch:()=>sch, schPick, schNext, schReplay, schStart, schDegrees, schChord, schItemId, schRomanTxt, SCH_STAGES, SCH_LEN,
+    // triads on strings
+    startTriads:()=>startTrack('triads'), getTs:()=>ts, tsStart, tsStop, tsTap, tsHeard, tsSkip, tsNext, tsShapes, tsShapeInv, tsOrder, tsBuildQueue, TS_STAGES, TS_LEN,
+    // fretboard run
+    startFretRun:()=>startTrack('fretrun'), getRn:()=>rn, rnPlay, rnStop, rnPath, rnBoxUp, rnDiagonal, rnString, rnPair, RN_STAGES, rnScore,
+    setRn:(o)=>{ if(o.pos) rnPos=o.pos; if(o.str!=null) rnStr=o.str; }, rnTickNow:(t,c)=>rnTick(t,c),
     // subdivision & timing drill
     startTiming:()=>drillOpen(drillById('timing')), sdToggle, exitTiming:()=>drillDone(drillById('timing')), getSd:()=>sd, SUBDIVS, SD_BEATS, sdPath, sdSequence, SD_SEQS, SD_RAMP_STEP, SD_RAMP_BARS,
     setSdSeq:(i,r)=>{ sdSeq=i; if(r!=null) sdRamp=!!r; },
     setSdSub:(i)=>{ sdSub=i; }, setSdPos:(i)=>{ sdPos=i; }, setSdNotes:(v)=>{ sdNotes=!!v; },
+    setSdGroup:(g)=>{ sdGroup=g; }, getSdSetup:()=>({ sub:sdSub, group:sdGroup, notes:sdNotes }), SD_STAGES, SD_GROUPS, sdApplyStage,
     sdTickNow:(t,c)=>sdTick(t,c),
     CAGED_BY_POS, isCAGEDScale,
     setFret:(i)=>{ fretRangeIdx=i; },

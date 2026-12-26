@@ -4,7 +4,8 @@
    scale is walked note by note in one box so there is something to play. With the mic
    on, a scored run (13-scored.js). A run of ≥1 bar records a session: its score is the
    bars, its `err` the mean timing error — and the track is read on that error (metric
-   'err'), so a coach run is recorded unscored, which still keeps it from falling due. */
+   'err'), so a coach run is recorded unscored, which still keeps it from falling due.
+   Stages (SD_STAGES) walk the subdivisions and then groupings across the barline. */
 
 /* subdivisions per beat; en/uk inline so the i18n check only guards the I18N table */
 const SUBDIVS = [
@@ -26,12 +27,25 @@ const SD_SEQS = [
    and goes back where it started when the run stops */
 const SD_RAMP_STEP = 5, SD_RAMP_BARS = 4, SD_RAMP_MAX = 200;
 const SD_BEATS = 4;   // the grid is always one 4/4 bar — it does not follow the time signature
+/* Groupings across the barline (Saindon's odd groupings): the notes are played in groups
+   of 3 or 5 and the first of each group is accented, while the click keeps the beat. A
+   group of 3 sixteenths lands on a different part of the beat each time, and only comes
+   back to the downbeat after three bars — the feel of a phrase that ignores the barline,
+   which is what playing "over the bar" in a solo needs. */
+const SD_GROUPS = [0, 3, 5];
+/* The stages (13-stages.js): the subdivision ladder, then the groupings over sixteenths.
+   A stage counts a mic run the scoring trusts (stageScoredPass), at its own settings. */
+const SD_STAGES = [
+  { id:'q',  sub:0, group:0 }, { id:'8', sub:1, group:0 }, { id:'3', sub:2, group:0 },
+  { id:'16', sub:3, group:0 }, { id:'g3', sub:3, group:3 }, { id:'g5', sub:3, group:5 },
+];
 
 let sdSub = 1;        // index into SUBDIVS (default eighths)
 let sdPos = 1;        // neck box (1–5, boxWindow) the scale is walked inside
 let sdNotes = true;   // walk a scale note per tick (off = pure metronome grid)
 let sdSeq = 0;        // index into SD_SEQS
 let sdRamp = false;   // the speed trainer
+let sdGroup = 0;      // SD_GROUPS value: 0 = accents on the beat, 3 / 5 = groups across the barline
 let sd = null;
 let sdLit = null;     // the currently-lit board dot (so we can clear it next tick)
 // sd = { playing, clock, count, bars, div, path, pathIdx }
@@ -53,7 +67,9 @@ function sdPath(){
   for(let si=0; si<6; si++) for(let f=lo; f<=hi; f++){ const midi=OPEN_MIDI[si]+f; if(scPcs.has(midi%12)) pool.push({si, f, midi}); }
   pool.sort((a,b)=>a.midi-b.midi);
   if(pool.length<2) return pool;
-  return sdSequence(pool.length, SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line').map(i=>pool[i]);
+  // a grouping plays the scale in its own groups, so the accent starts each group of notes
+  const seq = sdGroup===3 ? 'threes' : sdGroup===5 ? 'fives' : (SD_SEQS[sdSeq] ? SD_SEQS[sdSeq].id : 'line');
+  return sdSequence(pool.length, seq).map(i=>pool[i]);
 }
 /* the walk as indices into the box's n notes (lowest first): up, then the mirror image
    down, the turnaround not played twice */
@@ -63,8 +79,8 @@ function sdSequence(n, id){
   if(id==='thirds' && n>=3){
     for(let i=0; i+2<n; i++) up.push(i, i+2);
     for(let i=n-1; i-2>=0; i--) down.push(i, i-2);
-  } else if((id==='threes' && n>=3) || (id==='fours' && n>=4)){
-    const g=id==='threes' ? 3 : 4;
+  } else if((id==='threes' && n>=3) || (id==='fours' && n>=4) || (id==='fives' && n>=5)){
+    const g=id==='threes' ? 3 : id==='fours' ? 4 : 5;
     for(let i=0; i+g<=n; i++) for(let k=0; k<g; k++) up.push(i+k);
     for(let i=n-1; i-g+1>=0; i--) for(let k=0; k<g; k++) down.push(i-k);
   } else {
@@ -80,8 +96,9 @@ function sdClick(when, level){ woodClick(when, level); }
 
 /* ---- lifecycle ---- */
 function beginTiming(){
-  sd={ playing:false, clock:null, count:0, bars:0, div:SUBDIVS[sdSub].div, path:[], pathIdx:0 };
+  sd={ playing:false, clock:null, count:0, bars:0, div:SUBDIVS[sdSub].div, path:[], pathIdx:0, fresh:false };
   sdScore.clearScore();
+  sdApplyStage();          // the drill opens on its stage; the rows below can still change it
   sdRenderBoard();
   renderTiming();
 }
@@ -117,7 +134,13 @@ function sdStop(){
   if(sd.bars>=1){
     // The score stays "bars played", and a scored run's timing error rides alongside as
     // `err`, so the timing trend can be charted.
-    drillRecord('timing:'+SUBDIVS[sdSub].id, sd.bars, scoredErr(sc));
+    drillRecord('timing:'+SUBDIVS[sdSub].id+(sdGroup ? '-g'+sdGroup : ''), sd.bars, scoredErr(sc));
+    // a run counts toward its stage only at that stage's own settings
+    const st=SD_STAGES[sdStageNow()];
+    if(st.sub===sdSub && st.group===sdGroup){
+      if(stageRun('timing', stageScoredPass(sc, sd.bars), SD_STAGES.length)==='up'){ sd.fresh=true; sdApplyStage(); }
+      saveState();
+    }
   }
   renderTiming();
 }
@@ -145,26 +168,42 @@ function sdTick(when, count){
   // remember where the grid WAS on the audio clock: scoring compares against these
   // scheduled times, never wall-clock guesses
   if(sd.playing) sdScore.mark(when);
+  // a grouping accents the first note of each group, counted from the run's first note
+  const acc = sdGroup>0 && count%sdGroup===0;
   if(sdNotes && sd.path.length){
     const n=sd.path[sd.pathIdx % sd.path.length]; sd.pathIdx++;
-    pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), 0.82);
+    pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), sdGroup ? (acc ? 1 : 0.62) : 0.82);
     enqueueVisual(when, ()=>sdLightNote(n.si, n.f));
   }
-  enqueueVisual(when, ()=>sdHighlightCell(pos));
+  enqueueVisual(when, ()=>sdHighlightCell(pos, acc));
 }
 
 /* ---- DOM paint (no-ops cleanly when the panel isn't in the DOM, e.g. some tests) ---- */
+/* the stage's subdivision and grouping, set on the drill (a run in progress follows) */
+function sdStageNow(){ return stageAt('timing', SD_STAGES.length); }
+function sdApplyStage(){
+  const st=SD_STAGES[sdStageNow()];
+  sdSub=st.sub; sdGroup=st.group;
+  if(sd && sd.playing) sdRestart();
+}
+function sdStageName(st){ return t('sd_st_'+st.id); }
 function renderTiming(){
   if(!sd) return;
+  renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
+    ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh);
   segButtons('sd-subs', SUBDIVS.map(s=>({label:sdSubName(s)})), sdSub, i=>{ sdSub=i; renderSdGrid(); sdRestart(); renderTiming(); });
+  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_n').replace('{n}', g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
+    i=>{ sdGroup=SD_GROUPS[i]; if(sdGroup && sdSub<1) sdSub=3; saveState(); sdRestart(); renderTiming(); });
   segButtons('sd-pos', ['1','2','3','4','5'].map(label=>({label})), sdPos-1, i=>{ sdPos=i+1; sdRenderBoard(); sdRestart(); });
   segButtons('sd-seqs', SD_SEQS.map(q=>({label:lang==='en'?q.en:q.uk})), sdSeq, i=>{ sdSeq=i; saveState(); sdRestart(); renderTiming(); });
   renderSdTitle();
-  const nb=document.getElementById('sd-notes'); if(nb){ nb.textContent=t('sd_notes'); nb.classList.toggle('active', sdNotes); nb.setAttribute('aria-pressed', sdNotes?'true':'false'); }
+  // what the toggle does is said on it: on, the app plays the scale with you; off, only the click and the grid
+  const nb=document.getElementById('sd-notes'); if(nb){ nb.textContent=t(sdNotes ? 'sd_notes_on' : 'sd_notes_off'); nb.title=t('sd_notes_tip'); nb.classList.toggle('active', sdNotes); nb.setAttribute('aria-pressed', sdNotes?'true':'false'); }
   const rb=document.getElementById('sd-ramp'); if(rb){ rb.textContent=t('sd_ramp').replace('{n}', SD_RAMP_STEP).replace('{b}', SD_RAMP_BARS); rb.classList.toggle('active', sdRamp); rb.setAttribute('aria-pressed', sdRamp?'true':'false'); }
   renderSdGrid();
   // with the mic off this is a coach that cannot hear you, and the hint says so
-  const hint=document.getElementById('sd-hint'); if(hint) hint.textContent=t(sdScore.on()?'sd_hint_scored':'sd_hint');
+  const hint=document.getElementById('sd-hint');
+  if(hint) hint.textContent=t(sdScore.on() ? 'sd_hint_scored' : sdNotes ? 'sd_hint' : 'sd_hint_nonotes')+(sdGroup ? ' '+t('sd_hint_group').replace('{n}', sdGroup) : '');
   sdScore.render();
   applyDrillCtx();     // the mic's visibility and the strip's ▶ are the shell's
 }
@@ -190,8 +229,8 @@ function renderSdGrid(){
   g.style.gridTemplateColumns='repeat('+n+', 1fr)';
   g.innerHTML=cells.join('');
 }
-function sdHighlightCell(pos){
-  document.querySelectorAll('#sd-grid .sd-cell').forEach(c=>c.classList.toggle('on', +c.dataset.pos===pos));
+function sdHighlightCell(pos, acc){
+  document.querySelectorAll('#sd-grid .sd-cell').forEach(c=>{ const on=+c.dataset.pos===pos; c.classList.toggle('on', on); c.classList.toggle('acc', on && !!acc); });
 }
 function sdRenderBoard(){
   const el=document.getElementById('sd-board'); if(!el) return;

@@ -23,11 +23,11 @@ module.exports = function (ctx) {
     ok('clarity: …and Settings', !T.sheetShown('settings'));
 
     /* --- a reopened drill starts clean: no verdict left from the last run --- */
-    T.startTrack('interval');
+    T.startTrack('scaledeg');
     const fb = doc.getElementById('ear-feedback');
     fb.textContent = 'Wrong · a fifth'; fb.className = 'ear-feedback bad';
     T.quitDrill();
-    T.startTrack('interval');
+    T.startTrack('scaledeg');
     ok('clarity: a reopened drill shows no stale feedback', fb.textContent === '' && fb.className === 'ear-feedback');
     T.quitDrill();
 

@@ -41,15 +41,15 @@ module.exports = function (ctx) {
     T.applyDrillCtx();
     ok('A1: a tempo-driven drill (timing) shows the tempo chip', tempoShown());
     T.exitTiming();
-    T.startEar('interval');
+    T.startEar('degree');
     T.applyDrillCtx();
     ok('A1: an untimed drill (ear) hides the tempo stepper', !tempoShown());
     T.exitEar();
     ok('A1: returning to the practice home hides it too', !tempoShown());
     // every drill that rides the shared scheduler must declare it, or it silently loses
     // the only tempo control it has left
-    const timed = ['timing', 'rhythm-guitar'];
-    ok('A1: both scheduler-driven drills declare tempo:true',
+    const timed = ['timing', 'rhythm-guitar', 'fretrun'];
+    ok('A1: every scheduler-driven drill declares tempo:true',
        timed.every(id => { const d = T.DRILLS.find(x => x.id === id); return d && d.tempo === true; }),
        T.DRILLS.filter(d => d.tempo).map(d => d.id).join(','));
     ok('A1: and no untimed drill declares it',

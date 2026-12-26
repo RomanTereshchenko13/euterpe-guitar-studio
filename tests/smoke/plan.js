@@ -137,7 +137,7 @@ module.exports = function (ctx) {
     ok('step 8: ...then Finish, while a round runs', T.getDg().running && doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].cm_stop);
     T.stripPlay();
     ok('step 8: ...which stops the round', !T.getDg().running);
-    T.startTrack('interval');
+    T.startTrack('scaledeg');
     ok('step 8: in an ear drill ▶ is Replay, not a toggle',
        vis('chip-play') && doc.getElementById('g-play').getAttribute('aria-label') === T.I18N[T.state().lang].ear_replay
        && !doc.getElementById('g-play').hasAttribute('aria-pressed') && !doc.getElementById('ear-replay'));
