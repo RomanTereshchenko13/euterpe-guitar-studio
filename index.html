@@ -2376,7 +2376,7 @@ const I18N = {
     ec_title:'Повтори фразу', ec_meta:'Почуй фразу · зіграй її в позиції',
     ec_size:'Нот у фразі', ec_motion:'Рух', ec_motion_step:'Поступово', ec_motion_skip:'Зі стрибками',
     ec_ready:'Обери довжину й позицію і натисни ▶', ec_listen:'Слухай…', ec_your_turn:'Твоя черга — зіграй фразу',
-    ec_right:'Точно!', ec_right_again:'Тепер точно', ec_wrong:'Нота {n} не та — спробуй ще (▶ — почути знову)', ec_octave:'Нота {n}: та сама нота, інша октава',
+    ec_right:'Точно!', ec_right_again:'Тепер точно', ec_wrong:'Нота {n} не та — послухай ще раз і спробуй на слух', ec_wrong_first:'Нота {n} не та — ось перша нота на грифі, спробуй ще', ec_wrong_shown:'Нота {n} не та — ось уся фраза на грифі, зіграй її', ec_octave:'Нота {n}: та сама нота, інша октава',
     ec_replay:'Ще раз', ec_first_time:'З першої спроби', ec_phrases:'Фраз точно', ec_after_retry:'Після повтору',
     ec_hint:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її: торкайся нот на грифі або ввімкни 🎤 і грай на гітарі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
     ec_hint_nomic:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її, торкаючись нот на грифі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
@@ -2612,7 +2612,7 @@ const I18N = {
     ec_title:'Echo the phrase', ec_meta:'Hear a phrase · play it back in position',
     ec_size:'Notes in a phrase', ec_motion:'Motion', ec_motion_step:'Steps', ec_motion_skip:'With skips',
     ec_ready:'Pick a length and a position, then press ▶', ec_listen:'Listen…', ec_your_turn:'Your turn — play the phrase',
-    ec_right:'Exactly!', ec_right_again:'Got it now', ec_wrong:'Note {n} is off — try again (▶ to hear it again)', ec_octave:'Note {n}: the same note, another octave',
+    ec_right:'Exactly!', ec_right_again:'Got it now', ec_wrong:'Note {n} is off — listen again and try by ear', ec_wrong_first:'Note {n} is off — here is the first note on the neck, try again', ec_wrong_shown:'Note {n} is off — here is the whole phrase on the neck, play it', ec_octave:'Note {n}: the same note, another octave',
     ec_replay:'Replay', ec_first_time:'First time', ec_phrases:'Phrases right', ec_after_retry:'After a retry',
     ec_hint:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back: tap the notes on the neck, or switch on 🎤 and play the guitar. A wrong note ends the try; ▶ plays the phrase again.',
     ec_hint_nomic:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back by tapping the notes on the neck. A wrong note ends the try; ▶ plays the phrase again.',
@@ -6463,6 +6463,7 @@ const ECHO_LEN = 8;
 const ECHO_SIZES = [3, 4, 5];
 const ECHO_MOTIONS = ['step', 'skip'];
 const ECHO_GAP_MS = 350;        
+const ECHO_REVEAL_AFTER = 3;    
 let echoSize = 0;               
 let echoMotion = 'step';
 let echoPos = 1;                
@@ -6542,7 +6543,7 @@ function echoNext(){
   if(echo.done>=ECHO_LEN){ echoFinish(); return; }
   echo.phrase=echoPhrase(ECHO_SIZES[echoSize], echoMotion);
   Object.assign(echo, { played:[], tries:0, firstOk:false });
-  echoRenderBoard(false);
+  echoRenderBoard('none');
   echoFeedback('ec_listen', '');
   echoPlayPhrase();
   renderEcho();
@@ -6573,7 +6574,7 @@ function echoJudge(ok, octave){
   echo.listening=false;
   echo.tries++;
   if(echo.tries===1) echo.firstOk=ok;
-  echoRenderBoard(true);
+  echoRenderBoard(echoHint(ok));
   if(ok){
     echoCue('correct');
     echoFeedback(echo.tries===1 ? 'ec_right' : 'ec_right_again', 'good');
@@ -6584,9 +6585,15 @@ function echoJudge(ok, octave){
     return;
   }
   echoCue('wrong');
-  echoFeedback(octave ? 'ec_octave' : 'ec_wrong', 'bad', String(echo.played.length));
-  renderEcho();
-  echo.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; echoTryAgain(); }, 1200);
+  const hint=echoHint(false);
+  echoFeedback(octave ? 'ec_octave' : hint==='all' ? 'ec_wrong_shown' : hint==='first' ? 'ec_wrong_first' : 'ec_wrong', 'bad', String(echo.played.length));
+  renderEchoStage();
+  const again=echo.tries===1;
+  echo.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; if(again) echoPlayPhrase(); else echoTryAgain(); }, 1200);
+}
+function echoHint(ok){
+  if(ok || echo.tries>=ECHO_REVEAL_AFTER) return 'all';
+  return echo.tries>=2 ? 'first' : 'none';
 }
 function echoTryAgain(){ echo.played=[]; echo.listening=true; renderEchoStage(); }
 function echoSkip(){
@@ -6634,7 +6641,11 @@ function echoStatus(key){
 function echoRenderBoard(reveal){
   const el=document.getElementById('ec-board'); if(!el) return;
   const win=boxWindow(echoPos), scPcs=new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12)));
-  const order={}; if(reveal && echo) echo.phrase.forEach((n,k)=>{ const key=n.si+':'+n.f; order[key]=(order[key] ? order[key]+'·' : '')+(k+1); });
+  const order={};
+  if(reveal && reveal!=='none' && echo) echo.phrase.forEach((n,k)=>{
+    if(reveal==='first' && k>0) return;
+    const key=n.si+':'+n.f; order[key]=(order[key] ? order[key]+'·' : '')+(k+1);
+  });
   withFretsFor(win, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(win && (f<win[0] || f>win[1])) return null;
@@ -6682,7 +6693,7 @@ function renderEcho(){
   const hint=document.getElementById('ec-hint');
   if(hint) hint.textContent=t(echoMic.on ? 'ec_hint_mic' : (micSupported() ? 'ec_hint' : 'ec_hint_nomic'));
   const st=document.getElementById('ec-status'); if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
-  if(!echo.running || !echo.phrase.length) echoRenderBoard(false);
+  if(!echo.running || !echo.phrase.length) echoRenderBoard('none');
   renderEchoStage();
   applyDrillCtx();
 }

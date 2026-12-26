@@ -319,11 +319,18 @@ module.exports = function (ctx) {
     // a wrong first note: the try ends, and the octave is named when it is only the octave
     T.echoHeard(e.phrase[0].midi + 12);
     ok('echo: the right note in the wrong octave ends the try, and says so', T.getEcho().tries === 1 && /ec-feedback bad/.test(doc.getElementById('ec-feedback').className) && !T.getEcho().listening);
-    ok('echo: after a try the phrase is shown on the neck, numbered', doc.querySelectorAll('#ec-board .dot.ec-step').length === new Set(T.getEcho().phrase.map(n => n.si + ':' + n.f)).size, doc.querySelectorAll('#ec-board .dot').length + ' dots, ' + JSON.stringify(T.getEcho().phrase));
+    ok('3.1 echo: a first wrong try shows nothing on the neck: the next try is by ear', doc.querySelectorAll('#ec-board .dot.ec-step').length === 0);
+    T.echoListen();
+    T.echoHeard(e.phrase[0].midi + 1);
+    ok('3.1 echo: after a second wrong try only the first note is shown', doc.querySelectorAll('#ec-board .dot.ec-step').length === 1
+       && doc.querySelector('#ec-board .dot.ec-step').textContent.trim().indexOf('1') === 0);
+    T.echoListen();
+    T.echoHeard(e.phrase[0].midi + 1);
+    ok('3.1 echo: after the third the whole phrase is shown, numbered', doc.querySelectorAll('#ec-board .dot.ec-step').length === new Set(T.getEcho().phrase.map(n => n.si + ':' + n.f)).size, doc.querySelectorAll('#ec-board .dot').length + ' dots, ' + JSON.stringify(T.getEcho().phrase));
     T.echoListen();
     e.phrase.forEach(n => T.echoHeard(n.midi));
     e = T.getEcho();
-    ok('echo: played back right on the second try: counted, not first time', e.done === 1 && e.okN === 0 && e.results[0].ok === false && e.results[0].tries === 2, JSON.stringify({ d: e.done, ok: e.okN, r: e.results, p: e.played, l: e.listening }));
+    ok('echo: played back right on a later try: counted, not first time', e.done === 1 && e.okN === 0 && e.results[0].ok === false && e.results[0].tries === 4, JSON.stringify({ d: e.done, ok: e.okN, r: e.results, p: e.played, l: e.listening }));
     T.echoNextNow();
     T.echoListen();
     T.getEcho().phrase.forEach(n => T.echoTap(n.si, n.f));

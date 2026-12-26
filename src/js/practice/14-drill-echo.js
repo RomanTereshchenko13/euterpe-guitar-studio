@@ -8,7 +8,12 @@
    Phrases start and end on a tone of the tonic chord, move mostly by step (skips at the
    harder level) and stay inside the chosen position, so the answer is always reachable
    without moving the hand. While the app plays, the mic is deaf (it would hear the
-   phrase through the speakers); after a try, the phrase is shown on the neck, numbered.
+   phrase through the speakers).
+
+   The answer comes from the ear, so the neck gives it away only step by step: after a
+   first wrong try the phrase is played again and you try once more by ear; after a
+   second, the first note is shown; after the third (ECHO_REVEAL_AFTER) the whole phrase
+   is shown, numbered. A phrase played back right is shown too: that is its lesson.
 
    Scored on phrases echoed right first time; a round is ECHO_LEN phrases, recorded as
    echo:<notes>:<motion>. */
@@ -17,6 +22,7 @@ const ECHO_LEN = 8;
 const ECHO_SIZES = [3, 4, 5];
 const ECHO_MOTIONS = ['step', 'skip'];
 const ECHO_GAP_MS = 350;        // after the phrase ends, before the mic listens
+const ECHO_REVEAL_AFTER = 3;    // wrong tries before the whole phrase is shown
 
 // saved
 let echoSize = 0;               // index into ECHO_SIZES
@@ -111,7 +117,7 @@ function echoNext(){
   if(echo.done>=ECHO_LEN){ echoFinish(); return; }
   echo.phrase=echoPhrase(ECHO_SIZES[echoSize], echoMotion);
   Object.assign(echo, { played:[], tries:0, firstOk:false });
-  echoRenderBoard(false);
+  echoRenderBoard('none');
   echoFeedback('ec_listen', '');
   echoPlayPhrase();
   renderEcho();
@@ -145,7 +151,7 @@ function echoJudge(ok, octave){
   echo.listening=false;
   echo.tries++;
   if(echo.tries===1) echo.firstOk=ok;
-  echoRenderBoard(true);
+  echoRenderBoard(echoHint(ok));
   if(ok){
     echoCue('correct');
     echoFeedback(echo.tries===1 ? 'ec_right' : 'ec_right_again', 'good');
@@ -156,10 +162,19 @@ function echoJudge(ok, octave){
     return;
   }
   echoCue('wrong');
-  echoFeedback(octave ? 'ec_octave' : 'ec_wrong', 'bad', String(echo.played.length));
-  renderEcho();
-  // another try from the first note, after a breath (or ▶ to hear the phrase again)
-  echo.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; echoTryAgain(); }, 1200);
+  const hint=echoHint(false);
+  echoFeedback(octave ? 'ec_octave' : hint==='all' ? 'ec_wrong_shown' : hint==='first' ? 'ec_wrong_first' : 'ec_wrong', 'bad', String(echo.played.length));
+  renderEchoStage();
+  /* another try from the first note, after a breath: the first time by ear alone, the
+     phrase played again (▶ hears it again any time) */
+  const again=echo.tries===1;
+  echo.timer=setTimeout(()=>{ if(!echo || !echo.running) return; echo.timer=null; if(again) echoPlayPhrase(); else echoTryAgain(); }, 1200);
+}
+/* how much of the phrase the neck shows after a try: all of it once it was played right
+   or after ECHO_REVEAL_AFTER wrong tries, the first note after the second, else nothing */
+function echoHint(ok){
+  if(ok || echo.tries>=ECHO_REVEAL_AFTER) return 'all';
+  return echo.tries>=2 ? 'first' : 'none';
 }
 function echoTryAgain(){ echo.played=[]; echo.listening=true; renderEchoStage(); }
 /* give up on this phrase: it is shown, counted as missed, and the next one comes */
@@ -209,11 +224,16 @@ function echoStatus(key){
 }
 
 /* ---- DOM paint ---- */
-/* the position on the neck; `reveal` numbers the phrase's notes in place */
+/* the position on the neck; `reveal` ('all' | 'first' | falsy) numbers the phrase's
+   notes in place, every one or the first alone */
 function echoRenderBoard(reveal){
   const el=document.getElementById('ec-board'); if(!el) return;
   const win=boxWindow(echoPos), scPcs=new Set(SCALES[scIdx].iv.map(x=>mod(keyRoot+x,12)));
-  const order={}; if(reveal && echo) echo.phrase.forEach((n,k)=>{ const key=n.si+':'+n.f; order[key]=(order[key] ? order[key]+'·' : '')+(k+1); });
+  const order={};
+  if(reveal && reveal!=='none' && echo) echo.phrase.forEach((n,k)=>{
+    if(reveal==='first' && k>0) return;
+    const key=n.si+':'+n.f; order[key]=(order[key] ? order[key]+'·' : '')+(k+1);
+  });
   withFretsFor(win, ()=>{
     renderBoard(el, (pc,si,f)=>{
       if(win && (f<win[0] || f>win[1])) return null;
@@ -261,7 +281,7 @@ function renderEcho(){
   const hint=document.getElementById('ec-hint');
   if(hint) hint.textContent=t(echoMic.on ? 'ec_hint_mic' : (micSupported() ? 'ec_hint' : 'ec_hint_nomic'));
   const st=document.getElementById('ec-status'); if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
-  if(!echo.running || !echo.phrase.length) echoRenderBoard(false);
+  if(!echo.running || !echo.phrase.length) echoRenderBoard('none');
   renderEchoStage();
   applyDrillCtx();
 }
