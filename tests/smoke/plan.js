@@ -46,8 +46,12 @@ module.exports = function (ctx) {
     /* --- the key sheet: root, scale family + more, and the circle as the picker --- */
     T.setKey(9, 'A', 5); T.setChQual(1);
     T.toggleSheet('key');
-    ok('step 8: the key chip names the key', /^A minor|^A мінор/.test(doc.getElementById('chip-key').textContent),
+    ok('step 8: the key chip names the key', /^A minor|^A мінор/.test(doc.querySelector('#chip-key .chip-val').textContent),
        doc.getElementById('chip-key').textContent);
+    ok('step 8: each chip says what it picks in a caption (Key · Chord · Tempo)',
+       doc.querySelector('#chip-key .chip-cap').textContent === T.I18N[st0.lang].strip_key
+       && doc.querySelector('#chip-chord .chip-cap').textContent === T.I18N[st0.lang].lbl_chord
+       && doc.querySelector('#chip-tempo .chip-cap').textContent === T.I18N[st0.lang].tb_tempo);
     const fams = () => [...doc.querySelectorAll('#sc-fams [data-sc]')].map(b => +b.dataset.sc);
     ok('step 8: the common keys first (major, minor, the pentatonics, blues)', fams().join() === '0,5,7,8,9', fams().join());
     doc.getElementById('sc-fams-toggle').click();
@@ -71,7 +75,7 @@ module.exports = function (ctx) {
     const quals = () => [...doc.querySelectorAll('#ch-quals button')];
     quals().find(b => b.textContent === 'm').click();
     ok('step 8: a quality changes the chord, keeps its root', T.state().chRoot === 0 && T.QUALITIES[T.state().chQual].short === 'm'
-       && /^Cm/.test(doc.getElementById('chip-chord').textContent));
+       && /^Cm/.test(doc.querySelector('#chip-chord .chip-val').textContent));
     ok('step 8: the quality row no longer sits under the neck', !doc.querySelector('.main #ch-quals') && !doc.querySelector('.main #h-degrees'));
     doc.getElementById('ch-quals-toggle').click();
     ok('step 8: "more" opens the sevenths and extensions', quals().length === T.QUALITIES.length);
@@ -286,8 +290,9 @@ module.exports = function (ctx) {
     T.quitDrill();
     T.startRhythm();
     const sb = doc.getElementById('drill-ctx-setup');
-    ok('step 11: the drill header\'s setup handle is an icon with a name',
-       !sb.hidden && !!sb.querySelector('svg') && sb.textContent.trim() === '' && sb.getAttribute('aria-label') === T.I18N[st0.lang].drill_setup);
+    ok('step 11: the drill header\'s setup handle is an icon with a name, and its word beside it',
+       !sb.hidden && !!sb.querySelector('svg') && sb.querySelector('.btn-txt').textContent === T.I18N[st0.lang].drill_setup
+       && sb.getAttribute('aria-label') === T.I18N[st0.lang].drill_setup);
     T.exitRhythm(); T.setMode('reference');
 
     /* --- the ▶ drawer --- */

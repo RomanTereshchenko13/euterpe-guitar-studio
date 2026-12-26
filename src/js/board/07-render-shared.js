@@ -220,11 +220,21 @@ function paintBoard(cellFn, legendHTML, hintHTML, win){
 /* A legend chip: swatch + name + an optional degree ("3 / ♭3") in its own span, which
    phones drop so the legend fits one line. */
 function legChip(varName, key, deg){ return `<div class="leg"><span class="leg-dot" style="background:var(${varName})"></span><span class="leg-nm">${t(key)}</span>${deg?`<span class="leg-deg">${deg}</span>`:''}</div>`; }
-function chordLegendHTML(){ return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5')+legChip('--seventh','leg_seventh','7 / ♭7')+legChip('--ext','leg_ext','6 · 9 · 11 · 13'); }
+/* The chord legend names only the colours on the neck: a triad shows no Seventh and no
+   Extensions chip, a sus chord no Third. `labs` is the chord's degree labels
+   (QUALITIES[i].lab); without it, every role is listed. */
+function chordLegendHTML(labs){
+  const has=labs ? new Set(labs.map(labClass)) : null, on=c=>!has || has.has(c);
+  return (on('d-root')  ? legChip('--root','leg_root','1') : '')+
+         (on('d-third') ? legChip('--third','leg_third','3 / ♭3') : '')+
+         (on('d-fifth') ? legChip('--fifth','leg_fifth','5') : '')+
+         (on('d-sev')   ? legChip('--seventh','leg_seventh','7 / ♭7') : '')+
+         (on('d-ext')   ? legChip('--ext','leg_ext','6 · 9 · 11 · 13') : '');
+}
 function triadLegendHTML(){ return legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3')+legChip('--fifth','leg_fifth','5'); }
 function notesLegendHTML(){ return legChip('--natural','leg_nat')+legChip('--sharp','leg_sharpflat')+legChip('--root','leg_highlight'); }
 function scaleLegendHTML(){
-  if(scShowChord) return chordLegendHTML()+
+  if(scShowChord) return chordLegendHTML(QUALITIES[chQual].lab)+
     `<div class="leg"><span class="leg-dot" style="background:rgba(220,200,160,0.4)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   const ivs=SCALES[scIdx].iv;
   const present=new Set(ivs.map(iv=>scClass(iv, ivs)));
