@@ -616,6 +616,11 @@
        (it stuttered on Android Chrome). Layout only — paint/size containment would clip
        shadows and the neck's edge fade. */
     #board-region, .board-meta, .aside, .main { contain: layout; }
+    /* ...but not in Practice: there .main holds the strip, and a layout-contained box
+       becomes the containing block of its fixed children, so the phone's bottom sheets
+       (Settings, key, tempo) were pinned to the bottom of the long page instead of the
+       screen. Practice has no board to keep in step with the header anyway. */
+    body.mode-practice .main { contain: none; }
     .brand-desc { max-height: 1.2em; overflow: hidden; }
     header.scrolled { padding-top: 6px; padding-bottom: 4px; }
     header.scrolled .brand-desc { max-height: 0; opacity: 0; }
