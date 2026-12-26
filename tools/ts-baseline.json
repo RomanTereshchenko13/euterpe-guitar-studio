@@ -1,34 +1,5 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 60,
-  "errors": {
-    "src/js/ui/15-0-strip.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/ui/15-1-context.js | TS2339 | Property '_done' does not exist on type '() => void'.": 2,
-    "src/js/ui/15-1-context.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-1-context.js | TS2339 | Property 'disabled' does not exist on type 'HTMLElement'.": 1,
-    "src/js/ui/15-2-panels.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 11,
-    "src/js/ui/15-2-panels.js | TS2339 | Property 'focus' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-2-panels.js | TS2339 | Property 'setAttribute' does not exist on type 'GlobalEventHandlers'.": 1,
-    "src/js/ui/15-2-panels.js | TS2339 | Property 'textContent' does not exist on type 'GlobalEventHandlers'.": 1,
-    "src/js/ui/15-3-nav.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/ui/15-3-nav.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 4,
-    "src/js/ui/15-3-nav.js | TS2339 | Property 'focus' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-3-nav.js | TS2339 | Property 'tabIndex' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-4-play.js | TS2339 | Property 'disabled' does not exist on type 'HTMLElement'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'classList' does not exist on type 'GlobalEventHandlers'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'onchange' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'oninput' does not exist on type 'Element'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'setAttribute' does not exist on type 'GlobalEventHandlers'.": 1,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'value' does not exist on type 'Element'.": 3,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'value' does not exist on type 'GlobalEventHandlers'.": 7,
-    "src/js/ui/15-5-settings.js | TS2339 | Property 'value' does not exist on type 'HTMLElement'.": 1,
-    "src/js/ui/15-6-modals.js | TS2339 | Property 'id' does not exist on type 'EventTarget'.": 3,
-    "src/js/ui/15-7-shortcuts.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/ui/15-7-shortcuts.js | TS2339 | Property 'disabled' does not exist on type 'HTMLElement'.": 2,
-    "src/js/ui/15-7-shortcuts.js | TS2339 | Property 'isContentEditable' does not exist on type 'EventTarget'.": 1,
-    "src/js/ui/15-7-shortcuts.js | TS2339 | Property 'tagName' does not exist on type 'EventTarget'.": 3,
-    "src/js/ui/15-8-init.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2
-  }
+  "total": 0,
+  "errors": {}
 }

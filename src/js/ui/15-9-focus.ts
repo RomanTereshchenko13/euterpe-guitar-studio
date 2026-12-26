@@ -17,7 +17,7 @@ function paintNeckFocus(){
 /* In focus the neck shows the first twelve frets from where the range starts (fewer if
    the range is shorter), so they fit the screen without scrolling. */
 function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, Math.max(r.lo, 1) + 11); }
-function setNeckFocus(on){
+function setNeckFocus(on: boolean): void {
   on = !!on;
   document.body.classList.toggle('neck-focus', on);
   fretCap = on ? neckFocusCap() : 0;
@@ -35,6 +35,6 @@ function setNeckFocus(on){
   document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && neckFocusOn()) setNeckFocus(false); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && neckFocusOn()) setNeckFocus(false); });
   /* going fullscreen or turning the phone changes the room the neck has: refit it */
-  let rz = null;
+  let rz: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener('resize', ()=>{ if(!neckFocusOn()) return; clearTimeout(rz); rz = setTimeout(()=>renderAllBoards(), 150); });
   paintNeckFocus(); }

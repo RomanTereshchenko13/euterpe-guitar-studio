@@ -16,7 +16,7 @@ function applyAudioAvailability(){
   const ok = !!(window.AudioContext || window.webkitAudioContext);
   if(ok){ const w=document.getElementById('audio-warn'); if(w) w.remove(); return true; }
   ['g-play','tb-metro','cof-cadence'].forEach(id=>{
-    const el=document.getElementById(id); if(el){ el.disabled=true; el.setAttribute('aria-disabled','true'); el.title=t('audio_off'); }
+    const el=document.getElementById(id); if(el){ (el as HTMLButtonElement).disabled=true; el.setAttribute('aria-disabled','true'); el.title=t('audio_off'); }
   });
   const row=document.getElementById('strip-row');
   if(row && !document.getElementById('audio-warn')){

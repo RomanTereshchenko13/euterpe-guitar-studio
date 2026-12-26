@@ -2,14 +2,14 @@
 /* One ? folds both the view's description and the board hint. A body class drives it
    because the two texts live in different subtrees (.main vs .board-meta). */
 let helpOpen = false;
-function applyHelpState(){
+function applyHelpState(): void {
   document.body.classList.toggle('help-open', helpOpen);
   document.querySelectorAll('.ph-help').forEach(b=>{ b.classList.toggle('on', helpOpen); b.setAttribute('aria-expanded', helpOpen?'true':'false'); });
 }
 document.querySelectorAll('.ph-help').forEach(btn=>{ btn.addEventListener('click',()=>{ helpOpen=!helpOpen; applyHelpState(); }); });
 applyHelpState();
 
-function selectTab(name){
+function selectTab(name: string): void {
   // Playback persists across tabs on purpose — it is a backing track; the strip's ▶,
   // on both tabs, stops it.
   currentTab = name==='scales' ? 'scales' : 'harmony';
@@ -27,7 +27,7 @@ function selectTab(name){
 // Playback does NOT persist across modes: a drill brings its own click, bed and
 // scheduler, and a surviving reference loop would play over it with its controls
 // hidden. Reference owns the transport, Practice owns the drill.
-function setMode(mode){
+function setMode(mode: string): void {
   currentMode = mode==='practice' ? 'practice' : 'reference';
   document.body.classList.toggle('mode-reference', currentMode==='reference');
   document.body.classList.toggle('mode-practice', currentMode==='practice');
@@ -49,15 +49,15 @@ function setMode(mode){
 }
 /* One navigation: two reference subjects and Practice, each a real tabpanel.
    navTo() sets the mode the destination belongs to and, for a reference one, the tab. */
-function navTo(panel){
+function navTo(panel: string): void {
   if(panel==='practice'){ setMode('practice'); }
   else { if(currentMode!=='reference') setMode('reference'); selectTab(panel); }
   applyNav();
 }
 // painted from the live state, so the nav follows shortcuts and seam jumps too
-function applyNav(){
+function applyNav(): void {
   const cur = currentMode==='practice' ? 'practice' : currentTab;
-  document.querySelectorAll('.navbtn').forEach(b=>{
+  document.querySelectorAll<HTMLElement>('.navbtn').forEach(b=>{
     const on = b.dataset.panel===cur;
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on?'true':'false');
@@ -67,7 +67,7 @@ function applyNav(){
 (function initNav(){
   const nav=document.getElementById('mainnav'); if(!nav) return;
   nav.setAttribute('role','tablist');
-  document.querySelectorAll('.navbtn').forEach(b=>{
+  document.querySelectorAll<HTMLElement>('.navbtn').forEach(b=>{
     b.setAttribute('role','tab'); b.id='tab-'+b.dataset.panel;
     b.setAttribute('aria-controls','panel-'+b.dataset.panel);
   });
@@ -76,20 +76,20 @@ function applyNav(){
   });
   nav.addEventListener('keydown',e=>{
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
-    const btns=[...document.querySelectorAll('.navbtn')], cur=btns.findIndex(x=>x.classList.contains('active'));
+    const btns=[...document.querySelectorAll<HTMLElement>('.navbtn')], cur=btns.findIndex(x=>x.classList.contains('active'));
     const nxt=btns[(cur+(e.key==='ArrowRight'?1:btns.length-1))%btns.length];
-    navWithMotion(nxt.dataset.panel); nxt.focus(); e.preventDefault();
+    navWithMotion(nxt.dataset.panel!); nxt.focus(); e.preventDefault();
   });
   nav.addEventListener('click',e=>{
-    const b=e.target.closest('.navbtn'); if(!b) return;
-    navWithMotion(b.dataset.panel);
+    const b=(e.target as Element).closest<HTMLElement>('.navbtn'); if(!b) return;
+    navWithMotion(b.dataset.panel!);
   });
   applyNav();
 })();
 /* Switching sections cross-fades the page where the browser has view transitions
    (Chrome, Edge, Safari 18+); elsewhere, under reduced motion and in tests it switches
    at once. A short tick on phones that vibrate. */
-function navWithMotion(panel){
+function navWithMotion(panel: string): void {
   // the player moved on: a picker or Settings left open from the last section shuts
   // (a restored save still opens with its sheet up — that path is navTo, not this)
   closePopSheets();
@@ -109,18 +109,18 @@ function navWithMotion(panel){
 
    Arpeggio has no drill seam of its own: its notes are what Improvise lands on.
    Everything else goes through startTrack(), like every door. */
-const SEAM_TRACKS = { chords:'rhythm-guitar', scale:'timing', notes:'fretfind', improv:'improv' };
+const SEAM_TRACKS: Record<string, string> = { chords:'rhythm-guitar', scale:'timing', notes:'fretfind', improv:'improv' };
 document.addEventListener('click', e=>{
-  const b=e.target.closest('[data-seam]'); if(!b) return;
-  const track=SEAM_TRACKS[b.dataset.seam]; if(!track) return;
+  const b=(e.target as Element).closest<HTMLElement>('[data-seam]'); if(!b) return;
+  const track=SEAM_TRACKS[b.dataset.seam!]; if(!track) return;
   setMode('practice');
   startTrack(track);
 });
 /* ---- the way back: a drill summary's "Review on the neck" ----
    Leaving Practice ends the drill; the page starts at the top, where the view's heading
    and neck are. */
-function openReference(tab, sub){
+function openReference(tab: string, sub: string): void {
   navTo(tab);
-  if(tab==='harmony') setHView(sub); else setScView(sub);
+  if(tab==='harmony') setHView(sub); else setScView(sub as typeof scView);
   (document.scrollingElement || document.documentElement).scrollTop = 0;
 }

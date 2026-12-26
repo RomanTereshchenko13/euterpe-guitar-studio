@@ -5,7 +5,7 @@
    'sw.js' keeps it working on a GitHub Pages subpath. */
 (function () {
   /* ---- update toast: shown when a new SW is installed and waiting ---- */
-  function showUpdateToast(worker) {
+  function showUpdateToast(worker: ServiceWorker | null) {
     var toast = document.getElementById('pwa-toast');
     if (!toast || !worker) return;
     toast.innerHTML =
@@ -13,11 +13,11 @@
       '<button class="toast-act" id="pwa-update-btn">' + t('pwa_update_btn') + '</button>' +
       '<button class="toast-x" id="pwa-toast-x" aria-label="' + t('pwa_dismiss') + '">' + ico('close') + '</button>';
     toast.hidden = false;
-    document.getElementById('pwa-update-btn').onclick = function () {
-      toast.hidden = true;
-      worker.postMessage({ type: 'SKIP_WAITING' });   // → activates → controllerchange → reload
+    document.getElementById('pwa-update-btn')!.onclick = function () {
+      toast!.hidden = true;
+      worker!.postMessage({ type: 'SKIP_WAITING' });   // → activates → controllerchange → reload
     };
-    document.getElementById('pwa-toast-x').onclick = function () { toast.hidden = true; };
+    document.getElementById('pwa-toast-x')!.onclick = function () { toast!.hidden = true; };
   }
 
   if (('serviceWorker' in navigator) &&
@@ -37,7 +37,7 @@
           var w = reg.installing; if (!w) return;
           w.addEventListener('statechange', function () {
             // 'installed' + an existing controller = an update, not the first install
-            if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateToast(w);
+            if (w!.state === 'installed' && navigator.serviceWorker.controller) showUpdateToast(w);
           });
         });
       }).catch(function () { /* offline support is optional */ });
@@ -45,7 +45,7 @@
   }
 
   /* ---- native install prompt: capture the event, offer our own button ---- */
-  var deferredPrompt = null;
+  var deferredPrompt: BeforeInstallPromptEvent | null = null;
   var installBtn = document.getElementById('pwa-install');
   addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();                 // suppress the browser's mini-infobar; use our button
@@ -54,7 +54,7 @@
   });
   if (installBtn) installBtn.onclick = function () {
     if (!deferredPrompt) return;
-    var p = deferredPrompt; deferredPrompt = null; installBtn.hidden = true;
+    var p = deferredPrompt; deferredPrompt = null; installBtn!.hidden = true;
     p.prompt();
   };
   addEventListener('appinstalled', function () {

@@ -7,30 +7,30 @@
    declares none has no row at all. The tuner and ⚙ live in the app header; Settings is
    still one of the strip's sheets, so it opens where the others do. */
 
-const SHEET_IDS   = { key:'sheet-key', chord:'sheet-chord', tempo:'sheet-tempo', play:'backing-panel', settings:'toolbar' };
-const SHEET_CHIPS = { key:'chip-key',  chord:'chip-chord',  tempo:'chip-tempo',  play:'backing-toggle', settings:'tb-toggle' };
+const SHEET_IDS: Record<string, string>   = { key:'sheet-key', chord:'sheet-chord', tempo:'sheet-tempo', play:'backing-panel', settings:'toolbar' };
+const SHEET_CHIPS: Record<string, string> = { key:'chip-key',  chord:'chip-chord',  tempo:'chip-tempo',  play:'backing-toggle', settings:'tb-toggle' };
 
-function sheetIsOpen(k){
+function sheetIsOpen(k: string): boolean {
   return k==='key' ? keySheetOpen : k==='chord' ? chordSheetOpen : k==='tempo' ? tempoSheetOpen
        : k==='play' ? backingOpen : k==='settings' ? toolbarOpen : false;
 }
-function setSheetFlag(k, on){
+function setSheetFlag(k: string, on: boolean): void {
   if(k==='key') keySheetOpen=on; else if(k==='chord') chordSheetOpen=on; else if(k==='tempo') tempoSheetOpen=on;
   else if(k==='play') backingOpen=on; else if(k==='settings') toolbarOpen=on;
 }
 /* Is this chip on screen? A sheet whose chip is not stays shut but keeps its flag, so
    the drawer is back where it was when Practice hands the strip back. */
-function chipOffered(k){
+function chipOffered(k: string): boolean {
   if(k==='settings' || currentMode!=='practice') return true;
   if(k==='play') return false;                     // the drawer is the reference transport's
   const d=activeDrill(); if(!d) return false;
   const v = k==='key' ? d.key : k==='chord' ? d.chord : k==='tempo' ? d.tempo : false;
   return typeof v==='function' ? !!v() : !!v;
 }
-function sheetShown(k){ return sheetIsOpen(k) && chipOffered(k); }
+function sheetShown(k: string): boolean { return sheetIsOpen(k) && chipOffered(k); }
 
 /* one sheet at a time: opening one closes the rest */
-function toggleSheet(k){
+function toggleSheet(k: string): void {
   const on=!sheetShown(k);
   Object.keys(SHEET_IDS).forEach(o=>setSheetFlag(o, false));
   if(on && chipOffered(k)) setSheetFlag(k, true);
@@ -74,12 +74,12 @@ function paintSheets(){
 /* A pick inside a sheet repaints the buttons it was made on; a keyboard player keeps
    their place on the one that now stands for the same thing. */
 const FOCUS_KEYS=['data-deg','data-sc','data-pc','data-i','data-type','aria-label'];
-function repaintKeepingFocus(host, paint){
+function repaintKeepingFocus(host: HTMLElement | null, paint: () => void): void {
   const a=document.activeElement, inside=!!(host && a && a!==host && host.contains(a));
-  const sig=el=>FOCUS_KEYS.map(n=>el.getAttribute(n)).join('|'), was=inside ? sig(a) : null;
+  const sig=(el: Element)=>FOCUS_KEYS.map(n=>el.getAttribute(n)).join('|'), was=inside ? sig(a!) : null;
   paint();
-  if(!inside || host.contains(a)) return;
-  const m=[...host.querySelectorAll('button, [tabindex]')].find(el=>sig(el)===was);
+  if(!inside || host!.contains(a)) return;
+  const m=[...host!.querySelectorAll<HTMLElement>('button, [tabindex]')].find(el=>sig(el)===was);
   if(m) m.focus({preventScroll:true});
 }
 
@@ -95,7 +95,7 @@ function renderPlaySheet(){
   setBandLabels();
 }
 /* what ▶ plays; switching while it sounds switches what is sounding */
-function setPlaySrc(v){
+function setPlaySrc(v: string): void {
   playSrc = v==='prog' ? 'prog' : 'chord';
   if(loopClock || seqClock){ stopLoop(); seqStop(); refPlayToggle(); }
   renderPlaySheet(); renderPlayBtn(); saveState();
@@ -105,7 +105,7 @@ function setPlaySrc(v){
 /* A chip says what it picks (Key · Chord · Tempo) in a small caption over its value, so
    "A minor" and "Am" side by side read as the key and the chord, not as two names for
    one thing. The caption is decorative; the chip's aria-label already names it. */
-function chipHTML(txt, cap){
+function chipHTML(txt: string, cap: string): string {
   return '<span class="chip-stack">'+(cap ? '<span class="chip-cap" aria-hidden="true">'+cap+'</span>' : '')+
     '<span class="chip-val">'+txt+'</span></span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>';
 }
@@ -117,7 +117,7 @@ function paintTempoChip(){
 }
 function renderStrip(){
   const pr=currentMode==='practice', d=pr ? activeDrill() : null;
-  const show=(id,on)=>{ const el=document.getElementById(id); if(el) el.hidden=!on; };
+  const show=(id: string,on: boolean)=>{ const el=document.getElementById(id); if(el) el.hidden=!on; };
   ['key','chord','tempo','play'].forEach(k=>show(SHEET_CHIPS[k], chipOffered(k)));
   show('chip-play', !pr || !!(d && d.play));
   show('strip-row', !pr || ['key','chord','tempo'].some(chipOffered) || !!(d && d.play));
@@ -129,8 +129,8 @@ function renderStrip(){
   if(cc){ cc.innerHTML=chipHTML(cn, t('lbl_chord')); cc.setAttribute('aria-label', t('lbl_chord')+': '+cn); cc.title=t('lbl_chord'); }
   paintTempoChip();
   // the root buttons are twelve and static, so they track the key even while shut
-  activateRoot(document.getElementById('g-roots'), keyRoot);
-  const label=(id,key)=>{ const el=document.getElementById(id); if(el){ el.setAttribute('aria-label', t(key)); el.title=t(key); } };
+  activateRoot(document.getElementById('g-roots')!, keyRoot);
+  const label=(id: string,key: string)=>{ const el=document.getElementById(id); if(el){ el.setAttribute('aria-label', t(key)); el.title=t(key); } };
   label('backing-toggle', 'pl_h'); label('tb-toggle', 'tb_settings'); label('tb-tuner', 'tuner_open');
   renderPlayBtn();
   applySheets(); paintSheets();
@@ -144,7 +144,7 @@ function renderPlayBtn(){
   if(currentMode==='practice'){
     const d=activeDrill(); if(!d || !d.play) return;
     toggle=typeof d.playing==='function';
-    on=toggle && !!d.playing();
+    on=toggle && !!d.playing!();
     tip=txt=t(d.playKey ? d.playKey() : (on?'sp_stop':'sp_play'));
   } else {
     on=!!(loopClock || seqClock);
@@ -169,20 +169,20 @@ function placeStrip(){
 }
 
 (function initStrip(){
-  const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
+  const wire=(id: string,fn: () => void)=>{ const el=document.getElementById(id); if(el) el.onclick=fn; };
   Object.keys(SHEET_CHIPS).forEach(k=>wire(SHEET_CHIPS[k], ()=>toggleSheet(k)));
   wire('g-play', stripPlay);
   wire('cof-cadence', playCadence);
   // every sheet's ✕: shut it and hand focus back to its chip
   const host=document.getElementById('sheets');
   if(host) host.addEventListener('click', e=>{
-    const x=e.target.closest('[data-close]'); if(!x) return;
+    const x=(e.target as Element).closest('[data-close]'); if(!x) return;
     const sh=x.closest('.sheet'), k=sh && Object.keys(SHEET_IDS).find(o=>SHEET_IDS[o]===sh.id); if(!k) return;
     setSheetFlag(k, false); applySheets(); saveState();
-    const chip=document.getElementById(SHEET_CHIPS[k]); if(chip) chip.focus();
+    const chip=document.getElementById(SHEET_CHIPS[k!]); if(chip) chip.focus();
   });
   const fams=document.getElementById('sc-fams');
-  if(fams) fams.addEventListener('click', e=>{ const b=e.target.closest('[data-sc]'); if(b) setScale(+b.dataset.sc); });
+  if(fams) fams.addEventListener('click', e=>{ const b=(e.target as Element).closest<HTMLElement>('[data-sc]'); if(b) setScale(+b.dataset.sc!); });
   wire('sc-fams-toggle', ()=>{ scFamsAdv=!scFamsAdv; buildScFams(); markScrollables(); });
   // a phone's key sheet folds the circle (CSS shows this toggle only there); UI-only
   wire('cof-toggle', ()=>{
