@@ -1,0 +1,22 @@
+{
+  // Type checking only (phase 0 of the TypeScript plan): tsc reads the plain JS in
+  // src/js and reports type errors; it emits nothing and the build does not use it.
+  // Every src/js file is a classic script that shares one global scope, exactly as
+  // build.js concatenates them, so cross-file names resolve without imports.
+  // Run through `npm run typecheck` (tools/typecheck.js), which compares the result
+  // with tools/ts-baseline.json. Editors pick this file up too.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    // Loose for now: strictNullChecks and noImplicitAny come in later phases.
+    "strict": false
+  },
+  "include": ["src/js/**/*.js", "src/types/**/*.d.ts"],
+  // Vendored code is not ours to change; src/types/globals.d.ts declares what we use.
+  "exclude": ["src/js/vendor/**"]
+}

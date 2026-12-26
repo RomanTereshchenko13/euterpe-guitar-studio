@@ -6,7 +6,7 @@ description: Run all of Euterpe's quality gates on demand before committing or p
 # Preflight — run every gate
 
 The on-demand **superset** of the `tools/githooks/pre-commit` hook. The hook
-(when installed) runs lint → test → sync-check on commit but skips the slow
+(when installed) runs lint → typecheck → test → sync-check on commit but skips the slow
 headless checks. This skill runs everything, including those.
 
 Run each gate in order. Report **pass/fail per gate**; if one fails, stop and
@@ -18,25 +18,34 @@ surface the failure rather than pressing on.
 npm run lint
 ```
 
-## 2. Build + smoke suite
+## 2. Type check (tsc over src/js)
+
+```bash
+npm run typecheck   # fails on a type error not in tools/ts-baseline.json, or on a stale baseline
+```
+
+If it reports errors that no longer occur, lower the baseline with
+`npm run typecheck -- --update-baseline` and commit `tools/ts-baseline.json`.
+
+## 3. Build + smoke suite
 
 ```bash
 npm test            # pretest rebuilds, then the jsdom smoke suite
 ```
 
-## 3. Generated files in sync with src/
+## 4. Generated files in sync with src/
 
 A fresh build must leave the committed artifacts unchanged:
 
 ```bash
 node build.js
-git diff --quiet -- index.html sw.js CHANGELOG.md && echo "in sync" || echo "STALE: stage the rebuilt files"
+git diff --quiet -- index.html sw.js manifest.webmanifest CHANGELOG.md && echo "in sync" || echo "STALE: stage the rebuilt files"
 ```
 
 If stale, the generated files were edited by hand or not rebuilt — stage the
 regenerated `index.html` / `sw.js` / `CHANGELOG.md`.
 
-## 4. Scroll / sticky-header regression (headless)
+## 5. Scroll / sticky-header regression (headless)
 
 ```bash
 node tools/scroll-check.js 390x740 390x1100
@@ -44,7 +53,7 @@ node tools/scroll-check.js 390x740 390x1100
 
 ~15s per viewport; exits non-zero on a condensing-header bug.
 
-## 5. Keyboard shortcuts (headless)
+## 6. Keyboard shortcuts (headless)
 
 ```bash
 node tools/kbd-check.js

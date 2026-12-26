@@ -3,22 +3,26 @@
 # land. Enable once per clone with:   git config core.hooksPath tools/githooks
 #
 # Runs, in order:
-#   1. lint   — src/js linted as ONE concatenated scope (the shipped reality)
-#   2. test   — npm test rebuilds (pretest) then runs the jsdom smoke suite
-#   3. sync   — the generated single-file artifacts must match a fresh build of src/
+#   1. lint      — src/js linted as ONE concatenated scope (the shipped reality)
+#   2. typecheck — tsc over src/js; no type error beyond tools/ts-baseline.json
+#   3. test      — npm test rebuilds (pretest) then runs the jsdom smoke suite
+#   4. sync      — the generated single-file artifacts must match a fresh build of src/
 # The visual/orientation review (shoot.js + an AI reviewing the PNGs) is a manual
 # step, so the hook just nudges you when the visual surface (CSS / markup) changed.
 set -e
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-printf '\n[pre-commit] 1/3  lint (src/js as one concatenated scope)…\n'
+printf '\n[pre-commit] 1/4  lint (src/js as one concatenated scope)…\n'
 npm run lint
 
-printf '\n[pre-commit] 2/3  build + smoke suite…\n'
+printf '\n[pre-commit] 2/4  type check (against tools/ts-baseline.json)…\n'
+npm run typecheck
+
+printf '\n[pre-commit] 3/4  build + smoke suite…\n'
 npm test
 
-printf '\n[pre-commit] 3/3  verify generated files are in sync with src/…\n'
+printf '\n[pre-commit] 4/4  verify generated files are in sync with src/…\n'
 node build.js >/dev/null
 if ! git diff --quiet -- index.html sw.js manifest.webmanifest CHANGELOG.md; then
   echo '  ✗ index.html / sw.js / manifest.webmanifest / CHANGELOG.md differ from a fresh build of src/.'

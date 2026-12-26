@@ -99,6 +99,7 @@ const ASIDE_TABS = ['harmony'];
 
 function mod(n,m){ return ((n%m)+m)%m; }
 /* dev-only: surfaces errors that would otherwise be swallowed, without breaking playback */
+/** @type {(...args: unknown[]) => void} it reads its arguments through `arguments` */
 function devWarn(){ try{ if(typeof console!=='undefined' && console.warn) console.warn.apply(console, ['[GuitarStudio]'].concat([].slice.call(arguments))); }catch(_){} }
 /* Note labels stay ASCII in data ('Eb', 'C#' — saves and session ids) and get ♭/♯
    only where they reach the screen, here. */
