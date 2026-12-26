@@ -1,0 +1,27 @@
+<!-- Euterpe favicon: the guitar without the frame, for 16-32 px. build.js inlines it into index.html. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Euterpe">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26221b"/><stop offset="1" stop-color="#12110e"/></linearGradient>
+    <radialGradient id="top" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#f3d9ab"/><stop offset="0.55" stop-color="#dcae74"/><stop offset="1" stop-color="#a8703c"/></radialGradient>
+    <linearGradient id="neck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1f13"/><stop offset="0.5" stop-color="#5a3d25"/><stop offset="1" stop-color="#2e1f13"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3d25"/><stop offset="1" stop-color="#3a2817"/></linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- the guitar alone, larger: the frame turns to noise at 16-32 px -->
+<g transform="translate(256 262) scale(1.17) translate(-256 -265)">
+    <ellipse cx="258" cy="444" rx="92" ry="14" fill="url(#shadow)"/>
+  <g fill="#e9dfcb"><circle cx="227" cy="102" r="6.5"/><circle cx="227" cy="122" r="6.5"/><circle cx="227" cy="142" r="6.5"/><circle cx="285" cy="102" r="6.5"/><circle cx="285" cy="122" r="6.5"/><circle cx="285" cy="142" r="6.5"/></g>
+  <path d="M236 90 Q256 80 276 90 L280 152 Q256 158 232 152 Z" fill="url(#head)"/>
+  <rect x="242" y="151" width="28" height="6" rx="2" fill="#e9dfcb"/>
+  <rect x="244" y="155" width="24" height="120" fill="url(#neck)"/>
+  <g stroke="#cbbd9c" stroke-width="2.5" opacity="0.9"><line x1="244" y1="178" x2="268" y2="178"/><line x1="244" y1="199" x2="268" y2="199"/><line x1="244" y1="218" x2="268" y2="218"/><line x1="244" y1="236" x2="268" y2="236"/><line x1="244" y1="252" x2="268" y2="252"/></g>
+  <path d="M256 256 C286 256 312 267 314 296 C316 318 301 330 301 343 C301 359 332 369 332 402 C332 431 298 446 256 446 C214 446 180 431 180 402 C180 369 211 359 211 343 C211 330 196 318 198 296 C200 267 226 256 256 256 Z" fill="url(#top)" stroke="#2a1d12" stroke-width="6"/>
+  <path d="M220 278 C236 268 262 266 280 272" fill="none" stroke="#fff6e4" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="256" cy="334" r="28" fill="none" stroke="#34c2b0" stroke-width="6"/>
+  <circle cx="256" cy="334" r="21" fill="#1a120b"/>
+  <rect x="228" y="398" width="56" height="13" rx="5" fill="#3a2817"/>
+  <rect x="237" y="401" width="38" height="3" rx="1.5" fill="#e9dfcb"/>
+  <g stroke="#f4efe4" stroke-linecap="round" opacity="0.9"><line x1="246.5" y1="155" x2="245" y2="404" stroke-width="1.6"/><line x1="250.5" y1="155" x2="249.5" y2="404" stroke-width="1.7"/><line x1="254.5" y1="155" x2="254" y2="404" stroke-width="1.8"/><line x1="257.5" y1="155" x2="258" y2="404" stroke-width="1.9"/><line x1="261.5" y1="155" x2="262.5" y2="404" stroke-width="2.1"/><line x1="265.5" y1="155" x2="267" y2="404" stroke-width="2.3"/></g>
+  </g>
+</svg>

@@ -1,5 +1,12 @@
 # Euterpe
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/icons/logo.svg">
+    <img src="src/icons/logo-on-light.svg" alt="Euterpe guitar studio" width="420">
+  </picture>
+</p>
+
 A guitar theory and practice app — scales, modes, chords, triads, the circle of
 fifths, and fretboard visualisation, with a recorded acoustic guitar (Karplus-Strong
 synthesis as the fallback) and a jam-along backing band. Bilingual UI (Ukrainian / English). Named after
@@ -42,14 +49,21 @@ worker (`sw.js`) precaches the app shell + icons; its cache name is stamped with
 
 ### Icons
 
-The icon is authored once as [`src/icons/icon.svg`](./src/icons/icon.svg) (a
-guitar inside a Greek-key border — a nod to the muse Euterpe). `build.js` inlines
-it as the favicon and copies it to `icons/icon.svg`; the raster PNGs the manifest
-and iOS need are generated from it with **system Edge/Chrome headless** (no npm
-install, like `tools/shoot.js`):
+The icon is a guitar inside a Greek-key border (a nod to the muse Euterpe), drawn
+in the app's colours. Its sources live in [`src/icons/`](./src/icons/):
+
+| File | What it is for |
+|---|---|
+| `icon.svg` | the rounded tile with the frame: the manifest's `any` icon, `icon-192/512.png`, and (drawn square, since iOS rounds it) `apple-touch-icon.png` |
+| `icon-maskable.svg` | full bleed, no frame, the guitar inside the safe circle: `icon-maskable.png` for Android, which crops it to a circle or squircle |
+| `favicon.svg` | the guitar alone, larger, for 16-32 px: `build.js` inlines it as the favicon and as the mark beside the header's wordmark |
+| `logo.svg` / `logo-on-light.svg` | the icon plus the "Euterpe · guitar studio" wordmark (Fraunces, SIL OFL, as outlines), for dark and light backgrounds |
+
+`build.js` copies `icon.svg` to `icons/icon.svg`; the raster PNGs are generated
+with **system Edge/Chrome headless** (no npm install, like `tools/shoot.js`):
 
 ```bash
-node tools/make-icons.js   # regenerate icons/*.png after editing src/icons/icon.svg
+node tools/make-icons.js   # regenerate icons/*.png after editing src/icons/*.svg
 ```
 
 ## Edit & build

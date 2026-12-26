@@ -1,32 +1,35 @@
+<!-- Euterpe app icon (manifest "any" icon, apple-touch-icon). Edit here; tools/make-icons.js rasterizes it into icons/*.png. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Euterpe">
   <defs>
-    <path id="mk" d="M48 48 L48 72 L72 72 L72 56 L56 56 L56 48 L80 48 L80 72 L104 72 L104 56 L88 56 L88 48 L112 48 L112 72 L136 72 L136 56 L120 56 L120 48 L144 48 L144 72 L168 72 L168 56 L152 56 L152 48 L176 48 L176 72 L200 72 L200 56 L184 56 L184 48 L208 48 L208 72 L232 72 L232 56 L216 56 L216 48 L240 48 L240 72 L264 72 L264 56 L248 56 L248 48 L272 48 L272 72 L296 72 L296 56 L280 56 L280 48 L304 48 L304 72 L328 72 L328 56 L312 56 L312 48 L336 48 L336 72 L360 72 L360 56 L344 56 L344 48 L368 48 L368 72 L392 72 L392 56 L376 56 L376 48 L400 48 L400 72 L424 72 L424 56 L408 56 L408 48 L432 48 L432 72 L456 72 L456 56 L440 56 L440 48 L464 48"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26221b"/><stop offset="1" stop-color="#12110e"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#34c2b0" stop-opacity="0.16"/><stop offset="1" stop-color="#34c2b0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="top" cx="0.42" cy="0.38" r="0.75"><stop offset="0" stop-color="#f3d9ab"/><stop offset="0.55" stop-color="#dcae74"/><stop offset="1" stop-color="#a8703c"/></radialGradient>
+    <linearGradient id="neck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e1f13"/><stop offset="0.5" stop-color="#5a3d25"/><stop offset="1" stop-color="#2e1f13"/></linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3d25"/><stop offset="1" stop-color="#3a2817"/></linearGradient>
+    <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <path id="mk" d="M60 60 L60 80 L80 80 L80 66 L68 66 L68 60 L92 60 L92 80 L112 80 L112 66 L100 66 L100 60 L124 60 L124 80 L144 80 L144 66 L132 66 L132 60 L156 60 L156 80 L176 80 L176 66 L164 66 L164 60 L188 60 L188 80 L208 80 L208 66 L196 66 L196 60 L220 60 L220 80 L240 80 L240 66 L228 66 L228 60 L252 60 L252 80 L272 80 L272 66 L260 66 L260 60 L284 60 L284 80 L304 80 L304 66 L292 66 L292 60 L316 60 L316 80 L336 80 L336 66 L324 66 L324 60 L348 60 L348 80 L368 80 L368 66 L356 66 L356 60 L380 60 L380 80 L400 80 L400 66 L388 66 L388 60 L412 60 L412 80 L432 80 L432 66 L420 66 L420 60 L452 60"/>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#1b1712"/>
-
-  <!-- Greek-key (meander) frame: one edge, mirrored to all four sides -->
-  <g fill="none" stroke="#2DB6A6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="300" r="200" fill="url(#glow)"/>
+  <!-- Greek-key (meander) frame: one edge, turned to all four sides -->
+  <g fill="none" stroke="#34c2b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" transform="translate(256 256) scale(1.1) translate(-256 -256)">
     <use href="#mk"/>
     <use href="#mk" transform="rotate(90 256 256)"/>
     <use href="#mk" transform="rotate(180 256 256)"/>
     <use href="#mk" transform="rotate(270 256 256)"/>
   </g>
-
-  <!-- guitar -->
-  <g>
-    <rect x="228" y="96" width="56" height="38" rx="10" fill="#ece3d2"/>
-    <rect x="238" y="120" width="36" height="138" rx="8" fill="#ece3d2"/>
-    <path d="M256 246 C300 246 327 263 331 294 C334 317 312 329 308 345
-      C305 364 331 369 341 388 C351 409 330 423 300 429 C284 433 270 434 256 434
-      C242 434 228 433 212 429 C182 423 161 409 171 388 C181 369 207 364 204 345
-      C200 329 178 317 181 294 C185 263 212 246 256 246 Z" fill="#ece3d2"/>
-    <circle cx="256" cy="334" r="32" fill="#1b1712"/>
-    <circle cx="256" cy="334" r="32" fill="none" stroke="#2DB6A6" stroke-width="6"/>
-    <rect x="233" y="384" width="46" height="13" rx="4" fill="#3a3026"/>
-    <g stroke="#2DB6A6" stroke-width="2.4" opacity="0.85">
-      <line x1="247" y1="122" x2="247" y2="390"/>
-      <line x1="256" y1="120" x2="256" y2="390"/>
-      <line x1="265" y1="122" x2="265" y2="390"/>
-    </g>
-  </g>
+  <!-- the guitar -->
+  <ellipse cx="258" cy="444" rx="92" ry="14" fill="url(#shadow)"/>
+  <g fill="#e9dfcb"><circle cx="227" cy="102" r="6.5"/><circle cx="227" cy="122" r="6.5"/><circle cx="227" cy="142" r="6.5"/><circle cx="285" cy="102" r="6.5"/><circle cx="285" cy="122" r="6.5"/><circle cx="285" cy="142" r="6.5"/></g>
+  <path d="M236 90 Q256 80 276 90 L280 152 Q256 158 232 152 Z" fill="url(#head)"/>
+  <rect x="242" y="151" width="28" height="6" rx="2" fill="#e9dfcb"/>
+  <rect x="244" y="155" width="24" height="120" fill="url(#neck)"/>
+  <g stroke="#cbbd9c" stroke-width="2.5" opacity="0.9"><line x1="244" y1="178" x2="268" y2="178"/><line x1="244" y1="199" x2="268" y2="199"/><line x1="244" y1="218" x2="268" y2="218"/><line x1="244" y1="236" x2="268" y2="236"/><line x1="244" y1="252" x2="268" y2="252"/></g>
+  <path d="M256 256 C286 256 312 267 314 296 C316 318 301 330 301 343 C301 359 332 369 332 402 C332 431 298 446 256 446 C214 446 180 431 180 402 C180 369 211 359 211 343 C211 330 196 318 198 296 C200 267 226 256 256 256 Z" fill="url(#top)" stroke="#2a1d12" stroke-width="6"/>
+  <path d="M220 278 C236 268 262 266 280 272" fill="none" stroke="#fff6e4" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <circle cx="256" cy="334" r="28" fill="none" stroke="#34c2b0" stroke-width="6"/>
+  <circle cx="256" cy="334" r="21" fill="#1a120b"/>
+  <rect x="228" y="398" width="56" height="13" rx="5" fill="#3a2817"/>
+  <rect x="237" y="401" width="38" height="3" rx="1.5" fill="#e9dfcb"/>
+  <g stroke="#f4efe4" stroke-linecap="round" opacity="0.9"><line x1="246.5" y1="155" x2="245" y2="404" stroke-width="1.6"/><line x1="250.5" y1="155" x2="249.5" y2="404" stroke-width="1.7"/><line x1="254.5" y1="155" x2="254" y2="404" stroke-width="1.8"/><line x1="257.5" y1="155" x2="258" y2="404" stroke-width="1.9"/><line x1="261.5" y1="155" x2="262.5" y2="404" stroke-width="2.1"/><line x1="265.5" y1="155" x2="267" y2="404" stroke-width="2.3"/></g>
 </svg>

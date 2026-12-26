@@ -249,10 +249,12 @@ const verMatch = js.match(/APP_VERSION\s*=\s*'([\d.]+)'/);
 if (!verMatch) throw new Error('APP_VERSION not found in sources — cannot name versioned build');
 const version = verMatch[1];
 
-// Favicon: inline the guitar mark (src/icons/icon.svg) as a data URI so the
-// single-file build stays self-contained (the dist copy has no sidecar files).
+// Favicon: inline the guitar mark (src/icons/favicon.svg, the icon without its
+// Greek-key frame, which is noise at 16-32 px) as a data URI so the single-file
+// build stays self-contained (the dist copy has no sidecar files).
 // The PNG/manifest icons are separate served files used by the installed PWA.
-const iconSvg = fs.readFileSync(path.join(root, 'src', 'icons', 'icon.svg'), 'utf8').replace(/\n\s*/g, ' ').trim();
+const iconSvg = fs.readFileSync(path.join(root, 'src', 'icons', 'favicon.svg'), 'utf8')
+  .replace(/<!--[\s\S]*?-->/g, '').replace(/\n\s*/g, ' ').replace(/>\s+</g, '><').trim();
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(iconSvg);
 
 // Function replacers: CSS/JS contain `$` (e.g. `${...}`), which a string
@@ -275,8 +277,8 @@ const buildId = version + '-' + require('crypto').createHash('sha256').update(ou
 fs.writeFileSync(path.join(root, 'sw.js'), swTpl.replace(/@@BUILD@@/g, () => buildId).replace(/@@VERSION@@/g, () => version));
 
 // Publish the icon SVG to the served icons/ dir (the manifest + SW reference
-// icons/icon.svg). It's the same editable source used for the favicon and the
-// PNG icons (tools/make-icons.js); copying it on every build keeps it in sync
+// icons/icon.svg). It's the same editable source the PNG icons are made from
+// (tools/make-icons.js); copying it on every build keeps it in sync
 // and present in CI. The raster PNGs are generated separately and committed.
 fs.copyFileSync(path.join(root, 'src', 'icons', 'icon.svg'), path.join(root, 'icons', 'icon.svg'));
 
