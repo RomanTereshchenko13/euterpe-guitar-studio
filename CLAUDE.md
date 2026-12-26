@@ -78,7 +78,7 @@ all read it). Folders are for finding things: `vendor/`, `core/`, `audio/`, `boa
 | `16-pwa` | service worker + install prompt |
 
 Also: `src/css/NN-*.css` (cascade order: base, practice, board, strip-sheets-header,
-responsive, dialogs, the v3 layer, motion), `src/samples/` (CC0 guitar notes), `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
+responsive, dialogs, the v3 layer, the clarity layer, motion), `src/samples/` (CC0 guitar notes), `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
 `@@FAVICON@@` `@@VERSION@@`), `src/sw.template.js`, `src/icons/*.svg` (app icon, maskable icon, favicon, logo).
 
 ## Traps

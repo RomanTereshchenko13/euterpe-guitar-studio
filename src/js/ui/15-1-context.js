@@ -29,8 +29,8 @@ function renderPractice(){
 /* The Today card (v3, in the Next-up card's place): the daily goal as a ring, the run of
    days, today's plan, and one Start into the head of the plan. The plan and the goal are
    derived from stored sessions (learnerToday / todayPlan), so nothing new is saved. */
-const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'rhythm', changes:'chords', 'rhythm-guitar':'rhythm',
-                      interval:'ear', chordq:'ear', improv:'note', echo:'note' };
+const TRACK_ICONS = { note:'grid', fretfind:'grid', timing:'metronome', changes:'chords', 'rhythm-guitar':'rhythm',
+                      interval:'ear', chordq:'ear', improv:'note', echo:'echo' };
 // roughly how long one run takes, for the cards
 const TRACK_MINUTES = { note:3, fretfind:4, timing:5, changes:2, 'rhythm-guitar':5, interval:2, chordq:2, improv:6, echo:4 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }

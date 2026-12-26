@@ -37,6 +37,15 @@ function toggleSheet(k){
   applySheets(); paintSheets();
   saveState();
 }
+/* Moving somewhere else (another section, into or out of a drill) shuts the pickers
+   and Settings: a sheet left open from the last screen covers half of the next one on a
+   phone. The ▶ drawer is a transport panel, not a picker, so it keeps its place. */
+function closePopSheets(){
+  const pops=['key','chord','tempo','settings'];
+  if(!pops.some(sheetIsOpen)) return;
+  pops.forEach(k=>setSheetFlag(k, false));
+  applySheets();
+}
 /* Escape, or the ✕: returns whether anything was open */
 function closeSheets(){
   if(!Object.keys(SHEET_IDS).some(sheetShown)) return false;
@@ -93,11 +102,17 @@ function setPlaySrc(v){
 }
 
 /* ---- the row ---- */
-function chipHTML(txt){ return '<span class="chip-val">'+txt+'</span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>'; }
+/* A chip says what it picks (Key · Chord · Tempo) in a small caption over its value, so
+   "A minor" and "Am" side by side read as the key and the chord, not as two names for
+   one thing. The caption is decorative; the chip's aria-label already names it. */
+function chipHTML(txt, cap){
+  return '<span class="chip-stack">'+(cap ? '<span class="chip-cap" aria-hidden="true">'+cap+'</span>' : '')+
+    '<span class="chip-val">'+txt+'</span></span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>';
+}
 function paintTempoChip(){
   const c=document.getElementById('chip-tempo'); if(!c) return;
   const m=curMeter().id;
-  c.innerHTML='<span class="chip-ico" aria-hidden="true">♩</span>'+chipHTML(tempo+' · '+m);
+  c.innerHTML='<span class="chip-ico" aria-hidden="true">♩</span>'+chipHTML(tempo+' · '+m, t('tb_tempo'));
   c.setAttribute('aria-label', t('tb_tempo')+': '+tempo+' BPM, '+m); c.title=t('tb_tempo');
 }
 function renderStrip(){
@@ -108,10 +123,10 @@ function renderStrip(){
   show('strip-row', !pr || ['key','chord','tempo'].some(chipOffered) || !!(d && d.play));
   const kn=noteTxt(keyLbl)+' '+sKeyName(SCALES[scIdx]);
   const ck=document.getElementById('chip-key');
-  if(ck){ ck.innerHTML=chipHTML(kn); ck.setAttribute('aria-label', t('strip_key')+': '+kn); ck.title=t('strip_key'); }
+  if(ck){ ck.innerHTML=chipHTML(kn, t('strip_key')); ck.setAttribute('aria-label', t('strip_key')+': '+kn); ck.title=t('strip_key'); }
   const cn=noteTxt(chLbl)+QUALITIES[chQual].short;
   const cc=document.getElementById('chip-chord');
-  if(cc){ cc.innerHTML=chipHTML(cn); cc.setAttribute('aria-label', t('lbl_chord')+': '+cn); cc.title=t('lbl_chord'); }
+  if(cc){ cc.innerHTML=chipHTML(cn, t('lbl_chord')); cc.setAttribute('aria-label', t('lbl_chord')+': '+cn); cc.title=t('lbl_chord'); }
   paintTempoChip();
   // the root buttons are twelve and static, so they track the key even while shut
   activateRoot(document.getElementById('g-roots'), keyRoot);
