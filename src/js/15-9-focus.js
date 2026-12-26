@@ -14,9 +14,14 @@ function paintNeckFocus(){
   b.setAttribute('aria-label', lab); b.title = lab;
   b.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
+/* In focus the neck shows the first twelve frets from where the range starts (fewer if
+   the range is shorter), so they fit the screen without scrolling. */
+function neckFocusCap(){ const r = fretRange(); return Math.min(r.hi, r.lo + 12); }
 function setNeckFocus(on){
   on = !!on;
   document.body.classList.toggle('neck-focus', on);
+  fretCap = on ? neckFocusCap() : 0;
+  requestAnimationFrame(()=>renderAllBoards());
   const fsEl = document.fullscreenElement;
   if(on && !fsEl && document.documentElement.requestFullscreen){
     document.documentElement.requestFullscreen().catch(()=>{});
@@ -29,4 +34,7 @@ function setNeckFocus(on){
   if(b) b.addEventListener('click', ()=>setNeckFocus(!neckFocusOn()));
   document.addEventListener('fullscreenchange', ()=>{ if(!document.fullscreenElement && neckFocusOn()) setNeckFocus(false); });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape' && neckFocusOn()) setNeckFocus(false); });
+  /* going fullscreen or turning the phone changes the room the neck has: refit it */
+  let rz = null;
+  window.addEventListener('resize', ()=>{ if(!neckFocusOn()) return; clearTimeout(rz); rz = setTimeout(()=>renderAllBoards(), 150); });
   paintNeckFocus(); }
