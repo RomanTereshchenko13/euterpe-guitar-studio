@@ -301,17 +301,15 @@ module.exports = function (ctx) {
 
     /* --- one metronome: click with ▶ --- */
     T.initAudio();
-    const ctx = win.__AC.__ctx, mk = ctx.createOscillator;
-    let squares = 0;
-    ctx.createOscillator = () => { const o = mk(); return new Proxy(o, { set(t, k, v) { if (k === 'type' && v === 'square') squares++; t[k] = v; return true; } }); };
-    const run = () => { squares = 0; ctx.currentTime = 0; T.loopToggle();
+    const ctx = win.__AC.__ctx;
+    // the click is a wood block now (v3.1), so count the clicks the app schedules
+    const run = () => { const c0 = T.getClickCount(); ctx.currentTime = 0; T.loopToggle();
       for (let tms = 0; tms <= 3000; tms += 25) { ctx.currentTime = tms / 1000; T.schedAdvance(); }
-      T.loopToggle(); return squares; };
+      T.loopToggle(); return T.getClickCount() - c0; };
     if (T.getClickOn()) T.clickToggle();
     const quiet = run();
     T.clickToggle();
     const clicked = run();
-    ctx.createOscillator = mk;
     ok('step 11: the click is off by default: the loop schedules none', quiet === 0, String(quiet));
     ok('step 11: on, the reference loop clicks every beat', clicked >= 4, String(clicked));
     ok('step 11: the click starts no transport of its own', !T.transportActive());

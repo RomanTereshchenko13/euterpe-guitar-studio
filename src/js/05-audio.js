@@ -3,10 +3,21 @@
    damping low-pass in the loop, so trebles fade faster than basses, like real strings.
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
-let actx, master, backing, leadTarget, cue, bass, groove, masterOut, busReady=false;
+let actx, master, backing, leadTarget, cue, fx, dry, bass, groove, masterOut, busReady=false;
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */
 let masterVol=1;
+/* per-part volumes (0..1), persisted: the guitar (plucks, strums, the loop), the click
+   (metronome and count-in) and the effects (right / wrong answers) */
+let guitarVol=1, clickVol=1, fxVol=1;
+function applyPartVolumes(){
+  if(!busReady) return;
+  const now=actx.currentTime;
+  backing.gain.setTargetAtTime(guitarVol, now, 0.01);
+  leadTarget.gain.setTargetAtTime(guitarVol, now, 0.01);
+  cue.gain.setTargetAtTime(0.9*clickVol, now, 0.01);
+  fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
+}
 function audio(){
   if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); }
   if(actx && actx.state==='suspended'){ actx.resume(); }
@@ -60,9 +71,14 @@ function setupBus(){
   //   backing    — the guitar voice (plucks, loop, sequencer); body + room.
   //   leadTarget — same colour as backing, kept separate for lead tones.
   //   cue        — clicks and cues; skips body + reverb so it stays dry, shares the limiter.
-  backing=actx.createGain();    backing.gain.value=1.0;    backing.connect(master);
-  leadTarget=actx.createGain(); leadTarget.gain.value=1.0; leadTarget.connect(master);
-  cue=actx.createGain();        cue.gain.value=0.9;        cue.connect(comp);
+  //   fx         — right / wrong answer sounds; dry like cue, with its own volume.
+  //   dry        — straight into the compressor, for the latency probe, which must sound
+  //                whatever the part volumes are.
+  backing=actx.createGain();    backing.gain.value=guitarVol;    backing.connect(master);
+  leadTarget=actx.createGain(); leadTarget.gain.value=guitarVol; leadTarget.connect(master);
+  cue=actx.createGain();        cue.gain.value=0.9*clickVol;     cue.connect(comp);
+  fx=actx.createGain();         fx.gain.value=0.9*fxVol;         fx.connect(comp);
+  dry=comp;
   // the band goes straight to the limiter, skipping body + room: tight low end, dry drums
   bass=actx.createGain();       bass.gain.value=0.9;       bass.connect(comp);
   groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(comp);
@@ -134,6 +150,21 @@ function pluckAt(midi, when, dur, vel){
   src.connect(hp); hp.connect(lp); lp.connect(g);
   if(pan){ g.connect(pan); pan.connect(backing); } else { g.connect(backing); }
   src.start(now); src.stop(now+Math.min(dur+0.5, 2.7));
+  pickAttack(now, freq, vel, pan||backing);
+}
+/* the pick leaving the string: a few milliseconds of bright, band-limited noise ahead
+   of the note, a little louder on a harder pluck and on the plain treble strings. It is
+   what makes a synthesized string read as played rather than switched on. */
+function pickAttack(when, freq, vel, out){
+  const ctx=actx, src=ctx.createBufferSource(); src.buffer=noiseBuf();
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=Math.min(6000, 2600+freq*2); bp.Q.value=1.1;
+  const g=ctx.createGain(), peak=0.05*(0.35+0.65*vel);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(peak, when+0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.018);
+  src.connect(bp); bp.connect(g); g.connect(out);
+  src.start(when, Math.random()*0.03); src.stop(when+0.03);
 }
 /* ---- reference tone: one open string, to tune by ear ----
    Triangle + sine with a soft attack and release, ~2.6 s, through the guitar bus so it
@@ -231,15 +262,58 @@ function visualDrain(){
 }
 
 
-/* ---- cue sounds (cue bus): short UI feedback — metronome, correct, wrong, count-in ---- */
-function cueBlip(when, freq, peak, len, type){
-  const ctx=audio(); if(!ctx) return;
+/* ---- cue sounds: short UI feedback ----
+   v3.1 replaces the square and sawtooth beeps with acoustic-feeling ones: a wood-block
+   click for the metronome and count-in (cue bus), a soft two-note mallet chime for a
+   right answer and a muted low knock for a wrong one (fx bus). */
+let clickCount=0;   // how many clicks were scheduled (the tests count the metronome by it)
+/* a wood block: a sine that drops in pitch over a few ms, plus a short band of noise
+   for the strike. level 2 = bar downbeat, 1 = beat, 0 = subdivision. */
+function woodClick(when, level){
+  const ctx=audio(); if(!ctx) return; clickCount++;
+  const f = level===2 ? 1250 : level===1 ? 920 : 760;
+  const peak = level===2 ? 0.42 : level===1 ? 0.3 : 0.16;
   const o=ctx.createOscillator(), g=ctx.createGain();
-  o.type=type||'square'; o.frequency.setValueAtTime(freq, when);
+  o.type='sine'; o.frequency.setValueAtTime(f, when); o.frequency.exponentialRampToValueAtTime(f*0.72, when+0.03);
   g.gain.setValueAtTime(0.0001, when);
-  g.gain.exponentialRampToValueAtTime(peak, when+0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, when+len);
-  o.connect(g).connect(cue); o.start(when); o.stop(when+len+0.02);
+  g.gain.exponentialRampToValueAtTime(peak, when+0.001);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.06);
+  o.connect(g).connect(cue); o.start(when); o.stop(when+0.08);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf();
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f*2.4; bp.Q.value=2.5;
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.exponentialRampToValueAtTime(peak*0.7, when+0.0008);
+  ng.gain.exponentialRampToValueAtTime(0.0001, when+0.012);
+  n.connect(bp); bp.connect(ng); ng.connect(cue); n.start(when, Math.random()*0.03); n.stop(when+0.02);
+}
+/* a soft mallet note: a sine with a quickly fading fourth partial, like a marimba bar */
+function malletNote(when, freq, peak, len){
+  const ctx=actx;
+  [[1, peak, len], [4, peak*0.22, len*0.25]].forEach(([mult, pk, l])=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq*mult, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(pk, when+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when+l);
+    o.connect(g).connect(fx); o.start(when); o.stop(when+l+0.02);
+  });
+}
+/* a muted knock: a low sine falling in pitch under a dull thud of filtered noise */
+function mutedKnock(when){
+  const ctx=actx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(190, when); o.frequency.exponentialRampToValueAtTime(110, when+0.12);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.32, when+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.17);
+  o.connect(g).connect(fx); o.start(when); o.stop(when+0.2);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf();
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.exponentialRampToValueAtTime(0.18, when+0.002);
+  ng.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
+  n.connect(lp); lp.connect(ng); ng.connect(fx); n.start(when, Math.random()*0.03); n.stop(when+0.06);
 }
 /* a short buzz under the right/wrong cue on a phone that has one (v3); count-in ticks stay
    silent to the hand, so a scored run's timing never feels them */
@@ -250,9 +324,9 @@ function haptic(kind){
 function playCue(kind, when){
   if(kind==='correct' || kind==='wrong') haptic(kind);
   const ctx=audio(); if(!ctx) return; when=when||ctx.currentTime;
-  if(kind==='correct'){ cueBlip(when, 880, 0.26, 0.09, 'triangle'); cueBlip(when+0.085, 1318.5, 0.26, 0.12, 'triangle'); }  // rising two-tone
-  else if(kind==='wrong'){ cueBlip(when, 220, 0.28, 0.16, 'sawtooth'); cueBlip(when+0.005, 207, 0.2, 0.18, 'sawtooth'); }     // low detuned buzz
-  else { cueBlip(when, 1500, 0.24, 0.05, 'square'); }                                                                         // count-in tick
+  if(kind==='correct'){ malletNote(when, 1046.5, 0.22, 0.32); malletNote(when+0.09, 1318.5, 0.22, 0.42); }  // C6 → E6, rising
+  else if(kind==='wrong'){ mutedKnock(when); }
+  else { woodClick(when, 2); }                                                                              // count-in tick
 }
 
 /* a strum sweeps low → high (down) or high → low (up), with a small inter-string delay,
