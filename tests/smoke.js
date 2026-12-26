@@ -126,6 +126,39 @@ const html = fs.readFileSync(htmlPath, 'utf8');
   // `catch(e){ /* why */ }` that satisfies it isn't visible in the built file.
 })();
 
+/* ---------- served icons: a new icon must reach an installed app -------------
+   Every icon URL (manifest, apple-touch <link>, the worker's precache) carries a hash
+   of the file it points at, so a redrawn icon is a new URL. With fixed URLs an
+   installed app kept showing the old icon from the old worker's cache. */
+(function servedIconChecks() {
+  const crypto = require('crypto');
+  const dir = path.dirname(htmlPath);
+  const read = f => { try { return fs.readFileSync(path.join(dir, f)); } catch (e) { return null; } };
+  const manifestRaw = read('manifest.webmanifest'), sw = read('sw.js');
+  if (!manifestRaw || !sw) { ok('served icons: manifest.webmanifest and sw.js sit beside the page', false, dir); return; }
+  const manifest = JSON.parse(manifestRaw.toString('utf8')), swTxt = sw.toString('utf8');
+  const hashOk = url => {
+    const m = /^icons\/([^?]+)\?v=([0-9a-f]{8})$/.exec(url);
+    const bytes = m && read('icons/' + m[1]);
+    return !!bytes && crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 8) === m[2];
+  };
+  const icons = manifest.icons || [];
+  ok('served icons: the manifest lists icons, a maskable one among them',
+     icons.length >= 3 && icons.some(i => i.purpose === 'maskable'));
+  icons.forEach(i => ok('served icons: manifest ' + i.src + ' carries the hash of its file', hashOk(i.src)));
+  const touch = (html.match(/<link rel="apple-touch-icon" href="([^"]+)">/) || [])[1];
+  ok('served icons: the apple-touch icon carries the hash of its file', !!touch && hashOk(touch), touch);
+  const core = (swTxt.match(/const CORE = \[([\s\S]*?)\];/) || [])[1] || '';
+  const coreIcons = (core.match(/'\.\/(icons\/[^']+)'/g) || []).map(q => q.slice(3, -1));
+  ok('served icons: the worker precaches every manifest icon and the apple-touch icon, by the same URLs',
+     icons.every(i => coreIcons.includes(i.src)) && coreIcons.includes(touch), coreIcons.join(', '));
+  ok('served icons: every precached icon URL is hashed', coreIcons.length > 0 && coreIcons.every(hashOk));
+  ok('served icons: no unfilled build marker is left', !/@@\w+/.test(swTxt) && !/@@ICON:/.test(html));
+  ok('served icons: the worker fetches the manifest network-first',
+     /pathname\.endsWith\('\/manifest\.webmanifest'\)[\s\S]{0,200}fetch\(req\)/.test(swTxt));
+  ok('served icons: the precache skips the HTTP cache', /cache: 'reload'/.test(swTxt));
+})();
+
 /* ---------- Layer 2: runtime jsdom checks ---------------------------------- */
 let JSDOM;
 try { ({ JSDOM } = require('jsdom')); }

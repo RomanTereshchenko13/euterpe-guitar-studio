@@ -20,10 +20,10 @@ npm test
 
 printf '\n[pre-commit] 3/3  verify generated files are in sync with src/…\n'
 node build.js >/dev/null
-if ! git diff --quiet -- index.html sw.js CHANGELOG.md; then
-  echo '  ✗ index.html / sw.js / CHANGELOG.md differ from a fresh build of src/.'
+if ! git diff --quiet -- index.html sw.js manifest.webmanifest CHANGELOG.md; then
+  echo '  ✗ index.html / sw.js / manifest.webmanifest / CHANGELOG.md differ from a fresh build of src/.'
   echo '    Run "node build.js", stage the regenerated files, and commit again.'
-  git --no-pager diff --stat -- index.html sw.js CHANGELOG.md
+  git --no-pager diff --stat -- index.html sw.js manifest.webmanifest CHANGELOG.md
   exit 1
 fi
 
