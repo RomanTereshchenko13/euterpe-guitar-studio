@@ -36,3 +36,11 @@ declare class PitchDetector {
   /** [pitch in Hz, clarity 0..1]. */
   findPitch(input: ArrayLike<number>, sampleRate: number): [number, number];
 }
+
+/* ---- one widening of lib.es5 ----
+   The app fills its strings with t('key').replace('{n}', count). String.prototype.replace
+   turns a non-function replacement into a string (ES spec: ToString), so a number there
+   is well defined; lib.es5 only declares string. */
+interface String {
+  replace(searchValue: string | RegExp, replaceValue: string | number): string;
+}

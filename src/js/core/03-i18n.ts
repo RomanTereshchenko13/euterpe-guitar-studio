@@ -529,5 +529,10 @@ const I18N = {
     ph_help:'Description'
   }
 };
-let lang = 'uk';
-function t(k){ return I18N[lang][k]; }
+/** a key every language defines (lint and the smoke suite keep uk and en symmetric) */
+type I18nKey = keyof typeof I18N.uk;
+type Lang = keyof typeof I18N;
+let lang: Lang = 'uk';
+/* The string for key `k` in the current language. Keys are also built at runtime
+   (t('sp_st_'+id)), so `k` is any string; lint checks that each literal key exists. */
+function t(k: I18nKey | (string & {})): string { return (I18N[lang] as Record<string, string>)[k]; }
