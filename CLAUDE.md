@@ -73,7 +73,7 @@ Skills: `release`, `preflight` (every gate), `visual-review`, `add-i18n-string`,
 | `16-pwa` | service worker + install prompt |
 
 Also: `src/styles.css`, `src/index.template.html` (markers `@@STYLES@@` `@@SCRIPT@@`
-`@@FAVICON@@` `@@VERSION@@`), `src/sw.template.js`, `src/icons/icon.svg`.
+`@@FAVICON@@` `@@VERSION@@`), `src/sw.template.js`, `src/icons/*.svg` (app icon, maskable icon, favicon, logo).
 
 ## Traps
 
