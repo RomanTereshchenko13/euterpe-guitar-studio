@@ -1,9 +1,3 @@
-## v2.17.0 — 2026-10-09
-
-- Fewer, better drills: Rhythm by ear, Chord tones over changes and Call & response are gone — for chord tones over a band, open Arpeggio and press "Jam over this" — and your history from them is kept.
-- One tuner: Settings ▸ Tools ▸ Tuner listens through the microphone, and "Tune by ear" in the same panel plays each open string when there is no mic.
-- Triads are now a switch on Chord tones that shows the triad inside the chosen chord; the Identify view and share links were removed, and an old share link still opens the app.
-
 ## v2.16.0 — 2026-10-08
 
 - Settings ▸ Progress can export your practice history and preferences to a file on your device and import it back, on a new phone or after clearing the browser.

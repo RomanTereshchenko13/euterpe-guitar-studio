@@ -19,7 +19,7 @@ function applyPartVolumes(){
   fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
 }
 function audio(){
-  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); }
+  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); loadSamples(); }
   if(actx && actx.state==='suspended'){ actx.resume(); }
   return actx;
 }
@@ -127,12 +127,64 @@ function ksBuffer(freq, wound){
   }
   ksCache[key]=buf; return buf;
 }
+/* ---- recorded guitar (v3.0) ----
+   Fifteen steel-string notes (Meta Steel Guitar, CC0; src/samples/README.md), one every
+   three semitones, embedded by build.js as base64 so nothing is fetched. They decode once,
+   on the first sound; each note plays the nearest recording at its pitch (at most a
+   semitone and a half away). Until they are decoded, or where decoding is missing (tests),
+   the Karplus-Strong string below plays instead. */
+const SAMPLE_DATA = '@@SAMPLES@@';
+const sampleBufs = {};
+let samplesState = 'idle';
+function loadSamples(){
+  if(samplesState!=='idle') return;
+  if(!actx || typeof actx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ samplesState='off'; return; }
+  samplesState='loading';
+  const keys=Object.keys(SAMPLE_DATA); let left=keys.length;
+  keys.forEach(k=>{
+    try{
+      const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const done=()=>{ if(--left===0) samplesState='ready'; };
+      const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
+      if(p && p.catch) p.catch(()=>{});
+    }catch(e){ if(--left===0) samplesState='ready'; }
+  });
+}
+function nearestSample(midi){
+  let best=null, d=99;
+  for(const k in sampleBufs){ const dd=Math.abs(midi-k); if(dd<d){ d=dd; best=+k; } }
+  return d<=1.5 ? best : null;
+}
+/* one recorded note: the sample at its pitch, softer and darker on a light touch, held for
+   `dur` and then let go; the recording carries its own pick and body */
+function samplePluck(midi, base, when, dur, vel){
+  const ctx=actx, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
+  src.playbackRate.value=Math.pow(2, (midi-base)/12);
+  if(src.detune) src.detune.value=(Math.random()*6-3);
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;
+  lp.frequency.value=2200+7800*vel;
+  // the bus colours notes like a guitar body; a recording already has one, so take back
+  // the bus's low boost
+  const shelf=ctx.createBiquadFilter(); shelf.type='lowshelf'; shelf.frequency.value=180; shelf.gain.value=-4;
+  const g=ctx.createGain(), peak=0.62*(0.45+0.55*vel);
+  const end=when+Math.min(dur, 2.6);
+  g.gain.setValueAtTime(peak, when);
+  g.gain.setValueAtTime(peak, end);
+  g.gain.exponentialRampToValueAtTime(0.0001, end+0.3);
+  const pan=makePanner(panForMidi(midi));
+  src.connect(lp); lp.connect(shelf); shelf.connect(g);
+  if(pan){ g.connect(pan); pan.connect(backing); } else { g.connect(backing); }
+  src.start(when); src.stop(end+0.35);
+}
 function pluck(midi, t0, dur, vel){ const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
 function pluckAt(midi, when, dur, vel){
   const ctx=audio(); if(!ctx) return;
   dur=dur||1.5;
   vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (0.94+Math.random()*0.12)));  // touch of humanization
   const now=when;
+  const sm=nearestSample(midi);
+  if(sm!=null){ samplePluck(midi, sm, now, dur, vel); return; }
   const freq=440*Math.pow(2,(midi-69)/12);
   const wound = freq<185 ? 1 : (freq<300 ? 0.5 : 0);     // register-based string character (wound low → plain high)
   const src=ctx.createBufferSource(); src.buffer=ksBuffer(freq, wound);

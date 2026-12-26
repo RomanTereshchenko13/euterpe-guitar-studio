@@ -221,9 +221,19 @@ const CHANGELOG = new Function('return ' + arrMatch[1])();
 const CHANGELOG_KEEP = 5;
 const changelogJs = 'const CHANGELOG = ' + JSON.stringify(CHANGELOG.slice(0, CHANGELOG_KEEP)) + ';\n';
 
+// Guitar samples (src/samples/gs-<midi>.mp3) go into the bundle as base64, so the app
+// stays one file that fetches nothing: 05-audio.js holds the token '@@SAMPLES@@'.
+const samplesDir = path.join(root, 'src', 'samples');
+const samples = {};
+if (fs.existsSync(samplesDir)) {
+  fs.readdirSync(samplesDir).filter(f => /^gs-\d+\.mp3$/.test(f)).forEach(f => {
+    samples[f.match(/\d+/)[0]] = fs.readFileSync(path.join(samplesDir, f)).toString('base64');
+  });
+}
 const jsRaw = jsFiles
   .map(f => (f === '02-changelog.js' ? changelogJs : fs.readFileSync(path.join(jsDir, f), 'utf8')))
-  .join('');
+  .join('')
+  .replace("'@@SAMPLES@@'", () => JSON.stringify(samples));
 
 // Strip comments for the bundle, but only if the result still compiles — a
 // scanner bug must degrade to "shipped the comments", never to a broken app.
