@@ -21,12 +21,26 @@ const ITEMS_MAX = 5000;     // hard cap so a tampered store can't grow unbounded
 const IDS_MAX = 400;        // ditto for the per-id best table
 const ID_MAX = 64;          // max stable-id length
 
-function newLearner(){ return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
+/** one recall item's history: SM-2-lite state, plus `top` (best streak) since 3.0.3 */
+interface LItem { seen: number; correct: number; streak: number; ease: number; due: number; top?: number }
+/** one finished run; `err` is a scored run's mean absolute timing error in ms */
+interface LSession { t: number; drill: string; score: number; err?: number }
+interface LBest { score: number; t: number; err?: number }
+interface Learner { v: number; items: Record<string, LItem>; sessions: LSession[]; best: Record<string, LBest> }
+type TrendDir = 'up' | 'down' | 'flat';
+interface Trend {
+  id: string; n: number; scored: number; unit: string; better: 'low' | 'high';
+  last: number | null; lastT: number; best: number | null; bestErr: number | null; lastErr: number | null;
+  dir: TrendDir; staleDays: number | null;
+}
+interface DueEntry { track: string; ns: string; kind: 'recall' | 'perf'; n: number; reason: 'due' | 'new' | 'stale' | 'slipping' }
+interface NextUp { track: string; reason: DueEntry['reason'] | 'any'; n: number }
+function newLearner(): Learner { return { v: LEARNER_V, items: {}, sessions: [], best: {} }; }
 // loadState() replaces this with the normalized saved model at boot
 let learner = newLearner();
 
 // fetch-or-create the per-item record for a stable id
-function learnerItem(id){
+function learnerItem(id: string): LItem {
   let it = learner.items[id];
   if(!it) it = learner.items[id] = { seen:0, correct:0, streak:0, ease:SRS_EASE_START, due:0 };
   return it;
@@ -34,7 +48,7 @@ function learnerItem(id){
 
 // SM-2-lite interval: 1d, 6d, then ×ease each rep. Derived from streak + ease rather
 // than stored, so the item shape stays {seen,correct,streak,ease,due}.
-function srsInterval(streak, ease){
+function srsInterval(streak: number, ease: number): number {
   if(streak<=1) return DAY_MS;
   if(streak===2) return 6*DAY_MS;
   return Math.round(6*DAY_MS * Math.pow(ease, streak-2));
@@ -46,7 +60,7 @@ function srsInterval(streak, ease){
 // has none, and reads as its current streak). The review queue still runs on `streak`;
 // a drill's level reads `top`, so one miss sends the item back for review without
 // taking a level away (itemTop).
-function recordAttempt(id, correct, now){
+function recordAttempt(id: string, correct: boolean, now?: number): LItem {
   now = (typeof now==='number') ? now : Date.now();
   const it = learnerItem(id);
   it.seen++;
@@ -64,10 +78,10 @@ function recordAttempt(id, correct, now){
 }
 
 /* the longest streak an item ever had: what a drill's level is counted on */
-function itemTop(id){ const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
+function itemTop(id: string): number { const it=learner.items[id]; return it ? Math.max(it.streak, it.top || 0) : 0; }
 
 // ids due now (optionally by id prefix), most overdue first
-function dueItems(now, prefix){
+function dueItems(now?: number, prefix?: string): string[] {
   now = (typeof now==='number') ? now : Date.now();
   return Object.keys(learner.items)
     .filter(id => (!prefix || id.indexOf(prefix)===0) && learner.items[id].due <= now)
@@ -77,10 +91,10 @@ function dueItems(now, prefix){
 /* Append a finished session (newest last), update the personal best, then prune.
    `extra.err` is a scored run's mean absolute timing error in ms, kept alongside the
    score rather than replacing it, so `score` means the same thing in old history. */
-function recordSession(drill, score, now, extra){
+function recordSession(drill: string, score: number, now?: number, extra?: { err?: number } | null): void {
   now = (typeof now==='number') ? now : Date.now();
   const id = String(drill);
-  const s = { t: now, drill: id, score: lNum(score, 0) };
+  const s: LSession = { t: now, drill: id, score: lNum(score, 0) };
   if(extra && typeof extra==='object' && typeof extra.err==='number' && isFinite(extra.err))
     s.err = Math.max(0, extra.err);
   learner.sessions.push(s);
@@ -89,9 +103,9 @@ function recordSession(drill, score, now, extra){
   progressPersist();   // 13-backup.js: there is now something worth keeping
 }
 /* Keep the newest SESS_PER_ID of each session id, then trim to the global ceiling. */
-function pruneSessions(){
-  const seen = {};
-  const keep = [];
+function pruneSessions(): void {
+  const seen: Record<string, number> = {};
+  const keep: LSession[] = [];
   for(let i=learner.sessions.length-1; i>=0; i--){        // newest → oldest
     const s = learner.sessions[i], n = (seen[s.drill]||0);
     if(n >= SESS_PER_ID) continue;
@@ -102,7 +116,7 @@ function pruneSessions(){
 }
 /* The personal best is STORED, not derived: it must outlive the history it came
    from. Direction comes from the registry track, defaulting to "higher is better". */
-function learnerNoteBest(id, s){
+function learnerNoteBest(id: string, s: LSession): void {
   const tr = trackBySess(sessNs(id));
   const low = !!(tr && tr.better==='low');
   const cur = learner.best[id];
@@ -117,7 +131,7 @@ function learnerNoteBest(id, s){
   if(typeof s.err==='number' && (typeof b.err!=='number' || s.err < b.err)) b.err = s.err;
 }
 // the stored personal best for one session id, or null
-function learnerBest(id){ return learner.best[String(id)] || null; }
+function learnerBest(id: string): LBest | null { return learner.best[String(id)] || null; }
 
 /* ---- the trend ----
    Turns a session id (or a whole namespace) into: latest, best, timing error and
@@ -130,7 +144,7 @@ function learnerBest(id){ return learner.best[String(id)] || null; }
    better, from the runs that have one; its other runs still count for when it was last
    played (`n`, staleness), so a coach run keeps it from falling due. */
 const TREND_EPS = 0.03;
-function learnerTrend(idOrNs, now){
+function learnerTrend(idOrNs: string, now?: number): Trend {
   now = (typeof now==='number') ? now : Date.now();
   const key = String(idOrNs);
   // exact session id first; fall back to every session in that namespace (and its family)
@@ -140,9 +154,9 @@ function learnerTrend(idOrNs, now){
   const tr = trackBySess(exact ? sessNs(key) : key);
   const byErr = !!(tr && tr.metric==='err');
   const low = byErr || !!(tr && tr.better==='low');
-  const val = byErr ? (s=>s.err) : (s=>s.score);
+  const val = byErr ? ((s: LSession)=>s.err!) : ((s: LSession)=>s.score);
   const scored = byErr ? runs.filter(s=>typeof s.err==='number') : runs;
-  const out = { id:key, n:runs.length, scored:scored.length, unit:byErr ? 'ms' : (tr&&tr.unit)||'', better:low?'low':'high',
+  const out: Trend = { id:key, n:runs.length, scored:scored.length, unit:byErr ? 'ms' : (tr&&tr.unit)||'', better:low?'low':'high',
                 last:null, lastT:0, best:null, bestErr:null, lastErr:null,
                 dir:'flat', staleDays:null };
   if(!runs.length) return out;
@@ -152,17 +166,17 @@ function learnerTrend(idOrNs, now){
   out.staleDays = Math.max(0, (now - last.t) / DAY_MS);
   // the stored best when there is one (it outlives the buffer), else the buffer's own
   const stored = exact ? learnerBest(key) : null;
-  const errs = runs.filter(s=>typeof s.err==='number').map(s=>s.err);
+  const errs = runs.filter(s=>typeof s.err==='number').map(s=>s.err!);
   if(stored && typeof stored.err==='number') errs.push(stored.err);
   if(errs.length) out.bestErr = Math.min.apply(null, errs);
   if(!scored.length) return out;
   out.last = val(scored[scored.length-1]);
   out.best = byErr ? out.bestErr : stored ? stored.score
-    : scored.reduce((b,s)=> b===null ? s.score : (low ? Math.min(b,s.score) : Math.max(b,s.score)), null);
+    : scored.reduce<number | null>((b,s)=> b===null ? s.score : (low ? Math.min(b,s.score) : Math.max(b,s.score)), null);
   // direction: recent mean vs the mean of what came before it
   if(scored.length >= 2){
     const cut = Math.max(1, scored.length - PERF_TREND_N);
-    const mean = a => a.reduce((x,s)=>x+val(s), 0) / a.length;
+    const mean = (a: LSession[]) => a.reduce((x,s)=>x+val(s), 0) / a.length;
     const recent = mean(scored.slice(cut)), earlier = mean(scored.slice(0, cut));
     const delta = (recent - earlier) * (low ? -1 : 1);
     const scale = Math.abs(earlier) || 1;
@@ -187,23 +201,23 @@ function learnerStats(){
    `due` is the ordered queue (recall first — an overdue item is a fact, a cold drill a
    suggestion). Tracks no longer registered are skipped, so a cut drill's history stays
    stored but is never offered. */
-function reviewNamespaces(){
+function reviewNamespaces(): string[] {
   return drillTracks()
-    .filter(tr => tr.kind==='recall' && tr.items).map(tr => tr.items);
+    .filter(tr => tr.kind==='recall' && tr.items).map(tr => tr.items!);
 }
-function learnerReview(now){
+function learnerReview(now?: number): { total: number; by: Record<string, number>; top: string | null; due: DueEntry[] } {
   now=(typeof now==='number')?now:Date.now();
   const nss=reviewNamespaces();
-  const by={}; nss.forEach(ns=>by[ns]=0); let total=0;
+  const by: Record<string, number>={}; nss.forEach(ns=>by[ns]=0); let total=0;
   Object.keys(learner.items).forEach(id=>{
-    if(learner.items[id].due>now) return;
+    if(learner.items[id].due>now!) return;
     const ns=id.slice(0, id.indexOf(':'));
     if(by[ns]===undefined) return;
     by[ns]++; total++;
   });
-  let top=null, max=0; nss.forEach(ns=>{ if(by[ns]>max){ max=by[ns]; top=ns; } });
+  let top: string | null=null, max=0; nss.forEach(ns=>{ if(by[ns]>max){ max=by[ns]; top=ns; } });
   // the ordered queue: overdue recall namespaces, then cold or slipping performance tracks
-  const due=[];
+  const due: DueEntry[]=[];
   nss.slice().sort((a,b)=>by[b]-by[a]).forEach(ns=>{
     if(by[ns]>0){ const tr=trackByItems(ns); due.push({ track:tr?tr.id:ns, ns, kind:'recall', n:by[ns], reason:'due' }); }
   });
@@ -211,14 +225,14 @@ function learnerReview(now){
     if(tr.kind!=='perf' || !tr.sess) return;
     const tn=learnerTrend(tr.sess, now);
     if(!tn.n){ due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'new' }); return; }
-    if(tn.staleDays >= PERF_STALE_DAYS) due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'stale' });
+    if(tn.staleDays! >= PERF_STALE_DAYS) due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'stale' });
     else if(tn.dir==='down') due.push({ track:tr.id, ns:tr.sess, kind:'perf', n:0, reason:'slipping' });
   });
   return { total, by, top, due };
 }
 /* What to practise next: the head of the review queue (overdue recall first, then an
    untried, cold or slipping performance track); with nothing due, the first drill. */
-function nextUp(now){
+function nextUp(now?: number): NextUp | null {
   /* a fresh profile starts where the app's foundation is: the track that says it comes
      first (the fretboard), not whichever untried drill registered first */
   if(!learner.sessions.length && !Object.keys(learner.items).length){
@@ -231,7 +245,7 @@ function nextUp(now){
   return tr ? { track:tr.id, reason:'any', n:0 } : null;
 }
 /* Open a track by id, via the registry's own `start`. */
-function startTrack(id){
+function startTrack(id: string): boolean {
   const tr = trackById(id);
   if(!tr) return false;
   /* The ONE door into a drill (cards, Next up, progress rows, seams), so the header can
@@ -245,7 +259,7 @@ function startTrack(id){
    tiers — then the aggregates as a footer. What to do next is the Next-up card's. */
 
 // a track's latest score, in its own unit
-function trendScore(tn){
+function trendScore(tn: { last: number | null; unit?: string }): string {
   if(tn.last===null) return '';
   const v=Math.round(tn.last);
   if(tn.unit==='pct') return v+'%';
@@ -254,24 +268,24 @@ function trendScore(tn){
   return String(v);
 }
 // ▲ / ▼ / → , already oriented by the track's `better`
-function trendArrow(dir){ return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
+function trendArrow(dir: TrendDir): string { return dir==='up' ? '▲' : dir==='down' ? '▼' : '→'; }
 
-function renderProgressInto(hostId){
+function renderProgressInto(hostId: string): void {
   const host=document.getElementById(hostId); if(!host) return;
   const s=learnerStats();
   // nothing to show yet: the whole card stands down rather than say "no practice yet"
-  const card=host.closest('.practice-progress-card');
+  const card=host.closest<HTMLElement>('.practice-progress-card');
   const empty=!s.seen && !s.sessions;
   if(card) card.hidden=empty;
   if(empty){ host.innerHTML=''; return; }
-  const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const esc=(x: unknown)=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   let html='';
 
   /* a row per track you have run, most recent first; untouched tracks are left to the
      cards below */
   const rows=drillTracks()
     .filter(tr=>tr.sess)
-    .map(tr=>({ tr, tn:learnerTrend(tr.sess) }))
+    .map(tr=>({ tr, tn:learnerTrend(tr.sess!) }))
     .filter(x=>x.tn.n>0)
     .sort((a,b)=>b.tn.lastT-a.tn.lastT);
   if(rows.length){
@@ -285,7 +299,7 @@ function renderProgressInto(hostId){
       /* a real <button> with data-track, so the row opens its drill (the delegated
          #practice-home listener handles it) */
       return '<button type="button" class="pp-row" data-track="'+esc(tr.id)+'">'+
-        '<span class="pp-row-name">'+esc(t(tr.label))+'</span>'+
+        '<span class="pp-row-name">'+esc(t(tr.label!))+'</span>'+
         '<span class="pp-row-val">'+(tn.last===null ? esc(t('prog_unscored')) : esc(trendScore(tn))+
           ' <span class="pp-dir '+tn.dir+'">'+trendArrow(tn.dir)+'</span>')+'</span>'+
         '<span class="pp-row-sub">'+esc(sub.join(' · '))+'</span>'+
@@ -293,7 +307,7 @@ function renderProgressInto(hostId){
     }).join('');
   }
 
-  const stat=(val,lab)=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
+  const stat=(val: string | number,lab: string)=>'<div class="pp-stat"><div class="pp-val">'+val+'</div><div class="pp-lab">'+lab+'</div></div>';
   const act=learnerActivity();
   html+='<div class="pp-stats">'+
     // with no answer judged yet (only bars-counted runs) there is no accuracy to show
@@ -306,9 +320,9 @@ function renderProgressInto(hostId){
 }
 
 // distinct calendar days practised in the last `win` days (default 7)
-function learnerActivity(now, win){
+function learnerActivity(now?: number, win?: number): { days: number; window: number } {
   now=(typeof now==='number')?now:Date.now(); win=win||7;
-  const cutoff=now-win*DAY_MS, days={};
+  const cutoff=now-win*DAY_MS, days: Record<number, 1>={};
   learner.sessions.forEach(s=>{ if(s.t>=cutoff && sessCounts(s)) days[Math.floor(s.t/DAY_MS)]=1; });
   return { days: Object.keys(days).length, window: win };
 }
@@ -321,36 +335,36 @@ const DAILY_GOAL = 3;          // drills a day
    many bars (~16 s at 120 BPM): opening a drill, pressing ▶ and leaving after a few bars
    is not a practised drill. It is still kept in the history, as what it was. */
 const GOAL_MIN_BARS = 8;
-function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
-function sessCounts(s){
+function localDay(t: number): number { const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function sessCounts(s: LSession): boolean {
   const tr=trackBySess(sessNs(s.drill));
   if(tr && tr.kind==='perf' && tr.unit==='bars') return s.score >= GOAL_MIN_BARS;
   return true;
 }
-function trackRunOn(tr, day){
+function trackRunOn(tr: DrillTrack | null | undefined, day: number): boolean {
   if(!tr || !tr.sess) return false;
   const fam=sessFamily(tr.sess);
   return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)) && sessCounts(s));
 }
 // drills finished today, and the run of consecutive days with practice (today, or up to
 // yesterday while today is still open)
-function learnerToday(now){
+function learnerToday(now?: number): { done: number; goal: number; streak: number } {
   now=(typeof now==='number')?now:Date.now();
   const counted=learner.sessions.filter(sessCounts);
   const today=localDay(now), days=new Set(counted.map(s=>localDay(s.t)));
   const done=counted.filter(s=>localDay(s.t)===today).length;
   let streak=0;
   for(let i=days.has(today)?0:1; i<400; i++){
-    if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
+    if(days.has(localDay(now! - i*DAY_MS))) streak++; else break;
   }
   return { done, goal:DAILY_GOAL, streak };
 }
 
 // ---- bounds-checked restore ----
-function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
-function lNum(v, def){ return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
-function lClampNum(v, lo, hi, def){ return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
-function normalizeLearner(raw){
+function lInt(v: unknown, def?: number): number { return (Number.isFinite(v) && Math.floor(v as number)===v) ? v as number : (def||0); }
+function lNum(v: unknown, def?: number): number { return (typeof v==='number' && isFinite(v)) ? v : (def||0); }
+function lClampNum(v: unknown, lo: number, hi: number, def: number): number { return (typeof v==='number' && isFinite(v)) ? Math.min(hi, Math.max(lo, v)) : def; }
+function normalizeLearner(raw: any): Learner {
   const out = newLearner();
   if(!raw || typeof raw!=='object') return out;
   /* Version gate: v1 → v2 is purely additive (see below); anything older or newer than
@@ -377,10 +391,10 @@ function normalizeLearner(raw){
   }
   if(Array.isArray(raw.sessions)){
     out.sessions = raw.sessions
-      .filter(s => s && typeof s==='object' && Number.isFinite(s.t))
+      .filter((s: any) => s && typeof s==='object' && Number.isFinite(s.t))
       .slice(-SESS_MAX)
-      .map(s => {
-        const o = { t: s.t, drill: typeof s.drill==='string' ? s.drill.slice(0,32) : '', score: lNum(s.score, 0) };
+      .map((s: any) => {
+        const o: LSession = { t: s.t, drill: typeof s.drill==='string' ? s.drill.slice(0,32) : '', score: lNum(s.score, 0) };
         // optional since v2; a v1 entry simply doesn't have one
         if(typeof s.err==='number' && isFinite(s.err)) o.err = Math.max(0, s.err);
         return o;
@@ -393,7 +407,7 @@ function normalizeLearner(raw){
       if(++n > IDS_MAX) break;
       const b=raw.best[id];
       if(!b || typeof b!=='object' || !Number.isFinite(b.score)) continue;
-      const o = { score: b.score, t: Math.max(0, lInt(b.t, 0)) };
+      const o: LBest = { score: b.score, t: Math.max(0, lInt(b.t, 0)) };
       if(typeof b.err==='number' && isFinite(b.err)) o.err = Math.max(0, b.err);
       out.best[id] = o;
     }

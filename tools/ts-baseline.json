@@ -1,11 +1,8 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 97,
+  "total": 93,
   "errors": {
     "src/js/audio/06-backing.js | TS2339 | Property 'offsetWidth' does not exist on type 'Element'.": 1,
-    "src/js/practice/13-drill-registry.js | TS2339 | Property 'focus' does not exist on type 'Element'.": 1,
-    "src/js/practice/13-drill-registry.js | TS2339 | Property 'onclick' does not exist on type 'Element'.": 2,
-    "src/js/practice/13-learner.js | TS2339 | Property 'hidden' does not exist on type 'Element'.": 1,
     "src/js/practice/14-calibration.js | TS2339 | Property 'disabled' does not exist on type 'HTMLElement'.": 2,
     "src/js/practice/14-calibration.js | TS2339 | Property 'value' does not exist on type 'HTMLElement'.": 3,
     "src/js/practice/14-drill-degrees.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,

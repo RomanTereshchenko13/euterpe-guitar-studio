@@ -11,6 +11,18 @@
    Slot 13, before the slot-14 drills that use it: `const SC_*` would be in the TDZ
    for a drill touching it at load time. */
 
+/** what onsetMatch / onsetScore (14-onset.js) return; the note check adds wrong/unheard */
+interface OnsetHit { expected: number; actual: number; err: number }
+interface OnsetMatch { hits: OnsetHit[]; missed: number[]; extra: number[]; wrong?: number; unheard?: number }
+interface OnsetScore { n: number; meanAbsMs: number; biasMs: number; spreadMs: number; hitRate: number; extra: number; wrong?: number; unheard?: number }
+interface PitchMark { t: number; midi: number }
+interface ScoredCfg {
+  micId: string; statusId: string; scoreId: string;
+  tol?: () => number; countKey?: string | (() => string);
+  onChange?: () => void; pitch?: boolean;
+}
+/** the test seam's listening window: what was asked, heard and sounded, and its edges */
+interface ScoredWin { want?: (number | null)[]; pitches?: PitchMark[]; sounds?: number[]; from?: number | null; to?: number | null }
 const SC_TOL_MAX = 0.12;    // s — past this a "hit" stops meaning the slot you aimed at
 const SC_MAX_MARKS = 512;   // ring cap per run, so a long session can't grow without bound
 
@@ -18,7 +30,7 @@ const SC_MAX_MARKS = 512;   // ring cap per run, so a long session can't grow wi
    or undefined when there is nothing honest to record — no mic tier, no hits, a run the
    self-hearing guard refused, or an uncalibrated run. Storing those would chart the
    app's own click, or a device change, as progress. */
-function scoredErr(score){
+function scoredErr(score: OnsetScore | null | undefined): { err: number } | undefined {
   if(!score || !score.n || !isFinite(score.meanAbsMs)) return undefined;
   if(onsetSelfHeard(score)) return undefined;
   if(!calMeasured()) return undefined;
@@ -29,7 +41,7 @@ function scoredErr(score){
    window [from, to] — both already on the corrected clock — and with no sound of the
    app's own within `tol` of them. Slots outside are dropped, not missed: a slot the mic
    could not have heard is not a slot the player failed to play. */
-function scoredSlots(grid, sounds, from, to, tol){
+function scoredSlots(grid: number[], sounds: number[], from: number, to: number, tol: number): number[] {
   return grid.filter(g => g >= from && g <= to && !sounds.some(x => Math.abs(x - g) < tol));
 }
 
@@ -45,15 +57,15 @@ function scoredSlots(grid, sounds, from, to, tol){
    with none is not checked); `pitches` are [{ t, midi }] on the hits' clock. */
 const SC_PITCH_LAG = 0.4;     // s: attack → locked pitch, at most (~80 ms lock + the analyser's window, with room)
 const SC_PITCH_EARLY = 0.015; // s: a pitch timestamped a hair before its attack still belongs to it
-function scoredNoteCheck(match, wantAt, pitches){
+function scoredNoteCheck(match: OnsetMatch, wantAt: Map<number, number>, pitches: PitchMark[] | null | undefined): OnsetMatch & { wrong: number; unheard: number } {
   const hits = match.hits.slice().sort((a,b) => a.actual - b.actual);
-  const got = hits.map(() => []);
+  const got = hits.map((): number[] => []);
   (pitches || []).forEach(p => {
     let k = -1;
     for(let i = 0; i < hits.length; i++){ if(hits[i].actual <= p.t + SC_PITCH_EARLY) k = i; else break; }
     if(k >= 0 && p.t - hits[k].actual <= SC_PITCH_LAG) got[k].push(p.midi);
   });
-  const out = { hits:[], missed:match.missed.slice(), extra:match.extra.slice(), wrong:0, unheard:0 };
+  const out = { hits:[] as OnsetHit[], missed:match.missed.slice(), extra:match.extra.slice(), wrong:0, unheard:0 };
   hits.forEach((h, i) => {
     const want = wantAt.get(h.expected);
     if(want == null || got[i].some(m => m === want || Math.abs(m - want) === 12)){ out.hits.push(h); return; }
@@ -81,17 +93,17 @@ function scoredNoteCheck(match, wantAt, pitches){
    detector inside the listening window (the mic was open; the run had not stopped), and
    when the app put no sound of its own inside its window (sounded()): on speakers the mic
    hears that sound exactly on the grid and would score it instead of the player. */
-function scoredRun(cfg){
-  const st = { on:false, ready:false, asking:false, live:false, grid:[], heard:[], sounds:[],
-               want:[], pitches:[], pitchLive:null, pitchAsking:false,
-               off:null, held:false, from:Infinity, to:Infinity, pinned:false, score:null };
+function scoredRun(cfg: ScoredCfg) {
+  const st = { on:false, ready:false, asking:false, live:false, grid:[] as number[], heard:[] as number[], sounds:[] as number[],
+               want:[] as (number | null)[], pitches:[] as PitchMark[], pitchLive:null as Extract<PitchListen, { ok: true }> | null, pitchAsking:false,
+               off:null as (() => void) | null, held:false, from:Infinity, to:Infinity, pinned:false, score:null as OnsetScore | null };
 
   function available(){ return onsetSupported(); }
-  function now(){ return actx ? actx.currentTime : 0; }
+  function now(): number { const ctx = actx as AudioContext | undefined; return ctx ? ctx.currentTime : 0; }
 
   /* An error is a reason plus what happens now: the drill goes on without a score, and
      pressing the mic again tries again. */
-  function status(key, err){
+  function status(key: string | null, err?: boolean){
     const el = document.getElementById(cfg.statusId); if(!el) return;
     if(key) el.dataset.key = key; else delete el.dataset.key;
     if(err) el.dataset.err = '1'; else delete el.dataset.err;
@@ -99,21 +111,21 @@ function scoredRun(cfg){
     el.classList.toggle('is-err', !!(key && err));
     el.hidden = !key;
   }
-  function statusText(key, err){ return t(key) + (err ? ' ' + t('mic_unscored') : ''); }
+  function statusText(key: string, err: boolean | undefined){ return t(key) + (err ? ' ' + t('mic_unscored') : ''); }
 
   /* open the mic (the gesture is the toggle's press) and subscribe once */
   function open(){
     if(st.held || st.asking) return;
     st.asking = true;
     status('mic_asking');
-    if(!st.off) st.off = onOnset(when => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
-    onsetStart().then(r => {
+    if(!st.off) st.off = onOnset((when: number) => { if(st.live && st.heard.length < SC_MAX_MARKS) st.heard.push(when); });
+    onsetStart().then((r: { ok: boolean; key?: string }) => {
       st.asking = false;
       if(!st.on){ if(r.ok) onsetStop(); return; }   // switched off while the prompt was up
       if(!r.ok){
         st.on = false;
         if(st.off){ st.off(); st.off = null; }
-        status(r.key, true);
+        status(r.key!, true);
         if(cfg.onChange) cfg.onChange();
         return;
       }
@@ -146,25 +158,25 @@ function scoredRun(cfg){
 
   /* a detected onset is late by the whole round trip: subtract it, or every player
      reads as dragging by the buffer size */
-  function compute(){
+  function compute(): OnsetScore | null {
     if(!st.on || !st.grid.length || !st.heard.length) return null;
     const offSec = calOffsetSec();
     const tol = Math.min(cfg.tol ? cfg.tol() : SC_TOL_MAX, SC_TOL_MAX);
     const grid = scoredSlots(st.grid, st.sounds, st.from - offSec, st.to - offSec - tol, tol);
     if(!grid.length) return null;
     const actual = st.heard.map(x => x - offSec);
-    let match = onsetMatch(grid, actual, tol);
+    let match: OnsetMatch = onsetMatch(grid, actual, tol);
     if(cfg.pitch && st.want.some(m => m != null)){
-      const wantAt = new Map();
-      st.grid.forEach((g, i) => { if(st.want[i] != null) wantAt.set(g, st.want[i]); });
+      const wantAt = new Map<number, number>();
+      st.grid.forEach((g, i) => { if(st.want[i] != null) wantAt.set(g, st.want[i]!); });
       match = scoredNoteCheck(match, wantAt, st.pitches.map(p => ({ t:p.t - offSec, midi:p.midi })));
     }
-    const score = onsetScore(match);
+    const score: OnsetScore = onsetScore(match);
     if(match.wrong != null){ score.wrong = match.wrong; score.unheard = match.unheard; }
     return score;
   }
   /* the note check's line on the panel: how many slots were played on time but not as the note */
-  function notesRow(s){
+  function notesRow(s: OnsetScore){
     return s.wrong ? `<div class="sc-row"><span>${t('on_wrong_notes')}</span><b>${s.wrong}</b></div>` : '';
   }
 
@@ -225,7 +237,7 @@ function scoredRun(cfg){
       if(st.on){ open(); if(!calMeasured()) calOffer(); }
       else { close(); status(null); }
     },
-    setOn(v){ st.on = !!v; },
+    setOn(v: unknown){ st.on = !!v; },
     /* called from the drill's play(); a scored run with the latency unknown offers the box */
     begin(){
       st.grid = []; st.heard = []; st.sounds = []; st.want = []; st.pitches = []; st.score = null; st.live = true;
@@ -233,13 +245,13 @@ function scoredRun(cfg){
       if(st.on){ if(!calMeasured()) calOffer(); if(!st.held) open(); }
     },
     /* called from the drill's tick with the time it scheduled the slot for */
-    mark(when, midi){
+    mark(when: number, midi?: number | null){
       if(!st.on || !st.live || st.grid.length >= SC_MAX_MARKS) return;
       st.grid.push(when); st.want.push(midi == null ? null : midi);
     },
     /* called from the drill's tick for a sound the app itself makes while scoring (a click
        it keeps): no slot inside that sound's window is scored */
-    sounded(when){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
+    sounded(when: number){ if(st.on && st.live && st.sounds.length < SC_MAX_MARKS) st.sounds.push(when); },
     /* called from the drill's stop() — returns the score and keeps it for the panel */
     end(){ st.live = false; if(!st.pinned) st.to = now(); st.score = compute(); return st.score; },
     /* belt and braces on exit: never leave the mic open behind a closed drill. The toggle
@@ -266,7 +278,7 @@ function scoredRun(cfg){
       if(el && !el.hidden && el.dataset.key) el.textContent = statusText(el.dataset.key, !!el.dataset.err);
     },
     // test seams — the harness drives a scored run with no microphone attached
-    _set(grid, heard, win){
+    _set(grid: number[], heard: number[], win?: ScoredWin){
       st.grid = grid.slice(); st.heard = heard.slice();
       // win.want: the note asked at each slot (parallel to grid); win.pitches: [{ t, midi }]
       st.want = (win && win.want) ? win.want.slice() : [];

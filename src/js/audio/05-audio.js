@@ -3,6 +3,7 @@
    damping low-pass in the loop, so trebles fade faster than basses, like real strings.
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
+/** @type {AudioContext | undefined} */
 let actx, master, backing, leadTarget, cue, fx, dry, sampleBus, bass, groove, masterOut, busReady=false;
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */

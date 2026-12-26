@@ -45,26 +45,48 @@
    Slot 13 is load-bearing: DRILLS is a const, so it must exist before the slot-14
    drill files register into it. */
 
-const DRILLS = [];
+/** a track as a drill declares it (see the comment above) */
+interface TrackDef {
+  id: string; kind: 'recall' | 'perf'; label?: string;
+  items?: string; sess?: string; reads?: string[];
+  better?: 'high' | 'low'; unit?: 'pct' | 'bars'; metric?: 'err'; scored?: 'mic';
+  first?: boolean; arg?: unknown;
+}
+/** a registered drill (see the comment above) */
+interface Drill {
+  id: string; area?: string; setup?: string;
+  begin: (arg?: any) => void; end: () => void; isActive: () => boolean;
+  refreshLang?: () => void; onKey?: () => void;
+  key?: true | (() => boolean); chord?: true | (() => boolean); tempo?: true;
+  play?: () => void; playing?: () => boolean; playKey?: () => string;
+  mic?: () => boolean; micOn?: () => boolean; micListening?: () => boolean; onMic?: () => void;
+  latency?: false; tracks?: TrackDef[];
+}
+/** a track as the learner model reads it: the declaration plus the drill that hosts it */
+type DrillTrack = TrackDef & { drill: Drill };
+/** one "go back to what teaches this" button on a finished drill's summary */
+interface ReviewItem { label: string; open: () => void }
 
-function registerDrill(d){ DRILLS.push(d); return d; }
+const DRILLS: Drill[] = [];
+
+function registerDrill(d: Drill): Drill { DRILLS.push(d); return d; }
 
 // guarded, so one broken drill can never take down a mode switch
-function drillIsActive(d){ try{ return !!d.isActive(); }catch(_){ return false; } }
+function drillIsActive(d: Drill): boolean { try{ return !!d.isActive(); }catch(_){ return false; } }
 
 // the running drill, or null
-function activeDrill(){
+function activeDrill(): Drill | null {
   return DRILLS.find(drillIsActive) || null;
 }
 
 // end every running drill (leaving Practice)
-function exitAllDrills(){
+function exitAllDrills(): void {
   DRILLS.forEach(d=>{ if(drillIsActive(d)) drillClose(d); });
   drillShellLeft();
 }
 /* The header's Quit: the player abandons the drill. Both ways out (this and exitAllDrills) end in drillShellLeft(), so the header never keeps
    naming a drill that isn't running. Focus goes back to the card that opened it. */
-function quitDrill(){
+function quitDrill(): void {
   const d=activeDrill(), tr=curTrack;
   closePopSheets();   // a picker opened inside the drill does not follow you out
   if(d) drillClose(d);
@@ -72,7 +94,7 @@ function quitDrill(){
   focusTrackCard(tr);
 }
 /* Quit and a mode switch: the header stops naming a drill */
-function drillShellLeft(){
+function drillShellLeft(): void {
   setCurTrack(null); applyDrillCtx();
 }
 
@@ -81,7 +103,7 @@ function drillShellLeft(){
    (stop its clocks, release the mic, drop its state). Everything around them is here:
    one area shown and the home hidden, the header named and focused; on the way out the
    area hidden, the home repainted, focus back on the card. */
-function drillOpen(d, arg){
+function drillOpen(d: Drill | null | undefined, arg?: unknown): void {
   if(!d) return;
   DRILLS.forEach(o=>{ if(drillIsActive(o)) o.end(); });   // one drill at a time; Again restarts
   const home=document.getElementById('practice-home'); if(home) home.hidden=true;
@@ -95,18 +117,18 @@ function drillOpen(d, arg){
 /* A drill reopened later must not greet you with the last run's verdict ("Here it is:
    fret 7"), painted in whatever language was on then. Its live lines are emptied before
    begin(), which paints what the new run needs; a tone class (ok / warn / bad) goes too. */
-function clearStaleFeedback(d){
+function clearStaleFeedback(d: Drill | null | undefined): void {
   const a=d && d.area && document.getElementById(d.area); if(!a) return;
   a.querySelectorAll('.ff-feedback, .ec-feedback, .ear-feedback').forEach(el=>{ el.textContent=''; el.className=el.classList[0]; });
 }
-function drillClose(d){
+function drillClose(d: Drill): void {
   if(drillIsActive(d)) d.end();
   const a=d.area && document.getElementById(d.area); if(a) a.hidden=true;
   const home=document.getElementById('practice-home'); if(home) home.hidden=false;
   renderPractice();
 }
 /* A finished drill's Done: closes it like Quit, back to its card */
-function drillDone(d){
+function drillDone(d?: Drill | null): void {
   d = d || activeDrill(); if(!d) return;
   const tr=curTrack;
   closePopSheets();
@@ -114,16 +136,16 @@ function drillDone(d){
   setCurTrack(null); applyDrillCtx();
   focusTrackCard(tr);
 }
-function focusTrackCard(id){
+function focusTrackCard(id: string | null): void {
   if(!id) return;
-  const card=document.querySelector('#practice-home .drill-card[data-track="'+id+'"]');
+  const card=document.querySelector<HTMLElement>('#practice-home .drill-card[data-track="'+id+'"]');
   if(card && !card.closest('[hidden]')) card.focus();
 }
-function drillById(id){ return DRILLS.find(d=>d.id===id) || null; }
+function drillById(id: string): Drill | null { return DRILLS.find(d=>d.id===id) || null; }
 
 /* A run that counts: recorded, saved, the home behind the drill repainted, and the
    result said aloud in the live region — the summary and score lines are only seen. */
-function drillRecord(sessId, score, err){
+function drillRecord(sessId: string, score: number, err?: { err: number } | null): void {
   recordSession(sessId, score, undefined, err);
   saveState();
   renderPractice();
@@ -139,10 +161,10 @@ function drillRecord(sessId, score, err){
 
 /* The finite drills' summary (notes, ear): stats, a way back to what teaches the misses,
    Again and Done. `stats` is [[value, label]…]; Again reopens the same track. */
-function renderDrillSummary(hostId, activeId, o){
+function renderDrillSummary(hostId: string, activeId: string, o: { stats: [string | number, string][]; review?: ReviewItem[]; again: () => void }): void {
   const el=document.getElementById(hostId); if(!el) return;
   const act=document.getElementById(activeId); if(act) act.hidden=true;
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v: string | number,l: string)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   const review=o.review || [];
   el.innerHTML='<div class="drill-done-title">'+t('drill_complete')+'</div>'+
     '<div class="pp-stats">'+o.stats.map(s=>stat(s[0], s[1])).join('')+'</div>'+
@@ -150,17 +172,17 @@ function renderDrillSummary(hostId, activeId, o){
     '<div class="drill-actions"><button class="btn play" data-sum="again"></button><button class="btn" data-sum="done"></button></div>';
   el.hidden=false;
   wireDrillReview(el, review);
-  const ag=el.querySelector('[data-sum="again"]'); ag.textContent=t('drill_again'); ag.onclick=o.again;
-  const dn=el.querySelector('[data-sum="done"]');  dn.textContent=t('drill_done');  dn.onclick=()=>drillDone();
+  const ag=el.querySelector<HTMLElement>('[data-sum="again"]')!; ag.textContent=t('drill_again'); ag.onclick=o.again;
+  const dn=el.querySelector<HTMLElement>('[data-sum="done"]')!;  dn.textContent=t('drill_done');  dn.onclick=()=>drillDone();
   el.querySelectorAll('.pp-val').forEach(countUp);
 }
 /* a result counts up to its value, so the summary lands like a score; only with motion,
    so the text is final at once under reduced motion and in tests */
-function countUp(el){
+function countUp(el: Element): void {
   if(!motionOK()) return;
-  const txt=el.textContent, m=txt.match(/-?\d+(\.\d+)?/); if(!m) return;
+  const txt=el.textContent!, m=txt.match(/-?\d+(\.\d+)?/); if(!m) return;
   const to=parseFloat(m[0]), dec=m[1] ? m[1].length-1 : 0, t0=performance.now(), D=650;
-  const step=now=>{
+  const step=(now: number)=>{
     const k=Math.min(1, (now-t0)/D), e=1-Math.pow(1-k, 3);
     el.textContent=txt.replace(m[0], (to*e).toFixed(dec));
     if(k<1) requestAnimationFrame(step); else el.textContent=txt;
@@ -170,7 +192,7 @@ function countUp(el){
 
 /* The shared key picker changed the context key: tell the running drill to re-derive
    (bars, round, board). Drills with nothing key-dependent omit onKey. */
-function drillKeyChanged(){
+function drillKeyChanged(): void {
   const d=activeDrill();
   if(d && typeof d.onKey==='function'){ try{ d.onKey(); }catch(_){} }
 }
@@ -179,18 +201,18 @@ function drillKeyChanged(){
    Which track is running. Every door into a drill goes through startTrack(), so the
    header can name the TRACK the player picked — not the drill hosting it (ear
    training hosts two). */
-let curTrack = null;
-function setCurTrack(id){ curTrack = id || null; }
-function curTrackObj(){ return curTrack ? trackById(curTrack) : null; }
+let curTrack: string | null = null;
+function setCurTrack(id: string | null | undefined): void { curTrack = id || null; }
+function curTrackObj(): DrillTrack | null { return curTrack ? trackById(curTrack) : null; }
 
 // the setup and hint disclosures; one drill runs at a time, re-derived on every start
 let drillSetupOpen = true, drillHintOpen = false;
 /* Tracks the player has run at least once (persisted). The hint opens only on a
    first meeting: it is the only instruction a first-timer has. */
-let drillSeen = {};
+let drillSeen: Record<string, number> = {};
 
 // every drill's start(): the setup opens, the hint opens only if this track is new
-function drillShellEnter(){
+function drillShellEnter(): void {
   drillSetupOpen = true;
   const tr = curTrack;
   drillHintOpen = !(tr && drillSeen[tr]);
@@ -201,7 +223,7 @@ function drillShellEnter(){
    already used and a paragraph you have already read are the least useful things on
    screen while playing, and the stage moves up under the strip. Re-opening either
    mid-run is one tap. */
-function drillRunStarted(){
+function drillRunStarted(): void {
   if(!drillSetupOpen && !drillHintOpen) return;
   drillSetupOpen=false; drillHintOpen=false;
   applyDrillCtx();
@@ -210,14 +232,14 @@ function drillRunStarted(){
 /* A header button's word beside its icon: shown where the row has room (CSS hides it on
    a phone, where the icon and its tooltip/label carry it), so "what is this?" has an
    answer on sight. */
-function btnTxt(s){ return '<span class="btn-txt">'+s+'</span>'; }
+function btnTxt(s: string): string { return '<span class="btn-txt">'+s+'</span>'; }
 /* the setup handle's sliders */
 const SETUP_ICON='<svg class="ico-setup" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'+
   '<path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="2" fill="var(--bg-panel)"/><circle cx="13" cy="10" r="2" fill="var(--bg-panel)"/><circle cx="9" cy="15" r="2" fill="var(--bg-panel)"/></svg>';
 /* The header and the strip are derived from the running drill: the strip's key, chord
    and tempo chips and its ▶ from what the entry declares, the mic only when mic() says
    so. A drill declares what it needs and never touches this markup. */
-function applyDrillCtx(){
+function applyDrillCtx(): void {
   const d=activeDrill();
   const q=document.getElementById('drill-ctx-quit');
   if(q){ q.setAttribute('aria-label', t('drill_quit')); q.title=t('drill_quit'); }
@@ -274,7 +296,7 @@ function applyDrillCtx(){
 }
 /* is the running drill's mic really open (not just switched on, waiting on a prompt)?
    A drill that doesn't say is taken at its micOn(). */
-function drillMicListening(){
+function drillMicListening(): boolean {
   const d=activeDrill();
   if(!d) return false;
   const f = typeof d.micListening==='function' ? d.micListening : d.micOn;
@@ -282,42 +304,42 @@ function drillMicListening(){
   try{ return !!f(); }catch(_){ return false; }
 }
 /* is the running drill's scored tier switched on? */
-function drillMicOn(){
+function drillMicOn(): boolean {
   const d=activeDrill();
   if(!d || typeof d.micOn!=='function') return false;
   try{ return !!d.micOn(); }catch(_){ return false; }
 }
 // the shared mic button was pressed → hand it to whichever drill is running
-function drillMicToggle(){
+function drillMicToggle(): void {
   const d=activeDrill();
   if(d && typeof d.onMic==='function'){ try{ d.onMic(); }catch(_){} }
 }
 // the setup / hint disclosures, from the two header buttons
-function drillSetupToggle(){ drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
-function drillHintToggle(){ drillHintOpen=!drillHintOpen; applyDrillCtx(); }
+function drillSetupToggle(): void { drillSetupOpen=!drillSetupOpen; applyDrillCtx(); }
+function drillHintToggle(): void { drillHintOpen=!drillHintOpen; applyDrillCtx(); }
 
 /* ---- tracks: the learner model's view of the registry ----
    Read lazily (never cached): drills register at slot 14, after this file. */
-function drillTracks(){
-  const out=[];
+function drillTracks(): DrillTrack[] {
+  const out: DrillTrack[]=[];
   DRILLS.forEach(d=>{ (d.tracks||[]).forEach(tr=>{ out.push(Object.assign({ drill:d }, tr)); }); });
   return out;
 }
 // the track whose recall items live under this id namespace ("note", "interval")
-function trackByItems(ns){ return drillTracks().find(tr => tr.items===ns) || null; }
+function trackByItems(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.items===ns) || null; }
 // the track whose sessions are recorded under this drill-id namespace ("timing"), or
 // that carries it on from a drill it replaced ("comp" → rhythm)
-function trackBySess(ns){ return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
+function trackBySess(ns: string): DrillTrack | null { return drillTracks().find(tr => tr.sess===ns || (tr.reads||[]).includes(ns)) || null; }
 // the namespaces a track's history lives under: its own, then the ones it carries on
-function sessFamily(ns){ const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess].concat(tr.reads||[]) : [ns]; }
+function sessFamily(ns: string): string[] { const tr=drillTracks().find(x=>x.sess===ns); return tr ? [tr.sess!].concat(tr.reads||[]) : [ns]; }
 // a track by its own id
-function trackById(id){ return drillTracks().find(tr => tr.id===id) || null; }
+function trackById(id: string): DrillTrack | null { return drillTracks().find(tr => tr.id===id) || null; }
 /* Does this track listen? The card's one 🎤, derived from the registry, so a card can't
    claim a mic its drill doesn't have. */
-function trackMic(tr){ return !!(tr && tr.scored==='mic'); }
+function trackMic(tr: DrillTrack | null | undefined): boolean { return !!(tr && tr.scored==='mic'); }
 /* Session ids are "<namespace>:<variant>" ("timing:8ths"), except the ear tracks,
    which have no variant. One splitter, so every reader agrees. */
-function sessNs(drillId){
+function sessNs(drillId: unknown): string {
   const s=String(drillId||''), i=s.indexOf(':');
   return i<0 ? s : s.slice(0,i);
 }
@@ -325,17 +347,17 @@ function sessNs(drillId){
 /* A finished drill's way back to what teaches the misses: "Review on the neck" and one
    button per missed thing, each {label, open} where open() goes to that Reference view.
    Nothing missed, no row. */
-function drillReviewHTML(items){
+function drillReviewHTML(items: ReviewItem[]): string {
   if(!items.length) return '';
   return '<div class="drill-review"><span class="ctrl-label">'+t('sum_review')+'</span><div class="group">'+
     items.map((it,i)=>'<button type="button" class="btn dia" data-rv="'+i+'">'+it.label+' →</button>').join('')+'</div></div>';
 }
-function wireDrillReview(host, items){
-  host.querySelectorAll('[data-rv]').forEach(b=>{ b.onclick=()=>items[+b.dataset.rv].open(); });
+function wireDrillReview(host: HTMLElement, items: ReviewItem[]): void {
+  host.querySelectorAll<HTMLElement>('[data-rv]').forEach(b=>{ b.onclick=()=>items[+b.dataset.rv!].open(); });
 }
 
 // show the practice home and hide every drill area
-function showDrillHome(){
+function showDrillHome(): void {
   const home=document.getElementById('practice-home');
   if(home) home.hidden=false;
   setCurTrack(null);
@@ -347,6 +369,6 @@ function showDrillHome(){
 }
 
 /* re-paint the drill in flight, on a language switch or a meter change */
-function refreshDrillsLang(){
+function refreshDrillsLang(): void {
   DRILLS.forEach(d=>{ if(typeof d.refreshLang==='function' && drillIsActive(d)) d.refreshLang(); });
 }

@@ -195,7 +195,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getSamplesState:()=>samplesState, getSampleBufs:()=>sampleBufs, getBandBufs:()=>bandBufs,
     bandSampleCount:()=>Object.keys(BAND_SAMPLE_DATA||{}).length, drumPick, drumSample, bassSample, DRUM_LAYERS, getClockCount:()=>clocks.size,
     getSeqClock:()=>seqClock, getLoopClock:()=>loopClock,
-    setCtxNow:(t)=>{ if(actx) actx.currentTime=t; },
+    setCtxNow:(t)=>{ if(actx) /** @type {any} */ (actx).currentTime=t; },   // the test harness drives a fake clock
     setGMode, revealFrets,
     state:()=>({ keyRoot, keyLbl, chRoot, chLbl, scIdx, scView, chQual, chVoicing, chTriads, currentTab, currentMode, hView, gMode, ntRoot,
                  loop:!!loopClock, loopMode, seq:!!seqClock, fretRangeIdx, lang, tempo, playSrc, bassOn, grooveOn,
