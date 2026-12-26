@@ -12,23 +12,23 @@ let playSrc='chord';
 
 /* the chord's actual fifth — perfect, ♭5 (dim / dim7 / m7♭5) or ♯5 (aug) — so the
    bass never clashes */
-function fifthInterval(qi){ const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
+function fifthInterval(qi: number): number { const q=QUALITIES[qi]; const k=q.deg.indexOf(5); return k>=0 ? q.iv[k] : 7; }
 
 /* white-noise buffer, cached: the hats, snare, cymbals, the pick, the wood click, the knock.
    v3.1: 2 s, read from a random place each hit. The old 0.1 s one, looped under a crash,
    repeated ten times a second (a flutter), and every hat started on the same grain of it
    (one hat, copied: the "machine gun" sound). */
 const NOISE_SEC=2;
-let _noiseBuf=null;
-function noiseBuf(){ if(_noiseBuf) return _noiseBuf;
-  const n=Math.floor(actx.sampleRate*NOISE_SEC), b=actx.createBuffer(1,n,actx.sampleRate), d=b.getChannelData(0);
+let _noiseBuf: AudioBuffer | null=null;
+function noiseBuf(): AudioBuffer { if(_noiseBuf) return _noiseBuf;
+  const n=Math.floor(actx!.sampleRate*NOISE_SEC), b=actx!.createBuffer(1,n,actx!.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<n;i++) d[i]=Math.random()*2-1; _noiseBuf=b; return b; }
 /* where a hit of `len` seconds starts in the noise */
-function noiseAt(len){ return Math.random()*Math.max(0, NOISE_SEC-(len||0.2)-0.05); }
+function noiseAt(len?: number): number { return Math.random()*Math.max(0, NOISE_SEC-(len||0.2)-0.05); }
 
 /* bass: triangle + a quieter sine an octave down, through a plucky low-pass that opens
    with velocity then closes */
-function bassNote(when, midi, dur, vel){
+function bassNote(when: number, midi: number, dur: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return;
   vel=Math.max(0.2, Math.min(1, vel==null?0.9:vel));
   if(bassSample(when, midi, dur, vel)) return;              // the recorded bass, once decoded (v3.1)
@@ -60,7 +60,7 @@ function bassNote(when, midi, dur, vel){
 }
 /* kick: a sine dropping in pitch with a fast decay, plus a short high-passed noise
    click so the attack reads on small speakers */
-function kickHit(when, vel){
+function kickHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?1:vel;
   if(drumSample('kick', when, vel)) return;                 // the recorded kit, once decoded (v3.1)
   const o=ctx.createOscillator(); o.type='sine';
@@ -78,7 +78,7 @@ function kickHit(when, vel){
   click.connect(chp).connect(cg).connect(groove); click.start(when, noiseAt(0.03)); click.stop(when+0.03);
 }
 /* snare: bandpassed noise over a short tonal body, the backbeat */
-function snareHit(when, vel){
+function snareHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.9:vel;
   if(drumSample('snare', when, vel)) return;
   const src=ctx.createBufferSource(); src.buffer=noiseBuf();
@@ -104,7 +104,7 @@ function snareHit(when, vel){
   o.connect(og).connect(groove); o.start(when); o.stop(when+0.12);
 }
 /* hi-hat: filtered white noise, very short */
-function hatHit(when, vel){
+function hatHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
   chokeOpenHat(when);
   if(drumSample('hat', when, vel)) return;
@@ -119,16 +119,16 @@ function hatHit(when, vel){
   src.connect(hp).connect(bp).connect(g); if(pan){ g.connect(pan); pan.connect(groove); } else { g.connect(groove); }
   src.start(when, noiseAt(0.08)); src.stop(when+0.08);
 }
-function bandActive(){ return bassOn || grooveOn; }
+function bandActive(): boolean { return bassOn || grooveOn; }
 
 /* ---- the click: one metronome, "click with ▶" ----
    Not a transport of its own: a flag (the tempo sheet, or M) that whatever ▶ starts
    honours — the reference loop and progression schedule it bar by bar beside the band,
    and a drill with a tempo ticks it on its own clock. Persisted. */
 let clickOn=false;
-function metroClick(when, accent){ woodClick(when, accent ? 2 : 1); }
+function metroClick(when: number, accent: boolean): void { woodClick(when, accent ? 2 : 1); }
 /* one bar of clicks from `when`, accented on the meter's group starts */
-function scheduleClick(when){
+function scheduleClick(when: number): void {
   const p=pulseSec(), starts=meterGroupStarts();
   for(let k=0;k<barBeats();k++) metroClick(when+k*p, k===0 || starts.has(k));
 }
@@ -163,11 +163,11 @@ function shuffleToggle(){ shuffleOn=!shuffleOn; setBandLabels(); saveState(); }
 /* ---- single-chord / single-triad loop: re-strums the current voicing every bar ----
    loopMode (chord vs triad) is captured at start, but the voicing is read live, so a
    change of root, quality, card or triad shape mid-loop follows along. */
-let loopClock=null, loopMode='chord';
-function loopStrum(when, count){
+let loopClock: ClockSpec | null=null, loopMode: 'chord' | 'triad'='chord';
+function loopStrum(when: number, count: number): void {
   const ctx=audio(); if(!ctx) return;
   const bs=barSec();
-  let midis, pcs, boardId='board', pc, qi;
+  let midis: number[], pcs: number[], boardId='board', pc: number, qi: number;
   if(loopMode==='triad' && chTriadIdx()>=0){   // the chord may have lost its triad mid-loop (sus)
     const v=currentTriadVoicing();
     midis=v.midis; pcs=v.pcs; pc=chRoot; qi=TRI_TO_QUAL[chTriadIdx()];
@@ -197,7 +197,7 @@ function loopToggle(){
    a Stop while it waits cancels it. Rarely more than a moment: the recordings decode
    ahead of time (samplesPrewarm). */
 const SAMPLE_WAIT_MS=2500;
-function startWhenReady(c){
+function startWhenReady(c: ClockSpec): void {
   c.waiting=true;
   samplesWhenReady(()=>{ if(!c.waiting) return; c.waiting=false; addClock(c); updateGlobalTransport(); }, SAMPLE_WAIT_MS);
 }
@@ -213,12 +213,12 @@ function stopReferenceTransport(){
 /* ---- what is sounding: the strip's ▶ says it, from either tab ---- */
 /* beat pulse: pump the ▶'s dot on each scheduled beat, from the same per-bar enqueue as
    the dot-lighting, so the tempo is seen in step with the sound */
-function pulseTransport(strong){
-  const d=document.querySelector('#g-play .strip-pulse'); if(!d) return;
+function pulseTransport(strong: boolean): void {
+  const d=document.querySelector<HTMLElement>('#g-play .strip-pulse'); if(!d) return;
   d.classList.remove('bp','bp-strong'); void d.offsetWidth;     // restart the animation
   d.classList.add(strong?'bp-strong':'bp');
 }
-function enqueueBeats(when){ const p=pulseSec(), n=barBeats(), starts=meterGroupStarts(); for(let k=0;k<n;k++) enqueueVisual(when+k*p, ()=>pulseTransport(k===0 || starts.has(k))); }
+function enqueueBeats(when: number): void { const p=pulseSec(), n=barBeats(), starts=meterGroupStarts(); for(let k=0;k<n;k++) enqueueVisual(when+k*p, ()=>pulseTransport(k===0 || starts.has(k))); }
 function loopChordLabel(){ return noteTxt(chLbl)+(loopMode==='triad' && chTriadIdx()>=0 ? curTriad().short : QUALITIES[chQual].short); }
 function updateGlobalTransport(){
   renderPlayBtn();
@@ -228,7 +228,7 @@ function updateGlobalTransport(){
 /* ---- screen wake lock ----
    Keep a phone awake while anything sounds; re-acquired on return to visibility (the
    browser drops it when hidden). Silently absent where the API is (iOS < 16.4, http). */
-let _wakeLock=null, _wakeReq=false;
+let _wakeLock: WakeLockSentinel | null=null, _wakeReq=false;
 function transportActive(){ return !!(loopClock || seqClock); }
 /* awake while anything keeps time — a drill's clock as much as the loop — or the mic
    listens: both hands are on the guitar */
@@ -257,16 +257,17 @@ if(typeof document!=='undefined'){
    Walked bar by bar: re-strums each bar, moves the CHORD (never the key) so Harmony
    follows it, highlights the chip, optionally cycles; Stop puts the chord back.
    Mutually exclusive with the single-chord loop. */
-const SEQ_PRESETS = [
+const SEQ_PRESETS: { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }[] = [
   { name:'ii–V–I',     steps:[[2,8,1],[7,6,1],[0,7,2]] },                 // Dm7 · G7 · Cmaj7
   { name:'I–V–vi–IV',  steps:[[0,0,1],[7,0,1],[9,1,1],[5,0,1]] },         // C · G · Am · F
   { name:'I–IV–V',     steps:[[0,0,1],[5,0,1],[7,0,1]] },                 // C · F · G
   { name:'i–iv–V',     steps:[[0,1,1],[5,1,1],[7,6,1]] },                 // Cm · Fm · G7
   { name:'Blues 12',   feel:'shuffle', steps:[[0,6,1],[0,6,1],[0,6,1],[0,6,1],[5,6,1],[5,6,1],[0,6,1],[0,6,1],[7,6,1],[5,6,1],[0,6,1],[7,6,1]] },
 ];
-let seq=/** @type {SeqStep[]} */ ([]), seqClock=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap=[], seqSaved=null, seqGrips=[];
+let seq: SeqStep[]=[], seqClock: ClockSpec | null=null, seqLoopOn=true, seqBar=0, seqStepIdx=-1, seqBarMap: number[]=[],
+    seqSaved: { pc: number; lbl: string; qi: number } | null=null, seqGrips: number[][]=[];
 
-function seqChordName(st){ return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
+function seqChordName(st: Pick<SeqStep, 'lbl' | 'qi'>): string { return noteTxt(st.lbl) + QUALITIES[st.qi].short; }
 function renderSeq(){
   const strip=document.getElementById('seq-strip'); if(!strip) return;
   if(!seq.length){ strip.innerHTML=`<span class="seq-empty">${t('seq_empty')}</span>`; return; }
@@ -277,10 +278,10 @@ function renderSeq(){
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
-function applyPreset(p){ shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
+function applyPreset(p: { name: string; feel?: string; steps: [off: number, qi: number, bars: number][] }): void { shuffleOn = p.feel==='shuffle'; setBandLabels(); const dg=keyDegrees(); seq=p.steps.map(([off,qi,bars])=>{ const pc=mod(keyRoot+off,12), d=dg.find(x=>x.rootPc===pc); return {pc, lbl:d?d.lbl:ROOTS[pc], qi, bars}; }); seqStepIdx=-1; renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqAddCurrent(){ seq.push({pc:chRoot, lbl:chLbl, qi:chQual, bars:1}); renderSeq(); if(seqClock) seqRebuild(); saveState(); }
 function seqBuildMap(){ seqBarMap=[]; seq.forEach((st,i)=>{ for(let b=0;b<Math.max(1,st.bars);b++) seqBarMap.push(i); }); seqGrips=gripsFor(seq); }
-function seqStrumStep(i, when, bar){
+function seqStrumStep(i: number, when: number, bar?: { count: number; at: number; ending: boolean }): void {
   const st=seq[i]; if(!st) return;
   const midis=seqGrips[i] || gripsFor([st])[0], bs=barSec();
   bar=bar||{ count:0, at:0, ending:false };
@@ -296,18 +297,18 @@ function seqStrumStep(i, when, bar){
     // chord changed → follow on board + chip, without the board-change stagger:
     // this is playback, not a user edit
     if(i!==seqStepIdx){ seqStepIdx=i; _boardStagger=false; setChord(st.pc, st.lbl, st.qi); _boardStagger=true; renderSeq(); updateGlobalTransport(); }
-    const b=document.getElementById('board'); pcs.forEach(pc=>setDotPlaying(b, pc, true));
+    const b=document.getElementById('board')!; pcs.forEach(pc=>setDotPlaying(b, pc, true));
   });
-  enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById('board'); pcs.forEach(pc=>setDotPlaying(b, pc, false)); });
+  enqueueVisual(when+bs*0.85, ()=>{ const b=document.getElementById('board')!; pcs.forEach(pc=>setDotPlaying(b, pc, false)); });
 }
-function seqTick(when, count){
+function seqTick(when: number, count: number): void {
   if(!seqBarMap.length){ seqStop(); return; }
   const last = !seqLoopOn && seqBar===seqBarMap.length-1;
   seqStrumStep(seqBarMap[seqBar], when, { count:count||0, at:seqBar, ending:last && seqBarMap.length>1 });
   seqBar++;
   if(seqBar>=seqBarMap.length){
     if(seqLoopOn){ seqBar=0; }
-    else { removeClock(seqClock, true); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  // stop after the final bar rings
+    else { removeClock(seqClock!, true); seqClock=null; setSeqTransport(); enqueueVisual(when+barSec(), ()=>seqStop()); }  // stop after the final bar rings
   }
 }
 function seqPlay(){

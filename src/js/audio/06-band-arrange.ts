@@ -4,8 +4,35 @@
    toms), the arrangement as data (bandBarPlan, barForm) and the player (playBandPlan,
    scheduleBar) that loopStrum / seqStrumStep in 06-backing call once a bar. */
 /* open hi-hat: the same metal, left to ring ~0.3 s; the next closed hat chokes it */
-let _openHat=null;
-function openHatHit(when, vel){
+/* ---- the shapes the arrangement is written in ---- */
+type BassRole = 'R' | '5' | '8' | '3' | 'A';
+type DrumHitKind = DrumKind | 'ghost';
+type FillSize = 'small' | 'big';
+/** [slot, direction (1 down, -1 up), velocity, hold (1: rings to the bar's end)] */
+type CompHit = [slot: number, dir: number, vel: number, hold?: number];
+/** [slot, role, length in slots] */
+type BassStep = [slot: number, role: BassRole, len: number];
+/** [offset in the fill's slots, drum, velocity] */
+type FillHit = [at: number, kind: DrumHitKind, vel: number];
+interface PlanComp { s: number; dir: number; vel: number; len: number; hold: boolean; top: boolean }
+interface PlanBass { s: number; len: number; midi: number; vel: number; role: BassRole }
+interface PlanDrum { s: number; kind: DrumHitKind; vel: number }
+/** one bar of the band, as data (bandBarPlan) */
+interface BandPlan { slots: number; comp: PlanComp[]; bass: PlanBass[]; drums: PlanDrum[] }
+interface BarPlanOpts {
+  meter: Meter; count: number; pc: number; qi: number; nextPc?: number | null;
+  fill: FillSize | 'none'; fillVariant?: number; crash?: boolean; ending?: boolean;
+  comp?: boolean; drums?: boolean; bass?: boolean;
+}
+/** what loopStrum / seqStrumStep ask scheduleBar for */
+interface BarRequest {
+  midis: number[]; pc: number; qi: number; nextPc?: number | null; count: number;
+  progBars?: number; progBar?: number; ending?: boolean; comp?: boolean;
+}
+interface CompNote { s: number; midi: number; endS: number; hold: boolean; at: number; vel: number; dir: number }
+
+let _openHat: { g: GainNode; end: number } | null=null;
+function openHatHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
   const rec=drumSample('ohat', when, vel); if(rec){ _openHat=rec; return; }
   const src=ctx.createBufferSource(); src.buffer=noiseBuf();
@@ -20,12 +47,12 @@ function openHatHit(when, vel){
   src.start(when, noiseAt(0.36)); src.stop(when+0.36);
   _openHat={ g, end:when+0.36 };
 }
-function chokeOpenHat(when){
+function chokeOpenHat(when: number): void {
   const o=_openHat; if(!o || o.end<=when) return; _openHat=null;
   try{ o.g.gain.cancelScheduledValues(when); o.g.gain.setTargetAtTime(0.0001, when, 0.012); }catch(e){ /* gone */ }
 }
 /* crash: a long, bright wash of noise to mark the top of a phrase */
-function crashHit(when, vel){
+function crashHit(when: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
   if(drumSample('crash', when, vel)) return;
   const src=ctx.createBufferSource(); src.buffer=noiseBuf();
@@ -41,9 +68,9 @@ function crashHit(when, vel){
   src.start(when, noiseAt(1.85)); src.stop(when+1.85);
 }
 /* tom: a sine falling in pitch with a little skin noise; pitch 0 = high, 1 = mid, 2 = floor */
-function tomHit(when, pitch, vel){
+function tomHit(when: number, pitch: number, vel?: number | null): void {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.8:vel;
-  if(drumSample('tom'+pitch, when, vel)) return;
+  if(drumSample(('tom'+pitch) as DrumKind, when, vel)) return;
   const f=[220, 165, 115][pitch]||165;
   const o=ctx.createOscillator(); o.type='sine';
   o.frequency.setValueAtTime(f*1.35, when); o.frequency.exponentialRampToValueAtTime(f, when+0.05);
@@ -72,7 +99,7 @@ function tomHit(when, pitch, vel){
    gets the big fill, and the bar after it a crash. Roles in a bass line: R root, 5 the
    chord's own fifth, 8 the octave, 3 the chord's third (its fifth where it has none),
    A an approach note a semitone from the next chord's root. */
-const COMP_PATTERNS={
+const COMP_PATTERNS: Record<string, CompHit[][]>={
   '2/4':  [ [[0,1,0.9],[1,-1,0.42],[2,1,0.7],[3,-1,0.45]], [[0,1,0.9],[2,1,0.66],[3,-1,0.45]], [[0,1,0.9],[2,1,0.82,1]] ],
   '3/4':  [ [[0,1,0.9],[2,1,0.64],[3,-1,0.42],[4,1,0.64],[5,-1,0.45]], [[0,1,0.9],[2,1,0.6],[4,1,0.62]], [[0,1,0.9],[2,1,0.66],[4,1,0.82,1]] ],
   '4/4':  [ [[0,1,0.9],[2,1,0.68],[3,-1,0.48],[5,-1,0.5],[6,1,0.7],[7,-1,0.45]],
@@ -83,7 +110,7 @@ const COMP_PATTERNS={
             [[0,1,0.9],[3,1,0.66],[4,-1,0.4],[5,-1,0.42],[6,1,0.76],[9,1,0.66],[10,-1,0.4],[11,-1,0.44]],
             [[0,1,0.9],[2,-1,0.42],[3,1,0.68],[5,-1,0.44],[6,1,0.76],[9,1,0.86,1]] ],
 };
-const BASS_LINES={
+const BASS_LINES: Record<string, BassStep[][]>={
   '2/4':  [ [[0,'R',2],[2,'5',1],[3,'A',1]], [[0,'R',3],[3,'A',1]], [[0,'R',2],[2,'5',2]] ],
   '3/4':  [ [[0,'R',2],[2,'5',2],[4,'R',1],[5,'A',1]], [[0,'R',3],[3,'5',2],[5,'A',1]], [[0,'R',2],[2,'8',2],[4,'5',2]] ],
   '4/4':  [ [[0,'R',3],[3,'R',1],[4,'5',2],[6,'R',1],[7,'A',1]],
@@ -95,20 +122,20 @@ const BASS_LINES={
             [[0,'R',3],[3,'5',3],[6,'R',3],[9,'5',2],[11,'A',1]] ],
 };
 /* extra kicks a bar may add to the meter's own, by variant (never on the backbeat) */
-const KICK_EXTRA={ '2/4':[[],[3],[]], '3/4':[[],[5],[3]], '4/4':[[],[5],[3,7]], '6/8':[[],[5],[2]], '12/8':[[],[5,11],[8]] };
-function slotsPerPulse(m){ return m.unit===4 ? 2 : 1; }
+const KICK_EXTRA: Record<string, number[][]>={ '2/4':[[],[3],[]], '3/4':[[],[5],[3]], '4/4':[[],[5],[3,7]], '6/8':[[],[5],[2]], '12/8':[[],[5,11],[8]] };
+function slotsPerPulse(m: Meter): number { return m.unit===4 ? 2 : 1; }
 /* everything the band plays in one bar, as data (slots, roles, velocities). o:
    { meter, count (bars since ▶), pc, qi, nextPc, fill:'none'|'small'|'big', crash, ending,
      comp (strum a pattern; otherwise one strum), drums, bass } */
-function bandBarPlan(o){
+function bandBarPlan(o: BarPlanOpts): BandPlan {
   const m=o.meter, id=COMP_PATTERNS[m.id] ? m.id : '4/4', spp=slotsPerPulse(m), n=m.beats*spp;
   const inPhrase=o.count%4, turn=o.fill!=='none', ending=!!o.ending;
   const variant = turn ? 2 : (inPhrase===1 ? 1 : 0);
   // the phrase breathes: a touch softer in its middle, leaning into its last bar
   const dyn=[1, 0.93, 0.97, 1.03][inPhrase] * (o.count%8>=4 ? 1.03 : 1);
-  const plan={ slots:n, comp:[], bass:[], drums:[] };
+  const plan: BandPlan={ slots:n, comp:[], bass:[], drums:[] };
   // ---- guitar ----
-  const pat = ending ? [[0,1,0.95,1]] : (o.comp ? COMP_PATTERNS[id][variant] : [[0,1,0.9,1]]);
+  const pat: CompHit[] = ending ? [[0,1,0.95,1]] : (o.comp ? COMP_PATTERNS[id][variant] : [[0,1,0.9,1]]);
   if(COMP_PATTERNS[m.id] || !o.comp) pat.forEach((h,i)=>{
     const next = h[3] ? n : (i+1<pat.length ? pat[i+1][0] : n);
     plan.comp.push({ s:h[0], dir:h[1], vel:h[2]*dyn, len:next-h[0], hold:!!h[3], top:h[1]<0 });
@@ -120,7 +147,7 @@ function bandBarPlan(o){
   if(o.bass){
     const q=QUALITIES[o.qi], k3=q.deg.indexOf(3), root=36+o.pc, fifth=fifthInterval(o.qi);
     const third = k3>=0 ? q.iv[k3] : fifth;
-    const line = ending ? [[0,'R',n]] : (BASS_LINES[id][variant] || BASS_LINES['4/4'][0]);
+    const line: BassStep[] = ending ? [[0,'R',n]] : (BASS_LINES[id][variant] || BASS_LINES['4/4'][0]);
     line.forEach(([sl,role,len],i)=>{
       let midi=root;
       if(role==='5') midi=root+fifth;
@@ -162,7 +189,7 @@ function bandBarPlan(o){
     // a ghost note on the snare before a backbeat, every other bar
     if(variant===1) snares.forEach(sl=>{ const g=sl-0.5; if(g>0 && (!region || g<fillFrom)) plan.drums.push({ s:g, kind:'ghost', vel:0.2 }); });
     if(region){
-      const lib=FILLS[o.fill], f=lib[Math.max(0, Math.min(lib.length-1, o.fillVariant|0))], scale=region/(o.fill==='big' ? 4 : 2);
+      const lib=FILLS[o.fill as FillSize], f=lib[Math.max(0, Math.min(lib.length-1, o.fillVariant!|0))], scale=region/(o.fill==='big' ? 4 : 2);
       f.forEach(([at, kind, v])=>plan.drums.push({ s:fillFrom+at*scale, kind, vel:v*dyn }));
     }
   }
@@ -173,7 +200,7 @@ function bandBarPlan(o){
    the fill's region in eighth-note slots (2 for a small fill, the bar's last beat in x/4;
    4 for a big one, its last two beats), scaled to the region the meter gives. A big fill
    is busier than a small one. pickFill() never plays the same one twice running. */
-const FILLS={
+const FILLS: Record<FillSize, FillHit[][]>={
   small: [
     [[0,'kick',0.85],[0,'snare',0.6],[0.5,'snare',0.7],[1,'tom0',0.8],[1.5,'tom2',0.9]],          // snare into toms
     [[0,'kick',0.8],[0,'snare',0.55],[0.5,'snare',0.65],[1,'snare',0.78],[1.5,'snare',0.92]],      // a snare build
@@ -189,8 +216,8 @@ const FILLS={
     [[0,'kick',0.95],[0,'snare',0.95],[1,'kick',0.9],[2,'kick',0.95],[2,'snare',0.98],[3,'tom2',0.85],[3.5,'snare',0.9]],                // hits, a breath, then in
   ],
 };
-const _lastFill={};
-function pickFill(size){
+const _lastFill: Partial<Record<FillSize, number>>={};
+function pickFill(size: FillSize): number {
   const n=(FILLS[size]||[]).length; if(n<2) return 0;
   let k=Math.floor(Math.random()*(n-1));
   if(k>=(_lastFill[size]??-1)) k++;          // any but the last one
@@ -200,7 +227,7 @@ function pickFill(size){
 }
 /* which fill and crash a bar gets: count = bars since ▶; progBars/progBar place it in a
    progression (null for the single-chord loop) */
-function barForm(count, progBars, progBar){
+function barForm(count: number, progBars: number, progBar: number): { fill: FillSize | 'none'; crash: boolean } {
   const lastOfProg = progBars>=4 && progBar===progBars-1;
   const fill = ((count+1)%8===0 || lastOfProg) ? 'big' : ((count+1)%4===0 ? 'small' : 'none');
   const crash = count===0 || count%8===0 || (progBars>=4 && progBar===0);
@@ -218,10 +245,10 @@ const BAND_TRIM={ comp:0.5, bass:1, drums:1 };
    slower reads as a rolled chord, and at eighth notes the strums blur into each other.
    Loudness comes from the pattern's accents; on top of them, one small variation per
    strum (±4 %) and a smaller one per string, not three stacked random ones. */
-function compNotes(plan, midis){
+function compNotes(plan: BandPlan, midis: number[]): CompNote[] {
   if(!midis.length) return [];
   const hits=plan.comp.map(c=>({ c, strings: c.top ? midis.slice(-Math.min(4, midis.length)) : midis.slice() }));
-  const out=[];
+  const out: CompNote[]=[];
   hits.forEach((h, hi)=>{
     const c=h.c;
     const spread = c.top ? 0.005 : (c.s===0 || c.hold ? 0.009 : 0.007);
@@ -244,7 +271,7 @@ function compNotes(plan, midis){
    bass with the kick), and the downbeat on the grid. On top, one slow drift the whole
    band shares, bar to bar, a few ms: a band breathes together, it doesn't scatter.
    Offsets in seconds; `on` = on the beat, `off` = between beats. */
-const GROOVE={
+const GROOVE: Record<string, { on: number; off: number }>={
   kick:  { on:0,      off:-0.002 },
   snare: { on:0.007,  off:0.005 },
   ghost: { on:0.004,  off:0.004 },
@@ -256,19 +283,19 @@ const GROOVE={
   comp:  { on:0,      off:0.002 },
 };
 let _bandDrift=0;
-function bandDrift(count){
+function bandDrift(count: number): number {
   if(count===0) _bandDrift=0;
   _bandDrift = Math.max(-0.004, Math.min(0.004, 0.6*_bandDrift + (Math.random()*2-1)*0.0016));
   return count===0 ? 0 : _bandDrift;
 }
-function grooveAt(part, s, spp){ const g=GROOVE[part]||GROOVE.comp; return s===0 ? 0 : (Math.abs(s/spp - Math.round(s/spp))<1e-6 ? g.on : g.off); }
+function grooveAt(part: string, s: number, spp: number): number { const g=GROOVE[part]||GROOVE.comp; return s===0 ? 0 : (Math.abs(s/spp - Math.round(s/spp))<1e-6 ? g.on : g.off); }
 /* ---- swing / shuffle ----
    In x/4 meters the second eighth of each beat moves late, towards a triplet: about 2:1
    at slow and medium tempos, closer to even as the tempo rises (drummers swing less
    when fast). x/8 meters are already in threes. A fill's sixteenths follow the same
    bend. Returns the slot position, in slots, where slot `s` is played. */
-function swingRatio(bpm){ return bpm<=100 ? 2 : bpm>=180 ? 1.4 : 2-0.6*(bpm-100)/80; }
-function swingSlot(s, spp, ratio){
+function swingRatio(bpm: number): number { return bpm<=100 ? 2 : bpm>=180 ? 1.4 : 2-0.6*(bpm-100)/80; }
+function swingSlot(s: number, spp: number, ratio: number): number {
   if(spp!==2 || !ratio || ratio<=1) return s;
   const beat=Math.floor(s/2), b=s-2*beat;                   // b in [0, 2): where in the beat
   const split=2*ratio/(ratio+1);                            // where the beat's second eighth lands
@@ -277,16 +304,16 @@ function swingSlot(s, spp, ratio){
 let shuffleOn=false;
 /* play one bar's plan from `when`. midis: the chord's grip, low → high. Each voice is built
    a beat or so before it sounds (deferVoice), not the whole bar at the bar line. */
-function playBandPlan(plan, when, midis, count){
+function playBandPlan(plan: BandPlan, when: number, midis: number[], count?: number): void {
   const slot=barSec()/plan.slots, m=curMeter(), spp=slotsPerPulse(m);
   const ratio = shuffleOn ? swingRatio(tempo) : 0, drift=bandDrift(count||0);
-  const at=(s, part)=>when + swingSlot(s, spp, ratio)*slot + grooveAt(part, s, spp) + (s===0 ? 0 : drift);
+  const at=(s: number, part: string)=>when + swingSlot(s, spp, ratio)*slot + grooveAt(part, s, spp) + (s===0 ? 0 : drift);
   const hv=()=>0.96+Math.random()*0.08;
   compNotes(plan, midis).forEach(x=>{
     const t0=at(x.s, 'comp'), ring = x.hold ? barSec()-x.s*slot+0.6 : Math.max(0.05, at(x.endS, 'comp')-t0)+0.06;
-    deferVoice(t0, ()=>pluckAt(x.midi, Math.max(actx.currentTime, t0+x.at), ring, x.vel, true));
+    deferVoice(t0, ()=>pluckAt(x.midi, Math.max(actx!.currentTime, t0+x.at), ring, x.vel, true));
   });
-  const kickAt={}; plan.drums.forEach(d=>{ if(d.kind==='kick') kickAt[d.s]=at(d.s, 'kick'); });
+  const kickAt: Record<number, number>={}; plan.drums.forEach(d=>{ if(d.kind==='kick') kickAt[d.s]=at(d.s, 'kick'); });
   plan.bass.forEach(b=>{
     const t=(kickAt[b.s]!=null ? kickAt[b.s]+GROOVE.bass.on : at(b.s, 'bass'));
     const dur=Math.max(slot*0.6, (swingSlot(b.s+b.len, spp, ratio)-swingSlot(b.s, spp, ratio))*slot*0.9);
@@ -311,7 +338,7 @@ function playBandPlan(plan, when, midis, count){
 /* One bar under ▶ for a chord: the guitar's strums, and the bass and drums when they are
    on (`force` lays the bed whatever the toggles say). o: { midis, pc, qi, nextPc, count,
    progBars, progBar, ending, comp } */
-function scheduleBar(o, when, force){
+function scheduleBar(o: BarRequest, when: number, force?: boolean): BandPlan {
   const form=barForm(o.count, o.progBars||0, o.progBar||0);
   const plan=bandBarPlan({ meter:curMeter(), count:o.count, pc:o.pc, qi:o.qi, nextPc:o.nextPc,
     fill:form.fill, fillVariant:form.fill==='none' ? 0 : pickFill(form.fill),

@@ -1,6 +1,6 @@
 /* ===================== THE TUNER =====================
    Play any note; see which note it is and how many cents sharp or flat. The same
-   panel plays a reference tone per open string (tunerTone, 05-audio.js) to tune by
+   panel plays a reference tone per open string (tunerTone, 05-audio.ts) to tune by
    ear — one tap away when the mic works, the whole panel when it doesn't.
 
    getUserMedia exists only on https / localhost, so on file:// and in jsdom the mic

@@ -15,21 +15,21 @@
    the live one plays them. Where that is missing, they decode on the live context as
    before, and the transport waits for them (samplesWhenReady) instead of starting on
    the synth. */
-/** @type {Record<string, string>} build.js puts the recordings here (base64 by MIDI note) */
-const SAMPLE_DATA = /** @type {any} */ ('@@SAMPLES@@');
-const sampleBufs = {};
+/** build.js puts the recordings here (base64 by MIDI note) */
+const SAMPLE_DATA = '@@SAMPLES@@' as unknown as Record<string, string>;
+const sampleBufs: Record<number, AudioBuffer> = {};
 /* the band's recordings (v3.1, CC0; src/samples/README.md): drums `bd-<piece>-<n>` from
    the Versilian Community Sample Library and bass `bs-<midi>-<rr>` from Karoryfer's
    Growlybass. They decode beside the guitar; until they do (or where they can't), the
    band's synthesized voices play. */
-/** @type {Record<string, string>} build.js puts the band's recordings here (base64 by file name) */
-const BAND_SAMPLE_DATA = /** @type {any} */ ('@@BAND_SAMPLES@@');
-const bandBufs = {}, bandOnset = {};
+/** build.js puts the band's recordings here (base64 by file name) */
+const BAND_SAMPLE_DATA = '@@BAND_SAMPLES@@' as unknown as Record<string, string>;
+const bandBufs: Record<string, AudioBuffer> = {}, bandOnset: Record<string, number> = {};
 /* where each recording's attack starts (s into the buffer): the notes were cut with
    0–45 ms of lead-in that differs per note, so a strum came out smeared and late, and a
    new note that damps the one ringing left a gap before its own attack (v3.1) */
-const sampleOnset = {};
-function measureOnset(b){
+const sampleOnset: Record<number, number> = {};
+function measureOnset(b: AudioBuffer): number {
   try{
     const d=b.getChannelData(0), n=Math.min(d.length, Math.floor(b.sampleRate*0.3));
     let pk=0; for(let i=0;i<n;i++){ const a=Math.abs(d[i]); if(a>pk) pk=a; }
@@ -38,27 +38,27 @@ function measureOnset(b){
     return Math.max(0, i/b.sampleRate - 0.003);     // keep 3 ms ahead of it: the pick's own click
   }catch(e){ return 0; }
 }
-function keepSample(k, b){
+function keepSample(k: number | string, b: AudioBuffer | null | undefined): void {
   if(!b) return;
   if(typeof k==='number'){ if(sampleBufs[k]) return; sampleBufs[k]=b; sampleOnset[k]=measureOnset(b); }
   else { if(bandBufs[k]) return; bandBufs[k]=b; bandOnset[k]=measureOnset(b); }
 }
-let samplesState = 'idle';
-let _samplesWaiters=[];
-function samplesSettled(){
+let samplesState: 'idle' | 'loading' | 'ready' | 'off' = 'idle';
+let _samplesWaiters: (() => void)[]=[];
+function samplesSettled(): void {
   const w=_samplesWaiters; _samplesWaiters=[];
   w.forEach(fn=>{ try{ fn(); }catch(e){ devWarn('samples waiter failed', e); } });
   paintGuitarSource();
 }
 /* decode with `ctx` (the live context, or an offline one ahead of time). An offline pass
    that decodes nothing hands over to the live context instead of giving up. */
-function loadSamples(ctx, offline){
+function loadSamples(ctx: BaseAudioContext | null | undefined, offline: boolean): void {
   if(samplesState!=='idle') return;
   if(!ctx || typeof ctx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ if(!offline){ samplesState='off'; samplesSettled(); } return; }
   samplesState='loading';
   const band = BAND_SAMPLE_DATA && typeof BAND_SAMPLE_DATA==='object' ? BAND_SAMPLE_DATA : {};
-  /** @type {Array<[number|string, string]>} guitar notes by MIDI number, the band's by name */
-  const entries=[];
+  /** guitar notes by MIDI number, the band's by name */
+  const entries: [number | string, string][]=[];
   Object.keys(SAMPLE_DATA).forEach(k=>entries.push([+k, SAMPLE_DATA[k]]));
   Object.keys(band).forEach(k=>entries.push([k, band[k]]));
   let left=entries.length;
@@ -80,17 +80,17 @@ function loadSamples(ctx, offline){
   });
 }
 /* ahead of time, off the audio output: an offline context only decodes */
-function samplesPrewarm(){
+function samplesPrewarm(): void {
   if(samplesState!=='idle' || actx || typeof window==='undefined') return;
   const OAC=window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if(!OAC) return;
-  let oc=null;
+  let oc: OfflineAudioContext | null=null;
   try{ oc=new OAC(1, 1, 44100); }catch(e){ return; }
   loadSamples(oc, true);
 }
 /* run fn once the recordings are decoded (or can't be), at most maxMs from now; at once
    when nothing is loading. Returns true when fn ran now. */
-function samplesWhenReady(fn, maxMs){
+function samplesWhenReady(fn: () => void, maxMs?: number): boolean {
   if(samplesState!=='loading'){ fn(); return true; }
   let done=false;
   const go=()=>{ if(done) return; done=true; fn(); };
@@ -105,8 +105,8 @@ if(typeof window!=='undefined' && typeof document!=='undefined'){
   else setTimeout(kick, 600);
   ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev, kick, { capture:true, passive:true, once:true }));
 }
-function nearestSample(midi){
-  let best=null, d=99;
+function nearestSample(midi: number): number | null {
+  let best: number | null=null, d=99;
   for(const k in sampleBufs){ const dd=Math.abs(midi-(+k)); if(dd<d){ d=dd; best=+k; } }
   return d<=1.5 ? best : null;
 }
@@ -115,9 +115,9 @@ function nearestSample(midi){
    grid, or `exact`: a comping strum that the next one cuts off); a lighter touch is
    softer and darker; and the same pitch struck again damps the one still ringing, as a
    finger on the string would, instead of doubling it. */
-const sampleVoices={};
-function samplePluck(midi, base, when, dur, vel, exact){
-  const ctx=actx, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
+const sampleVoices: Record<number, { src: AudioBufferSourceNode; g: GainNode; end: number }>={};
+function samplePluck(midi: number, base: number, when: number, dur: number, vel: number, exact?: boolean): void {
+  const ctx=actx!, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
   src.playbackRate.value=Math.pow(2, (midi-base)/12);
   if(src.detune) src.detune.value=(Math.random()*4-2);
   const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;

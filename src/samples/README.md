@@ -3,7 +3,7 @@
 Fifteen notes of a steel-string acoustic guitar, one every three semitones from E2 (MIDI 40)
 to A♯5 (MIDI 82), each on the string a player would reach first near the nut. `build.js`
 embeds them in `index.html` as base64, so the app still fetches nothing at runtime and
-works offline; `05-audio.js` plays the nearest one at the asked pitch.
+works offline; `05-samples.ts` plays the nearest one at the asked pitch.
 
 Source: **Meta Steel Guitar** from Meta Open Sound
 (github.com/facebookincubator/Meta-open-sound, `systems/instruments/meta-steel-guitar`),
