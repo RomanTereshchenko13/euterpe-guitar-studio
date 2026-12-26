@@ -132,6 +132,7 @@ function applyLang(){
   applyDrillCtx();
   setHView(hView); setScView(scView);
   renderStrip();   // chip labels, ▶ and any open sheet are painted from i18n
+  paintNeckFocus();
   applyAudioAvailability();
   micRefreshLang();
   calRefreshLang();

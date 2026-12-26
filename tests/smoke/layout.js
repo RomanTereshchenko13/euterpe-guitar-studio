@@ -113,7 +113,7 @@ module.exports = function (ctx) {
        && !doc.querySelector('.modebtn') && !doc.querySelector('.tab'));
     const btns = [...doc.querySelectorAll('#mainnav .navbtn')];
     ok('A2: one nav holds all three destinations',
-       btns.map(b => b.dataset.panel).join(',') === 'harmony,scales,practice');
+       btns.map(b => b.dataset.panel).join(',') === 'practice,harmony,scales');
     ok('A2: every destination has a panel to control',
        btns.every(b => !!doc.getElementById('panel-' + b.dataset.panel)));
     ok('A2: all three are real tabs over real tabpanels',
@@ -157,13 +157,13 @@ module.exports = function (ctx) {
 
     /* --- the number keys are the nav, in nav order --- */
     const press = k => doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
-    press('3');
-    ok('A2: 3 reaches Practice', T.state().currentMode === 'practice');
-    press('2');
-    ok('A2: 2 comes back out to Scales',
-       T.state().currentMode === 'reference' && T.state().currentTab === 'scales');
     press('1');
-    ok('A2: 1 is Harmony', T.state().currentTab === 'harmony');
+    ok('A2: 1 reaches Today (the practice home), first in the nav', T.state().currentMode === 'practice');
+    press('3');
+    ok('A2: 3 comes back out to Scales',
+       T.state().currentMode === 'reference' && T.state().currentTab === 'scales');
+    press('2');
+    ok('A2: 2 is Harmony', T.state().currentTab === 'harmony');
     T.dismissWelcome();   // Escape closes a modal first, and the first-run card may still be up
     press('k');
     ok('step 8: K opens the key sheet, where the circle lives', T.sheetShown('key') && !doc.getElementById('sheet-key').hidden);

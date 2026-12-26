@@ -14,9 +14,12 @@ function renderNums(el){
   let html='';
   for(let f=lo; f<=hi; f++){ html+=`<div class="fretnum ${DOTS.includes(f)?'mark':''}">${f}</div>`; }
   el.innerHTML=html;
-  el.style.marginLeft = (showOpen?67:30)+'px';
-  el.style.paddingLeft = (showOpen?7:0)+'px';
-  el.style.minWidth = boardWidth()+'px';
+  /* the numbers start where the fret cells start (after the string names, the open
+     column and the nut) and span exactly the cells, so each sits under its own fret;
+     left-handed, the mirrored board has its cells first, so the numbers start at 0 */
+  el.style.marginLeft = (lefty?0:leftFixed())+'px';
+  el.style.paddingLeft = '0px';
+  el.style.minWidth = (boardWidth()-leftFixed())+'px';
   el.classList.toggle('lefty', lefty);
 }
 /* Fret-cell width comes from the width actually available, with a readable floor: a

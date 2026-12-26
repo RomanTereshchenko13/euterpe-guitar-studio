@@ -44,17 +44,7 @@ function sdPath(){
 }
 
 /* a 3-level click on the cue bus: bar downbeat (2) > beat (1) > subdivision (0) */
-function sdClick(when, level){
-  const ctx=audio(); if(!ctx) return;
-  const o=ctx.createOscillator(), g=ctx.createGain();
-  const freq = level===2 ? 2093 : level===1 ? 1319 : 880;     // C7 / E6 / A5
-  const peak = level===2 ? 0.34 : level===1 ? 0.22 : 0.11;
-  o.type='square'; o.frequency.setValueAtTime(freq, when);
-  g.gain.setValueAtTime(0.0001, when);
-  g.gain.exponentialRampToValueAtTime(peak, when+0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, when+0.045);
-  o.connect(g).connect(cue); o.start(when); o.stop(when+0.06);
-}
+function sdClick(when, level){ woodClick(when, level); }
 
 /* ---- lifecycle ---- */
 function beginTiming(){

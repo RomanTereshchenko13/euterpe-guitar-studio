@@ -83,7 +83,7 @@ function finishChanges(){
 function cmCountIn(){
   const ctx=audio(); if(!ctx) return;
   const b=beat(), start=ctx.currentTime+0.05;
-  for(let k=0;k<4;k++) cueBlip(start+k*b, k===3?1500:1100, 0.22, 0.05, 'square');   // "1-2-3-go"
+  for(let k=0;k<4;k++) woodClick(start+k*b, k===3?2:1);   // "1-2-3-go"
 }
 function cmStartClocks(){
   cmDrill.ticker=setInterval(cmCountdown, 1000);

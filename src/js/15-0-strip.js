@@ -93,7 +93,7 @@ function setPlaySrc(v){
 }
 
 /* ---- the row ---- */
-function chipHTML(txt){ return '<span class="chip-val">'+txt+'</span><span class="chev" aria-hidden="true">▾</span>'; }
+function chipHTML(txt){ return '<span class="chip-val">'+txt+'</span><span class="chev" aria-hidden="true">'+ico('chev')+'</span>'; }
 function paintTempoChip(){
   const c=document.getElementById('chip-tempo'); if(!c) return;
   const m=curMeter().id;

@@ -299,6 +299,41 @@ function learnerActivity(now, win){
   return { days: Object.keys(days).length, window: win };
 }
 
+/* ---- Today (v3): a daily goal, a run of days, and a short plan ----
+   All derived from the sessions already stored, so nothing new is saved. Days are the
+   player's LOCAL calendar days, so midnight is theirs and not UTC's. */
+const DAILY_GOAL = 3;          // drills a day
+const PLAN_LEN = 3;            // rows in today's plan
+function localDay(t){ const d=new Date(t); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); }
+function trackRunOn(tr, day){
+  if(!tr || !tr.sess) return false;
+  const fam=sessFamily(tr.sess);
+  return learner.sessions.some(s => localDay(s.t)===day && fam.includes(sessNs(s.drill)));
+}
+// drills finished today, and the run of consecutive days with practice (today, or up to
+// yesterday while today is still open)
+function learnerToday(now){
+  now=(typeof now==='number')?now:Date.now();
+  const today=localDay(now), days=new Set(learner.sessions.map(s=>localDay(s.t)));
+  const done=learner.sessions.filter(s=>localDay(s.t)===today).length;
+  let streak=0;
+  for(let i=days.has(today)?0:1; i<400; i++){
+    if(days.has(localDay(now - i*DAY_MS))) streak++; else break;
+  }
+  return { done, goal:DAILY_GOAL, streak };
+}
+// today's plan: the review queue first, then the drills not yet run today
+function todayPlan(now){
+  now=(typeof now==='number')?now:Date.now();
+  const today=localDay(now), out=[], seen=new Set();
+  const push=(id, reason, n)=>{ const tr=trackById(id); if(!tr || seen.has(tr.id) || out.length>=PLAN_LEN) return;
+    seen.add(tr.id); out.push({ track:tr.id, reason, n:n||0, done:trackRunOn(tr, today) }); };
+  const nx=nextUp(now); if(nx) push(nx.track, nx.reason, nx.n);
+  (learnerReview(now).due||[]).forEach(d=>push(d.track, d.reason, d.n));
+  drillTracks().forEach(tr=>{ if(!trackRunOn(tr, today)) push(tr.id, 'any', 0); });
+  return out;
+}
+
 // ---- bounds-checked restore ----
 function lInt(v, def){ return (Number.isFinite(v) && Math.floor(v)===v) ? v : (def||0); }
 function lNum(v, def){ return (typeof v==='number' && isFinite(v)) ? v : (def||0); }

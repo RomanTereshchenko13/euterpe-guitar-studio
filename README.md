@@ -1,8 +1,8 @@
 # Euterpe
 
 A guitar theory and practice app — scales, modes, chords, triads, the circle of
-fifths, and fretboard visualisation, with a Karplus-Strong audio engine and a
-jam-along backing band. Bilingual UI (Ukrainian / English). Named after
+fifths, and fretboard visualisation, with a recorded acoustic guitar (Karplus-Strong
+synthesis as the fallback) and a jam-along backing band. Bilingual UI (Ukrainian / English). Named after
 **Euterpe**, the Greek muse of music.
 
 **The app is one file: [`index.html`](./index.html)** — zero runtime
@@ -167,9 +167,20 @@ guitar-studio/
   cached `index.html` served for navigations) and runtime-caches Google Fonts.
   Registration ([`src/js/16-pwa.js`](./src/js/16-pwa.js)) is guarded to a no-op
   off HTTPS, so `file://` and the jsdom tests are unaffected.
-- Web Audio API: Karplus-Strong synthesis, body-resonance EQ, compressor +
-  convolution reverb, a lookahead scheduler for drift-free timing, and named
-  buses (backing / lead-target / cue) plus a synthesized backing band.
+- Web Audio API: recorded guitar samples (embedded as base64, decoded on the first
+  sound) with Karplus-Strong synthesis as the fallback, body-resonance EQ, compressor +
+  convolution reverb, a lookahead scheduler for drift-free timing, and named buses
+  (backing / lead-target / cue / fx) plus a synthesized backing band.
 - `localStorage` persists the full working state across reloads.
 - All new UI strings need symmetric Ukrainian + English entries (enforced by the
   test harness).
+
+## Credits
+
+- **Guitar samples:** [Meta Steel Guitar](https://github.com/facebookincubator/Meta-open-sound/tree/main/systems/instruments/meta-steel-guitar)
+  from Meta Open Sound by Meta's Creative Audio team, released under
+  [CC0 1.0 Universal](https://github.com/facebookincubator/Meta-open-sound/blob/main/LICENSE).
+  Fifteen notes of the medium layer, trimmed and re-encoded; details in
+  [`src/samples/README.md`](./src/samples/README.md).
+- **Pitch detection:** [pitchy](https://github.com/ianprime0509/pitchy) 4.1.0 and
+  [fft.js](https://github.com/indutny/fft.js) 4.0.4, vendored in `src/js/`.

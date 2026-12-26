@@ -121,7 +121,7 @@ function saveFailed(){
   toast.innerHTML =
     '<span class="toast-msg">' + t('bk_save_fail') + '</span>' +
     '<button class="toast-act" id="app-toast-act">' + t('bk_export') + '</button>' +
-    '<button class="toast-x" id="app-toast-x" aria-label="' + t('pwa_dismiss') + '">✕</button>';
+    '<button class="toast-x" id="app-toast-x" aria-label="' + t('pwa_dismiss') + '">' + ico('close') + '</button>';
   toast.hidden = false;
   document.getElementById('app-toast-act').onclick = function(){ toast.hidden = true; progressExport(); };
   document.getElementById('app-toast-x').onclick = function(){ toast.hidden = true; };

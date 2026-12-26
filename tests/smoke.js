@@ -218,7 +218,7 @@ if (T) {
    'a11y_palette','a11y_shapes',
    'wc_title','wc_lead','wc_drill','wc_drill_d','wc_tune','wc_tune_d','wc_got',
    'tun_custom','cl_older',
-   'prog_active','prog_due','prog_next',
+   'prog_active','prog_due','td_goal','td_plan','td_start','td_streak',
    'mic_title','mic_start','mic_stop','mic_cents','mic_string','mic_play_hint',
    'mic_intune','mic_hint','mic_asking','mic_denied','mic_nodev','mic_busy','mic_err',
    'mic_unsupported',

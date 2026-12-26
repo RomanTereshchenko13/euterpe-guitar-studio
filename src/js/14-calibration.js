@@ -37,7 +37,7 @@ function calClick(when){
   g.gain.setValueAtTime(0.0001, when);
   g.gain.exponentialRampToValueAtTime(0.5, when+0.001);
   g.gain.exponentialRampToValueAtTime(0.0001, when+0.03);
-  o.connect(g).connect(cue); o.start(when); o.stop(when+0.05);
+  o.connect(g).connect(dry); o.start(when); o.stop(when+0.05);   // dry: sounds whatever the part volumes
 }
 
 /* Run the round trip. Resolves { ok:true, ms, hits } or { ok:false, key }.

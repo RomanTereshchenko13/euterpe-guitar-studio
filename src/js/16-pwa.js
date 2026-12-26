@@ -11,7 +11,7 @@
     toast.innerHTML =
       '<span class="toast-msg">' + t('pwa_update') + '</span>' +
       '<button class="toast-act" id="pwa-update-btn">' + t('pwa_update_btn') + '</button>' +
-      '<button class="toast-x" id="pwa-toast-x" aria-label="' + t('pwa_dismiss') + '">✕</button>';
+      '<button class="toast-x" id="pwa-toast-x" aria-label="' + t('pwa_dismiss') + '">' + ico('close') + '</button>';
     toast.hidden = false;
     document.getElementById('pwa-update-btn').onclick = function () {
       toast.hidden = true;

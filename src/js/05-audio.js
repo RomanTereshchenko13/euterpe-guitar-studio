@@ -3,12 +3,24 @@
    damping low-pass in the loop, so trebles fade faster than basses, like real strings.
    Voices share a bus: a gentle compressor (chords don't clip) + a small convolution
    reverb for body and room. All offline. */
-let actx, master, backing, leadTarget, cue, bass, groove, masterOut, busReady=false;
+let actx, master, backing, leadTarget, cue, fx, dry, sampleBus, bass, groove, masterOut, busReady=false;
 /* master volume (0..1), persisted; read into masterOut.gain when the bus is built
    (audio is created lazily on the first gesture) */
 let masterVol=1;
+/* per-part volumes (0..1), persisted: the guitar (plucks, strums, the loop), the click
+   (metronome and count-in) and the effects (right / wrong answers) */
+let guitarVol=1, clickVol=1, fxVol=1;
+function applyPartVolumes(){
+  if(!busReady) return;
+  const now=actx.currentTime;
+  backing.gain.setTargetAtTime(guitarVol, now, 0.01);
+  sampleBus.gain.setTargetAtTime(guitarVol, now, 0.01);
+  leadTarget.gain.setTargetAtTime(guitarVol, now, 0.01);
+  cue.gain.setTargetAtTime(0.9*clickVol, now, 0.01);
+  fx.gain.setTargetAtTime(0.9*fxVol, now, 0.01);
+}
 function audio(){
-  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); }
+  if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } setupBus(); loadSamples(); }
   if(actx && actx.state==='suspended'){ actx.resume(); }
   return actx;
 }
@@ -60,9 +72,18 @@ function setupBus(){
   //   backing    — the guitar voice (plucks, loop, sequencer); body + room.
   //   leadTarget — same colour as backing, kept separate for lead tones.
   //   cue        — clicks and cues; skips body + reverb so it stays dry, shares the limiter.
-  backing=actx.createGain();    backing.gain.value=1.0;    backing.connect(master);
-  leadTarget=actx.createGain(); leadTarget.gain.value=1.0; leadTarget.connect(master);
-  cue=actx.createGain();        cue.gain.value=0.9;        cue.connect(comp);
+  //   fx         — right / wrong answer sounds; dry like cue, with its own volume.
+  //   dry        — straight into the compressor, for the latency probe, which must sound
+  //                whatever the part volumes are.
+  backing=actx.createGain();    backing.gain.value=guitarVol;    backing.connect(master);
+  leadTarget=actx.createGain(); leadTarget.gain.value=guitarVol; leadTarget.connect(master);
+  cue=actx.createGain();        cue.gain.value=0.9*clickVol;     cue.connect(comp);
+  fx=actx.createGain();         fx.gain.value=0.9*fxVol;         fx.connect(comp);
+  dry=comp;
+  //   sampleBus  — the recorded guitar: it already carries its body, so it skips the
+  //                body EQ and goes to the compressor dry, with a lighter room send.
+  sampleBus=actx.createGain(); sampleBus.gain.value=guitarVol; sampleBus.connect(comp);
+  const sampleRoom=actx.createGain(); sampleRoom.gain.value=0.09; sampleBus.connect(sampleRoom); sampleRoom.connect(rev);
   // the band goes straight to the limiter, skipping body + room: tight low end, dry drums
   bass=actx.createGain();       bass.gain.value=0.9;       bass.connect(comp);
   groove=actx.createGain();     groove.gain.value=0.85;    groove.connect(comp);
@@ -111,12 +132,67 @@ function ksBuffer(freq, wound){
   }
   ksCache[key]=buf; return buf;
 }
+/* ---- recorded guitar (v3.0) ----
+   Fifteen steel-string notes (Meta Steel Guitar, CC0; src/samples/README.md), one every
+   three semitones, embedded by build.js as base64 so nothing is fetched. They decode once,
+   on the first sound; each note plays the nearest recording at its pitch (at most a
+   semitone and a half away). Until they are decoded, or where decoding is missing (tests),
+   the Karplus-Strong string below plays instead. */
+const SAMPLE_DATA = '@@SAMPLES@@';
+const sampleBufs = {};
+let samplesState = 'idle';
+function loadSamples(){
+  if(samplesState!=='idle') return;
+  if(!actx || typeof actx.decodeAudioData!=='function' || !SAMPLE_DATA || typeof SAMPLE_DATA!=='object' || typeof atob!=='function'){ samplesState='off'; return; }
+  samplesState='loading';
+  const keys=Object.keys(SAMPLE_DATA); let left=keys.length;
+  keys.forEach(k=>{
+    try{
+      const bin=atob(SAMPLE_DATA[k]), bytes=new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      const done=()=>{ if(--left===0){ samplesState='ready'; paintGuitarSource(); } };
+      const p=actx.decodeAudioData(bytes.buffer, b=>{ sampleBufs[+k]=b; done(); }, done);
+      if(p && p.catch) p.catch(()=>{});
+    }catch(e){ if(--left===0) samplesState='ready'; }
+  });
+}
+function nearestSample(midi){
+  let best=null, d=99;
+  for(const k in sampleBufs){ const dd=Math.abs(midi-k); if(dd<d){ d=dd; best=+k; } }
+  return d<=1.5 ? best : null;
+}
+/* one recorded note. A real string rings until something stops it, so a note rings for
+   the whole recording (about 4 s) unless the caller asks for a short one (a timing
+   grid); a lighter touch is softer and darker; and the same pitch struck again damps
+   the one still ringing, as a finger on the string would, instead of doubling it. */
+const sampleVoices={};
+function samplePluck(midi, base, when, dur, vel){
+  const ctx=actx, src=ctx.createBufferSource(); src.buffer=sampleBufs[base];
+  src.playbackRate.value=Math.pow(2, (midi-base)/12);
+  if(src.detune) src.detune.value=(Math.random()*4-2);
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=0.5;
+  lp.frequency.value=2600+8400*vel;
+  const g=ctx.createGain(), peak=0.7*(0.45+0.55*vel);
+  const ring = dur<0.8 ? dur : 3.9;                   // short notes stay short; the rest ring out
+  const end=when+ring;
+  g.gain.setValueAtTime(peak, when);
+  if(ring<3.9){ g.gain.setValueAtTime(peak, end); g.gain.exponentialRampToValueAtTime(0.0001, end+0.12); }
+  const prev=sampleVoices[midi];
+  if(prev && prev.end>when){ try{ prev.g.gain.cancelScheduledValues(when); prev.g.gain.setTargetAtTime(0.0001, when, 0.025); prev.src.stop(when+0.2); }catch(e){ /* already stopped */ } }
+  const pan=makePanner(panForMidi(midi));
+  src.connect(lp); lp.connect(g);
+  if(pan){ g.connect(pan); pan.connect(sampleBus); } else { g.connect(sampleBus); }
+  src.start(when); src.stop(end+0.15);
+  sampleVoices[midi]={ src, g, end:end+0.15 };
+}
 function pluck(midi, t0, dur, vel){ const ctx=audio(); if(!ctx) return; pluckAt(midi, ctx.currentTime+(t0||0), dur, vel); }
 function pluckAt(midi, when, dur, vel){
   const ctx=audio(); if(!ctx) return;
   dur=dur||1.5;
   vel=Math.max(0.05, Math.min(1, (vel==null?0.82:vel) * (0.94+Math.random()*0.12)));  // touch of humanization
   const now=when;
+  const sm=nearestSample(midi);
+  if(sm!=null){ samplePluck(midi, sm, now, dur, vel); return; }
   const freq=440*Math.pow(2,(midi-69)/12);
   const wound = freq<185 ? 1 : (freq<300 ? 0.5 : 0);     // register-based string character (wound low → plain high)
   const src=ctx.createBufferSource(); src.buffer=ksBuffer(freq, wound);
@@ -134,6 +210,21 @@ function pluckAt(midi, when, dur, vel){
   src.connect(hp); hp.connect(lp); lp.connect(g);
   if(pan){ g.connect(pan); pan.connect(backing); } else { g.connect(backing); }
   src.start(now); src.stop(now+Math.min(dur+0.5, 2.7));
+  pickAttack(now, freq, vel, pan||backing);
+}
+/* the pick leaving the string: a few milliseconds of bright, band-limited noise ahead
+   of the note, a little louder on a harder pluck and on the plain treble strings. It is
+   what makes a synthesized string read as played rather than switched on. */
+function pickAttack(when, freq, vel, out){
+  const ctx=actx, src=ctx.createBufferSource(); src.buffer=noiseBuf();
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass';
+  bp.frequency.value=Math.min(6000, 2600+freq*2); bp.Q.value=1.1;
+  const g=ctx.createGain(), peak=0.05*(0.35+0.65*vel);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(peak, when+0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.018);
+  src.connect(bp); bp.connect(g); g.connect(out);
+  src.start(when, Math.random()*0.03); src.stop(when+0.03);
 }
 /* ---- reference tone: one open string, to tune by ear ----
    Triangle + sine with a soft attack and release, ~2.6 s, through the guitar bus so it
@@ -231,21 +322,72 @@ function visualDrain(){
 }
 
 
-/* ---- cue sounds (cue bus): short UI feedback — metronome, correct, wrong, count-in ---- */
-function cueBlip(when, freq, peak, len, type){
-  const ctx=audio(); if(!ctx) return;
+/* ---- cue sounds: short UI feedback ----
+   v3.1 replaces the square and sawtooth beeps with acoustic-feeling ones: a wood-block
+   click for the metronome and count-in (cue bus), a soft two-note mallet chime for a
+   right answer and a muted low knock for a wrong one (fx bus). */
+let clickCount=0;   // how many clicks were scheduled (the tests count the metronome by it)
+/* a wood block: a sine that drops in pitch over a few ms, plus a short band of noise
+   for the strike. level 2 = bar downbeat, 1 = beat, 0 = subdivision. */
+function woodClick(when, level){
+  const ctx=audio(); if(!ctx) return; clickCount++;
+  const f = level===2 ? 1250 : level===1 ? 920 : 760;
+  const peak = level===2 ? 0.42 : level===1 ? 0.3 : 0.16;
   const o=ctx.createOscillator(), g=ctx.createGain();
-  o.type=type||'square'; o.frequency.setValueAtTime(freq, when);
+  o.type='sine'; o.frequency.setValueAtTime(f, when); o.frequency.exponentialRampToValueAtTime(f*0.72, when+0.03);
   g.gain.setValueAtTime(0.0001, when);
-  g.gain.exponentialRampToValueAtTime(peak, when+0.004);
-  g.gain.exponentialRampToValueAtTime(0.0001, when+len);
-  o.connect(g).connect(cue); o.start(when); o.stop(when+len+0.02);
+  g.gain.exponentialRampToValueAtTime(peak, when+0.001);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.06);
+  o.connect(g).connect(cue); o.start(when); o.stop(when+0.08);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf();
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=f*2.4; bp.Q.value=2.5;
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.exponentialRampToValueAtTime(peak*0.7, when+0.0008);
+  ng.gain.exponentialRampToValueAtTime(0.0001, when+0.012);
+  n.connect(bp); bp.connect(ng); ng.connect(cue); n.start(when, Math.random()*0.03); n.stop(when+0.02);
+}
+/* a soft mallet note: a sine with a quickly fading fourth partial, like a marimba bar */
+function malletNote(when, freq, peak, len){
+  const ctx=actx;
+  [[1, peak, len], [4, peak*0.22, len*0.25]].forEach(([mult, pk, l])=>{
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(freq*mult, when);
+    g.gain.setValueAtTime(0.0001, when);
+    g.gain.exponentialRampToValueAtTime(pk, when+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, when+l);
+    o.connect(g).connect(fx); o.start(when); o.stop(when+l+0.02);
+  });
+}
+/* a muted knock: a low sine falling in pitch under a dull thud of filtered noise */
+function mutedKnock(when){
+  const ctx=actx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(190, when); o.frequency.exponentialRampToValueAtTime(110, when+0.12);
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.32, when+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, when+0.17);
+  o.connect(g).connect(fx); o.start(when); o.stop(when+0.2);
+  const n=ctx.createBufferSource(); n.buffer=noiseBuf();
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700;
+  const ng=ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.exponentialRampToValueAtTime(0.18, when+0.002);
+  ng.gain.exponentialRampToValueAtTime(0.0001, when+0.05);
+  n.connect(lp); lp.connect(ng); ng.connect(fx); n.start(when, Math.random()*0.03); n.stop(when+0.06);
+}
+/* a short buzz under the right/wrong cue on a phone that has one (v3); count-in ticks stay
+   silent to the hand, so a scored run's timing never feels them */
+function haptic(kind){
+  if(typeof navigator==='undefined' || !navigator.vibrate) return;
+  try{ navigator.vibrate(kind==='correct' ? 12 : [22, 40, 22]); }catch(e){ /* not allowed here */ }
 }
 function playCue(kind, when){
+  if(kind==='correct' || kind==='wrong') haptic(kind);
   const ctx=audio(); if(!ctx) return; when=when||ctx.currentTime;
-  if(kind==='correct'){ cueBlip(when, 880, 0.26, 0.09, 'triangle'); cueBlip(when+0.085, 1318.5, 0.26, 0.12, 'triangle'); }  // rising two-tone
-  else if(kind==='wrong'){ cueBlip(when, 220, 0.28, 0.16, 'sawtooth'); cueBlip(when+0.005, 207, 0.2, 0.18, 'sawtooth'); }     // low detuned buzz
-  else { cueBlip(when, 1500, 0.24, 0.05, 'square'); }                                                                         // count-in tick
+  if(kind==='correct'){ malletNote(when, 1046.5, 0.22, 0.32); malletNote(when+0.09, 1318.5, 0.22, 0.42); }  // C6 → E6, rising
+  else if(kind==='wrong'){ mutedKnock(when); }
+  else if(kind==='goal'){ [1046.5, 1318.5, 1568, 2093].forEach((f,i)=>malletNote(when+i*0.09, f, 0.2, 0.5)); }  // C E G C: the day's goal
+  else { woodClick(when, 2); }                                                                              // count-in tick
 }
 
 /* a strum sweeps low → high (down) or high → low (up), with a small inter-string delay,
