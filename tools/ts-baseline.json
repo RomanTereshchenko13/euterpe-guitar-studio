@@ -1,15 +1,10 @@
 {
   "note": "Known type errors, written by `npm run typecheck -- --update-baseline`. Keys are \"file | code | message\", values are counts. Only ever shrink it.",
-  "total": 79,
+  "total": 72,
   "errors": {
-    "src/js/practice/14-drill-degrees.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
     "src/js/practice/14-drill-ear.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
     "src/js/practice/14-drill-ear.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 2,
     "src/js/practice/14-drill-ear.js | TS2339 | Property 'disabled' does not exist on type 'Element'.": 1,
-    "src/js/practice/14-drill-echo.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
-    "src/js/practice/14-drill-fretfind.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 2,
-    "src/js/practice/14-drill-fretfind.js | TS2339 | Property 'hidden' does not exist on type 'Element'.": 1,
-    "src/js/practice/14-drill-fretfind.js | TS2339 | Property 'tabIndex' does not exist on type 'Element'.": 1,
     "src/js/practice/14-drill-improv.js | TS2339 | Property 'dataset' does not exist on type 'Element'.": 1,
     "src/js/practice/14-drill-improv.js | TS2339 | Property 'offsetWidth' does not exist on type 'Element'.": 1,
     "src/js/practice/14-drill-rhythm-2-guitar.js | TS2339 | Property 'closest' does not exist on type 'EventTarget'.": 1,
