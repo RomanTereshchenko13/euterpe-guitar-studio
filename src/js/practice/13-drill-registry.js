@@ -130,7 +130,10 @@ function drillRecord(sessId, score, err){
   // a track scored on its timing error says that, when the run has one
   const said = tr && tr.metric==='err' && err ? { last:err.err, unit:'ms' } : { last:score, unit:tr ? tr.unit : '' };
   const live=document.getElementById('drill-live');
-  if(live) live.textContent=(tr && tr.label ? t(tr.label)+': ' : '')+trendScore(said);
+  // a run too short for the day's goal says so, rather than quietly not counting
+  const short = learner.sessions.length && !sessCounts(learner.sessions[learner.sessions.length-1]);
+  if(live) live.textContent=(tr && tr.label ? t(tr.label)+': ' : '')+trendScore(said)+
+    (short ? ' · '+t('td_too_short').replace('{n}', GOAL_MIN_BARS) : '');
 }
 
 /* The finite drills' summary (notes, ear): stats, a way back to what teaches the misses,
@@ -257,15 +260,25 @@ function applyDrillCtx(){
     mb.hidden=!on;
     // its face and pressed state, for every drill (a scored run repaints the same)
     if(on){
-      const live=drillMicOn();
+      // pressed as soon as it is switched on; "Listening" only once the mic is really open
+      const pressed=drillMicOn(), live=pressed && drillMicListening();
       mb.innerHTML=ico('mic')+btnTxt(t(live ? 'drill_mic_on' : 'drill_mic'));
       mb.setAttribute('aria-label', t('on_listen')); mb.title=t('on_listen');
-      mb.classList.toggle('active', live); mb.setAttribute('aria-pressed', live ? 'true' : 'false');
+      mb.classList.toggle('active', pressed); mb.setAttribute('aria-pressed', pressed ? 'true' : 'false');
     }
   }
   // the latency, in the mic flow: its button while the mic is on, its box when offered
   applyCalBox(drillMicOn() && !(d && d.latency===false));
   renderStrip();
+}
+/* is the running drill's mic really open (not just switched on, waiting on a prompt)?
+   A drill that doesn't say is taken at its micOn(). */
+function drillMicListening(){
+  const d=activeDrill();
+  if(!d) return false;
+  const f = typeof d.micListening==='function' ? d.micListening : d.micOn;
+  if(typeof f!=='function') return false;
+  try{ return !!f(); }catch(_){ return false; }
 }
 /* is the running drill's scored tier switched on? */
 function drillMicOn(){

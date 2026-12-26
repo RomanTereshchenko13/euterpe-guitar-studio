@@ -137,6 +137,14 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     // is driven end to end with no microphone
     scoredRun, SC_TOL_MAX,
     sdScore, spScore,
+    // scoring honesty and the fixes around it (v3.0.2)
+    pitchLocker, pitchDetectorFor, frameRms, MT_RMS, PL_LOCK_FRAMES, PL_RELEASE_FRAMES, PL_REATTACK,
+    scoredSlots, calVerdict, CAL_MAX_MAD, calDevicesChanged, calOutNow,
+    getCalOut:()=>calOutMs, setCalOut:(v)=>{ calOutMs=v; }, setCalDevSig:(v)=>{ calDevSig=v; }, setCalStale:(v)=>{ calStale=!!v; }, getCalStale:()=>calStale,
+    onsetStart, onsetStop, getOnsetUsers:()=>onsetUsers,
+    addClock, removeClock, getBuses:()=>({ backing, cue, fx, sampleBus, bass, groove, leadTarget }), wakeWanted,
+    lblSpells, sessCounts, learnerToday, GOAL_MIN_BARS, shortcutKey,
+    getKbdOn:()=>kbdOn, setKbdOn:(v)=>{ kbdOn=!!v; },
     // accessibility + onboarding
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v)=>{ cbPalette=!!v; }, setFnShapes:(v)=>{ fnShapes=!!v; }, setWelcomeSeen:(v)=>{ welcomeSeen=!!v; },

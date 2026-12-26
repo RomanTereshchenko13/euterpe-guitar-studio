@@ -19,15 +19,74 @@ const CAL_SPACING = 0.55;    // s between clicks — beyond any plausible round 
 const CAL_WINDOW = 0.45;     // s after a click to still count an echo as that click
 const CAL_MIN_HITS = 3;      // fewer than this and we refuse to store a number
 const CAL_MAX_MS = 400;      // sanity ceiling: beyond this it isn't latency, it's a bug
+/* the clicks must agree: their median distance from the median (MAD) above this means a
+   stray noise or the room's echo is in the numbers, and the median isn't the round trip */
+const CAL_MAX_MAD = 10;      // ms
 
 let calMs = 0;               // the stored round-trip offset, ms (persisted)
 let calKnown = false;        // ever ESTABLISHED — measured or set by hand? (persisted)
 let calRun = null;           // in-flight run
 let calOpen = false;         // the box is up: offered, or opened from the header's ⏱
 let calDeclined = false;     // "Not now", this visit: not offered again until a reload
+/* The round trip belongs to the audio devices it was measured on: Bluetooth headphones
+   add 150–250 ms the speaker never had. Two guards:
+   - calOutMs (persisted): what the browser reported as its output latency then. Where it
+     reports one now, the stored trip follows the difference.
+   - calDevSig (this visit): the audio devices then. When they change (a headset plugged
+     in, Bluetooth connected), the trip is stale until it is measured again: no score is
+     recorded against it, and the box asks for a new measurement. */
+let calOutMs = -1;           // ms; -1 = not reported (persisted)
+let calDevSig = '';          // the device list it was measured against ('' = unknown)
+let calStale = false;        // the devices changed since
 
+/* what the browser says the output side adds right now, in ms, or null */
+function calOutNow(){
+  if(!actx) return null;
+  const o=actx.outputLatency, b=actx.baseLatency;
+  if(typeof o!=='number' || !isFinite(o) || o<0) return null;
+  return (o + (typeof b==='number' && isFinite(b) && b>0 ? b : 0))*1000;
+}
 /* The accessor the scorers use, in seconds like everything on the audio clock. */
-function calOffsetSec(){ return calMs/1000; }
+function calOffsetSec(){
+  let ms=calMs;
+  const cur=calOutNow();
+  if(calOutMs>=0 && cur!=null) ms += cur - calOutMs;
+  return Math.max(0, Math.min(CAL_MAX_MS, ms))/1000;
+}
+/* Pure: the clicks' delays (ms) → { ok:true, ms } or { ok:false, key }. Too few heard, a
+   spread too wide to trust, or a trip past the ceiling: no number is stored. */
+function calVerdict(deltas){
+  if(!deltas || deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
+  const ms=calMedian(deltas);
+  if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
+  const mad=calMedian(deltas.map(d=>Math.abs(d-ms)));
+  if(mad>CAL_MAX_MAD) return { ok:false, key:'cal_unsteady' };
+  return { ok:true, ms };
+}
+/* the audio inputs and outputs, as one string; '' before the mic was allowed (the list
+   has no labels then, and would "change" the moment it was) */
+function calDevices(){
+  const md=typeof navigator!=='undefined' && navigator.mediaDevices;
+  if(!md || !md.enumerateDevices) return Promise.resolve('');
+  return md.enumerateDevices().then(list=>{
+    const a=list.filter(d=>d.kind==='audioinput' || d.kind==='audiooutput');
+    if(!a.some(d=>d.label)) return '';
+    return a.map(d=>d.kind+':'+d.deviceId+':'+d.label).sort().join('|');
+  }).catch(()=>'');
+}
+function calSnapDevices(){ calDevices().then(sig=>{ if(sig) calDevSig=sig; }); }
+/* a device change: stale if the list really differs from the one measured against */
+function calDevicesChanged(){
+  if(!calKnown || !calDevSig) return Promise.resolve(false);
+  return calDevices().then(sig=>{
+    if(!sig || sig===calDevSig || calStale) return false;
+    calStale=true;
+    calOpen=true;
+    calStatus('cal_stale');
+    applyDrillCtx();
+    return true;
+  });
+}
 
 /* a short broadband click, sharper than the metronome tick, so the detector catches it */
 function calClick(when){
@@ -83,11 +142,10 @@ async function calRunTest(onProgress){
     const hit = heard.find(t=> t>=when && t-when<=CAL_WINDOW);
     if(hit!=null) deltas.push((hit-when)*1000);
   });
-  if(deltas.length<CAL_MIN_HITS) return { ok:false, key:'cal_unheard' };
-  const ms = calMedian(deltas);
-  if(!(ms>=0 && ms<=CAL_MAX_MS)) return { ok:false, key:'cal_unheard' };
-  calSetMs(ms, true);
-  return { ok:true, ms, hits:deltas.length };
+  const v = calVerdict(deltas);
+  if(!v.ok) return v;
+  calSetMs(v.ms, true);
+  return { ok:true, ms:v.ms, hits:deltas.length };
 }
 
 function calCancel(){ if(calRun) calRun.cancelled=true; }
@@ -102,26 +160,31 @@ function calMedian(a){ const s=a.slice().sort((x,y)=>x-y); const n=s.length;
 function calSetMs(ms, known){
   calMs = Math.max(0, Math.min(CAL_MAX_MS, Math.round(Number(ms)||0)));
   if(known !== undefined) calKnown = !!known;
+  if(calKnown){
+    // the devices it now belongs to
+    const cur=calOutNow(); calOutMs = cur!=null ? Math.round(cur) : -1;
+    calStale=false; calSnapDevices();
+  }
   saveState();
   calRender();
 }
-/* Has the round trip been established? (13-scored.js) */
-function calMeasured(){ return calKnown; }
+/* Has the round trip been established, on the devices in use? (13-scored.js) */
+function calMeasured(){ return calKnown && !calStale; }
 
 function calRender(){
   const v=document.getElementById('cal-val'); if(v) v.textContent=calMs+' '+t('on_ms');
   const s=document.getElementById('cal-slider'); if(s && String(s.value)!==String(calMs)) s.value=calMs;
   const b=document.getElementById('drill-ctx-cal');
-  if(b){ b.textContent='⏱ '+(calKnown ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
-  const c=document.getElementById('cal-close'); if(c) c.textContent=t(calKnown ? 'drill_done' : 'cal_later');
+  if(b){ b.textContent='⏱ '+(calMeasured() ? calMs+' '+t('on_ms') : '?'); b.setAttribute('aria-label', t('cal_label')); b.title=t('cal_label'); }
+  const c=document.getElementById('cal-close'); if(c) c.textContent=t(calMeasured() ? 'drill_done' : 'cal_later');
 }
 /* A scored tier is about to measure the player with the round trip unknown: offer the
    box (13-scored.js). The drill's own repaint shows it. */
-function calOffer(){ if(!calKnown && !calDeclined) calOpen=true; }
+function calOffer(){ if(!calMeasured() && !calDeclined) calOpen=true; }
 /* the header's ⏱, and the box's own Not now / Done */
 function calBoxToggle(){
   calOpen=!calOpen;
-  if(!calOpen && !calKnown) calDeclined=true;
+  if(!calOpen && !calMeasured()) calDeclined=true;
   applyDrillCtx();
 }
 /* the box and its ⏱ follow the running drill's mic: no mic tier, no latency */
@@ -175,5 +238,8 @@ function calRefreshLang(){
     if(r.ok) calStatus('cal_done', r.ms);
     else calStatus(r.key);
   };
+  // a headset or Bluetooth connected after measuring changes the trip
+  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener)
+    navigator.mediaDevices.addEventListener('devicechange', ()=>{ calDevicesChanged(); });
   calRender();
 })();

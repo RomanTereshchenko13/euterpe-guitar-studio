@@ -21,7 +21,7 @@ const DG_LIMITS = [8, 5, 3];        // seconds: a find inside this counts as kno
 const DG_BELOW = 3, DG_ABOVE = 4;   // the reach, in frets around the root
 const DG_ROOT_FRETS = [1, 8];       // the root's fret above the capo: the reach stays inside frets 0–12
 const DG_NEXT_MS = 900;             // a find stays on screen this long (its shape is the lesson)
-const DG_DEAF_MS = 450;
+const DG_DEAF_MS = 650;           // the "correct" chime rings ~0.5 s, plus the speakers' own delay
 /* the twelve degrees by semitone; the ASCII name is the item id tail */
 const DG_NAMES = ['1','b2','2','b3','3','4','b5','5','b6','6','b7','7'];
 const DG_LEVELS = [['1','5','3','b3'], ['b7','7','4'], ['2','6','b6'], ['b2','b5']];
@@ -206,10 +206,10 @@ function dgMicStart(){
   dgStatus('mic_asking');
   dgMic.locker=pitchLocker(m=>dgHeard(m));
   const locker=dgMic.locker;
-  pitchListen(m=>locker.feed(m)).then(r=>{
+  pitchListen((m, lv)=>locker.feed(m, undefined, lv)).then(r=>{
     dgMic.starting=false;
     if(!dgMic.on || !dg || dgMic.locker!==locker){ if(r.ok) r.stop(); return; }
-    if(!r.ok){ dgMic.on=false; dgMic.locker=null; dgStatus(r.key); dgRender(); return; }
+    if(!r.ok){ dgMic.on=false; dgMic.locker=null; dgStatus(r.key, true); dgRender(); return; }
     dgMic.live=r;
     dgStatus(null);
     dgRender();
@@ -222,10 +222,13 @@ function dgMicStop(){
   dgStatus(null);
   if(dg) dgRender();
 }
-function dgStatus(key){
+/* an error says why and that the round goes on by tapping; the mic button tries again */
+function dgStatus(key, err){
   const el=document.getElementById('dg-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
-  el.textContent=key ? t(key) : '';
+  if(err) el.dataset.err='1'; else delete el.dataset.err;
+  el.textContent=key ? t(key)+(err ? ' '+t('mic_unscored_tap') : '') : '';
+  el.classList.toggle('is-err', !!(key && err));
   el.hidden=!key;
 }
 
@@ -326,7 +329,7 @@ registerDrill({ id:'degfind', area:'dg-area', setup:'dg-setup',
                 play:dgToggle, playing:()=>!!(dg && dg.running), playKey:()=>(dg && dg.running) ? 'cm_stop' : 'cm_start',
                 begin:dgBegin, end:dgEnd, isActive:()=>!!dg, refreshLang:dgRender,
                 latency:false,
-                mic:()=>micSupported(), micOn:()=>dgMic.on, onMic:dgMicToggle,
+                mic:()=>micSupported(), micOn:()=>dgMic.on, micListening:()=>!!dgMic.live, onMic:dgMicToggle,
                 tracks:[{ id:'degfind', kind:'recall', items:'deg', sess:'degfind', label:'dg_title',
                           better:'high', unit:'pct', scored:'mic' }] });
 

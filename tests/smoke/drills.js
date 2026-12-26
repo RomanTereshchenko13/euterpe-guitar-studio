@@ -484,7 +484,7 @@ module.exports = function (ctx) {
        tn.last === 24 && tn.best === 24 && tn.dir === 'up' && tn.better === 'low', JSON.stringify(tn));
     T.setMode('practice');
     T.startTiming(); T.sdScore.setOn(true); T.setCalKnown(true);
-    T.getSd().bars = 2; T.getSd().playing = true;
+    T.getSd().bars = 8; T.getSd().playing = true;   // long enough to count toward the day
     T.sdScore._set([1, 2, 3], [1.01, 2.01, 3.01]);
     T.sdToggle();
     ok('step 9: a scored run is said aloud as its timing error', /±\d+ ms$/.test(doc.getElementById('drill-live').textContent), doc.getElementById('drill-live').textContent);

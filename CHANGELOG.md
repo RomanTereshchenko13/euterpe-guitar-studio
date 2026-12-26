@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.0.2 — 2026-12-26
+
+- The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.
+- Switching the mic on asks for it right away and says "Listening" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.
+- Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off.
+
 ## v3.0.1 — 2026-12-26
 
 - On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.

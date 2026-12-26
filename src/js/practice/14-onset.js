@@ -103,9 +103,25 @@ function onsetPush(t, level){
 }
 
 /* Start listening (gesture-gated: it acquires the mic). Resolves { ok:true } or
-   { ok:false, key } with an i18n key to display. */
-async function onsetStart(){
-  if(onsetOn) return { ok:true };
+   { ok:false, key } with an i18n key to display.
+   REFCOUNTED, like the mic under it: a scored drill and the latency test can both hold
+   it, and only the last onsetStop() takes the node down — the test used to stop it under
+   a drill that was still listening. Two starts while the first is still waiting on the
+   permission prompt share that one start, so a double tap builds one node, not two. */
+let onsetUsers = 0;
+let onsetPending = null;
+function onsetStart(){
+  onsetUsers++;
+  if(onsetOn) return Promise.resolve({ ok:true });
+  if(!onsetPending) onsetPending = onsetBoot().then(r=>{ onsetPending=null; return r; });
+  return onsetPending.then(r=>{
+    if(!r.ok){ onsetUsers=Math.max(0, onsetUsers-1); return r; }
+    // everyone let go while the prompt was up: nobody is listening, so give it back
+    if(onsetUsers===0) onsetTeardown();
+    return r;
+  });
+}
+async function onsetBoot(){
   const ctx=audio();
   if(!ctx) return { ok:false, key:'mic_unsupported' };
   const got = await micAcquire();
@@ -116,8 +132,9 @@ async function onsetStart(){
     if(typeof AudioWorkletNode !== 'undefined' && ctx.audioWorklet){
       if(!onsetModuleUrl){
         const blob = new Blob([onsetProcessorSrc()], { type:'application/javascript' });
-        onsetModuleUrl = URL.createObjectURL(blob);
-        await ctx.audioWorklet.addModule(onsetModuleUrl);
+        const url = URL.createObjectURL(blob);
+        await ctx.audioWorklet.addModule(url);
+        onsetModuleUrl = url;      // only once it loaded: a failed load is tried again next time
       }
       onsetNode = new AudioWorkletNode(ctx, 'euterpe-onset', { processorOptions:opts });
       onsetNode.port.onmessage = e=>{ const d=e.data; if(d && typeof d.t==='number') onsetPush(d.t, d.level); };
@@ -171,6 +188,10 @@ function onsetFallbackNode(ctx, o){
 }
 
 function onsetStop(){
+  if(onsetUsers>0) onsetUsers--;
+  if(onsetUsers===0) onsetTeardown();
+}
+function onsetTeardown(){
   if(!onsetOn) return;
   onsetOn = false;
   try{ if(onsetNode){ onsetNode.port ? (onsetNode.port.onmessage=null) : (onsetNode.onaudioprocess=null); onsetNode.disconnect(); } }catch(_){}

@@ -46,6 +46,7 @@ function micAcquire(){
   // Ask for the raw signal: AGC pumps the level (destroys onset dynamics), noise
   // suppression carves out sustained tones (destroys pitch), and echo cancellation can
   // gate the string entirely.
+  audioSessionType('play-and-record');
   micPending = navigator.mediaDevices.getUserMedia({
     audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false }
   }).then(stream=>{
@@ -53,9 +54,11 @@ function micAcquire(){
     micSrc = ctx.createMediaStreamSource(stream);
     micUsers = 1;
     micPending = null;
+    syncWakeLock();
     return { ok:true, src:micSrc };
   }).catch(err=>{
     micPending = null;
+    audioSessionType('playback');
     devWarn('mic: getUserMedia failed', err);
     return { ok:false, key:micErrKey(err) };
   });
@@ -69,6 +72,8 @@ function micRelease(){
   try{ if(micSrc) micSrc.disconnect(); }catch(_){}
   try{ micStream.getTracks().forEach(tr=>tr.stop()); }catch(_){}
   micSrc = null; micStream = null;
+  audioSessionType('playback');
+  syncWakeLock();
 }
 
 /* Hard release regardless of the refcount, for a hidden tab or pagehide; consumers

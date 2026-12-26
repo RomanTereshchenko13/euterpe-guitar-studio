@@ -90,6 +90,8 @@ let shapesOpen = true;
 /* accessibility: a colour-blind-safe (Okabe–Ito) palette and per-function dot shapes,
    so note roles read without relying on hue. Body classes via applyA11y(); persisted. */
 let cbPalette = false, fnShapes = false;
+/* single-key shortcuts (Settings → Display); off for speech input and screen readers, WCAG 2.1.4 */
+let kbdOn = true;
 /* first-run welcome, shown only on a visit with no saved state */
 let welcomeSeen = false;
 /* the chord-reference sidebar is only shown on chord-oriented tabs */

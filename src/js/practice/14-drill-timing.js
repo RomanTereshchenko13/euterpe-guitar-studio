@@ -141,13 +141,18 @@ function sdTick(when, count){
     }
   }
   const level = pos===0 ? 2 : sub===0 ? 1 : 0;                 // bar downbeat > beat > subdivision
-  sdClick(when, level);
+  /* Scored, the app sounds nothing on the slots it measures: on speakers the mic hears
+     its click and note exactly on the grid and would score them instead of you. So the
+     click keeps the bar's downbeat only (that slot is not scored), the note walk goes
+     silent and the grid still pulses every slot. */
+  const scored=sdScore.on();
+  if(!scored || pos===0){ sdClick(when, level); if(scored && sd.playing) sdScore.sounded(when); }
   // remember where the grid WAS on the audio clock: scoring compares against these
   // scheduled times, never wall-clock guesses
   if(sd.playing) sdScore.mark(when);
   if(sdNotes && sd.path.length){
     const n=sd.path[sd.pathIdx % sd.path.length]; sd.pathIdx++;
-    pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), 0.82);
+    if(!scored) pluckAt(n.midi, when, Math.min(0.5, beat()/div*0.9), 0.82);
     enqueueVisual(when, ()=>sdLightNote(n.si, n.f));
   }
   enqueueVisual(when, ()=>sdHighlightCell(pos));
@@ -232,7 +237,7 @@ registerDrill({ id:'timing', area:'sd-area', tempo:true, key:true, setup:'sd-set
                           better:'high', unit:'bars', metric:'err', scored:'mic' }],
                 begin:beginTiming, end:endTiming, isActive:()=>!!sd, refreshLang:refreshTimingLang,
                 // the header's mic, offered wherever onset detection can run
-                mic:()=>sdScore.available(), micOn:()=>sdScore.on(),
+                mic:()=>sdScore.available(), micOn:()=>sdScore.on(), micListening:()=>sdScore.listening(),
                 // stop first: switching tiers mid-run would change what a score in progress measures
                 onMic:()=>{ if(sd&&sd.playing) sdStop(); sdScore.toggle(); renderTiming(); },
                 // the grid walks the key's scale, so a key change repaints the board and restarts
