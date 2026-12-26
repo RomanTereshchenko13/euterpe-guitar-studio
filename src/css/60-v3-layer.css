@@ -6,6 +6,7 @@
      were. Contrast: every text token is >= 4.5:1 on --bg-panel.
      =================================================================================== */
   :root {
+    color-scheme: dark;   /* the app is dark only: native scrollbars and controls follow, no white tracks */
     --bg: #12110E; --bg-panel: #1C1A16; --bg-panel-2: #26231E; --bg-raise: #2E2A24;
     --text: #F2EDE3; --text-dim: #B3AB98; --text-faint: #958D7B;
     --border: rgba(255, 240, 215, 0.06); --border-strong: rgba(255, 240, 215, 0.12);

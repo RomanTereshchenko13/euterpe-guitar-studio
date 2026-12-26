@@ -710,6 +710,7 @@
   .sc-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); }
   .sc-row b { font-family: 'JetBrains Mono', monospace; color: var(--text); }
   :root {
+    color-scheme: dark;
     --bg: #12110E; --bg-panel: #1C1A16; --bg-panel-2: #26231E; --bg-raise: #2E2A24;
     --text: #F2EDE3; --text-dim: #B3AB98; --text-faint: #958D7B;
     --border: rgba(255, 240, 215, 0.06); --border-strong: rgba(255, 240, 215, 0.12);
@@ -3223,7 +3224,8 @@ function chordFingers(frets){
   const atMin=fretted.filter(o=>o.fr===minF);
   const higher=fretted.filter(o=>o.fr>minF);
   let next=1;
-  if(atMin.length>=2 && higher.length>=1){          
+  const ix=atMin.map(o=>o.i), side=Math.max(...ix)-Math.min(...ix)+1===ix.length;
+  if(atMin.length>=2 && higher.length>=1 && (fretted.length>4 || side)){
     atMin.forEach(o=>{ map[o.i]=1; }); next=2;
     higher.forEach(o=>{ map[o.i]=Math.min(next++,4); });
   } else {
