@@ -1,0 +1,31 @@
+/* ===================== One typeface =====================
+   The interface speaks in one voice: Hanken Grotesk for every word, Fraunces only for
+   the logo, and the monospace only where digits have to line up (frets, degrees on the
+   neck, beat counters, the tuner's cents, chord diagrams' finger numbers). Labels read in
+   sentence case, as the rest of the app does, instead of small capitals. This layer
+   comes last, so it wins over the older per-component font choices without touching
+   them. */
+
+  /* headings and prompts that were set in the serif */
+  .brand-desc { font-family: var(--ui); font-style: normal; font-weight: 500; font-size: 12.5px; letter-spacing: 0; }
+  .panel-head h2, .cl-head h2, .pp-title, .drill-done-title { font-family: var(--ui); font-weight: 700; letter-spacing: -0.015em; }
+  .drill-name, .drill-prompt, .ear-prompt, .cm-chordname, .sp-name, .sug-chord { font-family: var(--ui); font-weight: 700; letter-spacing: -0.015em; }
+  .mt-note { font-family: var(--ui); font-weight: 700; letter-spacing: -0.03em; }
+
+  /* words that were set in the monospace: chord names, versions, buttons, results */
+  .ver, .cl-ver, .install-btn, .toast .toast-act, .ph-help, .drill-help,
+  .seq-chip, .info .big, .info .sub, .qual-more, .chordbox .cb-name,
+  .iv-chord, .sp-chord, .drill-target, .dc-last, .pp-row-val, .cl-close { font-family: var(--ui); }
+  .iv-chord, .sp-chord, .info .big, .chordbox .cb-name { font-weight: 700; letter-spacing: -0.01em; }
+  /* figures keep their columns in the one typeface */
+  .pp-val, .pp-row-val, .dc-last, .drill-count, .bpm-val, .td-ring-n, .dc-dur { font-variant-numeric: tabular-nums; }
+  .pp-val { font-family: var(--ui); font-weight: 700; }
+
+  /* labels: sentence case, not small capitals */
+  .pp-lab, .pp-sec, .iv-lab, .co-lab, .ctrl-label, .aside-head span, .sheet-h,
+  .tbc-label, .toolbar .tb-label, .qual-grp-lab, .cd-head .cd-h, .chip-cap {
+    text-transform: none; letter-spacing: 0; font-variant: normal;
+  }
+  .pp-lab, .iv-lab, .co-lab, .chip-cap, .tbc-label, .qual-grp-lab { font-size: 12px; }
+  .pp-sec, .sheet-h, .toolbar .tb-label, .cd-head .cd-h, .aside-head span { font-size: 12.5px; font-weight: 600; }
+  .ctrl-label { font-size: 13px; }
