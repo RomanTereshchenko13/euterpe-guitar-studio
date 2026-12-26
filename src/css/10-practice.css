@@ -247,3 +247,4 @@
   .dot.quiz.ts-wrong { background: #d64a4a; border-color: #d64a4a; }
   /* timing: an accented group start */
   .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
+  .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }

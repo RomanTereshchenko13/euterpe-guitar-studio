@@ -192,7 +192,9 @@ function renderTiming(){
   renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
     ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh);
   segButtons('sd-subs', SUBDIVS.map(s=>({label:sdSubName(s)})), sdSub, i=>{ sdSub=i; renderSdGrid(); sdRestart(); renderTiming(); });
-  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_n').replace('{n}', g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
+  // a grouping sets the walk itself (groups of 3 or 5 notes), so the pattern row steps aside
+  const sr=document.getElementById('sd-seqs-row'); if(sr) sr.hidden=sdGroup>0;
+  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_'+g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
     i=>{ sdGroup=SD_GROUPS[i]; if(sdGroup && sdSub<1) sdSub=3; saveState(); sdRestart(); renderTiming(); });
   segButtons('sd-pos', ['1','2','3','4','5'].map(label=>({label})), sdPos-1, i=>{ sdPos=i+1; sdRenderBoard(); sdRestart(); });
   segButtons('sd-seqs', SD_SEQS.map(q=>({label:lang==='en'?q.en:q.uk})), sdSeq, i=>{ sdSeq=i; saveState(); sdRestart(); renderTiming(); });

@@ -319,6 +319,7 @@
   .dot.quiz.ts-pick { background: var(--sc-other); border-color: var(--sc-other); color: #0e1408; font-weight: 700; }
   .dot.quiz.ts-wrong { background: #d64a4a; border-color: #d64a4a; }
   .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
+  .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
   .seq { margin: 14px 0 6px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
   .seq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .seq-presets { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -1323,7 +1324,7 @@
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · секвенції гами · темп росте</span>
+          <span class="dc-meta" data-i18n="drill_timing_meta">Поділи долі · групи через тактову риску · темп росте</span>
           <span class="dc-last"></span>
         </button></li>
         <li><button type="button" class="drill-card" id="start-rhythm-guitar" data-track="rhythm-guitar">
@@ -1390,7 +1391,7 @@
         <div class="row"><span class="ctrl-label" data-i18n="sd_subdiv">Поділ</span><div class="group" id="sd-subs"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="sd_accent">Акценти</span><div class="group" id="sd-groups"></div></div>
         <div class="row"><span class="ctrl-label" data-i18n="tg_pos">Позиція</span><div class="group" id="sd-pos"></div></div>
-        <div class="row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
+        <div class="row" id="sd-seqs-row"><span class="ctrl-label" data-i18n="sd_seq">Малюнок</span><div class="group" id="sd-seqs"></div></div>
         <div class="row">
           <button type="button" class="btn" id="sd-notes" aria-pressed="true"></button>
           <button type="button" class="btn" id="sd-ramp" aria-pressed="false"></button>
@@ -2236,7 +2237,7 @@ const I18N = {
     dg_known:'Знаєш', dg_in_time:'Вчасно й чисто', dg_median:'Середній час', dg_wrong_notes:'Не ті ноти',
     st_label:'Етап', st_n:'Етап {n}/{m}', st_new:'Новий етап!', st_all:'Усі етапи пройдено — повертайся до будь-якого.',
     st_how_round:'Далі — після двох раундів поспіль від {p}% (лишилось {k}).',
-    st_how_scored:'Далі — після двох прогонів поспіль від {p}% з мікрофоном (лишилось {k}). Без мікрофона застосунок тебе не чує — переходь на наступний етап сам.',
+    st_how_scored:'Далі — після двох прогонів поспіль від {p}% з мікрофоном (лишилось {k}). Без мікрофона переходь сам.',
     dg_octave:'октава', dg_rootpc:'Корінь', dg_rootpc_key:'Тоніка ({k})', dg_rootpc_any:'Будь-яка нота',
     ear_hint_nomic:'Послухай приклад і обери відповідь. «Ще раз» — скільки завгодно; помилка повернеться до тебе раніше.',
     ear_hint_mic:'Почуй ноту й зіграй її на гітарі, у будь-якій октаві: перша зіграна нота і є відповіддю. Грай у навушниках, щоб мікрофон не чув сам застосунок.',
@@ -2249,10 +2250,10 @@ const I18N = {
     ts_title:'Тризвуки на струнах', ts_meta:'Мажор, мінор, зменшений · 3 обернення на 4 групах струн',
     ts_st_maj_top:'Мажор на 1·2·3 струнах', ts_st_maj_all:'Мажор на всіх групах струн', ts_st_min:'+ мінор', ts_st_dim:'+ зменшений', ts_st_prog:'Прогресія найближчими оберненнями',
     ts_inv_0:'основне положення', ts_inv_1:'перше обернення (секстакорд)', ts_inv_2:'друге обернення (квартсекстакорд)',
-    ts_on_set:'струни {s}', ts_any_inv:'будь-яке обернення', ts_nearest:'найближче обернення',
+    ts_q_maj:'мажор', ts_q_m:'мінор', ts_q_dim:'зменшений', ts_on_set:'струни {s}', ts_any_inv:'будь-яке обернення', ts_nearest:'найближче обернення',
     ts_ready:'Натисни ▶ — і грай названий тризвук', ts_right:'Так — ось ця форма', ts_wrong:'Не та форма — ось правильна поруч',
     ts_wrong_far:'Акорд правильний, але рука стрибнула далеко — ось найближче обернення', ts_heard:'Почуто нот: {n}/3', ts_played:'Зіграно правильно',
-    ts_hint:'Торкнися по одному ладу на кожній із трьох струн: найнижча нота — та, що внизу в цьому оберненні. Форма вміщається в 5 ладів. Увімкни мікрофон угорі, щоб грати на гітарі.',
+    ts_hint:'Торкнися по одному ладу на кожній із трьох названих струн. Обернення каже, що звучить унизу: в основному положенні — основний тон, у першому оберненні — терція, у другому — квінта. Увімкни мікрофон угорі, щоб грати на гітарі.',
     ts_hint_mic:'Зіграй три ноти тризвуку по черзі знизу вгору. Мікрофон чує ноти й обернення, але не струни: тримайся названих струн сам.',
     ts_hint_prog:'Акорди тональності по черзі на одних і тих самих струнах. Перший — у будь-якому оберненні, далі — те, що найближче: рука зсувається не більше ніж на 3 лади.',
     rn_title:'Пробіжка грифом', rn_meta:'Гама під метроном · від однієї позиції до всього грифа',
@@ -2261,7 +2262,7 @@ const I18N = {
     rn_hint:'Грай підсвічену ноту на кожну вісімку, разом із клацанням: угору шляхом, потім униз. Увімкни мікрофон угорі — і застосунок слухатиме й зараховуватиме етапи.',
     rn_hint_scored:'Грай сам: ноти-підказки вимкнено, щоб оцінювався ти, клацання лишається. У навушниках точніше.',
     sd_st_q:'Чвертки', sd_st_8:'Вісімки', sd_st_3:'Тріолі', sd_st_16:'Шістнадцятки', sd_st_g3:'Групи по 3 через тактову риску', sd_st_g5:'Групи по 5 через тактову риску',
-    sd_accent:'Акценти', sd_group_beat:'На долю', sd_group_n:'Групи по {n}',
+    sd_accent:'Акценти', sd_group_beat:'На долю', sd_group_3:'Кожна 3-тя нота', sd_group_5:'Кожна 5-та нота',
     sd_notes_on:'Застосунок грає гаму', sd_notes_off:'Лише клацання',
     sd_notes_tip:'Увімкнено: застосунок грає ноти гами разом із тобою. Вимкнено: лишаються тільки клацання й сітка, а гаму граєш сам.',
     sd_hint_nonotes:'Лише клацання й сітка: грай гаму сам, рівно по сітці. Увімкни мікрофон угорі, щоб застосунок слухав і оцінював твій таймінг.',
@@ -2276,7 +2277,7 @@ const I18N = {
     cm_sec:'с', cm_start:'Почати', cm_stop:'Завершити',
     drill_rhythm:'Ритм-гітара', drill_rhythm_meta:'Малюнок або свій ритм · над акордом чи прогресією',
     sp_over:'Грати над', sp_free:'Свій ритм', sp_yours:'Твоя (▶)',
-    drill_timing:'Поділ і таймінг', drill_timing_meta:'Поділи долі · секвенції гами · темп росте',
+    drill_timing:'Поділ і таймінг', drill_timing_meta:'Поділи долі · групи через тактову риску · темп росте',
     sd_subdiv:'Поділ', sd_seq:'Малюнок', sd_ramp:'Темп росте (+{n} кожні {b} такти)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'дійшов до {b} BPM',
     sd_hint:'Тримайся клацання — акцентований удар це «раз», тихі — поділи долі. Грай підсвічені ноти гами рівно по сітці. Увімкни кнопку мікрофона вгорі, щоб застосунок слухав і оцінював твій таймінг.',
     sp_pattern:'Малюнок', sp_chord:'Акорд', sp_play:'Грати', sp_stop:'Стоп',
@@ -2429,7 +2430,7 @@ const I18N = {
     dg_known:'Known', dg_in_time:'Clean and in time', dg_median:'Median time', dg_wrong_notes:'Wrong notes',
     st_label:'Stage', st_n:'Stage {n}/{m}', st_new:'New stage!', st_all:'Every stage passed — come back to any of them.',
     st_how_round:'Two rounds in a row at {p}% or better move you on ({k} to go).',
-    st_how_scored:'Two mic-scored runs in a row at {p}% or better move you on ({k} to go). Without the mic the app cannot hear you, so move on to the next stage yourself.',
+    st_how_scored:'Two mic-scored runs in a row at {p}% or better move you on ({k} to go). Without the mic, move on yourself.',
     dg_octave:'octave', dg_rootpc:'Root', dg_rootpc_key:'The tonic ({k})', dg_rootpc_any:'Any note',
     ear_hint_nomic:'Listen to the prompt, then pick the answer. Replay as often as you like; a wrong answer comes back sooner.',
     ear_hint_mic:'Hear the note and play it on the guitar, any octave: the first note you play is your answer. Use headphones, so the mic does not hear the app itself.',
@@ -2442,10 +2443,10 @@ const I18N = {
     ts_title:'Triads on strings', ts_meta:'Major, minor, diminished · 3 inversions on 4 string sets',
     ts_st_maj_top:'Major on strings 1·2·3', ts_st_maj_all:'Major on every string set', ts_st_min:'+ minor', ts_st_dim:'+ diminished', ts_st_prog:'A progression in the nearest inversions',
     ts_inv_0:'root position', ts_inv_1:'first inversion', ts_inv_2:'second inversion',
-    ts_on_set:'strings {s}', ts_any_inv:'any inversion', ts_nearest:'the nearest inversion',
+    ts_q_maj:'major', ts_q_m:'minor', ts_q_dim:'diminished', ts_on_set:'strings {s}', ts_any_inv:'any inversion', ts_nearest:'the nearest inversion',
     ts_ready:'Press ▶ and play the named triad', ts_right:'Yes — that is the shape', ts_wrong:'Not that shape — here is the right one nearby',
     ts_wrong_far:'The right chord, but the hand jumped — here is the nearest inversion', ts_heard:'Notes heard: {n}/3', ts_played:'Played right',
-    ts_hint:'Tap one fret on each of the three strings: the lowest note is the one at the bottom of this inversion. The shape fits inside 5 frets. Turn on the mic above to play it on the guitar.',
+    ts_hint:'Tap one fret on each of the three named strings. The inversion says what sounds at the bottom: the root in root position, the 3rd in the first inversion, the 5th in the second. Turn on the mic above to play it on the guitar.',
     ts_hint_mic:'Play the triad\'s three notes one by one, low to high. The mic hears the notes and the inversion, not the strings: keep to the named strings yourself.',
     ts_hint_prog:'The key\'s chords in turn on the same strings. The first in any inversion, then each in the one nearest it: the hand moves 3 frets at most.',
     rn_title:'Fretboard run', rn_meta:'The scale to the metronome · from one position to the whole neck',
@@ -2454,7 +2455,7 @@ const I18N = {
     rn_hint:'Play the lit note on every 8th, with the click: up the path, then back down. Turn on the mic above and the app listens and counts your stages.',
     rn_hint_scored:'Play it yourself: the guide notes are off so it scores you; the click stays. Headphones are more accurate.',
     sd_st_q:'Quarter notes', sd_st_8:'Eighth notes', sd_st_3:'Triplets', sd_st_16:'Sixteenths', sd_st_g3:'Groups of 3 across the barline', sd_st_g5:'Groups of 5 across the barline',
-    sd_accent:'Accents', sd_group_beat:'On the beat', sd_group_n:'Groups of {n}',
+    sd_accent:'Accents', sd_group_beat:'On the beat', sd_group_3:'Every 3rd note', sd_group_5:'Every 5th note',
     sd_notes_on:'The app plays the scale', sd_notes_off:'Click only',
     sd_notes_tip:'On: the app plays the scale notes with you. Off: only the click and the grid stay, and you play the scale yourself.',
     sd_hint_nonotes:'Only the click and the grid: play the scale yourself, evenly across the grid. Turn on the mic button above and the app listens and scores your timing.',
@@ -2469,7 +2470,7 @@ const I18N = {
     cm_sec:'s', cm_start:'Start', cm_stop:'Finish',
     drill_rhythm:'Rhythm guitar', drill_rhythm_meta:'A pattern or your own rhythm · over a chord or a progression',
     sp_over:'Over', sp_free:'Your own', sp_yours:'Yours (▶)',
-    drill_timing:'Subdivision & timing', drill_timing_meta:'Subdivisions · scale sequences · speed trainer',
+    drill_timing:'Subdivision & timing', drill_timing_meta:'Subdivisions · groups across the barline · speed trainer',
     sd_subdiv:'Subdivision', sd_seq:'Pattern', sd_ramp:'Speed up (+{n} every {b} bars)', sd_ramp_now:'{a} → {b} BPM', sd_ramp_top:'reached {b} BPM',
     sd_hint:'Lock to the click — the accented tick is beat 1, the soft ticks are the subdivisions. Play the lit scale notes evenly across the grid. Turn on the mic button above and the app listens and scores your timing.',
     sp_pattern:'Pattern', sp_chord:'Chord', sp_play:'Play', sp_stop:'Stop',
@@ -6858,7 +6859,8 @@ function renderTiming(){
   renderStageRow('sd-stages', 'sd-stage-desc', 'timing', SD_STAGES.map(s=>({ name:sdStageName(s) })), 'st_how_scored',
     ()=>{ if(!sd) return; sd.fresh=false; sdApplyStage(); renderTiming(); }, sd.fresh);
   segButtons('sd-subs', SUBDIVS.map(s=>({label:sdSubName(s)})), sdSub, i=>{ sdSub=i; renderSdGrid(); sdRestart(); renderTiming(); });
-  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_n').replace('{n}', g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
+  const sr=document.getElementById('sd-seqs-row'); if(sr) sr.hidden=sdGroup>0;
+  segButtons('sd-groups', SD_GROUPS.map(g=>({label:g ? t('sd_group_'+g) : t('sd_group_beat')})), SD_GROUPS.indexOf(sdGroup),
     i=>{ sdGroup=SD_GROUPS[i]; if(sdGroup && sdSub<1) sdSub=3; saveState(); sdRestart(); renderTiming(); });
   segButtons('sd-pos', ['1','2','3','4','5'].map(label=>({label})), sdPos-1, i=>{ sdPos=i+1; sdRenderBoard(); sdRestart(); });
   segButtons('sd-seqs', SD_SEQS.map(q=>({label:lang==='en'?q.en:q.uk})), sdSeq, i=>{ sdSeq=i; saveState(); sdRestart(); renderTiming(); });
@@ -7016,6 +7018,7 @@ function tsShapes(p){
   }
   return out;
 }
+function tsFuncTxt(p, pc){ const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
 function tsCentre(fr){ return (Math.min(...fr)+Math.max(...fr))/2; }
 function tsNearOk(frets){ return !ts.prev || Math.abs(tsCentre(frets)-ts.prev)<=TS_NEAR; }
 function tsBegin(){
@@ -7137,8 +7140,9 @@ function tsStatus(key){
   el.textContent=key ? t(key) : '';
   el.hidden=!key;
 }
+function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
 function tsPromptText(p){
-  const name=noteTxt(p.lbl)+TRIADS[p.tri].short;
+  const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
   const where=t('ts_on_set').replace('{s}', STRING_SETS[p.set].label);
   if(p.prog) return '<span class="drill-target">'+p.roman+' · '+name+'</span> <span class="dg-on">'+
     (p.first ? t('ts_any_inv') : t('ts_nearest'))+' · '+where+'</span>';
@@ -7160,7 +7164,7 @@ function tsRenderBoard(){
       if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
       if(p && ts.answered && ts.shown){
         const k=strs.indexOf(si);
-        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=noteTxt(NOTES[pc]); }
+        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
         else if(ts.picks[si]===f && !ts.lastOk) d.classList.add('ts-wrong');
       }
       return d;

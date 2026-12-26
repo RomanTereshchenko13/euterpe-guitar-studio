@@ -110,6 +110,8 @@ function tsShapes(p){
   }
   return out;
 }
+/* a note of the triad by its job in it, so the shape teaches the inversion: 1, 3 or ♭3, 5 or ♭5 */
+function tsFuncTxt(p, pc){ const st=mod(pc-p.pc,12); return st===0 ? '1' : st===4 ? '3' : st===3 ? '♭3' : st===7 ? '5' : st===6 ? '♭5' : noteTxt(NOTES[pc]); }
 function tsCentre(fr){ return (Math.min(...fr)+Math.max(...fr))/2; }
 /* a progression step after the first: the right triad, and the hand moved no more than TS_NEAR */
 function tsNearOk(frets){ return !ts.prev || Math.abs(tsCentre(frets)-ts.prev)<=TS_NEAR; }
@@ -241,8 +243,9 @@ function tsStatus(key){
 }
 
 /* ---- DOM paint ---- */
+function tsQualTxt(p){ return t('ts_q_'+TS_QUALS.find(q=>q.tri===p.tri).id); }
 function tsPromptText(p){
-  const name=noteTxt(p.lbl)+TRIADS[p.tri].short;
+  const name=noteTxt(p.lbl)+TRIADS[p.tri].short+' <small class="ts-q">'+tsQualTxt(p)+'</small>';
   const where=t('ts_on_set').replace('{s}', STRING_SETS[p.set].label);
   if(p.prog) return '<span class="drill-target">'+p.roman+' · '+name+'</span> <span class="dg-on">'+
     (p.first ? t('ts_any_inv') : t('ts_nearest'))+' · '+where+'</span>';
@@ -264,7 +267,7 @@ function tsRenderBoard(){
       if(p && ts.picks[si]===f && !ts.answered){ d.classList.add('ts-pick'); d.textContent=noteTxt(NOTES[pc]); }
       if(p && ts.answered && ts.shown){
         const k=strs.indexOf(si);
-        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=noteTxt(NOTES[pc]); }
+        if(k>=0 && ts.shown[k]===f){ d.classList.add(ts.lastOk ? 'shape' : 'dg-reveal'); d.textContent=tsFuncTxt(p, pc); }
         else if(ts.picks[si]===f && !ts.lastOk) d.classList.add('ts-wrong');
       }
       return d;
