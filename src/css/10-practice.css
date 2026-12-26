@@ -323,3 +323,10 @@
   /* timing: an accented group start */
   .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
   .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
+
+/* improvise within limits: the limit said in one line, the heard note marked in or out */
+.lm-limit { font-size: 15px; font-weight: 600; margin: 2px 0 8px; }
+.iv-heard.lm-in { color: var(--root); } .iv-heard.lm-out { color: #e07a7a; } .iv-heard.lm-rest { color: var(--text-dim); }
+#lm-board .dot.lm-heard-in { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
+#lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
+@media (prefers-reduced-motion: reduce) { #lm-board .dot.lm-heard-in, #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: none; } }

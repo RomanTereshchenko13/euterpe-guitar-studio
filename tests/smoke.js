@@ -204,12 +204,12 @@ if (T) {
   // 1b's single shared reference board (#board) is still exactly one; the Practice
   // drills add their own boards — find the note (#ff-board), subdivision/timing
   // (#sd-board), degrees & octaves (#dg-board), triads on strings (#ts-board), the
-  // fretboard run (#rn-board), improvise (#iv-board) and echo (#ec-board) — so eight
-  // fretboards total.
+  // fretboard run (#rn-board), improvise (#iv-board), echo (#ec-board) and improvise
+  // within limits (#lm-board) — so nine fretboards total.
   ok('1b: one shared reference board (#board)',
      win.document.querySelectorAll('#board.fretboard').length === 1);
-  ok('3c: drills have their own boards, eight fretboards total',
-     win.document.querySelectorAll('.fretboard').length === 8 && ['ff-board','iv-board','ec-board','dg-board','ts-board','rn-board'].every(id => !!win.document.getElementById(id)),
+  ok('3c: drills have their own boards, nine fretboards total',
+     win.document.querySelectorAll('.fretboard').length === 9 && ['ff-board','iv-board','ec-board','dg-board','ts-board','rn-board','lm-board'].every(id => !!win.document.getElementById(id)),
      win.document.querySelectorAll('.fretboard').length + ' found');
   // A2: the tab strip became the one nav; step 8 folded the circle into the key sheet
   ok('step 8: two reference subjects (Notes and the circle folded away)',

@@ -390,6 +390,11 @@
   .dot.quiz.ts-wrong { background: #d64a4a; border-color: #d64a4a; }
   .sd-cell.on.acc { border-color: var(--third); box-shadow: 0 0 0 2px rgba(224,160,60,0.5); }
   .drill-target .ts-q { font-size: 0.5em; font-weight: 600; color: var(--text-dim); margin-left: 2px; }
+.lm-limit { font-size: 15px; font-weight: 600; margin: 2px 0 8px; }
+.iv-heard.lm-in { color: var(--root); } .iv-heard.lm-out { color: #e07a7a; } .iv-heard.lm-rest { color: var(--text-dim); }
+#lm-board .dot.lm-heard-in { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--root), 0 0 18px 4px rgba(107,165,58,0.6); z-index: 6; }
+#lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: iv-pop 0.65s ease-out; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px #d64a4a; z-index: 6; }
+@media (prefers-reduced-motion: reduce) { #lm-board .dot.lm-heard-in, #lm-board .dot.lm-heard-out, #lm-board .dot.lm-heard-rest { animation: none; } }
   .seq { margin: 14px 0 6px; padding: 11px 13px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); }
   .seq-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .seq-presets { display: inline-flex; gap: 4px; flex-wrap: wrap; }
@@ -1373,17 +1378,7 @@
       </div>
       <div class="ph-drills">
       <ul class="practice-list">
-        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф та імпровізація</h3></li>
-        <li><button type="button" class="drill-card" id="start-improv" data-track="improv">
-          <span class="dc-name" data-i18n="iv_title">Імпровізація над гармонією</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="iv_meta">Гриф іде за акордами · влучай у тони акорду</span>
-          <span class="dc-last"></span>
-        </button></li>
-        <li><button type="button" class="drill-card" id="start-echo" data-track="echo">
-          <span class="dc-name" data-i18n="ec_title">Повтори фразу</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ec_meta">Почуй фразу · зіграй її в позиції</span>
-          <span class="dc-last"></span>
-        </button></li>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_fret">Гриф</h3></li>
         <li><button type="button" class="drill-card" id="start-fretfind" data-track="fretfind">
           <span class="dc-name" data-i18n="ff_title">Знайди ноту на гітарі</span><span class="dc-tags"></span>
           <span class="dc-meta" data-i18n="ff_meta">Нота й струна · грай у мікрофон або торкайся грифа</span>
@@ -1404,6 +1399,22 @@
           <span class="dc-meta" data-i18n="rn_meta">Ноти гами шляхом по грифу · мікрофон перевіряє кожну</span>
           <span class="dc-last"></span>
         </button></li>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_ear">Слух</h3></li>
+        <li><button type="button" class="drill-card" id="start-scaledeg" data-track="scaledeg">
+          <span class="dc-name" data-i18n="ear_degrees">Ступені на слух</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ear_degrees_meta">Каденція задає тоніку · назви ступінь ноти</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-songchords" data-track="songchords">
+          <span class="dc-name" data-i18n="sch_title">Акорди пісні на слух</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="sch_meta">Почуй прогресію · назви її акорди за ступенями</span>
+          <span class="dc-last"></span>
+        </button></li>
+        <li><button type="button" class="drill-card" id="start-echo" data-track="echo">
+          <span class="dc-name" data-i18n="ec_title">Повтори фразу</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="ec_meta">Почуй фразу · зіграй її в позиції</span>
+          <span class="dc-last"></span>
+        </button></li>
         <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_rhythm">Ритм і акорди</h3></li>
         <li><button type="button" class="drill-card" id="start-timing" data-track="timing">
           <span class="dc-name" data-i18n="drill_timing">Поділ і таймінг</span><span class="dc-tags"></span>
@@ -1415,15 +1426,15 @@
           <span class="dc-meta" data-i18n="drill_rhythm_meta">Малюнок або свій ритм · над акордом чи прогресією</span>
           <span class="dc-last"></span>
         </button></li>
-        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_ear">Слух</h3></li>
-        <li><button type="button" class="drill-card" id="start-scaledeg" data-track="scaledeg">
-          <span class="dc-name" data-i18n="ear_degrees">Ступені на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="ear_degrees_meta">Каденція задає тоніку · назви ступінь ноти</span>
+        <li class="pl-group"><h3 class="pl-h" data-i18n="pl_g_improv">Імпровізація</h3></li>
+        <li><button type="button" class="drill-card" id="start-limits" data-track="limits">
+          <span class="dc-name" data-i18n="lm_title">Імпровізація з обмеженням</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="lm_meta">Одна нота, дві, три, одна струна · фрази з паузами</span>
           <span class="dc-last"></span>
         </button></li>
-        <li><button type="button" class="drill-card" id="start-songchords" data-track="songchords">
-          <span class="dc-name" data-i18n="sch_title">Акорди пісні на слух</span><span class="dc-tags"></span>
-          <span class="dc-meta" data-i18n="sch_meta">Почуй прогресію · назви її акорди за ступенями</span>
+        <li><button type="button" class="drill-card" id="start-improv" data-track="improv">
+          <span class="dc-name" data-i18n="iv_title">Імпровізація над гармонією</span><span class="dc-tags"></span>
+          <span class="dc-meta" data-i18n="iv_meta">Гриф іде за акордами · влучай у тони акорду</span>
           <span class="dc-last"></span>
         </button></li>
       </ul>
@@ -1511,6 +1522,24 @@
       <div class="scroll"><div class="board"><div class="fretboard" id="iv-board"></div></div><div class="fretnums" id="iv-nums"></div></div>
       <div class="iv-legend" id="iv-legend"></div>
       <div class="iv-hud" id="iv-hud" hidden></div>
+    </div>
+
+    <div id="lm-area" hidden>
+      <div class="drill-setup" id="lm-setup">
+        <div class="row"><span class="ctrl-label" data-i18n="st_label">Етап</span><div class="group" id="lm-stages"></div></div>
+        <p class="stage-desc" id="lm-stage-desc"></p>
+        <div class="row" id="lm-str-row"><span class="ctrl-label" data-i18n="lm_string">Струна</span><div class="group" id="lm-str"></div></div>
+      </div>
+      <p class="drill-hint" id="lm-hint"></p>
+      <p class="scored-status" id="lm-status" role="status" hidden></p>
+      <p class="lm-limit" id="lm-limit"></p>
+      <div class="iv-stage">
+        <div class="iv-box"><span class="iv-lab" data-i18n="co_now">Зараз</span><span class="iv-chord" id="lm-chord"></span><span class="iv-phase" id="lm-phase" hidden></span></div>
+        <div class="co-beats iv-beats" id="lm-beats"></div>
+      </div>
+      <div class="iv-heard" id="lm-heard" role="status"></div>
+      <div class="scroll"><div class="board"><div class="fretboard" id="lm-board"></div></div><div class="fretnums" id="lm-nums"></div></div>
+      <div class="iv-hud" id="lm-hud" hidden></div>
     </div>
 
     <div id="ec-area" hidden>
@@ -2381,6 +2410,14 @@ const I18N = {
     ec_hint:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її: торкайся нот на грифі або ввімкни 🎤 і грай на гітарі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
     ec_hint_nomic:'Програма грає коротку фразу з гами тональності в обраній позиції. Повтори її, торкаючись нот на грифі. Помилкова нота зупиняє спробу; ▶ програє фразу знову.',
     ec_hint_mic:'Слухай фразу, потім зіграй її на гітарі в цій позиції — потрібна точна висота кожної ноти. Поки програма грає, мікрофон не слухає.',
+    lm_title:'Імпровізація з обмеженням', lm_meta:'Одна нота, дві, три, одна струна · фрази з паузами',
+    lm_st_one:'Одна нота (корінь), з паузами', lm_st_two:'Дві ноти (корінь і квінта), з паузами', lm_st_three:'Три ноти тонічного акорду', lm_st_string:'Пентатоніка на одній струні',
+    lm_string:'Струна',
+    lm_limit_one:'Грай лише одну ноту: {n}. Усе інше — ритм, довжина, паузи.', lm_limit_two:'Лише дві ноти: {n}.', lm_limit_three:'Лише три ноти тонічного акорду: {n}.', lm_limit_string:'Лише струна {s}, ноти пентатоніки: {n}.',
+    lm_hint:'Натисни ▶: гурт тримає один акорд. Грай тільки дозволені ноти й роби з них фрази: короткі й довгі, з паузами. Увімкни мікрофон, щоб застосунок слухав і рахував етапи.',
+    lm_hint_nomic:'Натисни ▶: гурт тримає один акорд. Грай тільки дозволені ноти й роби з них фрази: короткі й довгі, з паузами. Без мікрофона етапи не рахуються.',
+    lm_hint_mic:'Імпровізуй у межах обмеження. Нота в межах спалахує зеленим, поза ними — червоним. Рахується частка нот у межах і тактів «грай», у яких ти справді грав; у такти «мовчи» має бути тихо.',
+    lm_kind_in:'у межах', lm_kind_out:'поза межами', lm_kind_rest:'у паузі', lm_in_pct:'Нот у межах', lm_bars_played:'Тактів зіграно',
     iv_title:'Імпровізація над гармонією', iv_meta:'Гриф іде за акордами · влучай у тони акорду',
     iv_prog:'Прогресія', iv_target:'Влучати в', iv_labels:'Підписи',
     iv_target_chord:'Тон акорду', iv_target_third:'Терцію', iv_target_guide:'Терцію чи септиму',
@@ -2545,7 +2582,7 @@ const I18N = {
       td_goal:'Ціль дня · {n} вправи', td_left_1:'Ще 1 вправа', td_left_n:'Ще {n} вправи', td_reached:'Ціль дня виконано',
       td_streak:'{n} дн. поспіль', td_too_short:'у ціль дня йде від {n} тактів', td_plan:'План на сьогодні', td_start:'Почати', td_done_row:'Сьогодні вже було',
       td_ring:'{d} з {g}',
-      pl_g_fret:'Гриф та імпровізація', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', td_min:'≈{n} хв',
+      pl_g_fret:'Гриф', pl_g_rhythm:'Ритм і акорди', pl_g_ear:'Слух', pl_g_improv:'Імпровізація', td_min:'≈{n} хв',
       neck_full:'Гриф на весь екран', neck_exit:'Вийти з повного екрана',
       next_due:'{n} до повтору', next_new:'нова для тебе', next_stale:'давно не повторювалась', next_slipping:'результат знижується останнім часом', next_any:'усе повторено — тримай форму',
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
@@ -2617,6 +2654,14 @@ const I18N = {
     ec_hint:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back: tap the notes on the neck, or switch on 🎤 and play the guitar. A wrong note ends the try; ▶ plays the phrase again.',
     ec_hint_nomic:'Euterpe plays a short phrase from the key\'s scale in the position you pick. Play it back by tapping the notes on the neck. A wrong note ends the try; ▶ plays the phrase again.',
     ec_hint_mic:'Listen to the phrase, then play it on the guitar in this position — every note at its exact pitch. While Euterpe plays, the mic is not listening.',
+    lm_title:'Improvise within limits', lm_meta:'One note, two, three, one string · phrases with rests',
+    lm_st_one:'One note (the root), with rests', lm_st_two:'Two notes (root and 5th), with rests', lm_st_three:'The tonic chord\'s three notes', lm_st_string:'The pentatonic on one string',
+    lm_string:'String',
+    lm_limit_one:'Play one note only: {n}. Everything else is rhythm, length and rests.', lm_limit_two:'Two notes only: {n}.', lm_limit_three:'Only the tonic chord\'s three notes: {n}.', lm_limit_string:'String {s} only, the pentatonic\'s notes: {n}.',
+    lm_hint:'Press ▶: the band holds one chord. Play only the notes allowed and make phrases of them: short and long, with rests. Switch on the mic and the app listens and counts your stages.',
+    lm_hint_nomic:'Press ▶: the band holds one chord. Play only the notes allowed and make phrases of them: short and long, with rests. Without the mic the stages are not counted.',
+    lm_hint_mic:'Improvise inside the limit. A note inside it flashes green, one outside red. A run counts the share of notes inside the limit and of play bars you actually played in; the rest bars should stay quiet.',
+    lm_kind_in:'inside', lm_kind_out:'outside', lm_kind_rest:'in a rest', lm_in_pct:'Notes inside', lm_bars_played:'Bars played',
     iv_title:'Improvise over the changes', iv_meta:'The neck follows the chords · land on chord tones',
     iv_prog:'Progression', iv_target:'Land on', iv_labels:'Labels',
     iv_target_chord:'A chord tone', iv_target_third:'The 3rd', iv_target_guide:'The 3rd or 7th',
@@ -2781,7 +2826,7 @@ const I18N = {
       td_goal:'Daily goal · {n} drills', td_left_1:'1 drill to go', td_left_n:'{n} drills to go', td_reached:'Daily goal reached',
       td_streak:'{n}-day streak', td_too_short:'counts toward today\'s goal from {n} bars', td_plan:"Today's plan", td_start:'Start', td_done_row:'Done today',
       td_ring:'{d} of {g}',
-      pl_g_fret:'Fretboard & improvisation', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', td_min:'≈{n} min',
+      pl_g_fret:'Fretboard', pl_g_rhythm:'Rhythm and chords', pl_g_ear:'Ear', pl_g_improv:'Improvisation', td_min:'≈{n} min',
       neck_full:'Full-screen neck', neck_exit:'Exit full screen',
       next_due:'{n} due to review', next_new:'new to you', next_stale:'not practised for a while', next_slipping:'slipping lately', next_any:'all caught up — keep it going',
     tbc_progress:'Progress', bk_export:'Export', bk_import:'Import…',
@@ -4691,6 +4736,7 @@ function savedFields(){ return [
   ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
   ['ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ ivHints=v; }],
   ['ivRest',       svBool,                                ()=>ivRest,       v=>{ ivRest=v; }],
+  ['lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ lmStr=v; }],
   ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
   ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],
   ['echoPos',      svInt(1, 5),                           ()=>echoPos,      v=>{ echoPos=v; }],
@@ -7594,6 +7640,221 @@ registerDrill({ id:'improv', area:'iv-area', tempo:true, setup:'iv-setup',
   if(!document.getElementById('iv-area')) return;
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden && ivMic.on){ ivMicStop(); if(iv) renderImprov(); } });
 })();
+const LM_STAGE_BARS = 8;        
+const LM_FLASH_MS = 650;
+const LM_STR_SPAN = 15;         
+const LM_STAGES = [
+  { id:'one',    degs:[0],       rest:true },
+  { id:'two',    degs:[0,7],     rest:true },
+  { id:'three',  degs:[0,'3',7], rest:false },
+  { id:'string', degs:'penta',   rest:false, string:true },
+];
+let lmStr = 2;                  
+let lm = null;
+const lmMic = { on:false, live:null, starting:false, locker:null };
+function lmStageNow(){ return stageAt('limits', LM_STAGES.length); }
+function lmStage(){ return LM_STAGES[lmStageNow()]; }
+function lmStageName(st){ return t('lm_st_'+st.id); }
+function lmChord(){
+  const maj=isMajorFamily(scIdx);
+  return { pc:keyRoot, qi:maj ? 0 : 1, lbl:keyLbl };
+}
+function lmAllowed(){
+  const st=lmStage(), maj=isMajorFamily(scIdx);
+  const steps = st.degs==='penta' ? (maj ? [0,2,4,7,9] : [0,3,5,7,10]) : st.degs.map(d=>d==='3' ? (maj ? 4 : 3) : d);
+  const out={};
+  steps.forEach(x=>{ out[mod(keyRoot+x,12)]=degTxt(DG_NAMES[x]); });
+  return out;
+}
+function lmInside(midi){
+  const pc=mod(midi,12);
+  if(!(pc in lmAllowed())) return false;
+  if(lmStage().string){ const o=OPEN_MIDI[lmStr]; return midi>=o && midi<=o+LM_STR_SPAN; }
+  return true;
+}
+function lmRestBar(n){ return lmStage().rest && Math.floor(n/2)%2===1; }
+function lmScore(){
+  const plays=lm.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
+  const inPct = lm.notes ? Math.round(lm.inN/lm.notes*100) : 0;
+  const keepPct = plays.length ? Math.round(played/plays.length*100) : 0;
+  return { plays:plays.length, played, notes:lm.notes, inN:lm.inN, inPct, keepPct, restNoise:lm.restNoise,
+           pct: Math.min(inPct, keepPct) };
+}
+function beginLimits(){
+  lm={ playing:false, clock:null, pulse:-1, barN:0, bars:[], notes:0, inN:0, restNoise:0, lastRun:null, fresh:false, grips:null };
+  renderLimits();
+}
+function endLimits(){ lmStop(); lmMicStop(); lm=null; }
+function lmToggle(){ if(lm && lm.playing) lmStop(); else lmPlay(); }
+function lmPlay(){
+  if(!lm || lm.playing) return;
+  audio();
+  stopLoop(); seqStop();
+  drillRunStarted();
+  Object.assign(lm, { playing:true, pulse:-1, barN:0, bars:[], notes:0, inN:0, restNoise:0, lastRun:null, fresh:false });
+  lm.clock={ interval:()=>pulseSec(), tick:(time,count)=>lmTick(time,count) };
+  addClock(lm.clock);
+  renderLimits();
+}
+function lmStop(){
+  if(!lm || !lm.playing) return;
+  if(lm.clock){ removeClock(lm.clock); lm.clock=null; }
+  clearVisualQ();
+  lm.playing=false; lm.pulse=-1;
+  const sc=lmScore();
+  if(lmMic.on && sc.plays>=IV_MIN_CHANGES){
+    drillRecord('limits:'+lmStage().id, sc.pct);
+    lm.lastRun=sc;
+    if(sc.plays>=LM_STAGE_BARS){
+      const pass = sc.pct>=ST_PASS_PCT && !(lmStage().rest && sc.restNoise>0);
+      lm.fresh = stageRun('limits', pass, LM_STAGES.length)==='up';
+      saveState();
+    }
+  } else lm.lastRun = lmMic.on && sc.plays ? Object.assign({ short:true }, sc) : null;
+  lm.barN=0;
+  renderLimits();
+}
+function lmMidis(){ if(!lm.grips) lm.grips=gripsFor([lmChord()]); return lm.grips[0] || []; }
+function lmTick(time, count){
+  if(!lm) return;
+  const n=barBeats(), pulse=count%n;
+  if(pulse===0 && count>0) lm.barN++;
+  lm.pulse=pulse;
+  const rest=lmRestBar(lm.barN);
+  if(pulse===0) lm.bars.push({ t:time, rest, played:false });
+  ivBand(time, pulse, n, lmChord(), lmMidis, lmMic.on);
+  enqueueVisual(time, ()=>{ if(lm) lmPaintPhase(pulse, rest); });
+}
+function lmBarAt(tt){ let b=null; for(const x of lm.bars){ if(x.t<=tt) b=x; else break; } return b; }
+function lmMicToggle(){ if(lmMic.on) lmMicStop(); else lmMicStart(); if(lm) renderLimits(); }
+function lmMicStart(){
+  if(lmMic.on || lmMic.starting) return;
+  lmMic.on=true; lmMic.starting=true;
+  lmStatus('mic_asking');
+  const locker=pitchLocker(m=>lmHeard(m));
+  lmMic.locker=locker;
+  pitchListen(m=>locker.feed(m)).then(r=>{
+    lmMic.starting=false;
+    if(!lmMic.on || !lm || lmMic.locker!==locker){ if(r.ok) r.stop(); return; }
+    if(!r.ok){ lmMic.on=false; lmMic.locker=null; lmStatus(r.key); renderLimits(); return; }
+    lmMic.live=r; lmStatus(null); renderLimits();
+  });
+}
+function lmMicStop(){
+  lmMic.on=false; lmMic.starting=false; lmMic.locker=null;
+  if(lmMic.live){ lmMic.live.stop(); lmMic.live=null; }
+  lmStatus(null);
+}
+function lmStatus(key){
+  const el=document.getElementById('lm-status'); if(!el) return;
+  if(key) el.dataset.key=key; else delete el.dataset.key;
+  el.textContent=key ? t(key) : ''; el.hidden=!key;
+}
+function lmHeard(midi, at){
+  if(!lm) return null;
+  if(midi < Math.min(...OPEN_MIDI)) return null;           
+  const ctx=audio();
+  const tt=(typeof at==='number') ? at : (ctx ? ctx.currentTime : 0) - IV_LOCK_LAT - (calMeasured() ? calOffsetSec() : 0);
+  const inside=lmInside(midi);
+  let kind = inside ? 'in' : 'out';
+  if(lm.playing){
+    const b=lmBarAt(tt);
+    if(b && b.rest){ lm.restNoise++; kind='rest'; }
+    else {
+      lm.notes++; if(inside) lm.inN++;
+      if(b) b.played=true;
+    }
+  }
+  lmFlash(midi, kind);
+  lmPaintHud();
+  return kind;
+}
+function lmPaintBoard(){
+  const el=document.getElementById('lm-board'); if(!el || !lm) return;
+  const allowed=lmAllowed(), st=lmStage();
+  withFretsFor(null, ()=>{
+    renderBoard(el, (pc,si,f)=>{
+      if(!(pc in allowed)) return null;
+      if(st.string && si!==lmStr) return null;
+      const lab=allowed[pc];
+      const d=makeDot(labClass(lab)+' lm-tone', lab, OPEN_MIDI[si]+f);
+      d.dataset.si=si; d.dataset.f=f;
+      return d;
+    });
+    renderNums(document.getElementById('lm-nums'));
+  });
+}
+const LM_KIND_CLS = { in:['lm-heard-in','lm-in'], out:['lm-heard-out','lm-out'], rest:['lm-heard-rest','lm-rest'] };
+function lmFlash(midi, kind){
+  const [dotCls, txtCls]=LM_KIND_CLS[kind];
+  document.querySelectorAll('#lm-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+    d.classList.remove('lm-heard-in','lm-heard-out','lm-heard-rest');
+    void d.offsetWidth;
+    d.classList.add(dotCls);
+    setTimeout(()=>d.classList.remove(dotCls), LM_FLASH_MS);
+  });
+  const fb=document.getElementById('lm-heard');
+  if(fb){ fb.className='iv-heard '+txtCls; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('lm_kind_'+kind); }
+}
+function lmPaintPhase(pulse, rest){
+  const ph=document.getElementById('lm-phase');
+  if(ph){ ph.hidden=!lmStage().rest; ph.textContent=t(rest ? 'iv_rest_bar' : 'iv_play_bar'); ph.classList.toggle('rest', !!rest); }
+  const bt=document.getElementById('lm-beats');
+  if(bt){
+    const n=barBeats();
+    if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
+    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+  }
+}
+function lmPaintHud(){
+  const el=document.getElementById('lm-hud'); if(!el || !lm) return;
+  const sc = lm.playing ? lmScore() : lm.lastRun;
+  const show = lmMic.on && (lm.playing || !!lm.lastRun);
+  el.hidden=!show;
+  if(!show || !sc){ if(show) el.innerHTML=''; return; }
+  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  el.innerHTML='<div class="pp-stats">'+
+    stat(sc.inPct+'%', t('lm_in_pct'))+
+    stat(sc.played+' / '+sc.plays, t('lm_bars_played'))+
+    (lmStage().rest ? stat(sc.restNoise, t('iv_rest_noise')) : '')+
+    stat(sc.notes, t('iv_notes'))+'</div>'+
+    (!lm.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
+}
+function renderLimits(){
+  if(!lm) return;
+  renderStageRow('lm-stages', 'lm-stage-desc', 'limits', LM_STAGES.map(s=>({ name:lmStageName(s) })), 'st_how_scored',
+    ()=>{ if(lm){ lm.fresh=false; lm.grips=null; renderLimits(); } }, lm.fresh);
+  const st=lmStage();
+  const sr=document.getElementById('lm-str-row'); if(sr) sr.hidden=!st.string;
+  segButtons('lm-str', OPEN_MIDI.map((m,si)=>({ label:String(si+1) })), lmStr, i=>{ lmStr=i; saveState(); renderLimits(); });
+  const lim=document.getElementById('lm-limit');
+  if(lim){
+    const al=lmAllowed();
+    lim.textContent=t('lm_limit_'+st.id).replace('{n}', Object.keys(al).map(pc=>noteTxt(simpleName(+pc, keyLbl))).join(' · ')).replace('{s}', lmStr+1);
+  }
+  const ch=lmChord(), now=document.getElementById('lm-chord'); if(now) now.textContent=ivChordName(ch);
+  const hint=document.getElementById('lm-hint');
+  if(hint) hint.textContent=t(lmMic.on ? 'lm_hint_mic' : (micSupported() ? 'lm_hint' : 'lm_hint_nomic'));
+  const s=document.getElementById('lm-status'); if(s && !s.hidden && s.dataset.key) s.textContent=t(s.dataset.key);
+  const hd=document.getElementById('lm-heard'); if(hd && !lmMic.on){ hd.textContent=''; hd.className='iv-heard'; }
+  lmPaintBoard();
+  lmPaintPhase(lm.pulse, lm.playing && lmRestBar(lm.barN));
+  lmPaintHud();
+  applyDrillCtx();
+}
+registerDrill({ id:'limits', area:'lm-area', tempo:true, setup:'lm-setup',
+                key:true,
+                play:lmToggle, playing:()=>!!(lm && lm.playing),
+                begin:beginLimits, end:endLimits, isActive:()=>!!lm, refreshLang:renderLimits,
+                latency:false,
+                mic:()=>micSupported(), micOn:()=>lmMic.on, onMic:lmMicToggle,
+                onKey:()=>{ if(lm){ lm.grips=null; renderLimits(); } },
+                tracks:[{ id:'limits', kind:'perf', sess:'limits', label:'lm_title',
+                          better:'high', unit:'pct', scored:'mic' }] });
+(function initLimits(){
+  if(!document.getElementById('lm-area')) return;
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden && lmMic.on){ lmMicStop(); if(lm) renderLimits(); } });
+})();
 const STRUM_PATTERNS = [
   { id:'downs',   en:'Quarter downstrokes', uk:'Чвертки вниз',         seg:['D','','D','','D','','D',''] },
   { id:'eighths', en:'Eighth down-up',      uk:'Вісімки вниз-вгору',   seg:['D','U','D','U','D','U','D','U'] },
@@ -9151,8 +9412,8 @@ function renderPractice(){
   paintDrillCards();
 }
 const TRACK_ICONS = { note:'grid', fretfind:'grid', degfind:'target', timing:'metronome', 'rhythm-guitar':'rhythm',
-                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'grid', improv:'note', echo:'echo' };
-const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4 };
+                      scaledeg:'ear', interval:'ear', chordq:'ear', songchords:'ear', triads:'grid', fretrun:'grid', improv:'note', echo:'echo', limits:'note' };
+const TRACK_MINUTES = { note:3, fretfind:4, degfind:4, timing:5, 'rhythm-guitar':5, scaledeg:3, interval:2, chordq:2, songchords:3, triads:4, fretrun:4, improv:6, echo:4, limits:5 };
 function trackIcon(id){ return ico(TRACK_ICONS[id] || 'target'); }
 function planWhy(p){ return p.done ? t('td_done_row') : p.reason==='due' ? t('next_due').replace('{n}', p.n) : t('next_'+p.reason); }
 function renderNextUp(){
@@ -9673,6 +9934,8 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     getDg:()=>dg, DG_LEN, DG_LEVELS, DG_NAMES,
     setDg:(o)=>{ if(o.set) dgSet=o.set; if(o.roots) dgRoots=o.roots; if(o.limit!=null) dgLimit=o.limit; },
     getDgSetup:()=>({ set:dgSet, roots:dgRoots, limit:dgLimit, rootPc:dgRootPc }), setDgRootPc:(v)=>{ dgRootPc=v; }, dgPickRoot, DG_LIMITS,
+    startLimits:()=>startTrack('limits'), getLm:()=>lm, lmPlay, lmStop, lmHeard, lmAllowed, lmInside, lmRestBar, lmScore, LM_STAGES,
+    lmTickNow:(t,c)=>lmTick(t,c), lmDetach:()=>{ if(lm && lm.clock){ removeClock(lm.clock); lm.clock=null; } if(lm){ lm.bars=[]; lm.barN=0; } }, setLmMic:(v)=>{ lmMic.on=!!v; }, setLmStr:(v)=>{ lmStr=v; },
     echoStart, echoToggle, echoHeard, echoTap, echoSkip, echoPhrase, echoPool, echoTonicPcs, getEcho:()=>echo, ECHO_LEN,
     echoListen:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoTryAgain(); } },
     echoNextNow:()=>{ if(echo){ if(echo.timer){ clearTimeout(echo.timer); echo.timer=null; } echoNext(); } },

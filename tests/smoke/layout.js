@@ -48,7 +48,7 @@ module.exports = function (ctx) {
     ok('A1: returning to the practice home hides it too', !tempoShown());
     // every drill that rides the shared scheduler must declare it, or it silently loses
     // the only tempo control it has left
-    const timed = ['timing', 'rhythm-guitar', 'fretrun', 'improv', 'echo'];
+    const timed = ['timing', 'rhythm-guitar', 'fretrun', 'improv', 'echo', 'limits'];
     ok('A1: every scheduler-driven drill declares tempo:true',
        timed.every(id => { const d = T.DRILLS.find(x => x.id === id); return d && d.tempo === true; }),
        T.DRILLS.filter(d => d.tempo).map(d => d.id).join(','));

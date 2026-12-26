@@ -261,6 +261,8 @@ function savedFields(){ return [
   ['ivLabels',     svOneOf('deg','names'),                ()=>ivLabels,     v=>{ ivLabels=v; }],
   ['ivHints',      svOneOf('all','target','none'),        ()=>ivHints,      v=>{ ivHints=v; }],
   ['ivRest',       svBool,                                ()=>ivRest,       v=>{ ivRest=v; }],
+  // improvise within limits (new in v3.1.0): the string of the one-string stage
+  ['lmStr',        svInt(0, 5),                           ()=>lmStr,        v=>{ lmStr=v; }],
   // echo the phrase (new in v3.1.0)
   ['echoSize',     svIdx(ECHO_SIZES),                     ()=>echoSize,     v=>{ echoSize=v; }],
   ['echoMotion',   svOneOf('step','skip'),                ()=>echoMotion,   v=>{ echoMotion=v; }],

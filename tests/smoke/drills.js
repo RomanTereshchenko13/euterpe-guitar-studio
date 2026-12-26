@@ -277,6 +277,53 @@ module.exports = function (ctx) {
     T.resetLearner();
   })();
 
+  /* ---- v3.1.0: improvise within limits — one note, two, three, one string ---- */
+  (function limits() {
+    const doc = win.document;
+    const vis = id => { const el = doc.getElementById(id); return !!el && !el.hidden && !el.closest('[hidden]'); };
+    const was = T.state(), prog0 = JSON.parse(JSON.stringify(T.getStageProg()));
+    T.setKey(9, 'A', 5);                                   // A minor (aeolian)
+    T.resetLearner(); T.setStageProg({});
+    T.setMode('practice');
+    doc.getElementById('start-limits').click();
+    ok('limits: the card opens its area on stage 1, one note', vis('lm-area') && !!T.getLm() && T.LM_STAGES.length === 4
+       && Object.keys(T.lmAllowed()).join() === '9' && doc.querySelectorAll('#lm-stages button').length === 4);
+    ok('limits: the limit is said in one line, the note named', /A/.test(doc.getElementById('lm-limit').textContent));
+    ok('limits: the neck shows only the allowed note', [...doc.querySelectorAll('#lm-board .dot')].every(d => (+d.dataset.midi) % 12 === 9)
+       && doc.querySelectorAll('#lm-board .dot').length > 0);
+    ok('limits: A is inside, C is not', T.lmInside(57) && !T.lmInside(60));
+    ok('limits: the rest stages play two bars and rest two', !T.lmRestBar(0) && !T.lmRestBar(1) && T.lmRestBar(2) && T.lmRestBar(3) && !T.lmRestBar(4));
+    // one run: 16 bars, 8 to play in
+    const p = 60 / T.getTempo() * (4 / T.curMeter().unit), n = T.curMeter().beats;
+    const run = (notes) => {
+      T.setLmMic(true); T.lmPlay(); T.lmDetach();             // the test drives the clock itself
+      for (let c = 0; c < 16 * n; c++) T.lmTickNow(c * p, c);
+      notes();
+      T.lmStop(); T.setLmMic(false);
+      return T.getLm().lastRun;
+    };
+    const playAll = (midi) => { for (let b = 0; b < 16; b++) if (!T.lmRestBar(b)) { T.lmHeard(midi, b * n * p + 0.1 * p); T.lmHeard(midi + 12, b * n * p + 2.1 * p); } };
+    let r = run(() => playAll(57));
+    ok('limits: a run inside the limit, every play bar played, scores 100', r && r.inPct === 100 && r.keepPct === 100 && r.pct === 100 && r.plays === 8, JSON.stringify(r));
+    ok('limits: ...and counts toward the stage', T.stageRec('limits').ok === 1);
+    ok('limits: ...and is recorded', T.getLearner().sessions.some(x => x.drill === 'limits:one' && x.score === 100));
+    r = run(() => { playAll(57); T.lmHeard(57, 2 * n * p + p); });
+    ok('limits: a note in a rest bar is counted and keeps the run from passing', r.restNoise === 1 && T.stageRec('limits').ok === 0, JSON.stringify(r));
+    r = run(() => { for (let b = 0; b < 16; b++) if (!T.lmRestBar(b)) T.lmHeard(b % 4 === 0 ? 60 : 57, b * n * p + 0.1 * p); });
+    ok('limits: notes outside the limit lower the score', r.inPct < 100 && r.pct < 85, JSON.stringify(r));
+    r = run(() => { for (let b = 0; b < 4; b++) if (!T.lmRestBar(b)) T.lmHeard(57, b * n * p + 0.1 * p); });
+    ok('limits: keeping the limit by not playing is no pass: the bars you left empty count', r.keepPct < 50 && r.pct < 50, JSON.stringify(r));
+    run(() => playAll(57)); run(() => playAll(57));
+    ok('limits: two clean runs in a row open stage 2, two notes', T.stageAt('limits', 4) === 1 && Object.keys(T.lmAllowed()).sort().join() === '4,9');
+    T.stagePick('limits', 3); T.setLmStr(2);
+    ok('limits: the one-string stage takes the pentatonic on that string only', Object.keys(T.lmAllowed()).length === 5
+       && T.lmInside(55 + 2) && !T.lmInside(52 + 2 - 12) && !T.lmInside(55 + 20));
+    T.exitAllDrills(); T.setMode('reference');
+    T.setStageProg(prog0);
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+    T.resetLearner();
+  })();
+
   /* ---- v2.21.0: echo the phrase — hear a line, play it back in position ---- */
   (function echoDrill() {
     const doc = win.document;
@@ -558,8 +605,8 @@ module.exports = function (ctx) {
     const doc = win.document, OM = T.getOpenMidi();
     ok('v3.1: One-minute changes is gone: no card, no area, no drill',
        !doc.getElementById('start-changes') && !doc.getElementById('cm-area') && !T.DRILLS.some(d => d.id === 'changes'));
-    ok('step 11: the practice home is one list of ten cards, no section labels or intro',
-       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 10
+    ok('step 11: the practice home is one list of eleven cards, no section labels or intro',
+       doc.querySelectorAll('#practice-home .practice-list').length === 1 && doc.querySelectorAll('#practice-home .practice-list .drill-card').length === 11
        && !doc.querySelector('#practice-home .ps-label, #practice-home .practice-soon'));
     ok('v3.1: a degrees card and area', !!doc.getElementById('start-degfind') && !!doc.getElementById('dg-area') && !!doc.getElementById('dg-board'));
     ok('v3.1: the degrees card sits next to find the note',
@@ -877,10 +924,11 @@ module.exports = function (ctx) {
     const doc = win.document;
     ['start-target', 'start-callresp', 'start-rhythm', 'cr-area', 'cr-board', 'tg-board']
       .forEach(id => ok('step 1: removed from the markup: #' + id, !doc.getElementById(id)));
-    /* the 3.1 set: six fretboard & improvisation cards (improvise, echo, find the note,
-       degrees & octaves, triads, fretboard run), two rhythm, two ear */
-    ok('step 1: Practice has 10 cards or fewer (the v3.1 set)',
-       doc.querySelectorAll('#practice-home .drill-card').length <= 10);
+    /* the 3.1 set: four fretboard cards (find the note, degrees & octaves, triads,
+       fretboard run), three ear (degrees, song chords, echo), two rhythm, two
+       improvisation (within limits, over the changes) */
+    ok('step 1: Practice has 11 cards or fewer (the v3.1 set)',
+       doc.querySelectorAll('#practice-home .drill-card').length <= 11);
     ok('step 1: no Lead group left behind', !doc.querySelector('[data-i18n="practice_grp_lead"]'));
 
     const NOW = 1760000000000, DAY = 86400000;
