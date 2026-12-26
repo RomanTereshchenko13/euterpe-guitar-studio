@@ -43,6 +43,8 @@ function cellW(): number {
 }
 function boardWidth(): number { return leftFixed() + (FRET_HI()-FRET_LO()+1)*cellW(); }
 /** what a board view paints at (pitch class, string row, fret): a dot, or nothing */
+/** a note at a place on the neck: string row (0 = 1st), fret, pitch */
+interface NeckNote { si: number; f: number; midi: number }
 type CellFn = (pc: number, si: number, f: number) => HTMLElement | null | undefined;
 /** a fret window [lo, hi]; fret 0 is the open column */
 type FretWin = readonly number[];

@@ -17,7 +17,16 @@
 const LM_STAGE_BARS = 8;        // play bars a run needs to count toward a stage
 const LM_FLASH_MS = 650;
 const LM_STR_SPAN = 15;         // frets above the open string that count as "this string"
-const LM_STAGES = [
+interface LmStage { id: string; degs: (number | '3')[] | 'penta'; rest: boolean; string?: boolean }
+/** one bar of a run: when it starts, whether it is a rest bar, whether you played in it */
+interface LmBar { t: number; rest: boolean; played: boolean }
+interface LmScore { plays: number; played: number; notes: number; inN: number; inPct: number; keepPct: number; restNoise: number; pct: number; short?: boolean }
+interface LmRun {
+  playing: boolean; clock: ClockSpec | null; pulse: number; barN: number; bars: LmBar[]; notes: number; inN: number;
+  restNoise: number; lastRun: LmScore | null; fresh: boolean; grips: number[][] | null;
+}
+type LmKind = 'in' | 'out' | 'rest';
+const LM_STAGES: LmStage[] = [
   { id:'one',    degs:[0],       rest:true },
   { id:'two',    degs:[0,7],     rest:true },
   { id:'three',  degs:[0,'3',7], rest:false },
@@ -27,51 +36,51 @@ const LM_STAGES = [
 // saved
 let lmStr = 2;                  // the string of the one-string stage (board row; 2 = G)
 
-let lm = null;
-// lm = { playing, clock, pulse, barN, bars:[{t, rest, played}], notes, inN, restNoise, lastRun, fresh, grips }
-const lmMic = { on:false, live:null, starting:false, locker:null };
+let lm: LmRun | null = null;
+const lmMic: DrillMic = { on:false, live:null, starting:false, locker:null };
 
-function lmStageNow(){ return stageAt('limits', LM_STAGES.length); }
-function lmStage(){ return LM_STAGES[lmStageNow()]; }
-function lmStageName(st){ return t('lm_st_'+st.id); }
+function lmStageNow(): number { return stageAt('limits', LM_STAGES.length); }
+function lmStage(): LmStage { return LM_STAGES[lmStageNow()]; }
+function lmStageName(st: LmStage): string { return t('lm_st_'+st.id); }
 /* the key's tonic chord, the vamp's one chord */
-function lmChord(){
+function lmChord(): { pc: number; qi: number; lbl: string } {
   const maj=isMajorFamily(scIdx);
   return { pc:keyRoot, qi:maj ? 0 : 1, lbl:keyLbl };
 }
 /* the pitch classes inside the limit, with their degree labels */
-function lmAllowed(){
+function lmAllowed(): Record<number, string> {
   const st=lmStage(), maj=isMajorFamily(scIdx);
   const steps = st.degs==='penta' ? (maj ? [0,2,4,7,9] : [0,3,5,7,10]) : st.degs.map(d=>d==='3' ? (maj ? 4 : 3) : d);
-  const out={};
+  const out: Record<number, string>={};
   steps.forEach(x=>{ out[mod(keyRoot+x,12)]=degTxt(DG_NAMES[x]); });
   return out;
 }
 /* is a heard note inside the limit? on the one-string stage it must also be playable on
    that string (the mic cannot see strings; the pitch range is what it can check) */
-function lmInside(midi){
+function lmInside(midi: number): boolean {
   const pc=mod(midi,12);
   if(!(pc in lmAllowed())) return false;
   if(lmStage().string){ const o=OPEN_MIDI[lmStr]; return midi>=o && midi<=o+LM_STR_SPAN; }
   return true;
 }
-function lmRestBar(n){ return lmStage().rest && Math.floor(n/2)%2===1; }
-function lmScore(){
-  const plays=lm.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
-  const inPct = lm.notes ? Math.round(lm.inN/lm.notes*100) : 0;
+function lmRestBar(n: number): boolean { return lmStage().rest && Math.floor(n/2)%2===1; }
+function lmScore(): LmScore {
+  const run=lm!;
+  const plays=run.bars.filter(b=>!b.rest), played=plays.filter(b=>b.played).length;
+  const inPct = run.notes ? Math.round(run.inN/run.notes*100) : 0;
   const keepPct = plays.length ? Math.round(played/plays.length*100) : 0;
-  return { plays:plays.length, played, notes:lm.notes, inN:lm.inN, inPct, keepPct, restNoise:lm.restNoise,
+  return { plays:plays.length, played, notes:run.notes, inN:run.inN, inPct, keepPct, restNoise:run.restNoise,
            pct: Math.min(inPct, keepPct) };
 }
 
 /* ---- lifecycle ---- */
-function beginLimits(){
+function beginLimits(): void {
   lm={ playing:false, clock:null, pulse:-1, barN:0, bars:[], notes:0, inN:0, restNoise:0, lastRun:null, fresh:false, grips:null };
   renderLimits();
 }
-function endLimits(){ lmStop(); lmMicStop(); lm=null; }
-function lmToggle(){ if(lm && lm.playing) lmStop(); else lmPlay(); }
-function lmPlay(){
+function endLimits(): void { lmStop(); lmMicStop(); lm=null; }
+function lmToggle(): void { if(lm && lm.playing) lmStop(); else lmPlay(); }
+function lmPlay(): void {
   if(!lm || lm.playing) return;
   audio();
   stopLoop(); seqStop();
@@ -81,7 +90,7 @@ function lmPlay(){
   addClock(lm.clock);
   renderLimits();
 }
-function lmStop(){
+function lmStop(): void {
   if(!lm || !lm.playing) return;
   if(lm.clock){ removeClock(lm.clock); lm.clock=null; }
   clearVisualQ();
@@ -99,8 +108,8 @@ function lmStop(){
   lm.barN=0;
   renderLimits();
 }
-function lmMidis(){ if(!lm.grips) lm.grips=gripsFor([lmChord()]); return lm.grips[0] || []; }
-function lmTick(time, count){
+function lmMidis(): number[] { const run=lm!; if(!run.grips) run.grips=gripsFor([lmChord()]); return run.grips[0] || []; }
+function lmTick(time: number, count: number): void {
   if(!lm) return;
   const n=barBeats(), pulse=count%n;
   if(pulse===0 && count>0) lm.barN++;
@@ -111,11 +120,11 @@ function lmTick(time, count){
   enqueueVisual(time, ()=>{ if(lm) lmPaintPhase(pulse, rest); });
 }
 /* the bar a note heard at audio time tt falls in */
-function lmBarAt(tt){ let b=null; for(const x of lm.bars){ if(x.t<=tt) b=x; else break; } return b; }
+function lmBarAt(tt: number): LmBar | null { let b: LmBar | null=null; for(const x of lm!.bars){ if(x.t<=tt) b=x; else break; } return b; }
 
 /* ---- the mic ---- */
-function lmMicToggle(){ if(lmMic.on) lmMicStop(); else lmMicStart(); if(lm) renderLimits(); }
-function lmMicStart(){
+function lmMicToggle(): void { if(lmMic.on) lmMicStop(); else lmMicStart(); if(lm) renderLimits(); }
+function lmMicStart(): void {
   if(lmMic.on || lmMic.starting) return;
   lmMic.on=true; lmMic.starting=true;
   lmStatus('mic_asking');
@@ -128,24 +137,24 @@ function lmMicStart(){
     lmMic.live=r; lmStatus(null); renderLimits();
   });
 }
-function lmMicStop(){
+function lmMicStop(): void {
   lmMic.on=false; lmMic.starting=false; lmMic.locker=null;
   if(lmMic.live){ lmMic.live.stop(); lmMic.live=null; }
   lmStatus(null);
 }
-function lmStatus(key){
+function lmStatus(key: string | null): void {
   const el=document.getElementById('lm-status'); if(!el) return;
   if(key) el.dataset.key=key; else delete el.dataset.key;
   el.textContent=key ? t(key) : ''; el.hidden=!key;
 }
 /* one note heard; `at` is its audio time (tests pass it) */
-function lmHeard(midi, at){
+function lmHeard(midi: number, at?: number): LmKind | null {
   if(!lm) return null;
   if(midi < Math.min(...OPEN_MIDI)) return null;           // the bass, not the guitar
   const ctx=audio();
   const tt=(typeof at==='number') ? at : (ctx ? ctx.currentTime : 0) - IV_LOCK_LAT - (calMeasured() ? calOffsetSec() : 0);
   const inside=lmInside(midi);
-  let kind = inside ? 'in' : 'out';
+  let kind: LmKind = inside ? 'in' : 'out';
   if(lm.playing){
     const b=lmBarAt(tt);
     if(b && b.rest){ lm.restNoise++; kind='rest'; }
@@ -160,7 +169,7 @@ function lmHeard(midi, at){
 }
 
 /* ---- DOM paint ---- */
-function lmPaintBoard(){
+function lmPaintBoard(): void {
   const el=document.getElementById('lm-board'); if(!el || !lm) return;
   const allowed=lmAllowed(), st=lmStage();
   withFretsFor(null, ()=>{
@@ -172,14 +181,14 @@ function lmPaintBoard(){
       d.dataset.si=String(si); d.dataset.f=String(f);
       return d;
     });
-    renderNums(document.getElementById('lm-nums'));
+    renderNums(document.getElementById('lm-nums')!);
   });
 }
 /* the classes a heard note paints, by kind (spelt out, so the styles are traceable) */
-const LM_KIND_CLS = { in:['lm-heard-in','lm-in'], out:['lm-heard-out','lm-out'], rest:['lm-heard-rest','lm-rest'] };
-function lmFlash(midi, kind){
+const LM_KIND_CLS: Record<LmKind, [string, string]> = { in:['lm-heard-in','lm-in'], out:['lm-heard-out','lm-out'], rest:['lm-heard-rest','lm-rest'] };
+function lmFlash(midi: number, kind: LmKind): void {
   const [dotCls, txtCls]=LM_KIND_CLS[kind];
-  document.querySelectorAll('#lm-board .dot[data-midi="'+midi+'"]').forEach(d=>{
+  document.querySelectorAll<HTMLElement>('#lm-board .dot[data-midi="'+midi+'"]').forEach(d=>{
     d.classList.remove('lm-heard-in','lm-heard-out','lm-heard-rest');
     void d.offsetWidth;
     d.classList.add(dotCls);
@@ -188,23 +197,23 @@ function lmFlash(midi, kind){
   const fb=document.getElementById('lm-heard');
   if(fb){ fb.className='iv-heard '+txtCls; fb.textContent=noteTxt(NOTES[mod(midi,12)])+' · '+t('lm_kind_'+kind); }
 }
-function lmPaintPhase(pulse, rest){
+function lmPaintPhase(pulse: number, rest: boolean): void {
   const ph=document.getElementById('lm-phase');
   if(ph){ ph.hidden=!lmStage().rest; ph.textContent=t(rest ? 'iv_rest_bar' : 'iv_play_bar'); ph.classList.toggle('rest', !!rest); }
   const bt=document.getElementById('lm-beats');
   if(bt){
     const n=barBeats();
     if(bt.children.length!==n) bt.innerHTML=Array.from({length:n},(_,k)=>'<span class="co-beat" data-k="'+k+'"></span>').join('');
-    bt.querySelectorAll('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k===pulse));
+    bt.querySelectorAll<HTMLElement>('.co-beat').forEach(d=>d.classList.toggle('on', +d.dataset.k! ===pulse));
   }
 }
-function lmPaintHud(){
+function lmPaintHud(): void {
   const el=document.getElementById('lm-hud'); if(!el || !lm) return;
   const sc = lm.playing ? lmScore() : lm.lastRun;
   const show = lmMic.on && (lm.playing || !!lm.lastRun);
   el.hidden=!show;
   if(!show || !sc){ if(show) el.innerHTML=''; return; }
-  const stat=(v,l)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
+  const stat=(v: string | number,l: string)=>'<div class="pp-stat"><div class="pp-val">'+v+'</div><div class="pp-lab">'+l+'</div></div>';
   el.innerHTML='<div class="pp-stats">'+
     stat(sc.inPct+'%', t('lm_in_pct'))+
     stat(sc.played+' / '+sc.plays, t('lm_bars_played'))+
@@ -212,7 +221,7 @@ function lmPaintHud(){
     stat(sc.notes, t('iv_notes'))+'</div>'+
     (!lm.playing && sc.short ? '<p class="iv-note">'+t('iv_too_short')+'</p>' : '');
 }
-function renderLimits(){
+function renderLimits(): void {
   if(!lm) return;
   renderStageRow('lm-stages', 'lm-stage-desc', 'limits', LM_STAGES.map(s=>({ name:lmStageName(s) })), 'st_how_scored',
     ()=>{ if(lm){ lm.fresh=false; lm.grips=null; renderLimits(); } }, lm.fresh);

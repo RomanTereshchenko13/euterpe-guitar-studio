@@ -45,6 +45,8 @@ interface PitchLocker {
   /** the note locked and still ringing, if any */
   held(): number | null;
 }
+/** a drill's own pitch listener: switched on, live once the mic opens, its lock */
+interface DrillMic { on: boolean; live: Extract<PitchListen, { ok: true }> | null; starting: boolean; locker: PitchLocker | null }
 function pitchLocker(onLock: (midi: number) => void): PitchLocker {
   let cand: number | null = null, run=0, held: number | null = null, quiet=0, deafUntil=0, floor=Infinity;
   const hist: number[]=[];
