@@ -1,7 +1,8 @@
 /* ===================== THE TUNER =====================
-   Play any note; see which note it is and how many cents sharp or flat. The same
-   panel plays a reference tone per open string (tunerTone, 05-audio.ts) to tune by
-   ear — one tap away when the mic works, the whole panel when it doesn't.
+   Play any note; see which note it is and how many cents sharp or flat, and which way
+   to turn the peg. Under the meter, the tuning's six strings: the one you are tuning
+   lights up as you play, a tick shows once it is in tune, and a tap plays its reference
+   tone (tunerTone, 05-audio.ts) to tune by ear — the whole panel when there is no mic.
 
    getUserMedia exists only on https / localhost, so on file:// and in jsdom the mic
    half hides itself rather than offering a control that can only fail.
@@ -37,6 +38,9 @@ const MT_HIST = 7;
 export const MT_IN_TUNE = 5;
 /* frames of silence before the readout clears (~0.7 s), so it doesn't blank between plucks */
 const MT_HOLD = 40;
+/* A note this close (semitones) to the nearest open string is that string being tuned:
+   the direction then points to the string's own note, not to the nearest semitone. */
+export const MT_STRING_NEAR = 2.5;
 
 /** the tuner's live session */
 interface TunerSession {
@@ -101,6 +105,26 @@ export function micPaintIdle(): void {
   const s=micEl('mt-string');if(s) s.textContent=t('mic_play_hint');
   const nd=micEl('mt-needle'); if(nd) nd.style.left='50%';
   const g=micEl('mt-gauge'); if(g){ g.classList.remove('in-tune'); g.removeAttribute('data-dir'); }
+  const d=micEl('mt-dir'); if(d){ d.textContent=''; d.removeAttribute('data-dir'); }
+  micMarkString(null, false);
+}
+/* Which way to turn: towards the nearest open string's note when the note is that
+   string being tuned (within MT_STRING_NEAR semitones), else towards the nearest
+   semitone. Returns 'ok' · 'up' · 'down' and the target the advice names. */
+export function micDirection(midi: number): { dir: 'ok' | 'up' | 'down'; target: number; si: number } {
+  const si=micNearestString(midi), open=OPEN_MIDI[si];
+  const off = Math.abs(midi-open)<=MT_STRING_NEAR ? midi-open : micCentsOff(midi)/100;
+  const target = Math.abs(midi-open)<=MT_STRING_NEAR ? open : Math.round(midi);
+  const dir = Math.abs(off*100)<=MT_IN_TUNE ? 'ok' : off<0 ? 'up' : 'down';
+  return { dir, target, si };
+}
+/* light the string being tuned on the row; a tick once it is in tune */
+function micMarkString(si: number | null, ok: boolean): void {
+  document.querySelectorAll<HTMLElement>('#mt-strings .tuner-str').forEach(b=>{
+    const on = si!==null && Number(b.dataset.si)===si;
+    b.classList.toggle('near', on);
+    b.classList.toggle('ok', on && ok);
+  });
 }
 
 export function micPaint(midi: number): void {
@@ -127,6 +151,15 @@ export function micPaint(midi: number): void {
     if(inTune) g.removeAttribute('data-dir');
     else g.setAttribute('data-dir', shown<0 ? 'flat' : 'sharp');
   }
+  // which way to turn the peg, and to what
+  const dv=micDirection(near+shown/100), d=micEl('mt-dir');
+  if(d){
+    const nm=NOTES[mod(dv.target,12)].replace('#','♯');
+    d.textContent = dv.dir==='ok' ? t('mic_dir_ok') : t(dv.dir==='up' ? 'mic_dir_up' : 'mic_dir_down').replace('{n}', nm);
+    d.setAttribute('data-dir', dv.dir);
+  }
+  const onString = dv.target===OPEN_MIDI[dv.si];
+  micMarkString(onString ? dv.si : null, onString && dv.dir==='ok');
 }
 
 /* Every "why isn't this working" line. The key is kept on the element so a language
@@ -218,17 +251,20 @@ export function micClose(): void {
    on a tuning change. OPEN_MIDI / SNAMES are stored high → low, hence the reverse. */
 export function buildTuner(): void {
   const ts=micEl('mt-strings'); if(!ts) return;
-  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, nm:SNAMES[i]})).reverse()
-    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" aria-label="${o.nm}">${o.nm}</button>`).join('');
+  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, si:i, nm:SNAMES[i]})).reverse()
+    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" data-si="${o.si}" aria-label="${t('tuner_str_aria').replace('{n}', String(o.si+1)).replace('{nm}', midiLabel(o.m))}">`+
+            `<span class="ts-n">${o.si+1}</span><span class="ts-nm">${o.nm}</span></button>`).join('');
 }
-/* The strings' disclosure. Where there is no mic they are the whole panel, so the
-   toggle hides and the strings stay open. */
+/* The strings are always on show: they are the tuner's map as you play and its
+   reference tones by ear. Only the by-ear hint folds away, behind its toggle; with no
+   mic the hint stays open and the toggle hides. */
 export function tunerEarShow(on: boolean): void {
   const body=micEl('mt-ear-body'), tg=micEl('mt-ear-toggle'), always=!micSupported();
-  if(body) body.hidden = !(on || always);
+  if(body) body.hidden = false;
+  const hint=micEl('mt-ear-hint'); if(hint) hint.hidden = !(on || always);
   if(tg){ tg.hidden=always; tg.textContent=t('tuner_ear')+(on?' ▴':' ▾'); tg.setAttribute('aria-expanded', on?'true':'false'); }
 }
-export function tunerEarOpen(): boolean { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
+export function tunerEarOpen(): boolean { const h=micEl('mt-ear-hint'); return !!h && !h.hidden; }
 
 /* re-localize an open panel on a language switch (from applyLang) */
 export function micRefreshLang(): void {
@@ -237,6 +273,7 @@ export function micRefreshLang(): void {
   const st=micEl('mt-status');
   if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
   tunerEarShow(tunerEarOpen());
+  buildTuner();
 }
 
 /* ---- wiring --------------------------------------------------------------- */

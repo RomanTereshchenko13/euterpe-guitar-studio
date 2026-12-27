@@ -834,6 +834,7 @@
             <span>♭ −50</span><span data-i18n="mic_intune">У строї</span><span>+50 ♯</span>
           </div>
         </div>
+        <div class="mt-dir" id="mt-dir" aria-live="polite"></div>
         <div class="mt-string" id="mt-string"></div>
         <p class="mt-status" id="mt-status" role="status" hidden></p>
         <div class="mt-actions">
@@ -843,9 +844,9 @@
       </div>
       <div class="mt-ear" id="mt-ear">
         <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-body"></button>
-        <div class="mt-ear-body" id="mt-ear-body" hidden>
-          <p class="mt-hint" data-i18n="tuner_ear_hint">Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
+        <div class="mt-ear-body" id="mt-ear-body">
           <div class="tuner-strings" id="mt-strings"></div>
+          <p class="mt-hint" id="mt-ear-hint" data-i18n="tuner_ear_hint" hidden>Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
         </div>
       </div>
     </div>

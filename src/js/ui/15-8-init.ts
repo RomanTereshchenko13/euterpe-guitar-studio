@@ -138,7 +138,7 @@ import {
   lvPassed, lvPick, lvPlan, lvSetsDone, lvStepDone, lvStepTxt, lvStepsDone,
 } from '../practice/14-levels.ts';
 import {
-  MT_CLARITY, MT_FFT, MT_HZ_HI, MT_HZ_LO, MT_IN_TUNE, MT_RMS, buildTuner, micBand, micCentsOff,
+  MT_CLARITY, MT_FFT, MT_HZ_HI, MT_HZ_LO, MT_IN_TUNE, MT_RMS, buildTuner, micBand, micCentsOff, micDirection,
   micClose, micMidiFromHz, micNearestString, micOpen, micPaint, micPaintIdle, micStatus, mt,
   tunerEarOpen, tunerEarShow,
 } from '../practice/14-mic-tuner.ts';
@@ -323,7 +323,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     // mic tuner: the pitch maths is pure; capture needs a browser (tools/mic-check.js)
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
-    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
+    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen, micDirection,
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     // shared mic layer + onset detection; capture needs a browser (tools/onset-check.js)
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
