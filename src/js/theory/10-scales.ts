@@ -28,8 +28,8 @@ export const GAP_DEG: Record<number, number>={0:1,1:2,2:2,3:3,4:3,5:4,6:5,7:5,8:
 /* `parent`, on a mode of harmonic or melodic minor: the scale it comes from (`si`), that
    scale's tonic `off` semitones up on letter `deg`, and the major its key signature is
    written in, `sigOff` semitones up on letter `sigDeg` */
-interface ScaleParent { si: number; off: number; deg: number; sigOff: number; sigDeg: number }
-interface Scale { iv: number[]; en: string; uk: string; grp: 'basic' | 'mode'; kn: { en: string; uk: string }; parent?: ScaleParent }
+interface Scale { iv: number[]; en: string; uk: string; grp: 'basic' | 'mode'; kn: { en: string; uk: string };
+  parent?: { si: number; off: number; deg: number; sigOff: number; sigDeg: number } }
 export const SCALES: Scale[]=[
   {iv:[0,2,4,5,7,9,11],en:'Major (Ionian)',uk:'Мажор (іонійський)',             grp:'basic', kn:{en:'major',uk:'мажор'}},
   {iv:[0,2,3,5,7,9,10],en:'Dorian',uk:'Дорійський',                             grp:'mode',  kn:{en:'Dorian',uk:'дорійський'}},
