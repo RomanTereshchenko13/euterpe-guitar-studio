@@ -3858,7 +3858,6 @@ function seqTick(when        , count        )       {
 function seqPlay(){
   if(!seq.length) return;
   if(seqClock){ seqStop(); return; }      
-;                                                    
   stopLoop(); audio();
   seqSaved={pc:chRoot, lbl:chLbl, qi:chQual};
   seqBuildMap(); seqBar=0; seqStepIdx=-1;
@@ -3880,6 +3879,7 @@ function setSeqTransport(){
   const l=document.getElementById('seq-loopbtn'); if(l){ l.innerHTML='&#8635; '+t('seq_loop'); l.setAttribute('aria-label', t('seq_loop_tip')); l.title=t('seq_loop_tip'); l.classList.toggle('active', seqLoopOn); l.setAttribute('aria-pressed', seqLoopOn?'true':'false'); }
   updateGlobalTransport();
 }
+;                                                    
 let _openHat                                     =null;
 function openHatHit(when        , vel                )       {
   const ctx=audio(); if(!ctx) return; vel=vel==null?0.6:vel;
@@ -10580,7 +10580,6 @@ const SEAM_TRACKS                         = { chords:'rhythm-guitar', scale:'tim
 document.addEventListener('click', e=>{
   const b=(e.target           ).closest             ('[data-seam]'); if(!b) return;
   const track=SEAM_TRACKS[b.dataset.seam ]; if(!track) return;
-;                                              
   setMode('practice');
   startTrack(track);
 });
@@ -10609,6 +10608,7 @@ function applyAudioAvailability(){
   devWarn('Web Audio unavailable; playback controls disabled');
   return false;
 }
+;                                              
 document.getElementById('lang-switch') .addEventListener('click',e=>{
   const b=(e.target           ).closest             ('.langbtn'); if(!b||b.dataset.lang===lang) return;
   assignLang(b.dataset.lang        ); applyLang(); saveState();
