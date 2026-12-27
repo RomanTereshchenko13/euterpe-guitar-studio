@@ -1105,6 +1105,32 @@
   .pp-lab, .iv-lab, .co-lab, .chip-cap, .tbc-label, .qual-grp-lab { font-size: 12px; }
   .pp-sec, .sheet-h, .toolbar .tb-label, .cd-head .cd-h, .aside-head span { font-size: 12.5px; font-weight: 600; }
   .ctrl-label { font-size: 13px; }
+  .mt-note { font-size: 72px; transition: color 0.18s ease; }
+  .mt-gauge.in-tune ~ .mt-dir, .mt-readout:has(+ .mt-gauge.in-tune) .mt-note { color: var(--root); }
+  .mt-cents { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .mt-track { height: 56px; border-radius: 14px;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--third) 22%, transparent) 0%,
+      color-mix(in srgb, var(--third) 8%, transparent) 40%,
+      color-mix(in srgb, var(--root) 26%, transparent) 45%,
+      color-mix(in srgb, var(--root) 26%, transparent) 55%,
+      color-mix(in srgb, var(--third) 8%, transparent) 60%,
+      color-mix(in srgb, var(--third) 22%, transparent) 100%), var(--bg-panel-2); }
+  .mt-zone { border-left: 1px solid color-mix(in srgb, var(--root) 55%, transparent); border-right: 1px solid color-mix(in srgb, var(--root) 55%, transparent); }
+  .mt-needle { top: 6px; bottom: 6px; width: 6px; margin-left: -3px; border-radius: 4px; box-shadow: 0 0 0 2px var(--bg-panel-2); }
+  .mt-gauge.in-tune .mt-needle { width: 8px; margin-left: -4px; }
+  .mt-scale { font-size: 12px; color: var(--text-dim); font-family: var(--ui); }
+  .mt-dir { text-align: center; font-size: 16px; font-weight: 700; min-height: 22px; color: var(--text); }
+  .mt-dir[data-dir="ok"] { color: var(--root); }
+  .mt-dir[data-dir="up"], .mt-dir[data-dir="down"] { color: var(--third); }
+  .tuner-strings { gap: 6px; flex-wrap: nowrap; }
+  .btn.tuner-str { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--ui); position: relative; }
+  .btn.tuner-str .ts-n { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+  .btn.tuner-str .ts-nm { font-size: 18px; font-weight: 700; line-height: 1; }
+  .btn.tuner-str.near { border-color: var(--third); box-shadow: inset 0 0 0 1px var(--third); }
+  .btn.tuner-str.ok { border-color: var(--root); box-shadow: inset 0 0 0 1px var(--root); color: var(--root); }
+  .btn.tuner-str.ok::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; color: var(--root); }
+  @media (prefers-reduced-motion: reduce) { .mt-note { transition: none; } }
 </style>
 </head>
 <body>
@@ -1811,6 +1837,7 @@
             <span>♭ −50</span><span data-i18n="mic_intune">У строї</span><span>+50 ♯</span>
           </div>
         </div>
+        <div class="mt-dir" id="mt-dir" aria-live="polite"></div>
         <div class="mt-string" id="mt-string"></div>
         <p class="mt-status" id="mt-status" role="status" hidden></p>
         <div class="mt-actions">
@@ -1820,9 +1847,9 @@
       </div>
       <div class="mt-ear" id="mt-ear">
         <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-body"></button>
-        <div class="mt-ear-body" id="mt-ear-body" hidden>
-          <p class="mt-hint" data-i18n="tuner_ear_hint">Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
+        <div class="mt-ear-body" id="mt-ear-body">
           <div class="tuner-strings" id="mt-strings"></div>
+          <p class="mt-hint" id="mt-ear-hint" data-i18n="tuner_ear_hint" hidden>Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
         </div>
       </div>
     </div>
@@ -2590,6 +2617,7 @@ const I18N = {
     mic_start:'Увімкнути мікрофон', mic_stop:'Зупинити',
     mic_cents:'центів', mic_string:'Найближча струна', mic_play_hint:'Зіграй одну струну',
     mic_intune:'У строї',
+    mic_dir_ok:'У строї ✓', mic_dir_up:'Низько — підтягни струну до {n}', mic_dir_down:'Високо — послаб струну до {n}', tuner_str_aria:'Струна {n}: {nm}',
     mic_hint:'Звук обробляється лише у твоєму браузері — нічого не надсилається й не записується.',
     mic_asking:'Чекаю на дозвіл до мікрофона…',
     mic_denied:'Немає доступу до мікрофона. Дозволь його в налаштуваннях сайту й спробуй ще раз.',
@@ -2848,6 +2876,7 @@ const I18N = {
     mic_start:'Enable microphone', mic_stop:'Stop',
     mic_cents:'cents', mic_string:'Nearest string', mic_play_hint:'Play a single string',
     mic_intune:'In tune',
+    mic_dir_ok:'In tune ✓', mic_dir_up:'Flat — tune up to {n}', mic_dir_down:'Sharp — tune down to {n}', tuner_str_aria:'String {n}: {nm}',
     mic_hint:'Audio is processed only in your browser — nothing is sent anywhere or recorded.',
     mic_asking:'Waiting for microphone permission…',
     mic_denied:'Microphone access was denied. Allow it in your browser\'s site settings and try again.',
@@ -9730,6 +9759,7 @@ function micBand()                              {
 const MT_HIST = 7;
 const MT_IN_TUNE = 5;
 const MT_HOLD = 40;
+const MT_STRING_NEAR = 2.5;
 let mt                      = null;
 let mtCents                = null;
 let mtNear                = null;
@@ -9766,6 +9796,22 @@ function micPaintIdle()       {
   const s=micEl('mt-string');if(s) s.textContent=t('mic_play_hint');
   const nd=micEl('mt-needle'); if(nd) nd.style.left='50%';
   const g=micEl('mt-gauge'); if(g){ g.classList.remove('in-tune'); g.removeAttribute('data-dir'); }
+  const d=micEl('mt-dir'); if(d){ d.textContent=''; d.removeAttribute('data-dir'); }
+  micMarkString(null, false);
+}
+function micDirection(midi        )                                                            {
+  const si=micNearestString(midi), open=OPEN_MIDI[si];
+  const off = Math.abs(midi-open)<=MT_STRING_NEAR ? midi-open : micCentsOff(midi)/100;
+  const target = Math.abs(midi-open)<=MT_STRING_NEAR ? open : Math.round(midi);
+  const dir = Math.abs(off*100)<=MT_IN_TUNE ? 'ok' : off<0 ? 'up' : 'down';
+  return { dir, target, si };
+}
+function micMarkString(si               , ok         )       {
+  document.querySelectorAll             ('#mt-strings .tuner-str').forEach(b=>{
+    const on = si!==null && Number(b.dataset.si)===si;
+    b.classList.toggle('near', on);
+    b.classList.toggle('ok', on && ok);
+  });
 }
 function micPaint(midi        )       {
   const near=Math.round(midi), cents=micCentsOff(midi);
@@ -9790,6 +9836,14 @@ function micPaint(midi        )       {
     if(inTune) g.removeAttribute('data-dir');
     else g.setAttribute('data-dir', shown<0 ? 'flat' : 'sharp');
   }
+  const dv=micDirection(near+shown/100), d=micEl('mt-dir');
+  if(d){
+    const nm=NOTES[mod(dv.target,12)].replace('#','♯');
+    d.textContent = dv.dir==='ok' ? t('mic_dir_ok') : t(dv.dir==='up' ? 'mic_dir_up' : 'mic_dir_down').replace('{n}', nm);
+    d.setAttribute('data-dir', dv.dir);
+  }
+  const onString = dv.target===OPEN_MIDI[dv.si];
+  micMarkString(onString ? dv.si : null, onString && dv.dir==='ok');
 }
 function micStatus(key               )       {
   const el=micEl('mt-status'); if(!el) return;
@@ -9858,21 +9912,24 @@ function micClose()       {
 }
 function buildTuner()       {
   const ts=micEl('mt-strings'); if(!ts) return;
-  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, nm:SNAMES[i]})).reverse()
-    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" aria-label="${o.nm}">${o.nm}</button>`).join('');
+  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, si:i, nm:SNAMES[i]})).reverse()
+    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" data-si="${o.si}" aria-label="${t('tuner_str_aria').replace('{n}', String(o.si+1)).replace('{nm}', midiLabel(o.m))}">`+
+            `<span class="ts-n">${o.si+1}</span><span class="ts-nm">${o.nm}</span></button>`).join('');
 }
 function tunerEarShow(on         )       {
   const body=micEl('mt-ear-body'), tg=micEl('mt-ear-toggle'), always=!micSupported();
-  if(body) body.hidden = !(on || always);
+  if(body) body.hidden = false;
+  const hint=micEl('mt-ear-hint'); if(hint) hint.hidden = !(on || always);
   if(tg){ tg.hidden=always; tg.textContent=t('tuner_ear')+(on?' ▴':' ▾'); tg.setAttribute('aria-expanded', on?'true':'false'); }
 }
-function tunerEarOpen()          { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
+function tunerEarOpen()          { const h=micEl('mt-ear-hint'); return !!h && !h.hidden; }
 function micRefreshLang()       {
   micSyncButtons(!!mt);
   if(!mt) micPaintIdle();
   const st=micEl('mt-status');
   if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
   tunerEarShow(tunerEarOpen());
+  buildTuner();
 }
 (function(){
   const open=micEl('tb-tuner'); if(open) open.onclick=micOpen;
@@ -10866,7 +10923,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     METERS, setMeter, curMeter, barBeats, pulseSec, barSec, midPulseSec,
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
-    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
+    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen, micDirection,
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
     onsetSupported, scoredNoteCheck, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
