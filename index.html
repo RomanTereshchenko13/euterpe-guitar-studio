@@ -1123,7 +1123,10 @@
   .mt-dir { text-align: center; font-size: 16px; font-weight: 700; min-height: 22px; color: var(--text); }
   .mt-dir[data-dir="ok"] { color: var(--root); }
   .mt-dir[data-dir="up"], .mt-dir[data-dir="down"] { color: var(--third); }
+  .mt-ear { align-items: stretch; }
+  .mt-ear-body, .tuner-strings { width: 100%; }
   .tuner-strings { gap: 6px; flex-wrap: nowrap; }
+  #mt-ear-toggle { align-self: center; }
   .btn.tuner-str { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--ui); position: relative; }
   .btn.tuner-str .ts-n { font-size: 11px; font-weight: 600; color: var(--text-dim); }
   .btn.tuner-str .ts-nm { font-size: 18px; font-weight: 700; line-height: 1; }
@@ -1846,11 +1849,11 @@
         <p class="mt-hint" data-i18n="mic_hint">Звук з мікрофона обробляється лише у твоєму браузері — нікуди не надсилається й не записується.</p>
       </div>
       <div class="mt-ear" id="mt-ear">
-        <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-body"></button>
         <div class="mt-ear-body" id="mt-ear-body">
           <div class="tuner-strings" id="mt-strings"></div>
-          <p class="mt-hint" id="mt-ear-hint" data-i18n="tuner_ear_hint" hidden>Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
         </div>
+        <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-hint"></button>
+        <p class="mt-hint" id="mt-ear-hint" data-i18n="tuner_ear_hint" hidden>Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
       </div>
     </div>
   </div>
