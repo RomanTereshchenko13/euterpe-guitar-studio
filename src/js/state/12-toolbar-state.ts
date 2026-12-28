@@ -5,7 +5,7 @@ import {
   ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen, tuningOrder,
   assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes, assignFretRangeIdx, assignKbdOn,
   assignKeySheetOpen, assignLefty, assignMeterIdx, assignShapesOpen, assignTempo,
-  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette,
+  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette, theme, assignTheme,
   customTuning, devWarn, fnShapes, fretRangeIdx, kbdOn, lefty, meterIdx, mod, shapesOpen, tempo,
   toolbarOpen, tuningIdx, welcomeSeen,
 } from '../core/04-constants.ts';
@@ -271,6 +271,7 @@ function savedFields(): SavedField[] { return [
   sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
   sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
   sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('theme',        svOneOf('auto','dark','light'),        ()=>theme,        v=>{ assignTheme(v); }),
   sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
   sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
   // single-key shortcuts (new in v3.0.2; absent = on)

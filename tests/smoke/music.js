@@ -29,6 +29,30 @@ module.exports = function (ctx) {
        !!ov && ov.hidden === true && T.getA11y().welcomeSeen === true);
   })();
 
+  /* ---- the colour theme: System / Dark / Light, saved, on <html> ---- */
+  (function(){
+    const doc = win.document, root = doc.documentElement;
+    const btns = [...doc.querySelectorAll('#theme-switch .themebtn')];
+    ok('theme: three choices in Settings (System, Dark, Light)',
+       btns.map(b => b.dataset.theme).join() === 'auto,dark,light');
+    ok('theme: a fresh start follows the system (jsdom has none, so dark)',
+       T.getTheme() === 'auto' && root.dataset.theme === 'dark');
+    btns[2].click();
+    ok('theme: Light puts data-theme="light" on <html> and presses its button',
+       root.dataset.theme === 'light' && btns[2].getAttribute('aria-pressed') === 'true' && btns[0].getAttribute('aria-pressed') === 'false');
+    ok('theme: the browser bar follows the theme',
+       doc.querySelector('meta[name="theme-color"]').content === '#F4F0E7');
+    ok('theme: the choice is saved', /"theme":"light"/.test(win.localStorage.getItem('guitarStudio.v1')));
+    btns[1].click();
+    ok('theme: Dark switches back', root.dataset.theme === 'dark' && T.getTheme() === 'dark');
+    btns[0].click();
+    ok('theme: System again', T.getTheme() === 'auto' && T.resolvedTheme() === 'dark');
+    // the stylesheet: a light layer re-points the tokens; the neck keeps its dark-theme colours
+    ok('theme: the light layer re-points the page tokens and keeps the neck dark',
+       /:root\[data-theme="light"\]\s*\{[^}]*--bg:\s*#F4F0E7/.test(html) &&
+       /\[data-theme="light"\] \.board \{ --bg: #1A120A/.test(html));
+  })();
+
   /* ---- musical correctness: voicing fifths incl. ♭5 / ♯5 (Phase C bass) ---- */
   const fifthCases = [
     ['',     7], ['m',    7], ['7',    7], ['maj7', 7], ['11', 7],

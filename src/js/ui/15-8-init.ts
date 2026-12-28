@@ -3,7 +3,7 @@ import { APP_VERSION } from '../core/01-version.js';
 import { I18N, assignLang, lang } from '../core/03-i18n.ts';
 import {
   FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning, tuningOrder,
-  assignBackingOpen, assignCapo, assignCbPalette, assignChordSheetOpen, assignCustomTuning,
+  assignBackingOpen, assignCapo, assignCbPalette, assignTheme, theme, assignChordSheetOpen, assignCustomTuning,
   assignFnShapes, assignFretRangeIdx, assignKbdOn, assignKeySheetOpen, assignTempoSheetOpen,
   assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, barBeats, barSec, beat, capo,
   cbPalette, chordSheetOpen, curMeter, customTuning, diatonicTriads, fnShapes, fretRangeIdx, kbdOn,
@@ -157,7 +157,7 @@ import {
 } from './15-1-context.ts';
 import { SEAM_TRACKS, selectTab, setMode } from './15-3-nav.ts';
 import { applyAudioAvailability, refPlayToggle } from './15-4-play.ts';
-import { applyA11y } from './15-5-settings.ts';
+import { applyA11y, applyTheme, resolvedTheme } from './15-5-settings.ts';
 import { dismissWelcome, showWelcome } from './15-6-modals.ts';
 import { shortcutKey } from './15-7-shortcuts.ts';
 
@@ -349,6 +349,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v: any)=>{ assignCbPalette(!!v); }, setFnShapes:(v: any)=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v: any)=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
+    applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
     setChQual:(i: any)=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i: any)=>{ assignChVoicing(i); },
     setTriad:(set: any,inv: any)=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v: any)=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,

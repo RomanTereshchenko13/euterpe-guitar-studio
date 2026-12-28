@@ -116,6 +116,11 @@ export function assignShapesOpen(v: typeof shapesOpen): void { shapesOpen=v; }
 export let cbPalette = false, fnShapes = false;
 export function assignCbPalette(v: typeof cbPalette): void { cbPalette=v; }
 export function assignFnShapes(v: typeof fnShapes): void { fnShapes=v; }
+/* the colour theme: dark, light, or whatever the system asks for ('auto', the default).
+   A data-theme attribute on <html> via applyTheme(); persisted. */
+export type Theme = 'auto' | 'dark' | 'light';
+export let theme: Theme = 'auto';
+export function assignTheme(v: Theme): void { theme=v; }
 /* single-key shortcuts (Settings → Display); off for speech input and screen readers, WCAG 2.1.4 */
 export let kbdOn = true;
 export function assignKbdOn(v: typeof kbdOn): void { kbdOn=v; }
