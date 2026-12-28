@@ -1137,6 +1137,48 @@
   .btn.tuner-str.ok { border-color: var(--root); box-shadow: inset 0 0 0 1px var(--root); color: var(--root); }
   .btn.tuner-str.ok::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; color: var(--root); }
   @media (prefers-reduced-motion: reduce) { .mt-note { transition: none; } }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #F4F0E7; --bg-panel: #FFFDF8; --bg-panel-2: #EEE8DC; --bg-raise: #E4DDCE;
+    --text: #1E1B15; --text-dim: #5B5444; --text-faint: #6B6352;
+    --border: rgba(60, 45, 20, 0.10); --border-strong: rgba(60, 45, 20, 0.18);
+    --accent: #0A6F63; --on-accent: #FFFFFF;
+    --root: #3E7A1E; --third: #9A5B0C; --fifth: #2F6FB0; --seventh: #B0335F;
+    --ext: #6B4FC0; --sc-other: #6E6450; --natural: #2F6FB0; --sharp: #9A5B0C;
+    --bad: #B3362F;
+    --shadow-1: 0 1px 2px rgba(60, 45, 20, 0.06), 0 6px 18px rgba(60, 45, 20, 0.08);
+    --shadow-2: 0 2px 4px rgba(60, 45, 20, 0.08), 0 14px 36px rgba(60, 45, 20, 0.16);
+  }
+  :root[data-theme="light"] body:not(.cb-palette) :is(.board, .dot, .leg-dot, #cof-svg, .cd-dot, .chordbox svg) {
+    --root: #6BA53A; --third: #E0962B; --fifth: #4A9EE8; --seventh: #D14E7E;
+    --ext: #9B7BE0; --sc-other: #b3a989; --natural: #4A9EE8; --sharp: #C98426;
+  }
+  :root[data-theme="light"] .board { --bg: #1A120A; --text: #F2EDE3; --text-dim: #B3AB98; box-shadow: 0 10px 26px rgba(60, 45, 20, 0.28); }
+  [data-theme="light"] header { background: var(--bg); }
+  [data-theme="light"] .mainnav { background: rgba(255, 253, 248, 0.86); }
+  [data-theme="light"] .cl-overlay, [data-theme="light"] .kbd-overlay { background: rgba(40, 32, 18, 0.36); }
+  [data-theme="light"] .sheets:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(40, 32, 18, 0.24); }
+  [data-theme="light"] .board-lens .lens-group .btn.active { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.18); }
+  [data-theme="light"] .td-ico, [data-theme="light"] .dc-ico { background: rgba(10, 111, 99, 0.10); color: var(--accent); }
+  [data-theme="light"] .td-streak .ico { color: #B86A0E; }
+  [data-theme="light"] :is(.dg-clock, .ff-clock, .seq-chip .bars, .ffm-new) { background: var(--bg-raise); }
+  [data-theme="light"] .ffm-new { color: var(--text-faint); }
+  [data-theme="light"] .btn.play:hover { background: #0D8576; }
+  [data-theme="light"] .seam-btn:hover:not(.active) { color: #08594F; }
+  [data-theme="light"] .strip-row .btn.play.active, [data-theme="light"] .chip-pair > .chip-caret { background: #085A50; }
+  [data-theme="light"] .btn.play { box-shadow: 0 6px 16px rgba(10, 111, 99, 0.22); }
+  [data-theme="light"] :is(.langbtn.active, .install-btn, .toast .toast-act, .ph-help.on, .drill-help.on, .btn.active) { color: var(--on-accent); }
+  [data-theme="light"] body:not(.cb-palette) :is(.btn.metro.active, .btn.band.active, .seq-chip.active, .ear-choice.correct, .btn.dia.active, .cl-badge) { color: #FFFFFF; }
+  [data-theme="light"] :is(.dg-feedback.bad, .ec-feedback.bad, .ff-feedback.bad, .ear-feedback.bad, .iv-heard.out, .iv-heard.lm-out, .sch-slot.wrong b, .ec-slot.bad) { color: var(--bad); }
+  [data-theme="light"] .cd-string { stroke: rgba(30, 27, 21, 0.45); }
+  [data-theme="light"] .cd-fret { stroke: rgba(30, 27, 21, 0.28); }
+  [data-theme="light"] .cd-nut { stroke: #3A342A; }
+  [data-theme="light"] .cd-dot:hover { stroke: var(--text); }
+  .themebtn { font-family: var(--ui); font-size: 13px; font-weight: 600; min-height: 32px; padding: 5px 12px; border: none; border-radius: 999px; background: transparent; color: var(--text-dim); cursor: pointer; }
+  .themebtn:hover:not(.active) { color: var(--text); }
+  .themebtn.active { background: var(--accent); color: var(--on-accent); }
+  .themebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .themebtn { min-height: 40px; } }
 </style>
 </head>
 <body>
@@ -1313,6 +1355,14 @@
             <button class="btn" id="tb-cbpalette" aria-pressed="false" data-i18n="a11y_palette">Палітра для дальтоніків</button>
             <button class="btn" id="tb-shapes" aria-pressed="false" data-i18n="a11y_shapes">Форми на нотах</button>
             <button class="btn active" id="tb-kbd" aria-pressed="true" data-i18n="a11y_kbd">Клавіатурні скорочення</button>
+            <div class="tb-group">
+              <span class="tb-label" data-i18n="tb_theme">Тема</span>
+              <div class="lang" id="theme-switch" role="group">
+                <button class="themebtn active" data-theme="auto" aria-pressed="true" data-i18n="theme_auto">Як у системі</button>
+                <button class="themebtn" data-theme="dark" aria-pressed="false" data-i18n="theme_dark">Темна</button>
+                <button class="themebtn" data-theme="light" aria-pressed="false" data-i18n="theme_light">Світла</button>
+              </div>
+            </div>
             <div class="tb-group">
               <span class="tb-label" data-i18n="tb_lang">Мова</span>
               <div class="lang" id="lang-switch">
@@ -2653,6 +2703,7 @@ const I18N = {
     on_rushing:'спішиш', on_dragging:'відстаєш',
     on_evenness:'Рівність', on_played:'Зіграно', on_changes:'Зміни вчасно', on_ms:'мс',
     on_selfheard:'Схоже, мікрофон чув сам застосунок, а не тебе: так рівно людина не грає. Увімкни навушники — або прибери гучність — і спробуй ще раз.',
+    tb_theme:'Тема', theme_auto:'Як у системі', theme_dark:'Темна', theme_light:'Світла',
     a11y_palette:'Палітра для дальтоніків', a11y_shapes:'Форми на нотах', a11y_kbd:'Клавіатурні скорочення',
     tun_custom:'Власний стрій',
       prog_active:'Активних днів', prog_due:'До повтору',
@@ -2912,6 +2963,7 @@ const I18N = {
     on_rushing:'rushing', on_dragging:'dragging',
     on_evenness:'Evenness', on_played:'Played', on_changes:'Changes landed', on_ms:'ms',
     on_selfheard:'That reading looks like the mic hearing the app rather than you — nobody plays that evenly. Switch to headphones (or turn the volume down) and run it again.',
+    tb_theme:'Theme', theme_auto:'System', theme_dark:'Dark', theme_light:'Light',
     a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots', a11y_kbd:'Keyboard shortcuts',
     tun_custom:'Custom tuning',
       prog_active:'Active days', prog_due:'Due to review',
@@ -3080,6 +3132,9 @@ function assignShapesOpen(v                   )       { shapesOpen=v; }
 let cbPalette = false, fnShapes = false;
 function assignCbPalette(v                  )       { cbPalette=v; }
 function assignFnShapes(v                 )       { fnShapes=v; }
+;                                             
+let theme        = 'auto';
+function assignTheme(v       )       { theme=v; }
 let kbdOn = true;
 function assignKbdOn(v              )       { kbdOn=v; }
 let welcomeSeen = false;
@@ -5352,6 +5407,7 @@ function savedFields()               { return [
   sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
   sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
   sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('theme',        svOneOf('auto','dark','light'),        ()=>theme,        v=>{ assignTheme(v); }),
   sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
   sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
   sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ assignKbdOn(v); }),
@@ -10716,8 +10772,31 @@ document.querySelectorAll                  ('.tb-part-vol input[type=range]').fo
 document.getElementById('tb-frets') .onchange=function(){ assignFretRangeIdx(+(this                    ).value); renderAllBoards(); saveState(); };
 { const cp=document.getElementById('tb-capo'); if(cp) cp.onchange=function(){ assignCapo(+(this                    ).value); renderAllBoards(); saveState(); }; }
 { const mt=document.getElementById('tb-meter'); if(mt) mt.onchange=function(){ setMeter(+(this                    ).value); paintTempoChip(); refreshDrillsLang(); saveState(); }; }
+const THEME_BAR                                 = { dark:'#12110E', light:'#F4F0E7' };
+const lightQuery = typeof matchMedia==='function' ? matchMedia('(prefers-color-scheme: light)') : null;
+function resolvedTheme()                 {
+  return theme==='auto' ? (lightQuery && lightQuery.matches ? 'light' : 'dark') : theme;
+}
+function applyTheme(){
+  if(typeof document==='undefined') return;
+  const r=resolvedTheme();
+  document.documentElement.dataset.theme=r;
+  const m=document.querySelector                 ('meta[name="theme-color"]'); if(m) m.content=THEME_BAR[r];
+  document.querySelectorAll             ('.themebtn').forEach(b=>{
+    const on=b.dataset.theme===theme;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+if(lightQuery){ const re=()=>{ if(theme==='auto') applyTheme(); };
+  if(typeof lightQuery.addEventListener==='function') lightQuery.addEventListener('change', re); }
+{ const ts=document.getElementById('theme-switch');
+  if(ts) ts.onclick=function(e){
+    const b=(e.target           ).closest             ('.themebtn'); if(!b) return;
+    assignTheme(b.dataset.theme         ); applyTheme(); saveState();
+  }; }
 function applyA11y(){
   if(typeof document==='undefined' || !document.body) return;
+  applyTheme();
   document.body.classList.toggle('cb-palette', cbPalette);
   document.body.classList.toggle('fn-shapes', fnShapes);
   const p=document.getElementById('tb-cbpalette'); if(p){ p.classList.toggle('active', cbPalette); p.setAttribute('aria-pressed', cbPalette?'true':'false'); }
@@ -10949,6 +11028,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v     )=>{ assignCbPalette(!!v); }, setFnShapes:(v     )=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v     )=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
+    applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v     )=>{ assignTheme(v); },
     setChQual:(i     )=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i     )=>{ assignChVoicing(i); },
     setTriad:(set     ,inv     )=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v     )=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,
