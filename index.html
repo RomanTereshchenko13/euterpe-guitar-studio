@@ -1155,7 +1155,7 @@
   }
   :root[data-theme="light"] .board { --bg: #1A120A; --text: #F2EDE3; --text-dim: #B3AB98; box-shadow: 0 10px 26px rgba(60, 45, 20, 0.28); }
   [data-theme="light"] header { background: var(--bg); }
-  [data-theme="light"] .mainnav { background: rgba(255, 253, 248, 0.86); }
+  @media (max-width: 940px) { [data-theme="light"] .mainnav { background: rgba(255, 253, 248, 0.86); } }
   [data-theme="light"] .cl-overlay, [data-theme="light"] .kbd-overlay { background: rgba(40, 32, 18, 0.36); }
   [data-theme="light"] .sheets:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(40, 32, 18, 0.24); }
   [data-theme="light"] .board-lens .lens-group .btn.active { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.18); }
