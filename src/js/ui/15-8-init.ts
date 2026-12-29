@@ -33,7 +33,7 @@ import {
   boardWidth, cellW, isBoardMode, leftFixed, markScrollables, revealFrets,
 } from '../board/07-render-shared.ts';
 import {
-  QUALITIES, STD_LOW6_MIDI, assignChQual, assignChTriads, assignChVoicing, chLbl, chQual, chRoot,
+  QUALITIES, STD_LOW6_MIDI, chordBoxSVG, assignChQual, assignChTriads, assignChVoicing, chLbl, chQual, chRoot,
   chTriads, chVoicing, chordVoicings, currentChordVoicing, currentHarmonyChord, gMode, gripsFor,
   keyCadence, keyDegrees, keyLbl, keyRoot, setChord, setChordQual, voicingMidi,
 } from '../theory/08-chords.ts';
@@ -349,7 +349,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v: any)=>{ assignCbPalette(!!v); }, setFnShapes:(v: any)=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v: any)=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
-    applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
+    chordBoxSVG, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
     setChQual:(i: any)=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i: any)=>{ assignChVoicing(i); },
     setTriad:(set: any,inv: any)=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v: any)=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,

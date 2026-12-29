@@ -152,6 +152,8 @@ export function applyLang(): void {
   document.documentElement.lang = lang;
   const dict=I18N[lang] as Record<string, string>;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n')!; if(dict[k]!==undefined) el.textContent=dict[k]; });
+  /* names that only a screen reader hears (icon buttons, sliders, the nav) speak the language too */
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ const k=el.getAttribute('data-i18n-aria')!; if(dict[k]!==undefined) el.setAttribute('aria-label', dict[k]); });
   document.title = lang==='en' ? 'Euterpe — Guitar Studio' : 'Euterpe — Гітарна студія';
   const setPair=(onId: string, offId: string)=>{ const a=document.getElementById(onId),b=document.getElementById(offId); if(a){a.classList.add('active');a.setAttribute('aria-pressed','true');} if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');} };
   gMode==='names'?setPair('g-names','g-deg'):setPair('g-deg','g-names');

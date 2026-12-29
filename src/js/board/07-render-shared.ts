@@ -180,7 +180,7 @@ export function chordFingers(frets: Grip): Record<number, number> {
   return map;
 }
 /* Chord/triad diagram scaffold: the SVG frame, fret and string lines, the nut (when
-   the box starts at fret 1) and the "Nfr" label for `cols` strings. Returns the markup
+   the box starts at fret 1) and the "from fret N" label for `cols` strings. Returns the markup
    plus coordinate helpers so each caller draws its own dots. `dims.span` fixes the row
    count (chord boxes: 4); omit it to fit the shape (triad cards). */
 /** a chord-box frame's size (px) and, for chord boxes, a fixed row count */
@@ -197,7 +197,9 @@ export function fretGrid(frets: Grip, cols: number, dims: GridDims) {
   let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
   for(let r=0;r<=rows;r++){ const isNut=(baseFret===1 && r===0); svg+=`<line class="${isNut?'cd-nut':'cd-fret'}" x1="${x(0)}" y1="${y(r)}" x2="${x(cols-1)}" y2="${y(r)}"/>`; }
   for(let i=0;i<cols;i++){ svg+=`<line class="cd-string" x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(rows)}"/>`; }
-  if(baseFret>1){ svg+=`<text class="cd-pos" x="${x(0)-posDX}" y="${y(0)+gh*0.7}" text-anchor="end">${baseFret}fr</text>`; }
+  /* where the box sits on the neck, under the grid: beside the top row there is no room,
+     and the number was cut off at the frame's edge */
+  if(baseFret>1){ svg+=`<text class="cd-pos" x="${x(0)-posDX/2}" y="${y(rows)+12}" text-anchor="start">${t('cd_from').replace('{n}', String(baseFret))}</text>`; }
   return {svg, x, y, gh, baseFret, rows, padTop};
 }
 export function makeDot(cls: string, text: string, midi?: number | null): HTMLDivElement {

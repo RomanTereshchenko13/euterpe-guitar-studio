@@ -53,6 +53,29 @@ module.exports = function (ctx) {
        /\[data-theme="light"\] \.board \{ --bg: #1A120A/.test(html));
   })();
 
+  /* ---- names only a screen reader hears speak the app's language ---- */
+  (function(){
+    const doc = win.document, was = T.getLang ? T.getLang() : doc.documentElement.lang;
+    const to = l => doc.querySelector('.langbtn[data-lang="' + l + '"]').click();
+    to('uk');
+    const english = [...doc.querySelectorAll('[aria-label]')]
+      // a closed sheet repaints when it opens (the key sheet's circle), so only what is shown counts
+      .filter(el => !el.closest('[hidden]') && /^[A-Za-z ()]*[a-z]{3}[A-Za-z ()]*$/.test(el.getAttribute('aria-label')))
+      .map(el => (el.id || el.getAttribute('class')) + '=' + el.getAttribute('aria-label'));
+    ok('i18n: no English aria-label left on the Ukrainian page (' + english.slice(0, 4).join(', ') + ')', english.length === 0);
+    const nav = doc.getElementById('mainnav'), x = doc.querySelector('[data-i18n-aria="a11y_close"]');
+    ok('i18n: the nav and the close buttons are named in Ukrainian', nav.getAttribute('aria-label') === 'Розділи' && x.getAttribute('aria-label') === 'Закрити');
+    to('en');
+    ok('i18n: …and in English after the switch', nav.getAttribute('aria-label') === 'Sections' && x.getAttribute('aria-label') === 'Close');
+    to('uk');
+    // a diagram up the neck says where it sits, under the grid and inside the frame
+    const box = T.chordBoxSVG({ frets: [null, null, 12, 14, 13, 12], shape: 'pos', barre: 12 }, {});
+    const m = /<text class="cd-pos" x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</.exec(box);
+    ok('chord box: the position reads "від 12 ладу", inside the frame, under the grid',
+       !!m && m[3] === 'від 12 ладу' && +m[1] >= 0 && +m[2] > 120 && +m[2] < 140);
+    to(was);
+  })();
+
   /* ---- musical correctness: voicing fifths incl. ♭5 / ♯5 (Phase C bass) ---- */
   const fifthCases = [
     ['',     7], ['m',    7], ['7',    7], ['maj7', 7], ['11', 7],
