@@ -62,10 +62,19 @@ export function setMode(mode: string): void {
 }
 /* One navigation: two reference subjects and Practice, each a real tabpanel.
    navTo() sets the mode the destination belongs to and, for a reference one, the tab. */
+/* Each section keeps its own place on the page, as a phone's tab bar does: coming back
+   to Chords finds the shapes you were reading, a section seen for the first time opens
+   at its top (not halfway down, where the last one was left), and tapping the section
+   you are already in takes you back to its top. */
+const NAV_SCROLL: Record<string, number> = {};
 export function navTo(panel: string): void {
+  const se=document.scrollingElement || document.documentElement;
+  const from = currentMode==='practice' ? 'practice' : currentTab;
+  if(from!==panel) NAV_SCROLL[from]=se.scrollTop;
   if(panel==='practice'){ setMode('practice'); }
   else { if(currentMode!=='reference') setMode('reference'); selectTab(panel); }
   applyNav();
+  se.scrollTop = from===panel ? 0 : (NAV_SCROLL[panel] || 0);
 }
 // painted from the live state, so the nav follows shortcuts and seam jumps too
 function applyNav(): void {

@@ -155,7 +155,7 @@ import {
   applyBoardRegion, hView, paintDrillCards, playCadence, renderNextUp, renderPractice, setGMode,
   setHView, setKey, setScView,
 } from './15-1-context.ts';
-import { SEAM_TRACKS, selectTab, setMode } from './15-3-nav.ts';
+import { SEAM_TRACKS, navTo, selectTab, setMode } from './15-3-nav.ts';
 import { applyAudioAvailability, refPlayToggle } from './15-4-play.ts';
 import { applyA11y, applyTheme, resolvedTheme } from './15-5-settings.ts';
 import { dismissWelcome, showWelcome } from './15-6-modals.ts';
@@ -243,7 +243,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     SEAM_TRACKS,
     // progress narrative + card badges
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
-    selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
+    navTo, selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
     getSeq:()=>seq, setSeq:(a: any)=>{ assignSeq(a); renderSeq(); },
     // shell
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,

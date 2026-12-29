@@ -128,6 +128,21 @@ module.exports = function (ctx) {
     ok('A2: Practice takes its place — never both', current().join() === 'practice');
     T.setMode('reference');
     ok('A2: leaving Practice restores the subject underneath', current().join() === 'scales');
+    /* each section keeps its own place on the page; a re-tap goes to the top */
+    (function () {
+      const se = doc.scrollingElement || doc.documentElement;
+      let y = 0; Object.defineProperty(se, 'scrollTop', { configurable: true, get: () => y, set: v => { y = v; } });
+      T.navTo('harmony'); y = 640;
+      T.navTo('scales');
+      ok('C1: a section seen for the first time opens at its top', y === 0);
+      y = 210; T.navTo('harmony');
+      ok('C1: coming back finds the place you left', y === 640);
+      T.navTo('scales');
+      ok('C1: …in both directions', y === 210);
+      T.navTo('scales');
+      ok('C1: tapping the section you are in goes to its top', y === 0);
+      delete se.scrollTop;
+    })();
     /* The nav is painted from the live state, not by whatever was clicked — so a
        keyboard shortcut, a seam jump or a restored share link move it too. The seam
        is the one that used to be able to desync it: it calls setMode + a drill
