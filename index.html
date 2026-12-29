@@ -10655,10 +10655,15 @@ function setMode(mode        )       {
   renderStrip();
   saveState();
 }
+const NAV_SCROLL                         = {};
 function navTo(panel        )       {
+  const se=document.scrollingElement || document.documentElement;
+  const from = currentMode==='practice' ? 'practice' : currentTab;
+  if(from!==panel) NAV_SCROLL[from]=se.scrollTop;
   if(panel==='practice'){ setMode('practice'); }
   else { if(currentMode!=='reference') setMode('reference'); selectTab(panel); }
   applyNav();
+  se.scrollTop = from===panel ? 0 : (NAV_SCROLL[panel] || 0);
 }
 function applyNav()       {
   const cur = currentMode==='practice' ? 'practice' : currentTab;
@@ -10953,7 +10958,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     drillTracks, trackById, trackBySess, trackByItems, sessNs, startTrack, learnerTrend, learnerBest, scoredErr,
     SEAM_TRACKS,
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
-    selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
+    navTo, selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
     getSeq:()=>seq, setSeq:(a     )=>{ assignSeq(a); renderSeq(); },
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
