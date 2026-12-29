@@ -29,3 +29,6 @@
   .pp-lab, .iv-lab, .co-lab, .chip-cap, .tbc-label, .qual-grp-lab { font-size: 12px; }
   .pp-sec, .sheet-h, .toolbar .tb-label, .cd-head .cd-h, .aside-head span { font-size: 12.5px; font-weight: 600; }
   .ctrl-label { font-size: 13px; }
+
+  /* the diagram's position under its grid is words now ("від 12 ладу"), so it reads in the UI face */
+  .cd-pos { font-family: var(--ui); font-size: 11px; }
