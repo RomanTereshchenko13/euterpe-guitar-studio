@@ -1187,6 +1187,7 @@
   #g-roots > .btn { min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
   @media (max-width: 700px) { .row > .group.root-row, #g-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
   .btn.dia.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .cof-node text { font-family: var(--ui); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -5212,8 +5213,8 @@ function renderCircle()       {
     }
     const [mx,my]=cofXY(i,RO), [nx,ny]=cofXY(i,RI);
     const majCh=ring==='maj' && c.majPc===chRoot, minCh=ring==='min' && c.minPc===chRoot;
-    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${mtext}">${c.maj}</text></g>`;
-    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${ntext}">${c.min}</text></g>`;
+    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${mtext}">${c.maj}</text></g>`;
+    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="${ntext}">${c.min}</text></g>`;
   });
   document.getElementById('cof-svg') .innerHTML=s;
   renderCofInfo();
@@ -11044,7 +11045,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v     )=>{ assignCbPalette(!!v); }, setFnShapes:(v     )=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v     )=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
-    chordBoxSVG, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v     )=>{ assignTheme(v); },
+    chordBoxSVG, renderCircle, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v     )=>{ assignTheme(v); },
     setChQual:(i     )=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i     )=>{ assignChVoicing(i); },
     setTriad:(set     ,inv     )=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v     )=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,
