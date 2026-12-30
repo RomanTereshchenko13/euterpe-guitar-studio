@@ -1,0 +1,14 @@
+/* ===================== The strip's sheets: buttons you can see =====================
+   A sheet sits on --bg-panel-2, the very surface of a resting .btn, so the choices in it
+   (the twelve roots, the scales, the chord types, "Circle of fifths") read as loose text
+   with one filled pill among them. Inside a sheet a button rests one step up, on
+   --bg-raise. The twelve roots line up as a grid, two rows of six on a phone and one row
+   on a wide screen, instead of nine and a stray three. */
+
+  .sheet .btn:not(.active):not(.play):not([aria-pressed="true"]) { background: var(--bg-raise); }
+  .sheet .btn:not(.active):not(.play):hover { background: var(--border-strong); }
+  :root[data-theme="light"] .sheet .btn:not(.active):not(.play):hover { background: #D9D1C0; }
+
+  .row > .group.root-row, #g-roots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  #g-roots > .btn { min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
+  @media (max-width: 700px) { .row > .group.root-row, #g-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
