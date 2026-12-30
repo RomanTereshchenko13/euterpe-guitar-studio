@@ -1180,6 +1180,12 @@
   .themebtn.active { background: var(--accent); color: var(--on-accent); }
   .themebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   @media (pointer: coarse) { .themebtn { min-height: 40px; } }
+  .sheet .btn:not(.active):not(.play):not([aria-pressed="true"]) { background: var(--bg-raise); }
+  .sheet .btn:not(.active):not(.play):hover { background: var(--border-strong); }
+  :root[data-theme="light"] .sheet .btn:not(.active):not(.play):hover { background: #D9D1C0; }
+  .row > .group.root-row, #g-roots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  #g-roots > .btn { min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
+  @media (max-width: 700px) { .row > .group.root-row, #g-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -1225,7 +1231,7 @@
         <div class="sheet-head"><span class="sheet-h" id="sheet-key-h" data-i18n="strip_key">Тональність</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="key-layout">
           <div class="key-pick">
-            <div class="row"><span class="ctrl-label" data-i18n="lbl_root">Тоніка</span><div class="group root-row" id="g-roots"></div></div>
+            <div class="row"><span class="ctrl-label" data-i18n="leg_tonic">Тоніка</span><div class="group root-row" id="g-roots"></div></div>
             <div class="row-quals">
               <div class="quals-head">
                 <span class="ctrl-label" data-i18n="lbl_scale">Гама</span>
@@ -2648,7 +2654,7 @@ const I18N = {
     caged_desc:'бокс мажорної гами навколо цієї рухомої форми акорду',
     sc_p:'Тональність і гама — у смузі над грифом. Покажи акорд поверх гами, щоб бачити цільові ноти всередині неї, та ізолюй позицію для практики.',
     nt_p:'Довідник усіх нот. Натисни ноту в керуванні, щоб підсвітити її скрізь, або клікни по ноті на грифі, щоб почути.',
-    lbl_root:'Основний тон', lbl_chord:'Акорд', lbl_quality:'Тип', lbl_scale:'Гама', lbl_pos:'Позиція', lbl_dia:'Акорди тональності',
+    lbl_chord:'Акорд', lbl_quality:'Тип', lbl_scale:'Гама', lbl_pos:'Позиція', lbl_dia:'Акорди тональності',
     lbl_show:'Показати', lbl_display:'Показ', lbl_set:'Набір струн', lbl_inv:'Обернення',
     b_notes:'Назви', b_intervals:'Інтервали',
     audio_off:'Звук недоступний у цьому браузері — відтворення вимкнено.',
@@ -2909,7 +2915,7 @@ const I18N = {
     caged_desc:'the major-scale box around this movable chord form',
     sc_p:'The key and its scale are on the strip above the neck. Show the chord over the scale to see its target tones inside it, and isolate a position for practice.',
     nt_p:'A reference for every note. Tap a note in the controls to highlight it everywhere, or tap a note on the neck to hear it.',
-    lbl_root:'Root', lbl_chord:'Chord', lbl_quality:'Quality', lbl_scale:'Scale', lbl_pos:'Position', lbl_dia:'Chords in key',
+    lbl_chord:'Chord', lbl_quality:'Quality', lbl_scale:'Scale', lbl_pos:'Position', lbl_dia:'Chords in key',
     lbl_show:'Show', lbl_display:'Display', lbl_set:'String set', lbl_inv:'Inversion',
     b_notes:'Names', b_intervals:'Intervals',
     audio_off:'Audio is unavailable in this browser — playback is disabled.',
