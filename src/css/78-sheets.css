@@ -12,3 +12,7 @@
   .row > .group.root-row, #g-roots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; width: 100%; }
   #g-roots > .btn { min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
   @media (max-width: 700px) { .row > .group.root-row, #g-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+  /* one colour means "chosen": the key's chord you picked was the third's orange, next
+     to a teal chord type in the same sheet; it is the accent now, like every other pick */
+  .btn.dia.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }

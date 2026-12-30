@@ -45,7 +45,7 @@
   [data-theme="light"] .btn.play { box-shadow: 0 6px 16px rgba(10, 111, 99, 0.22); }
   [data-theme="light"] :is(.langbtn.active, .install-btn, .toast .toast-act, .ph-help.on, .drill-help.on, .btn.active) { color: var(--on-accent); }
   /* fills in the darker function colours take white text */
-  [data-theme="light"] body:not(.cb-palette) :is(.btn.metro.active, .btn.band.active, .seq-chip.active, .ear-choice.correct, .btn.dia.active, .cl-badge) { color: #FFFFFF; }
+  [data-theme="light"] body:not(.cb-palette) :is(.btn.metro.active, .btn.band.active, .seq-chip.active, .ear-choice.correct, .cl-badge) { color: #FFFFFF; }
 
   /* a wrong answer in red that reads on paper */
   [data-theme="light"] :is(.dg-feedback.bad, .ec-feedback.bad, .ff-feedback.bad, .ear-feedback.bad, .iv-heard.out, .iv-heard.lm-out, .sch-slot.wrong b, .ec-slot.bad) { color: var(--bad); }
