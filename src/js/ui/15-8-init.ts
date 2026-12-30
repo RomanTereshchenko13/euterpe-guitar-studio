@@ -45,7 +45,7 @@ import {
   triadQi,
 } from '../theory/10-scales.ts';
 import {
-  COF, applyLang, assignNtRoot, ctxCofMinor, ctxCofSel, ntRoot, renderCofInfo,
+  COF, applyLang, assignNtRoot, ctxCofMinor, ctxCofSel, ntRoot, renderCofInfo, renderCircle,
 } from '../theory/11-notes-circle-lang.ts';
 import {
   assignSaveBlocked, clearOldShareHash, currentMode, currentTab, lblSpells, loadState, migrateSave,
@@ -349,7 +349,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v: any)=>{ assignCbPalette(!!v); }, setFnShapes:(v: any)=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v: any)=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
-    chordBoxSVG, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
+    chordBoxSVG, renderCircle, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
     setChQual:(i: any)=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i: any)=>{ assignChVoicing(i); },
     setTriad:(set: any,inv: any)=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v: any)=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,

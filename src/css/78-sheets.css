@@ -16,3 +16,7 @@
   /* one colour means "chosen": the key's chord you picked was the third's orange, next
      to a teal chord type in the same sheet; it is the accent now, like every other pick */
   .btn.dia.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+  /* the circle of fifths: its minor keys were 10.5 units of a 360 box, under 9 px on a
+     phone; a little larger, in the UI face, so "F♯m" and "B♭m" read at a glance */
+  .cof-node text { font-family: var(--ui); font-weight: 700; }

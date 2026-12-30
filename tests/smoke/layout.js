@@ -370,4 +370,21 @@ module.exports = function (ctx) {
     T.setMeter(2);   // restore 4/4 for the rest of the suite
     ok('7b: restored to 4/4', T.curMeter().id === '4/4');
   })();
+
+  /* ---- the strip's sheets: visible buttons, the roots as a grid, one selection colour ---- */
+  (function(){
+    const doc = win.document;
+    ok('D: inside a sheet a resting button sits one step up (--bg-raise), not on the sheet\'s own surface',
+       /\.sheet \.btn:not\(\.active\):not\(\.play\):not\(\[aria-pressed="true"\]\) \{ background: var\(--bg-raise\)/.test(html));
+    ok('D: the twelve roots are a grid, 12 across, 6 on a phone',
+       /#g-roots \{ display: grid; grid-template-columns: repeat\(12/.test(html) && /max-width: 700px\) \{[^}]*#g-roots \{ grid-template-columns: repeat\(6/.test(html));
+    const roots = doc.getElementById('g-roots');
+    ok('D: the key sheet names its root "Тоніка" (the key\'s word, not the chord\'s)',
+       roots.parentElement.querySelector('.ctrl-label').getAttribute('data-i18n') === 'leg_tonic' && roots.children.length === 12);
+    ok('D3: the picked chord of the key uses the accent like every other pick',
+       /\.btn\.dia\.active \{ background: var\(--accent\); color: var\(--on-accent\)/.test(html));
+    T.renderCircle();
+    const minor = doc.querySelector('#cof-svg .cof-node[data-type="min"] text');
+    ok('D6: the circle\'s minor keys are large enough to read', !!minor && +minor.getAttribute('font-size') >= 12);
+  })();
 };
