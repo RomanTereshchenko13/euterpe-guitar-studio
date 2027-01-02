@@ -2,6 +2,12 @@
 
 _Generated from `src/js/core/02-changelog.js` and `src/changelog-archive.md` by `build.js` — do not edit by hand._
 
+## v3.3.0 — 2027-01-02
+
+- A light theme: Settings ▸ Display ▸ Theme picks System, Dark or Light; the neck stays dark wood.
+- The tuner says which way to turn the peg ("Flat — tune up to E"), keeps the six strings on screen and ticks each one in tune; new tunings E♭ standard, D standard and Drop C, and Phrygian and Lydian dominant scales.
+- Clearer screens: one typeface, visible buttons and a 6×2 grid of roots in the key and chord sheets, a larger circle of fifths, chord diagrams that say "from fret 12", and each section keeps its place on the page.
+
 ## v3.2.0 — 2026-12-26
 
 - The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn't loop.
