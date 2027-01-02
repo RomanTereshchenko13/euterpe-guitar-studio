@@ -1,0 +1,43 @@
+/* ===================== The tuner, at a glance =====================
+   A tuner is read from across the room with a guitar in the hands: a big note that
+   turns green in tune, a meter whose middle band is the target, the way to turn the
+   peg in words, and the tuning's six strings underneath, the one you are tuning lit. */
+
+  .mt-note { font-size: 72px; transition: color 0.18s ease; }
+  .mt-gauge.in-tune ~ .mt-dir, .mt-readout:has(+ .mt-gauge.in-tune) .mt-note { color: var(--root); }
+  .mt-cents { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  /* the meter: flat on the left, sharp on the right, the band in the middle is the target */
+  .mt-track { height: 56px; border-radius: 14px;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--third) 22%, transparent) 0%,
+      color-mix(in srgb, var(--third) 8%, transparent) 40%,
+      color-mix(in srgb, var(--root) 26%, transparent) 45%,
+      color-mix(in srgb, var(--root) 26%, transparent) 55%,
+      color-mix(in srgb, var(--third) 8%, transparent) 60%,
+      color-mix(in srgb, var(--third) 22%, transparent) 100%), var(--bg-panel-2); }
+  .mt-zone { border-left: 1px solid color-mix(in srgb, var(--root) 55%, transparent); border-right: 1px solid color-mix(in srgb, var(--root) 55%, transparent); }
+  .mt-needle { top: 6px; bottom: 6px; width: 6px; margin-left: -3px; border-radius: 4px; box-shadow: 0 0 0 2px var(--bg-panel-2); }
+  .mt-gauge.in-tune .mt-needle { width: 8px; margin-left: -4px; }
+  .mt-scale { font-size: 12px; color: var(--text-dim); font-family: var(--ui); }
+
+  /* which way to turn */
+  .mt-dir { text-align: center; font-size: 16px; font-weight: 700; min-height: 22px; color: var(--text); }
+  .mt-dir:empty { display: none; }
+  .mt-dir[data-dir="ok"] { color: var(--root); }
+  .mt-dir[data-dir="up"], .mt-dir[data-dir="down"] { color: var(--third); }
+
+  /* the strings: number and name, the one being tuned lit, a tick once it is in tune */
+  .mt-ear { align-items: stretch; }
+  .mt-ear-body, .tuner-strings { width: 100%; }
+  .tuner-strings { gap: 6px; flex-wrap: nowrap; }
+  #mt-ear-toggle { align-self: center; }
+  .btn.tuner-str { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--ui); position: relative;
+    background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 12px; }
+  .btn.tuner-str:hover { border-color: var(--border-strong); }
+  .btn.tuner-str .ts-n { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+  .btn.tuner-str .ts-nm { font-size: 18px; font-weight: 700; line-height: 1; }
+  .btn.tuner-str.near { border-color: var(--third); box-shadow: inset 0 0 0 1px var(--third); }
+  .btn.tuner-str.ok { border-color: var(--root); box-shadow: inset 0 0 0 1px var(--root); color: var(--root); }
+  .btn.tuner-str.ok::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; color: var(--root); }
+  @media (prefers-reduced-motion: reduce) { .mt-note { transition: none; } }

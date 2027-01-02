@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <!-- Euterpe (Guitar Studio) — generated single-file build (do not edit; edit src/ and run build.js).
-     Version: 3.2.0  (source of truth: APP_VERSION in src/js/01-version.js;
+     Version: 3.3.0  (source of truth: APP_VERSION in src/js/01-version.js;
      build.js fills this in). Release notes live in src/js/02-changelog.js (drives
      the in-app "What's new" modal and CHANGELOG.md). -->
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="version" content="3.2.0">
+<meta name="version" content="3.3.0">
 <meta name="description" content="Euterpe — a guitar studio for music theory and practice: scales, modes, chords, the fretboard, the circle of fifths, and a jam-along backing band. Works offline.">
 <meta name="theme-color" content="#16140f">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1088,6 +1088,106 @@
     .btn:active:not(:disabled), .drill-card:active, .td-row:active, .chip:active, .neck-focus-btn:active { transform: none; }
   }
   .tb-gtr-src { flex-basis: 100%; font-size: 12px; color: var(--text-faint); margin: -2px 0 0; }
+  .brand-desc { font-family: var(--ui); font-style: normal; font-weight: 500; font-size: 12.5px; letter-spacing: 0; }
+  .panel-head h2, .cl-head h2, .pp-title, .drill-done-title { font-family: var(--ui); font-weight: 700; letter-spacing: -0.015em; }
+  .drill-name, .drill-prompt, .ear-prompt, .cm-chordname, .sp-name, .sug-chord { font-family: var(--ui); font-weight: 700; letter-spacing: -0.015em; }
+  .mt-note { font-family: var(--ui); font-weight: 700; letter-spacing: -0.03em; }
+  .ver, .cl-ver, .install-btn, .toast .toast-act, .ph-help, .drill-help,
+  .seq-chip, .info .big, .info .sub, .qual-more, .chordbox .cb-name,
+  .iv-chord, .sp-chord, .drill-target, .dc-last, .pp-row-val, .cl-close { font-family: var(--ui); }
+  .iv-chord, .sp-chord, .info .big, .chordbox .cb-name { font-weight: 700; letter-spacing: -0.01em; }
+  .pp-val, .pp-row-val, .dc-last, .drill-count, .bpm-val, .td-ring-n, .dc-dur { font-variant-numeric: tabular-nums; }
+  .pp-val { font-family: var(--ui); font-weight: 700; }
+  .pp-lab, .pp-sec, .iv-lab, .co-lab, .ctrl-label, .aside-head span, .sheet-h,
+  .tbc-label, .toolbar .tb-label, .qual-grp-lab, .cd-head .cd-h, .chip-cap {
+    text-transform: none; letter-spacing: 0; font-variant: normal;
+  }
+  .pp-lab, .iv-lab, .co-lab, .chip-cap, .tbc-label, .qual-grp-lab { font-size: 12px; }
+  .pp-sec, .sheet-h, .toolbar .tb-label, .cd-head .cd-h, .aside-head span { font-size: 12.5px; font-weight: 600; }
+  .ctrl-label { font-size: 13px; }
+  .cd-pos { font-family: var(--ui); font-size: 11px; }
+  .mt-note { font-size: 72px; transition: color 0.18s ease; }
+  .mt-gauge.in-tune ~ .mt-dir, .mt-readout:has(+ .mt-gauge.in-tune) .mt-note { color: var(--root); }
+  .mt-cents { font-size: 15px; font-variant-numeric: tabular-nums; }
+  .mt-track { height: 56px; border-radius: 14px;
+    background: linear-gradient(90deg,
+      color-mix(in srgb, var(--third) 22%, transparent) 0%,
+      color-mix(in srgb, var(--third) 8%, transparent) 40%,
+      color-mix(in srgb, var(--root) 26%, transparent) 45%,
+      color-mix(in srgb, var(--root) 26%, transparent) 55%,
+      color-mix(in srgb, var(--third) 8%, transparent) 60%,
+      color-mix(in srgb, var(--third) 22%, transparent) 100%), var(--bg-panel-2); }
+  .mt-zone { border-left: 1px solid color-mix(in srgb, var(--root) 55%, transparent); border-right: 1px solid color-mix(in srgb, var(--root) 55%, transparent); }
+  .mt-needle { top: 6px; bottom: 6px; width: 6px; margin-left: -3px; border-radius: 4px; box-shadow: 0 0 0 2px var(--bg-panel-2); }
+  .mt-gauge.in-tune .mt-needle { width: 8px; margin-left: -4px; }
+  .mt-scale { font-size: 12px; color: var(--text-dim); font-family: var(--ui); }
+  .mt-dir { text-align: center; font-size: 16px; font-weight: 700; min-height: 22px; color: var(--text); }
+  .mt-dir:empty { display: none; }
+  .mt-dir[data-dir="ok"] { color: var(--root); }
+  .mt-dir[data-dir="up"], .mt-dir[data-dir="down"] { color: var(--third); }
+  .mt-ear { align-items: stretch; }
+  .mt-ear-body, .tuner-strings { width: 100%; }
+  .tuner-strings { gap: 6px; flex-wrap: nowrap; }
+  #mt-ear-toggle { align-self: center; }
+  .btn.tuner-str { flex: 1 1 0; min-width: 0; min-height: 56px; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: var(--ui); position: relative;
+    background: var(--bg-panel-2); border: 1px solid var(--border); border-radius: 12px; }
+  .btn.tuner-str:hover { border-color: var(--border-strong); }
+  .btn.tuner-str .ts-n { font-size: 11px; font-weight: 600; color: var(--text-dim); }
+  .btn.tuner-str .ts-nm { font-size: 18px; font-weight: 700; line-height: 1; }
+  .btn.tuner-str.near { border-color: var(--third); box-shadow: inset 0 0 0 1px var(--third); }
+  .btn.tuner-str.ok { border-color: var(--root); box-shadow: inset 0 0 0 1px var(--root); color: var(--root); }
+  .btn.tuner-str.ok::after { content: '✓'; position: absolute; top: 3px; right: 6px; font-size: 11px; font-weight: 700; color: var(--root); }
+  @media (prefers-reduced-motion: reduce) { .mt-note { transition: none; } }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #F4F0E7; --bg-panel: #FFFDF8; --bg-panel-2: #EEE8DC; --bg-raise: #E4DDCE;
+    --text: #1E1B15; --text-dim: #5B5444; --text-faint: #6B6352;
+    --border: rgba(60, 45, 20, 0.10); --border-strong: rgba(60, 45, 20, 0.18);
+    --accent: #0A6F63; --on-accent: #FFFFFF;
+    --root: #3E7A1E; --third: #9A5B0C; --fifth: #2F6FB0; --seventh: #B0335F;
+    --ext: #6B4FC0; --sc-other: #6E6450; --natural: #2F6FB0; --sharp: #9A5B0C;
+    --bad: #B3362F;
+    --shadow-1: 0 1px 2px rgba(60, 45, 20, 0.06), 0 6px 18px rgba(60, 45, 20, 0.08);
+    --shadow-2: 0 2px 4px rgba(60, 45, 20, 0.08), 0 14px 36px rgba(60, 45, 20, 0.16);
+  }
+  :root[data-theme="light"] body:not(.cb-palette) :is(.board, .dot, .leg-dot, #cof-svg, .cd-dot, .chordbox svg) {
+    --root: #6BA53A; --third: #E0962B; --fifth: #4A9EE8; --seventh: #D14E7E;
+    --ext: #9B7BE0; --sc-other: #b3a989; --natural: #4A9EE8; --sharp: #C98426;
+  }
+  :root[data-theme="light"] .board { --bg: #1A120A; --text: #F2EDE3; --text-dim: #B3AB98; box-shadow: 0 10px 26px rgba(60, 45, 20, 0.28); }
+  [data-theme="light"] header { background: var(--bg); }
+  @media (max-width: 940px) { [data-theme="light"] .mainnav { background: rgba(255, 253, 248, 0.86); } }
+  [data-theme="light"] .cl-overlay, [data-theme="light"] .kbd-overlay { background: rgba(40, 32, 18, 0.36); }
+  [data-theme="light"] .sheets:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(40, 32, 18, 0.24); }
+  [data-theme="light"] .board-lens .lens-group .btn.active { box-shadow: 0 1px 3px rgba(60, 45, 20, 0.18); }
+  [data-theme="light"] .td-ico, [data-theme="light"] .dc-ico { background: rgba(10, 111, 99, 0.10); color: var(--accent); }
+  [data-theme="light"] .td-streak .ico { color: #B86A0E; }
+  [data-theme="light"] :is(.dg-clock, .ff-clock, .seq-chip .bars, .ffm-new) { background: var(--bg-raise); }
+  [data-theme="light"] .ffm-new { color: var(--text-faint); }
+  [data-theme="light"] .btn.play:hover { background: #0D8576; }
+  [data-theme="light"] .seam-btn:hover:not(.active) { color: #08594F; }
+  [data-theme="light"] .strip-row .btn.play.active, [data-theme="light"] .chip-pair > .chip-caret { background: #085A50; }
+  [data-theme="light"] .btn.play { box-shadow: 0 6px 16px rgba(10, 111, 99, 0.22); }
+  [data-theme="light"] :is(.langbtn.active, .install-btn, .toast .toast-act, .ph-help.on, .drill-help.on, .btn.active) { color: var(--on-accent); }
+  [data-theme="light"] body:not(.cb-palette) :is(.btn.metro.active, .btn.band.active, .seq-chip.active, .ear-choice.correct, .cl-badge) { color: #FFFFFF; }
+  [data-theme="light"] :is(.dg-feedback.bad, .ec-feedback.bad, .ff-feedback.bad, .ear-feedback.bad, .iv-heard.out, .iv-heard.lm-out, .sch-slot.wrong b, .ec-slot.bad) { color: var(--bad); }
+  [data-theme="light"] .cd-string { stroke: rgba(30, 27, 21, 0.45); }
+  [data-theme="light"] .cd-fret { stroke: rgba(30, 27, 21, 0.28); }
+  [data-theme="light"] .cd-nut { stroke: #3A342A; }
+  [data-theme="light"] .cd-dot:hover { stroke: var(--text); }
+  .themebtn { font-family: var(--ui); font-size: 13px; font-weight: 600; min-height: 32px; padding: 5px 12px; border: none; border-radius: 999px; background: transparent; color: var(--text-dim); cursor: pointer; }
+  .themebtn:hover:not(.active) { color: var(--text); }
+  .themebtn.active { background: var(--accent); color: var(--on-accent); }
+  .themebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (pointer: coarse) { .themebtn { min-height: 40px; } }
+  .sheet .btn:not(.active):not(.play):not([aria-pressed="true"]) { background: var(--bg-raise); }
+  .sheet .btn:not(.active):not(.play):hover { background: var(--border-strong); }
+  :root[data-theme="light"] .sheet .btn:not(.active):not(.play):hover { background: #D9D1C0; }
+  .row > .group.root-row, #g-roots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  #g-roots > .btn { min-width: 0; padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
+  @media (max-width: 700px) { .row > .group.root-row, #g-roots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .btn.dia.active { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+  .cof-node text { font-family: var(--ui); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1101,14 +1201,14 @@
       </div>
       <button class="install-btn" id="pwa-install" data-i18n="pwa_install" hidden>Встановити</button>
     </div>
-    <nav class="mainnav" id="mainnav" aria-label="Sections">
+    <nav class="mainnav" id="mainnav" aria-label="Розділи" data-i18n-aria="nav_sections">
       <button class="navbtn" data-panel="practice" data-mode="practice"><svg class="ico nav-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="nav-txt" data-i18n="mode_practice">Сьогодні</span></button>
       <button class="navbtn active" data-panel="harmony"><svg class="ico nav-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8h12M6 14h12M10 2v20M14 2v20"/></svg><span class="nav-txt" data-i18n="tab_harmony">Акорди</span></button>
       <button class="navbtn" data-panel="scales"><svg class="ico nav-ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 18c3 0 3-4 6-4s3 4 6 4 3-8 6-8"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="18" r="1.2"/><circle cx="21" cy="10" r="1.2"/></svg><span class="nav-txt" data-i18n="tab_scales">Гами</span></button>
     </nav>
     <div class="hdr-tools">
       <button type="button" class="chip" id="tb-tuner"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 2v8a3 3 0 0 0 6 0V2M12 13v9M9 22h6"/></svg><span class="chip-txt" data-i18n="tuner_open">Тюнер</span></button>
-      <button type="button" class="chip chip-gear" id="tb-toggle" aria-expanded="false" aria-controls="toolbar" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="chip chip-gear" id="tb-toggle" aria-expanded="false" aria-controls="toolbar" aria-label="Налаштування" data-i18n-aria="tb_settings"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19.32 9.97L21.89 10.49L21.89 13.51L19.32 14.03L18.61 15.75L20.06 17.93L17.93 20.06L15.75 18.61L14.03 19.32L13.51 21.89L10.49 21.89L9.97 19.32L8.25 18.61L6.07 20.06L3.94 17.93L5.39 15.75L4.68 14.03L2.11 13.51L2.11 10.49L4.68 9.97L5.39 8.25L3.94 6.07L6.07 3.94L8.25 5.39L9.97 4.68L10.49 2.11L13.51 2.11L14.03 4.68L15.75 5.39L17.93 3.94L20.06 6.07L18.61 8.25z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </div>
 </header>
@@ -1130,10 +1230,10 @@
     <div class="sheets" id="sheets" hidden>
 
       <div class="sheet" id="sheet-key" role="region" aria-labelledby="sheet-key-h" hidden>
-        <div class="sheet-head"><span class="sheet-h" id="sheet-key-h" data-i18n="strip_key">Тональність</span><button type="button" class="sheet-x" data-close aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet-head"><span class="sheet-h" id="sheet-key-h" data-i18n="strip_key">Тональність</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="key-layout">
           <div class="key-pick">
-            <div class="row"><span class="ctrl-label" data-i18n="lbl_root">Тоніка</span><div class="group root-row" id="g-roots"></div></div>
+            <div class="row"><span class="ctrl-label" data-i18n="leg_tonic">Тоніка</span><div class="group root-row" id="g-roots"></div></div>
             <div class="row-quals">
               <div class="quals-head">
                 <span class="ctrl-label" data-i18n="lbl_scale">Гама</span>
@@ -1148,7 +1248,7 @@
             </div>
           </div>
           <div class="cof-wrap" id="cof-wrap">
-            <svg id="cof-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-label="Circle of fifths"></svg>
+            <svg id="cof-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg" aria-label="Коло квінт" data-i18n-aria="cof_h"></svg>
             <div class="legend">
               <div class="leg"><span class="leg-dot" style="background:var(--root)"></span><span data-i18n="leg_tonic">Тоніка</span></div>
               <div class="leg"><span class="leg-dot" style="background:var(--fifth)"></span><span data-i18n="leg_dom">Домінанта (V)</span></div>
@@ -1160,7 +1260,7 @@
       </div>
 
       <div class="sheet" id="sheet-chord" role="region" aria-labelledby="sheet-chord-h" hidden>
-        <div class="sheet-head"><span class="sheet-h" id="sheet-chord-h" data-i18n="lbl_chord">Акорд</span><button type="button" class="sheet-x" data-close aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet-head"><span class="sheet-h" id="sheet-chord-h" data-i18n="lbl_chord">Акорд</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="row"><span class="ctrl-label" data-i18n="lbl_dia">Акорди тональності</span><div class="group" id="h-degrees"></div></div>
         <div class="row-quals">
           <div class="quals-head">
@@ -1172,10 +1272,10 @@
       </div>
 
       <div class="sheet" id="sheet-tempo" role="region" aria-labelledby="sheet-tempo-h" hidden>
-        <div class="sheet-head"><span class="sheet-h" id="sheet-tempo-h" data-i18n="tb_tempo">Темп</span><button type="button" class="sheet-x" data-close aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet-head"><span class="sheet-h" id="sheet-tempo-h" data-i18n="tb_tempo">Темп</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="row tempo-row">
           <button type="button" class="btn" id="tb-slower" aria-label="−5 BPM">&#8722;</button>
-          <input type="range" id="tb-tempo" min="40" max="200" step="2" value="90" aria-label="Tempo">
+          <input type="range" id="tb-tempo" min="40" max="200" step="2" value="90" aria-label="Темп" data-i18n-aria="tb_tempo">
           <button type="button" class="btn" id="tb-faster" aria-label="+5 BPM">&#43;</button>
           <span class="bpm-val" id="tb-bpm">90 BPM</span>
         </div>
@@ -1186,7 +1286,7 @@
       </div>
 
       <div class="sheet" id="backing-panel" role="region" aria-labelledby="backing-h" hidden>
-        <div class="sheet-head"><span class="sheet-h" id="backing-h" data-i18n="pl_h">Що грає ▶</span><button type="button" class="sheet-x" data-close aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet-head"><span class="sheet-h" id="backing-h" data-i18n="pl_h">Що грає ▶</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="row"><span class="ctrl-label" data-i18n="pl_src">Грати</span><div class="group" id="pl-src"></div></div>
         <div class="seq" id="ch-seq" hidden>
           <div class="seq-head">
@@ -1209,7 +1309,7 @@
       </div>
 
       <div class="sheet toolbar" id="toolbar" role="region" aria-labelledby="toolbar-h" hidden>
-        <div class="sheet-head"><span class="sheet-h" id="toolbar-h" data-i18n="tb_settings">Налаштування</span><button type="button" class="sheet-x" data-close aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="sheet-head"><span class="sheet-h" id="toolbar-h" data-i18n="tb_settings">Налаштування</span><button type="button" class="sheet-x" data-close aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="tb-cluster">
           <span class="tbc-label" data-i18n="tbc_instrument">Інструмент</span>
           <div class="tbc-items">
@@ -1237,23 +1337,23 @@
           <div class="tbc-items">
             <div class="tb-group">
               <span class="tb-label" data-i18n="tb_volume">Гучність</span>
-              <input type="range" id="tb-vol" min="0" max="100" step="1" value="100" aria-label="Volume">
+              <input type="range" id="tb-vol" min="0" max="100" step="1" value="100" aria-label="Гучність" data-i18n-aria="tb_volume">
               <span class="bpm-val" id="tb-vol-val">100%</span>
             </div>
             <div class="tb-group tb-part-vol">
               <span class="tb-label" data-i18n="vol_guitar">Гітара</span>
-              <input type="range" id="tb-vol-guitar" data-part="guitar" min="0" max="100" step="1" value="100" aria-label="Guitar">
+              <input type="range" id="tb-vol-guitar" data-part="guitar" min="0" max="100" step="1" value="100" aria-label="Гітара" data-i18n-aria="vol_guitar">
               <span class="bpm-val" id="tb-vol-guitar-val">100%</span>
             </div>
             <p class="tb-gtr-src" id="tb-gtr-src" aria-live="polite"></p>
             <div class="tb-group tb-part-vol">
               <span class="tb-label" data-i18n="vol_click">Метроном</span>
-              <input type="range" id="tb-vol-click" data-part="click" min="0" max="100" step="1" value="100" aria-label="Click">
+              <input type="range" id="tb-vol-click" data-part="click" min="0" max="100" step="1" value="100" aria-label="Метроном" data-i18n-aria="vol_click">
               <span class="bpm-val" id="tb-vol-click-val">100%</span>
             </div>
             <div class="tb-group tb-part-vol">
               <span class="tb-label" data-i18n="vol_fx">Ефекти</span>
-              <input type="range" id="tb-vol-fx" data-part="fx" min="0" max="100" step="1" value="100" aria-label="Effects">
+              <input type="range" id="tb-vol-fx" data-part="fx" min="0" max="100" step="1" value="100" aria-label="Ефекти" data-i18n-aria="vol_fx">
               <span class="bpm-val" id="tb-vol-fx-val">100%</span>
             </div>
           </div>
@@ -1265,10 +1365,18 @@
             <button class="btn" id="tb-shapes" aria-pressed="false" data-i18n="a11y_shapes">Форми на нотах</button>
             <button class="btn active" id="tb-kbd" aria-pressed="true" data-i18n="a11y_kbd">Клавіатурні скорочення</button>
             <div class="tb-group">
+              <span class="tb-label" data-i18n="tb_theme">Тема</span>
+              <div class="lang" id="theme-switch" role="group">
+                <button class="themebtn active" data-theme="auto" aria-pressed="true" data-i18n="theme_auto">Як у системі</button>
+                <button class="themebtn" data-theme="dark" aria-pressed="false" data-i18n="theme_dark">Темна</button>
+                <button class="themebtn" data-theme="light" aria-pressed="false" data-i18n="theme_light">Світла</button>
+              </div>
+            </div>
+            <div class="tb-group">
               <span class="tb-label" data-i18n="tb_lang">Мова</span>
               <div class="lang" id="lang-switch">
-                <button class="langbtn active" data-lang="uk">UK</button>
-                <button class="langbtn" data-lang="en">EN</button>
+                <button class="langbtn active" data-lang="uk" lang="uk">Українська</button>
+                <button class="langbtn" data-lang="en" lang="en">English</button>
               </div>
             </div>
           </div>
@@ -1374,7 +1482,7 @@
       <div class="row tb-cal" id="cal-row">
         <span class="ctrl-label" data-i18n="cal_label">Затримка</span>
         <button type="button" class="btn" id="cal-run" data-i18n="cal_run">Виміряти</button>
-        <input type="range" id="cal-slider" min="0" max="400" step="1" value="0" aria-label="Latency offset (ms)">
+        <input type="range" id="cal-slider" min="0" max="400" step="1" value="0" aria-label="Затримка, мс" data-i18n-aria="cal_slider_aria">
         <span class="bpm-val" id="cal-val">0 ms</span>
         <button type="button" class="btn" id="cal-close" data-i18n="cal_later">Не зараз</button>
       </div>
@@ -1719,7 +1827,7 @@
   <div class="cl-modal">
     <div class="cl-head">
       <h2 id="cl-title" data-i18n="cl_title">Що нового</h2>
-      <button class="cl-close" id="cl-close" aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="cl-close" id="cl-close" aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="cl-body" id="cl-body"></div>
   </div>
@@ -1729,7 +1837,7 @@
   <div class="cl-modal wc-modal">
     <div class="cl-head">
       <h2 id="wc-title" data-i18n="wc_title">Вітаємо в Euterpe</h2>
-      <button class="cl-close" id="wc-close" aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="cl-close" id="wc-close" aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="cl-body wc-body">
       <p class="wc-lead" data-i18n="wc_lead">Що хочеш зробити зараз?</p>
@@ -1752,7 +1860,7 @@
   <div class="kbd-modal">
     <div class="cl-head">
       <h2 id="kbd-title" data-i18n="kbd_title">Гарячі клавіші</h2>
-      <button class="cl-close" id="kbd-close" aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="cl-close" id="kbd-close" aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="kbd-body">
       <div class="kbd-row"><span class="kbd-keys"><kbd>Space</kbd></span><span data-i18n="kbd_play">▶ Грати / Стоп</span></div>
@@ -1770,7 +1878,7 @@
   <div class="cl-modal mt-modal">
     <div class="cl-head">
       <h2 id="mt-title" data-i18n="mic_title">Хроматичний тюнер</h2>
-      <button class="cl-close" id="mt-close" aria-label="close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="cl-close" id="mt-close" aria-label="Закрити" data-i18n-aria="a11y_close"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div class="mt-body">
       <div class="mt-mic" id="mt-mic">
@@ -1794,6 +1902,7 @@
             <span>♭ −50</span><span data-i18n="mic_intune">У строї</span><span>+50 ♯</span>
           </div>
         </div>
+        <div class="mt-dir" id="mt-dir" aria-live="polite"></div>
         <div class="mt-string" id="mt-string"></div>
         <p class="mt-status" id="mt-status" role="status" hidden></p>
         <div class="mt-actions">
@@ -1802,11 +1911,11 @@
         <p class="mt-hint" data-i18n="mic_hint">Звук з мікрофона обробляється лише у твоєму браузері — нікуди не надсилається й не записується.</p>
       </div>
       <div class="mt-ear" id="mt-ear">
-        <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-body"></button>
-        <div class="mt-ear-body" id="mt-ear-body" hidden>
-          <p class="mt-hint" data-i18n="tuner_ear_hint">Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
+        <div class="mt-ear-body" id="mt-ear-body">
           <div class="tuner-strings" id="mt-strings"></div>
         </div>
+        <button type="button" class="btn" id="mt-ear-toggle" aria-expanded="false" aria-controls="mt-ear-hint"></button>
+        <p class="mt-hint" id="mt-ear-hint" data-i18n="tuner_ear_hint" hidden>Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.</p>
       </div>
     </div>
   </div>
@@ -2391,8 +2500,8 @@ function ceilPow2(v) {
 }
 return PitchDetector;
 })();
-const APP_VERSION = '3.2.0';
-const CHANGELOG = [{"v":"3.2.0","date":"2026-12-26","en":["The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn't loop.","Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.","The first ▶ after opening the app plays the recorded guitar, not the synthesized one, and strums no longer stutter."],"uk":["Гурт грає як бекінг-трек: записані барабани й бас, бій з легшими ударами вгору, бас, що підводить до наступного акорду, різні брейки, тарілка на початку фрази й фінал, коли прогресія не повторюється.","Кнопка «Шафл» у панелі гурту свінгує восьмі, а блюз на 12 тактів вмикає її сам; гурт тримає сталий ґрув, а не розходиться навмання.","Перший ▶ після відкриття програми грає записану гітару, а не синтезовану, і бій більше не заїкається."]},{"v":"3.1.0","date":"2026-12-26","en":["Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.","Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level's key, tempo and stage; ‹ › picks any level.","New drills: Find the note on the guitar, Improvise within limits (one note, two, three, one string), Improvise over the changes in stages, and Echo the phrase, which plays the phrase again after a miss instead of showing it; Name notes is retired."],"uk":["Вісім рівнів ведуть від одного акорду до ii–V–I у всіх тональностях: у кожного є мета, тональність і темп, кроки з вправ і джем під гурт, який відкриває наступний рівень, коли двічі поспіль влучаєш у 75% змін.","«Сьогодні» йде за твоїм рівнем: розминка, повторення того, що чекає, два непройдені кроки з різних груп і джем, і кожен відкривається в тональності, темпі й етапі рівня; ‹ › обирає будь-який рівень.","Нові вправи: «Знайди ноту на гітарі», «Імпровізація з обмеженням» (одна нота, дві, три, одна струна), «Імпровізація над гармонією» з етапами і «Повтори фразу», яка після промаху грає фразу ще раз, а не показує її; «Назви ноти на грифі» прибрано."]},{"v":"3.0.3","date":"2026-12-26","en":["Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.","Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic's three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.","The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path's note on time, and the panel counts the wrong ones."],"uk":["«Ступені й октави» та «Ступені на слух» тримають досягнутий рівень: одна помилка повертає цей ступінь на повторення, а не звужує раунд знову.","«Ступені на слух» кажуть, яку ноту зіграла гітара, навіть якщо її немає серед кнопок, а «Тризвуки на струнах» перевіряють три ноти з мікрофона так само, як дотик: потрібне обернення, на названих струнах, в одній позиції руки, і показують, що почули.","«Пробіжка грифом» чує ноти, а не лише удар: долю зараховано, тільки коли вчасно зіграно ноту зі шляху, а панель рахує неправильні."]},{"v":"3.0.2","date":"2026-12-26","en":["The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.","Switching the mic on asks for it right away and says \"Listening\" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.","Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off."],"uk":["Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.","Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.","«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути."]},{"v":"3.0.1","date":"2026-12-26","en":["On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.","Chord shapes read \"up the neck · fret 2\", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.","Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start."],"uk":["На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.","Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.","Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати»."]}];
+const APP_VERSION = '3.3.0';
+const CHANGELOG = [{"v":"3.3.0","date":"2027-01-02","en":["A light theme: Settings ▸ Display ▸ Theme picks System, Dark or Light; the neck stays dark wood.","The tuner says which way to turn the peg (\"Flat — tune up to E\"), keeps the six strings on screen and ticks each one in tune; new tunings E♭ standard, D standard and Drop C, and Phrygian and Lydian dominant scales.","Clearer screens: one typeface, visible buttons and a 6×2 grid of roots in the key and chord sheets, a larger circle of fifths, chord diagrams that say \"from fret 12\", and each section keeps its place on the page."],"uk":["Світла тема: Налаштування ▸ Показ ▸ Тема — «Як у системі», «Темна» чи «Світла»; гриф лишається темним.","Тюнер підказує, куди крутити кілок («Низько — підтягни струну до E»), тримає шість струн на екрані й позначає кожну налаштовану; нові строї E♭ стандарт, D стандарт і Drop C, фригійська й лідійська домінантові гами.","Чистіші екрани: один шрифт, помітні кнопки й тоніки сіткою 6×2 у вікнах тональності й акорду, більше коло квінт, схеми акордів із підписом «від 12 ладу», і кожен розділ пам'ятає своє місце на сторінці."]},{"v":"3.2.0","date":"2026-12-26","en":["The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn't loop.","Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.","The first ▶ after opening the app plays the recorded guitar, not the synthesized one, and strums no longer stutter."],"uk":["Гурт грає як бекінг-трек: записані барабани й бас, бій з легшими ударами вгору, бас, що підводить до наступного акорду, різні брейки, тарілка на початку фрази й фінал, коли прогресія не повторюється.","Кнопка «Шафл» у панелі гурту свінгує восьмі, а блюз на 12 тактів вмикає її сам; гурт тримає сталий ґрув, а не розходиться навмання.","Перший ▶ після відкриття програми грає записану гітару, а не синтезовану, і бій більше не заїкається."]},{"v":"3.1.0","date":"2026-12-26","en":["Eight levels lead from one chord to ii–V–I in every key: each has a goal, a key and a tempo, steps from the drills, and a jam over the band that opens the next level once you land 75% of the changes twice in a row.","Today follows your level: a warm-up, something due for review, two open steps from different groups and the jam, each opened in the level's key, tempo and stage; ‹ › picks any level.","New drills: Find the note on the guitar, Improvise within limits (one note, two, three, one string), Improvise over the changes in stages, and Echo the phrase, which plays the phrase again after a miss instead of showing it; Name notes is retired."],"uk":["Вісім рівнів ведуть від одного акорду до ii–V–I у всіх тональностях: у кожного є мета, тональність і темп, кроки з вправ і джем під гурт, який відкриває наступний рівень, коли двічі поспіль влучаєш у 75% змін.","«Сьогодні» йде за твоїм рівнем: розминка, повторення того, що чекає, два непройдені кроки з різних груп і джем, і кожен відкривається в тональності, темпі й етапі рівня; ‹ › обирає будь-який рівень.","Нові вправи: «Знайди ноту на гітарі», «Імпровізація з обмеженням» (одна нота, дві, три, одна струна), «Імпровізація над гармонією» з етапами і «Повтори фразу», яка після промаху грає фразу ще раз, а не показує її; «Назви ноти на грифі» прибрано."]},{"v":"3.0.3","date":"2026-12-26","en":["Degrees on the neck and Scale degrees by ear keep the level you reached: one slip brings that degree back for review instead of narrowing the round again.","Scale degrees by ear says which note the guitar played, even one outside the buttons, and Triads on strings checks the mic's three notes as a tap is checked: in the asked inversion, on the named strings, inside one hand, with the notes it heard shown.","The Fretboard run hears the notes, not only the beat: a slot counts only when you play the path's note on time, and the panel counts the wrong ones."],"uk":["«Ступені й октави» та «Ступені на слух» тримають досягнутий рівень: одна помилка повертає цей ступінь на повторення, а не звужує раунд знову.","«Ступені на слух» кажуть, яку ноту зіграла гітара, навіть якщо її немає серед кнопок, а «Тризвуки на струнах» перевіряють три ноти з мікрофона так само, як дотик: потрібне обернення, на названих струнах, в одній позиції руки, і показують, що почули.","«Пробіжка грифом» чує ноти, а не лише удар: долю зараховано, тільки коли вчасно зіграно ноту зі шляху, а панель рахує неправильні."]},{"v":"3.0.2","date":"2026-12-26","en":["The microphone scores you honestly: room hum is no longer heard as a note, a note left ringing answers one question only, and on speakers the timing drills stop sounding on the beats they score, so the app no longer grades its own click.","Switching the mic on asks for it right away and says \"Listening\" only once it is really on; if it can't start, the drill says why and carries on unscored, and the latency asks to be measured again after you change headphones.","Stop silences the band at once, the screen stays on during drills, the day's goal counts runs of 8 bars or more, number and letter keys no longer leave a drill and work in a Ukrainian layout, and Settings ▸ Display can turn them off."],"uk":["Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.","Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.","«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути."]}];
 const I18N = {
   uk: {
     brand:'Euterpe', brand_desc:'гітарна студія',
@@ -2533,12 +2642,12 @@ const I18N = {
     tab_harmony:'Акорди', lbl_view:'Вид', view_chords:'Тони акорду', view_tones:'Тони',
     view_scale:'Гама', view_notes:'Ноти',
     suggest_title:'Що грати над цим', suggest_arp:'Арпеджіо', suggest_scales:'Гами, що підходять',
-    cof_h:'Коло квінт', cof_sig:'Ключові знаки', cof_sig0:'без ключових знаків',
+    cof_h:'Коло квінт', cof_sig:'Ключові знаки', cof_sig0:'немає',
     cof_rel_minor:'Паралельний мінор', cof_rel_major:'Паралельний мажор',
     cof_neighbors:'Сусіди по колу', cof_subdom:'субдомінанта', cof_dom:'домінанта',
     b_cadence:'♪ Прослухати {cad}',
     leg_tonic:'Тоніка', leg_dom:'Домінанта (V)', leg_subdom:'Субдомінанта (IV)', leg_rel:'Паралель',
-    ch_p:'Вибери тоніку і тип акорду — підсвітяться тоніка, терція, квінта (і септима для септакордів) по всьому грифу. Натисни на ноту, щоб почути її.',
+    ch_p:'Вибери основний тон і тип акорду — підсвітяться основний тон, терція, квінта (і септима для септакордів) по всьому грифу. Натисни на ноту, щоб почути її.',
     ch_hint:'Грай гаму вільно, а на зміні акорду влучай у підсвічені ноти — вони звучать найстабільніше.',
     tr_hint:'Тризвук на трьох сусідніх струнах — рухомий блок: кожне обернення повторюється вгору по грифу через 12 ладів. Вивчиш одну форму на одному наборі струн — отримаєш увесь гриф.',
     view_arp:'Арпеджіо', arp_word:'арпеджіо',
@@ -2547,7 +2656,7 @@ const I18N = {
     caged_desc:'бокс мажорної гами навколо цієї рухомої форми акорду',
     sc_p:'Тональність і гама — у смузі над грифом. Покажи акорд поверх гами, щоб бачити цільові ноти всередині неї, та ізолюй позицію для практики.',
     nt_p:'Довідник усіх нот. Натисни ноту в керуванні, щоб підсвітити її скрізь, або клікни по ноті на грифі, щоб почути.',
-    lbl_root:'Тоніка', lbl_chord:'Акорд', lbl_quality:'Тип', lbl_scale:'Гама', lbl_pos:'Позиція', lbl_dia:'Акорди тональності',
+    lbl_chord:'Акорд', lbl_quality:'Тип', lbl_scale:'Гама', lbl_pos:'Позиція', lbl_dia:'Акорди тональності',
     lbl_show:'Показати', lbl_display:'Показ', lbl_set:'Набір струн', lbl_inv:'Обернення',
     b_notes:'Назви', b_intervals:'Інтервали',
     audio_off:'Звук недоступний у цьому браузері — відтворення вимкнено.',
@@ -2555,7 +2664,7 @@ const I18N = {
     seq_loop:'Цикл', seq_bars:'тактів', seq_empty:'Порожньо — додай поточний акорд або вибери пресет',
     b_natonly:'Тільки натуральні',
     pos_all:'Вся', inv_all:'Всі', inv_root:'Основне', inv_1st:'1-ше', inv_2nd:'2-ге',
-    leg_root:'Тоніка', leg_third:'Терція', leg_fifth:'Квінта', leg_seventh:'Септима', leg_ext:'Розширення',
+    leg_root:'Основний тон', leg_third:'Терція', leg_fifth:'Квінта', leg_seventh:'Септима', leg_ext:'Розширення',
     leg_nat:'Натуральна нота', leg_sharpflat:'Дієз / бемоль', leg_highlight:'Виділена нота',
     leg_sc_other:'Інші ноти гами',
     intervals_word:'Інтервали', degrees_word:'Ступені',
@@ -2563,16 +2672,17 @@ const I18N = {
     sc_show_chord:'Показати акорд {ch} поверх гами',
     strings_word:'струни',
     inv_all_desc:'Усі три обернення на цьому наборі струн',
-    inv_root_desc:'Основне положення — у басу тоніка',
-    inv_1st_desc:'Перше обернення — у басу терція',
-    inv_2nd_desc:'Друге обернення — у басу квінта',
+    inv_root_desc:'Основне положення — у басі основний тон',
+    inv_1st_desc:'Перше обернення — у басі терція',
+    inv_2nd_desc:'Друге обернення — у басі квінта',
     tb_settings:'Налаштування', tb_volume:'Гучність', vol_guitar:'Гітара', vol_click:'Метроном', vol_fx:'Ефекти', gtr_rec:'Гітара: записи справжньої гітари', gtr_syn:'Гітара: синтезований звук (записи недоступні в цьому браузері)', gtr_wait:'Гітара: записи завантажаться з першою нотою', tbc_sound:'Звук', tb_lang:'Мова',
-    tb_tuning:'Стрій', tb_lefty:'Ліворукий', tb_frets:'Лади', tb_tempo:'Темп', tb_capo:'Каподастр', capo_off:'без', tb_meter:'Розмір',
+    tb_tuning:'Стрій', tb_lefty:'Для лівші', tb_frets:'Лади', tb_tempo:'Темп', tb_capo:'Каподастр', capo_off:'без', tb_meter:'Розмір',
     tuner_open:'Тюнер', mic_title:'Тюнер',
     tuner_ear:'Налаштувати на слух', tuner_ear_hint:'Натисни струну — прозвучить її нота; підтягуй струну, доки звуки не зіллються.',
     mic_start:'Увімкнути мікрофон', mic_stop:'Зупинити',
     mic_cents:'центів', mic_string:'Найближча струна', mic_play_hint:'Зіграй одну струну',
     mic_intune:'У строї',
+    mic_dir_ok:'У строї ✓', mic_dir_up:'Низько — підтягни струну до {n}', mic_dir_down:'Високо — послаб струну до {n}', tuner_str_aria:'Струна {n}: {nm}',
     mic_hint:'Звук обробляється лише у твоєму браузері — нічого не надсилається й не записується.',
     mic_asking:'Чекаю на дозвіл до мікрофона…',
     mic_denied:'Немає доступу до мікрофона. Дозволь його в налаштуваннях сайту й спробуй ще раз.',
@@ -2602,6 +2712,8 @@ const I18N = {
     on_rushing:'спішиш', on_dragging:'відстаєш',
     on_evenness:'Рівність', on_played:'Зіграно', on_changes:'Зміни вчасно', on_ms:'мс',
     on_selfheard:'Схоже, мікрофон чув сам застосунок, а не тебе: так рівно людина не грає. Увімкни навушники — або прибери гучність — і спробуй ще раз.',
+    a11y_close:'Закрити', a11y_remove:'Прибрати', nav_sections:'Розділи', cal_slider_aria:'Затримка, мс', cd_from:'від {n} ладу',
+    tb_theme:'Тема', theme_auto:'Як у системі', theme_dark:'Темна', theme_light:'Світла',
     a11y_palette:'Палітра для дальтоніків', a11y_shapes:'Форми на нотах', a11y_kbd:'Клавіатурні скорочення',
     tun_custom:'Власний стрій',
       prog_active:'Активних днів', prog_due:'До повтору',
@@ -2614,20 +2726,20 @@ const I18N = {
     tbc_progress:'Прогрес', bk_export:'Експорт', bk_import:'Імпорт…',
     bk_exported:'Збережено:', bk_err_export:'Не вдалося створити файл.',
     bk_err_parse:'Це не файл JSON.', bk_err_notours:'Це не файл прогресу Euterpe.',
-    bk_err_newer:'Файл створено новішою версією Euterpe — спершу оновіть застосунок.',
+    bk_err_newer:'Файл створено новішою версією Euterpe — спершу онови застосунок.',
     bk_err_store:'Цей браузер не дозволяє зберігати дані.',
     bk_confirm:'Замінити прогрес на цьому пристрої (сесій: {cur}) даними з файлу від {date} (сесій: {n})?',
-    bk_save_fail:'Цей браузер не зберігає ваш прогрес (приватний режим або забракло місця). Експортуйте його, щоб не втратити.',
+    bk_save_fail:'Цей браузер не зберігає твій прогрес (приватний режим або забракло місця). Експортуй його, щоб не втратити.',
     wc_title:'Вітаємо в Euterpe',
     wc_lead:'Що хочеш зробити зараз?',
     wc_drill:'Повправлятися',
     wc_drill_d:'Вправи з рахунком — гриф, таймінг, ритм і слух.',
     wc_tune:'Налаштувати гітару',
     wc_tune_d:'Тюнер за мікрофоном, або еталонний тон для кожної струни.',
-    wc_got:'Просто озирнутись',
+    wc_got:'Просто роззирнутися',
     tb_click:'Клік із ▶', tb_click_tip:'Метроном звучить разом із тим, що запускає ▶ — акордом, прогресією чи вправою',
     tb_bass:'Бас', tb_drums:'Ударні', tb_shuffle:'Шафл', tb_shuffle_tip:'Шафл: друга восьма кожної долі пізніше, як у блюзі',
-    qg_basic:'Базові', qg_seventh:'Септакорди', qg_ext:'Розширені',
+    qg_basic:'Базові', qg_seventh:'Септакорди й акорди з секстою', qg_ext:'Розширені',
     qual_more:'більше', qual_less:'менше',
     seq_loop_tip:'Циклити прогресію як супровід для імпровізації',
     nt_pick_hint:'Підсвічена нота йде за тональністю · «Тільки натуральні» ховає дієзи й бемолі',
@@ -2791,7 +2903,7 @@ const I18N = {
     tab_harmony:'Chords', lbl_view:'View', view_chords:'Chord tones', view_tones:'Tones',
     view_scale:'Scale', view_notes:'Notes',
     suggest_title:'Play over this', suggest_arp:'Arpeggio', suggest_scales:'Scales that fit',
-    cof_h:'Circle of fifths', cof_sig:'Key signature', cof_sig0:'no sharps or flats',
+    cof_h:'Circle of fifths', cof_sig:'Key signature', cof_sig0:'none',
     cof_rel_minor:'Relative minor', cof_rel_major:'Relative major',
     cof_neighbors:'Neighbours on the circle', cof_subdom:'subdominant', cof_dom:'dominant',
     b_cadence:'♪ Hear {cad}',
@@ -2805,7 +2917,7 @@ const I18N = {
     caged_desc:'the major-scale box around this movable chord form',
     sc_p:'The key and its scale are on the strip above the neck. Show the chord over the scale to see its target tones inside it, and isolate a position for practice.',
     nt_p:'A reference for every note. Tap a note in the controls to highlight it everywhere, or tap a note on the neck to hear it.',
-    lbl_root:'Root', lbl_chord:'Chord', lbl_quality:'Quality', lbl_scale:'Scale', lbl_pos:'Position', lbl_dia:'Chords in key',
+    lbl_chord:'Chord', lbl_quality:'Quality', lbl_scale:'Scale', lbl_pos:'Position', lbl_dia:'Chords in key',
     lbl_show:'Show', lbl_display:'Display', lbl_set:'String set', lbl_inv:'Inversion',
     b_notes:'Names', b_intervals:'Intervals',
     audio_off:'Audio is unavailable in this browser — playback is disabled.',
@@ -2831,6 +2943,7 @@ const I18N = {
     mic_start:'Enable microphone', mic_stop:'Stop',
     mic_cents:'cents', mic_string:'Nearest string', mic_play_hint:'Play a single string',
     mic_intune:'In tune',
+    mic_dir_ok:'In tune ✓', mic_dir_up:'Flat — tune up to {n}', mic_dir_down:'Sharp — tune down to {n}', tuner_str_aria:'String {n}: {nm}',
     mic_hint:'Audio is processed only in your browser — nothing is sent anywhere or recorded.',
     mic_asking:'Waiting for microphone permission…',
     mic_denied:'Microphone access was denied. Allow it in your browser\'s site settings and try again.',
@@ -2860,6 +2973,8 @@ const I18N = {
     on_rushing:'rushing', on_dragging:'dragging',
     on_evenness:'Evenness', on_played:'Played', on_changes:'Changes landed', on_ms:'ms',
     on_selfheard:'That reading looks like the mic hearing the app rather than you — nobody plays that evenly. Switch to headphones (or turn the volume down) and run it again.',
+    a11y_close:'Close', a11y_remove:'Remove', nav_sections:'Sections', cal_slider_aria:'Latency offset, ms', cd_from:'from fret {n}',
+    tb_theme:'Theme', theme_auto:'System', theme_dark:'Dark', theme_light:'Light',
     a11y_palette:'Colour-blind palette', a11y_shapes:'Shapes on dots', a11y_kbd:'Keyboard shortcuts',
     tun_custom:'Custom tuning',
       prog_active:'Active days', prog_due:'Due to review',
@@ -2885,7 +3000,7 @@ const I18N = {
     wc_got:'Just look around',
     tb_click:'Click with ▶', tb_click_tip:'The metronome sounds with whatever ▶ starts — the chord, the progression or a drill',
     tb_bass:'Bass', tb_drums:'Drums', tb_shuffle:'Shuffle', tb_shuffle_tip:'Shuffle: the second eighth of each beat comes late, as in a blues',
-    qg_basic:'Basic', qg_seventh:'Sevenths', qg_ext:'Extended',
+    qg_basic:'Basic', qg_seventh:'Sevenths & sixths', qg_ext:'Extended',
     qual_more:'more', qual_less:'less',
     seq_loop_tip:'Loop the progression as a backing to play over',
     nt_pick_hint:'The highlighted note follows the key · "Naturals only" hides sharps and flats',
@@ -2958,7 +3073,11 @@ const TUNINGS           = [
   {id:'dadgad',   en:'DADGAD',                 uk:'DADGAD',                    midi:[62,57,55,50,45,38]},
   {id:'openg',    en:'Open G (D G D G B d)',   uk:'Open G (D G D G B d)',      midi:[62,59,55,50,43,38]},
   {id:'custom',   en:'Custom',                 uk:'Власний',                   custom:true},
+  {id:'ebstd',    en:'E♭ standard (half step down)', uk:'E♭ стандарт (на пів тону нижче)', midi:[63,58,54,49,44,39]},
+  {id:'dstd',     en:'D standard (whole step down)', uk:'D стандарт (на тон нижче)',      midi:[62,57,53,48,43,38]},
+  {id:'dropc',    en:'Drop C (C G C F A d)',   uk:'Drop C (C G C F A d)',      midi:[62,57,53,48,43,36]},
 ];
+function tuningOrder()           { return TUNINGS.map((_,i)=>i).sort((a,b)=>(TUNINGS[a].custom?1:0)-(TUNINGS[b].custom?1:0)); }
 let customTuning = [64,59,55,50,45,40];
 function assignCustomTuning(v                     )       { customTuning=v; }
 const TUNE_LO = 34, TUNE_HI = 69;   
@@ -3024,6 +3143,9 @@ function assignShapesOpen(v                   )       { shapesOpen=v; }
 let cbPalette = false, fnShapes = false;
 function assignCbPalette(v                  )       { cbPalette=v; }
 function assignFnShapes(v                 )       { fnShapes=v; }
+;                                             
+let theme        = 'auto';
+function assignTheme(v       )       { theme=v; }
 let kbdOn = true;
 function assignKbdOn(v              )       { kbdOn=v; }
 let welcomeSeen = false;
@@ -3801,7 +3923,7 @@ function renderSeq(){
   strip.innerHTML = seq.map((st,i)=>
     `<span class="seq-chip${i===seqStepIdx?' active':''}" data-i="${i}"><span class="nm">${seqChordName(st)}</span>`+
     `<span class="bars" data-bars="${i}" title="${t('seq_bars')}">${st.bars}</span>`+
-    `<span class="x" data-x="${i}" aria-label="remove">×</span></span>`).join('');
+    `<span class="x" data-x="${i}" aria-label="${t('a11y_remove')}">×</span></span>`).join('');
 }
 function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }
@@ -4326,7 +4448,7 @@ function fretGrid(frets      , cols        , dims          ) {
   let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">`;
   for(let r=0;r<=rows;r++){ const isNut=(baseFret===1 && r===0); svg+=`<line class="${isNut?'cd-nut':'cd-fret'}" x1="${x(0)}" y1="${y(r)}" x2="${x(cols-1)}" y2="${y(r)}"/>`; }
   for(let i=0;i<cols;i++){ svg+=`<line class="cd-string" x1="${x(i)}" y1="${y(0)}" x2="${x(i)}" y2="${y(rows)}"/>`; }
-  if(baseFret>1){ svg+=`<text class="cd-pos" x="${x(0)-posDX}" y="${y(0)+gh*0.7}" text-anchor="end">${baseFret}fr</text>`; }
+  if(baseFret>1){ svg+=`<text class="cd-pos" x="${x(0)-posDX/2}" y="${y(rows)+12}" text-anchor="start">${t('cd_from').replace('{n}', String(baseFret))}</text>`; }
   return {svg, x, y, gh, baseFret, rows, padTop};
 }
 function makeDot(cls        , text        , midi                )                 {
@@ -4381,7 +4503,7 @@ function scaleLegendHTML()         {
     `<div class="leg"><span class="leg-dot" style="background:rgba(220,200,160,0.4)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
   const ivs=SCALES[scIdx].iv;
   const present=new Set(ivs.map(iv=>scClass(iv, ivs)));
-  let out=legChip('--root','leg_root','1')+legChip('--third','leg_third','3 / ♭3');
+  let out=legChip('--root','leg_tonic','1')+legChip('--third','leg_third','3 / ♭3');
   if(present.has('d-fifth')) out+=legChip('--fifth','leg_fifth','5');
   if(present.has('d-sev')) out+=legChip('--seventh','leg_seventh','7 / ♭7');
   if(present.has('d-other')) out+=`<div class="leg"><span class="leg-dot" style="background:var(--sc-other)"></span><span class="leg-nm">${t('leg_sc_other')}</span></div>`;
@@ -4416,21 +4538,21 @@ const QUALITIES           =[
   {short:'m',    grp:'basic',   iv:[0,3,7],          lab:['1','♭3','5'],               deg:[1,3,5],         en:'Minor',uk:'Мінор'},
   {short:'sus2', grp:'basic',   iv:[0,2,7],          lab:['1','2','5'],                deg:[1,2,5],         en:'Sus2',uk:'Sus2'},
   {short:'sus4', grp:'basic',   iv:[0,5,7],          lab:['1','4','5'],                deg:[1,4,5],         en:'Sus4',uk:'Sus4'},
-  {short:'6',    grp:'seventh', iv:[0,4,7,9],        lab:['1','3','5','6'],            deg:[1,3,5,6],       en:'Sixth',uk:'Секст-акорд'},
-  {short:'m6',   grp:'seventh', iv:[0,3,7,9],        lab:['1','♭3','5','6'],           deg:[1,3,5,6],       en:'Minor 6',uk:'Мінорний 6'},
-  {short:'7',    grp:'seventh', iv:[0,4,7,10],       lab:['1','3','5','♭7'],           deg:[1,3,5,7],       en:'Dom 7',uk:'Домінант 7'},
-  {short:'maj7', grp:'seventh', iv:[0,4,7,11],       lab:['1','3','5','7'],            deg:[1,3,5,7],       en:'Maj 7',uk:'Мажор 7'},
-  {short:'m7',   grp:'seventh', iv:[0,3,7,10],       lab:['1','♭3','5','♭7'],          deg:[1,3,5,7],       en:'Min 7',uk:'Мінор 7'},
-  {short:'m7♭5', grp:'seventh', iv:[0,3,6,10],       lab:['1','♭3','♭5','♭7'],         deg:[1,3,5,7],       en:'Half-dim (m7♭5)',uk:'Напівзменш. (m7♭5)'},
+  {short:'6',    grp:'seventh', iv:[0,4,7,9],        lab:['1','3','5','6'],            deg:[1,3,5,6],       en:'Major 6th',uk:'Мажорний з секстою'},
+  {short:'m6',   grp:'seventh', iv:[0,3,7,9],        lab:['1','♭3','5','6'],           deg:[1,3,5,6],       en:'Minor 6th',uk:'Мінорний з секстою'},
+  {short:'7',    grp:'seventh', iv:[0,4,7,10],       lab:['1','3','5','♭7'],           deg:[1,3,5,7],       en:'Dom 7',uk:'Домінантсептакорд'},
+  {short:'maj7', grp:'seventh', iv:[0,4,7,11],       lab:['1','3','5','7'],            deg:[1,3,5,7],       en:'Maj 7',uk:'Великий мажорний септакорд'},
+  {short:'m7',   grp:'seventh', iv:[0,3,7,10],       lab:['1','♭3','5','♭7'],          deg:[1,3,5,7],       en:'Min 7',uk:'Малий мінорний септакорд'},
+  {short:'m7♭5', grp:'seventh', iv:[0,3,6,10],       lab:['1','♭3','♭5','♭7'],         deg:[1,3,5,7],       en:'Half-dim (m7♭5)',uk:'Напівзменшений септакорд'},
   {short:'dim',  grp:'basic',   iv:[0,3,6],          lab:['1','♭3','♭5'],              deg:[1,3,5],         en:'Dim',uk:'Зменшений'},
-  {short:'dim7', grp:'seventh', iv:[0,3,6,9],        lab:['1','♭3','♭5','♭♭7'],        deg:[1,3,5,7],       en:'Dim 7',uk:'Зменшений 7'},
+  {short:'dim7', grp:'seventh', iv:[0,3,6,9],        lab:['1','♭3','♭5','♭♭7'],        deg:[1,3,5,7],       en:'Dim 7',uk:'Зменшений септакорд'},
   {short:'aug',  grp:'basic',   iv:[0,4,8],          lab:['1','3','♯5'],               deg:[1,3,5],         en:'Aug',uk:'Збільшений'},
   {short:'add9', grp:'ext',     iv:[0,4,7,14],       lab:['1','3','5','9'],            deg:[1,3,5,2],       en:'Add 9',uk:'Add 9'},
-  {short:'9',    grp:'ext',     iv:[0,4,7,10,14],    lab:['1','3','5','♭7','9'],       deg:[1,3,5,7,2],     en:'Dom 9',uk:'Домінант 9'},
-  {short:'maj9', grp:'ext',     iv:[0,4,7,11,14],    lab:['1','3','5','7','9'],        deg:[1,3,5,7,2],     en:'Maj 9',uk:'Мажор 9'},
-  {short:'m9',   grp:'ext',     iv:[0,3,7,10,14],    lab:['1','♭3','5','♭7','9'],      deg:[1,3,5,7,2],     en:'Min 9',uk:'Мінор 9'},
-  {short:'11',   grp:'ext',     iv:[0,7,10,14,17],   lab:['1','5','♭7','9','11'],      deg:[1,5,7,2,4],     en:'Dom 11',uk:'Домінант 11'},
-  {short:'13',   grp:'ext',     iv:[0,4,7,10,14,21], lab:['1','3','5','♭7','9','13'],  deg:[1,3,5,7,2,6],   en:'Dom 13',uk:'Домінант 13'},
+  {short:'9',    grp:'ext',     iv:[0,4,7,10,14],    lab:['1','3','5','♭7','9'],       deg:[1,3,5,7,2],     en:'Dom 9',uk:'Домінантовий 9'},
+  {short:'maj9', grp:'ext',     iv:[0,4,7,11,14],    lab:['1','3','5','7','9'],        deg:[1,3,5,7,2],     en:'Maj 9',uk:'Мажорний 9'},
+  {short:'m9',   grp:'ext',     iv:[0,3,7,10,14],    lab:['1','♭3','5','♭7','9'],      deg:[1,3,5,7,2],     en:'Min 9',uk:'Мінорний 9'},
+  {short:'11',   grp:'ext',     iv:[0,7,10,14,17],   lab:['1','5','♭7','9','11'],      deg:[1,5,7,2,4],     en:'Dom 11',uk:'Домінантовий 11'},
+  {short:'13',   grp:'ext',     iv:[0,4,7,10,14,21], lab:['1','3','5','♭7','9','13'],  deg:[1,3,5,7,2,6],   en:'Dom 13',uk:'Домінантовий 13'},
   {short:'7♭9',  grp:'ext',     iv:[0,4,7,10,13],    lab:['1','3','5','♭7','♭9'],      deg:[1,3,5,7,2],     en:'7♭9',uk:'7♭9'},
   {short:'7♯9',  grp:'ext',     iv:[0,4,7,10,15],    lab:['1','3','5','♭7','♯9'],      deg:[1,3,5,7,2],     en:'7♯9 (Hendrix)',uk:'7♯9 (Гендрікс)'},
 ];
@@ -4902,6 +5024,10 @@ const SCALES         =[
   {iv:[0,3,5,6,7,10],en:'Blues (minor)',uk:'Блюзова (мінорна)',                 grp:'basic', kn:{en:'blues',uk:'блюз'}},
   {iv:[0,2,3,5,7,8,11],en:'Harmonic minor',uk:'Гармонічний мінор',              grp:'mode',  kn:{en:'harmonic minor',uk:'гарм. мінор'}},
   {iv:[0,2,3,5,7,9,11],en:'Melodic minor',uk:'Мелодичний мінор',                grp:'mode',  kn:{en:'melodic minor',uk:'мел. мінор'}},
+  {iv:[0,1,4,5,7,8,10],en:'Phrygian dominant',uk:'Фригійський домінантовий',      grp:'mode',  kn:{en:'Phrygian dominant',uk:'фриг. домінантовий'},
+   parent:{ si:10, off:5, deg:4, sigOff:8, sigDeg:6 }},
+  {iv:[0,2,4,6,7,9,10],en:'Lydian dominant',uk:'Лідійський домінантовий',         grp:'mode',  kn:{en:'Lydian dominant',uk:'лід. домінантовий'},
+   parent:{ si:11, off:7, deg:5, sigOff:10, sigDeg:7 }},
 ];
 function sName(s                            )         { return lang==='en'?s.en:s.uk; }
 function sKeyName(s       )         { return lang==='en'?s.kn.en:s.kn.uk; }
@@ -5087,8 +5213,8 @@ function renderCircle()       {
     }
     const [mx,my]=cofXY(i,RO), [nx,ny]=cofXY(i,RI);
     const majCh=ring==='maj' && c.majPc===chRoot, minCh=ring==='min' && c.minPc===chRoot;
-    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${mtext}">${c.maj}</text></g>`;
-    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${ntext}">${c.min}</text></g>`;
+    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${mtext}">${c.maj}</text></g>`;
+    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="${ntext}">${c.min}</text></g>`;
   });
   document.getElementById('cof-svg') .innerHTML=s;
   renderCofInfo();
@@ -5096,10 +5222,13 @@ function renderCircle()       {
 function renderCofInfo()       {
   const cofMinor=ctxCofMinor();
   const off=MODE_OFF[scIdx], mode=off!==undefined && scIdx!==5;
-  const sigLbl = off!==undefined ? parentMajorLbl()
+  const par=SCALES[scIdx].parent;
+  const sigLbl = par ? noteAscii(spellNote(keyLbl, mod(keyRoot+par.sigOff,12), par.sigDeg))
+    : off!==undefined ? parentMajorLbl()
     : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
   const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12)) .sig;
-  const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
+  const rel = par ? `${t('samenotes')} ${spellNote(keyLbl, mod(keyRoot+par.off,12), par.deg)} ${sKeyName(SCALES[par.si])} ${t('mode_tail')}`
+    : mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
     : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
     : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
   const ring=cofMinor?'m':'';
@@ -5114,6 +5243,7 @@ function applyLang()       {
   document.documentElement.lang = lang;
   const dict=I18N[lang]                          ;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n') ; if(dict[k]!==undefined) el.textContent=dict[k]; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ const k=el.getAttribute('data-i18n-aria') ; if(dict[k]!==undefined) el.setAttribute('aria-label', dict[k]); });
   document.title = lang==='en' ? 'Euterpe — Guitar Studio' : 'Euterpe — Гітарна студія';
   const setPair=(onId        , offId        )=>{ const a=document.getElementById(onId),b=document.getElementById(offId); if(a){a.classList.add('active');a.setAttribute('aria-pressed','true');} if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');} };
   gMode==='names'?setPair('g-names','g-deg'):setPair('g-deg','g-names');
@@ -5137,7 +5267,7 @@ function applyLang()       {
 }
 function buildToolbar()       {
   const tun=document.getElementById('tb-tuning') ;
-  tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
+  tun.innerHTML=tuningOrder().map(i=>{ const tu=TUNINGS[i]; return `<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`; }).join('');
   const fr=document.getElementById('tb-frets') ;
   fr.innerHTML=FRET_RANGES.map((r,i)=>`<option value="${i}"${i===fretRangeIdx?' selected':''}>${r.key?t(r.key):r.label}</option>`).join('');
   const cp=document.getElementById('tb-capo');
@@ -5289,6 +5419,7 @@ function savedFields()               { return [
   sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
   sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
   sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('theme',        svOneOf('auto','dark','light'),        ()=>theme,        v=>{ assignTheme(v); }),
   sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
   sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
   sf('kbdOn',        svBool,                                ()=>kbdOn,        v=>{ assignKbdOn(v); }),
@@ -9702,6 +9833,7 @@ function micBand()                              {
 const MT_HIST = 7;
 const MT_IN_TUNE = 5;
 const MT_HOLD = 40;
+const MT_STRING_NEAR = 2.5;
 let mt                      = null;
 let mtCents                = null;
 let mtNear                = null;
@@ -9738,6 +9870,22 @@ function micPaintIdle()       {
   const s=micEl('mt-string');if(s) s.textContent=t('mic_play_hint');
   const nd=micEl('mt-needle'); if(nd) nd.style.left='50%';
   const g=micEl('mt-gauge'); if(g){ g.classList.remove('in-tune'); g.removeAttribute('data-dir'); }
+  const d=micEl('mt-dir'); if(d){ d.textContent=''; d.removeAttribute('data-dir'); }
+  micMarkString(null, false);
+}
+function micDirection(midi        )                                                            {
+  const si=micNearestString(midi), open=OPEN_MIDI[si];
+  const off = Math.abs(midi-open)<=MT_STRING_NEAR ? midi-open : micCentsOff(midi)/100;
+  const target = Math.abs(midi-open)<=MT_STRING_NEAR ? open : Math.round(midi);
+  const dir = Math.abs(off*100)<=MT_IN_TUNE ? 'ok' : off<0 ? 'up' : 'down';
+  return { dir, target, si };
+}
+function micMarkString(si               , ok         )       {
+  document.querySelectorAll             ('#mt-strings .tuner-str').forEach(b=>{
+    const on = si!==null && Number(b.dataset.si)===si;
+    b.classList.toggle('near', on);
+    b.classList.toggle('ok', on && ok);
+  });
 }
 function micPaint(midi        )       {
   const near=Math.round(midi), cents=micCentsOff(midi);
@@ -9762,6 +9910,14 @@ function micPaint(midi        )       {
     if(inTune) g.removeAttribute('data-dir');
     else g.setAttribute('data-dir', shown<0 ? 'flat' : 'sharp');
   }
+  const dv=micDirection(near+shown/100), d=micEl('mt-dir');
+  if(d){
+    const nm=NOTES[mod(dv.target,12)].replace('#','♯');
+    d.textContent = dv.dir==='ok' ? t('mic_dir_ok') : t(dv.dir==='up' ? 'mic_dir_up' : 'mic_dir_down').replace('{n}', nm);
+    d.setAttribute('data-dir', dv.dir);
+  }
+  const onString = dv.target===OPEN_MIDI[dv.si];
+  micMarkString(onString ? dv.si : null, onString && dv.dir==='ok');
 }
 function micStatus(key               )       {
   const el=micEl('mt-status'); if(!el) return;
@@ -9830,21 +9986,24 @@ function micClose()       {
 }
 function buildTuner()       {
   const ts=micEl('mt-strings'); if(!ts) return;
-  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, nm:SNAMES[i]})).reverse()
-    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" aria-label="${o.nm}">${o.nm}</button>`).join('');
+  ts.innerHTML = OPEN_MIDI.map((m,i)=>({m, si:i, nm:SNAMES[i]})).reverse()
+    .map(o=>`<button class="btn tuner-str" data-midi="${o.m}" data-si="${o.si}" aria-label="${t('tuner_str_aria').replace('{n}', String(o.si+1)).replace('{nm}', midiLabel(o.m))}">`+
+            `<span class="ts-n">${o.si+1}</span><span class="ts-nm">${o.nm}</span></button>`).join('');
 }
 function tunerEarShow(on         )       {
   const body=micEl('mt-ear-body'), tg=micEl('mt-ear-toggle'), always=!micSupported();
-  if(body) body.hidden = !(on || always);
+  if(body) body.hidden = false;
+  const hint=micEl('mt-ear-hint'); if(hint) hint.hidden = !(on || always);
   if(tg){ tg.hidden=always; tg.textContent=t('tuner_ear')+(on?' ▴':' ▾'); tg.setAttribute('aria-expanded', on?'true':'false'); }
 }
-function tunerEarOpen()          { const b=micEl('mt-ear-body'); return !!b && !b.hidden; }
+function tunerEarOpen()          { const h=micEl('mt-ear-hint'); return !!h && !h.hidden; }
 function micRefreshLang()       {
   micSyncButtons(!!mt);
   if(!mt) micPaintIdle();
   const st=micEl('mt-status');
   if(st && !st.hidden && st.dataset.key) st.textContent=t(st.dataset.key);
   tunerEarShow(tunerEarOpen());
+  buildTuner();
 }
 (function(){
   const open=micEl('tb-tuner'); if(open) open.onclick=micOpen;
@@ -10505,10 +10664,15 @@ function setMode(mode        )       {
   renderStrip();
   saveState();
 }
+const NAV_SCROLL                         = {};
 function navTo(panel        )       {
+  const se=document.scrollingElement || document.documentElement;
+  const from = currentMode==='practice' ? 'practice' : currentTab;
+  if(from!==panel) NAV_SCROLL[from]=se.scrollTop;
   if(panel==='practice'){ setMode('practice'); }
   else { if(currentMode!=='reference') setMode('reference'); selectTab(panel); }
   applyNav();
+  se.scrollTop = from===panel ? 0 : (NAV_SCROLL[panel] || 0);
 }
 function applyNav()       {
   const cur = currentMode==='practice' ? 'practice' : currentTab;
@@ -10625,8 +10789,31 @@ document.querySelectorAll                  ('.tb-part-vol input[type=range]').fo
 document.getElementById('tb-frets') .onchange=function(){ assignFretRangeIdx(+(this                    ).value); renderAllBoards(); saveState(); };
 { const cp=document.getElementById('tb-capo'); if(cp) cp.onchange=function(){ assignCapo(+(this                    ).value); renderAllBoards(); saveState(); }; }
 { const mt=document.getElementById('tb-meter'); if(mt) mt.onchange=function(){ setMeter(+(this                    ).value); paintTempoChip(); refreshDrillsLang(); saveState(); }; }
+const THEME_BAR                                 = { dark:'#12110E', light:'#F4F0E7' };
+const lightQuery = typeof matchMedia==='function' ? matchMedia('(prefers-color-scheme: light)') : null;
+function resolvedTheme()                 {
+  return theme==='auto' ? (lightQuery && lightQuery.matches ? 'light' : 'dark') : theme;
+}
+function applyTheme(){
+  if(typeof document==='undefined') return;
+  const r=resolvedTheme();
+  document.documentElement.dataset.theme=r;
+  const m=document.querySelector                 ('meta[name="theme-color"]'); if(m) m.content=THEME_BAR[r];
+  document.querySelectorAll             ('.themebtn').forEach(b=>{
+    const on=b.dataset.theme===theme;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+if(lightQuery){ const re=()=>{ if(theme==='auto') applyTheme(); };
+  if(typeof lightQuery.addEventListener==='function') lightQuery.addEventListener('change', re); }
+{ const ts=document.getElementById('theme-switch');
+  if(ts) ts.onclick=function(e){
+    const b=(e.target           ).closest             ('.themebtn'); if(!b) return;
+    assignTheme(b.dataset.theme         ); applyTheme(); saveState();
+  }; }
 function applyA11y(){
   if(typeof document==='undefined' || !document.body) return;
+  applyTheme();
   document.body.classList.toggle('cb-palette', cbPalette);
   document.body.classList.toggle('fn-shapes', fnShapes);
   const p=document.getElementById('tb-cbpalette'); if(p){ p.classList.toggle('active', cbPalette); p.setAttribute('aria-pressed', cbPalette?'true':'false'); }
@@ -10769,7 +10956,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     chordVoicings, voicingMidi, gripsFor, currentChordVoicing, currentTriadVoicing, STD_LOW6_MIDI, TRI_TO_QUAL,
     cellW, boardWidth, leftFixed, FRET_LO, FRET_HI,
     schedAdvance, clocks, beat,
-    TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
+    TUNINGS, tuningOrder, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
     getOpenMidi:()=>OPEN_MIDI.slice(), getCustomTuning:()=>customTuning.slice(),
     setCustomTuning:(arr     )=>{ assignCustomTuning(arr.slice()); }, setTuningIdx:(i     )=>{ assignTuningIdx(i); applyTuning(); },
     learnerReview, learnerActivity, nextUp, renderNextUp,
@@ -10780,7 +10967,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     drillTracks, trackById, trackBySess, trackByItems, sessNs, startTrack, learnerTrend, learnerBest, scoredErr,
     SEAM_TRACKS,
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
-    selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
+    navTo, selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
     getSeq:()=>seq, setSeq:(a     )=>{ assignSeq(a); renderSeq(); },
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
     renderAllBoards,
@@ -10838,7 +11025,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     METERS, setMeter, curMeter, barBeats, pulseSec, barSec, midPulseSec,
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
-    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
+    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen, micDirection,
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
     onsetSupported, scoredNoteCheck, onsetMatch, onsetScore, onsetVerdict, onsetFeel, onsetSelfHeard,
@@ -10858,6 +11045,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v     )=>{ assignCbPalette(!!v); }, setFnShapes:(v     )=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v     )=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
+    chordBoxSVG, renderCircle, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v     )=>{ assignTheme(v); },
     setChQual:(i     )=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i     )=>{ assignChVoicing(i); },
     setTriad:(set     ,inv     )=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v     )=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,

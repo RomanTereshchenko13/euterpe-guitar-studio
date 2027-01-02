@@ -2,8 +2,8 @@
 import { APP_VERSION } from '../core/01-version.js';
 import { I18N, assignLang, lang } from '../core/03-i18n.ts';
 import {
-  FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning,
-  assignBackingOpen, assignCapo, assignCbPalette, assignChordSheetOpen, assignCustomTuning,
+  FRET_HI, FRET_LO, FRET_RANGES, METERS, OPEN_MIDI, TUNE_HI, TUNE_LO, TUNINGS, applyTuning, tuningOrder,
+  assignBackingOpen, assignCapo, assignCbPalette, assignTheme, theme, assignChordSheetOpen, assignCustomTuning,
   assignFnShapes, assignFretRangeIdx, assignKbdOn, assignKeySheetOpen, assignTempoSheetOpen,
   assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, barBeats, barSec, beat, capo,
   cbPalette, chordSheetOpen, curMeter, customTuning, diatonicTriads, fnShapes, fretRangeIdx, kbdOn,
@@ -33,7 +33,7 @@ import {
   boardWidth, cellW, isBoardMode, leftFixed, markScrollables, revealFrets,
 } from '../board/07-render-shared.ts';
 import {
-  QUALITIES, STD_LOW6_MIDI, assignChQual, assignChTriads, assignChVoicing, chLbl, chQual, chRoot,
+  QUALITIES, STD_LOW6_MIDI, chordBoxSVG, assignChQual, assignChTriads, assignChVoicing, chLbl, chQual, chRoot,
   chTriads, chVoicing, chordVoicings, currentChordVoicing, currentHarmonyChord, gMode, gripsFor,
   keyCadence, keyDegrees, keyLbl, keyRoot, setChord, setChordQual, voicingMidi,
 } from '../theory/08-chords.ts';
@@ -45,7 +45,7 @@ import {
   triadQi,
 } from '../theory/10-scales.ts';
 import {
-  COF, applyLang, assignNtRoot, ctxCofMinor, ctxCofSel, ntRoot, renderCofInfo,
+  COF, applyLang, assignNtRoot, ctxCofMinor, ctxCofSel, ntRoot, renderCofInfo, renderCircle,
 } from '../theory/11-notes-circle-lang.ts';
 import {
   assignSaveBlocked, clearOldShareHash, currentMode, currentTab, lblSpells, loadState, migrateSave,
@@ -138,7 +138,7 @@ import {
   lvPassed, lvPick, lvPlan, lvSetsDone, lvStepDone, lvStepTxt, lvStepsDone,
 } from '../practice/14-levels.ts';
 import {
-  MT_CLARITY, MT_FFT, MT_HZ_HI, MT_HZ_LO, MT_IN_TUNE, MT_RMS, buildTuner, micBand, micCentsOff,
+  MT_CLARITY, MT_FFT, MT_HZ_HI, MT_HZ_LO, MT_IN_TUNE, MT_RMS, buildTuner, micBand, micCentsOff, micDirection,
   micClose, micMidiFromHz, micNearestString, micOpen, micPaint, micPaintIdle, micStatus, mt,
   tunerEarOpen, tunerEarShow,
 } from '../practice/14-mic-tuner.ts';
@@ -155,9 +155,9 @@ import {
   applyBoardRegion, hView, paintDrillCards, playCadence, renderNextUp, renderPractice, setGMode,
   setHView, setKey, setScView,
 } from './15-1-context.ts';
-import { SEAM_TRACKS, selectTab, setMode } from './15-3-nav.ts';
+import { SEAM_TRACKS, navTo, selectTab, setMode } from './15-3-nav.ts';
 import { applyAudioAvailability, refPlayToggle } from './15-4-play.ts';
-import { applyA11y } from './15-5-settings.ts';
+import { applyA11y, applyTheme, resolvedTheme } from './15-5-settings.ts';
 import { dismissWelcome, showWelcome } from './15-6-modals.ts';
 import { shortcutKey } from './15-7-shortcuts.ts';
 
@@ -226,7 +226,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     cellW, boardWidth, leftFixed, FRET_LO, FRET_HI,
     schedAdvance, clocks, beat,
     // custom tuning
-    TUNINGS, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
+    TUNINGS, tuningOrder, applyTuning, tuningMidi, TUNE_LO, TUNE_HI,
     getOpenMidi:()=>OPEN_MIDI.slice(), getCustomTuning:()=>customTuning.slice(),
     setCustomTuning:(arr: any)=>{ assignCustomTuning(arr.slice()); }, setTuningIdx:(i: any)=>{ assignTuningIdx(i); applyTuning(); },
     // learner review + activity
@@ -243,7 +243,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     SEAM_TRACKS,
     // progress narrative + card badges
     trackMic, paintDrillCards, renderProgressInto, renderPractice, trendScore, sessFamily,
-    selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
+    navTo, selectTab, setMode, setHView, setScView, isBoardMode, loopToggle, seqPlay, seqAddCurrent, applyPreset, setChord, seqClear,
     getSeq:()=>seq, setSeq:(a: any)=>{ assignSeq(a); renderSeq(); },
     // shell
     setTempo, getTempo:()=>tempo, stopReferenceTransport, transportActive, applyBoardRegion,
@@ -323,7 +323,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     meterGroupStarts:()=>[...meterGroupStarts()], getMeterIdx:()=>meterIdx,
     // mic tuner: the pitch maths is pure; capture needs a browser (tools/mic-check.js)
     micSupported, micMidiFromHz, micCentsOff, micNearestString,
-    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen,
+    micOpen, micClose, micStatus, micPaint, micPaintIdle, getMic:()=>mt, buildTuner, tunerEarShow, tunerEarOpen, micDirection,
     MT_FFT, MT_CLARITY, MT_IN_TUNE, MT_HZ_LO, MT_HZ_HI, micBand,
     // shared mic layer + onset detection; capture needs a browser (tools/onset-check.js)
     micAcquire, micRelease, micReleaseAll, micLive, micErrKey,
@@ -349,6 +349,7 @@ if (typeof window!=='undefined' && window.__GS_ALLOW_TEST__) {
     applyA11y, showWelcome, dismissWelcome,
     setCbPalette:(v: any)=>{ assignCbPalette(!!v); }, setFnShapes:(v: any)=>{ assignFnShapes(!!v); }, setWelcomeSeen:(v: any)=>{ assignWelcomeSeen(!!v); },
     getA11y:()=>({ cbPalette, fnShapes, welcomeSeen }),
+    chordBoxSVG, renderCircle, applyTheme, resolvedTheme, getTheme:()=>theme, setTheme:(v: any)=>{ assignTheme(v); },
     setChQual:(i: any)=>{ assignChQual(i); assignChVoicing(0); }, setChVoicing:(i: any)=>{ assignChVoicing(i); },
     setTriad:(set: any,inv: any)=>{ assignTrSet(set); assignTrInv(inv); }, setChTriads:(v: any)=>{ assignChTriads(!!v); },
     chTriadIdx, triadsOn,

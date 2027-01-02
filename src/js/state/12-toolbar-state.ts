@@ -2,10 +2,10 @@
 import { assignLang, lang, t } from '../core/03-i18n.ts';
 import { store } from '../platform/04-store.ts';
 import {
-  ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen,
+  ASIDE_TABS, FRET_RANGES, METERS, NOTES, ROOTS, TUNE_HI, TUNE_LO, TUNINGS, assignBackingOpen, tuningOrder,
   assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes, assignFretRangeIdx, assignKbdOn,
   assignKeySheetOpen, assignLefty, assignMeterIdx, assignShapesOpen, assignTempo,
-  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette,
+  assignToolbarOpen, assignTuningIdx, assignWelcomeSeen, backingOpen, capo, cbPalette, theme, assignTheme,
   customTuning, devWarn, fnShapes, fretRangeIdx, kbdOn, lefty, meterIdx, mod, shapesOpen, tempo,
   toolbarOpen, tuningIdx, welcomeSeen,
 } from '../core/04-constants.ts';
@@ -66,7 +66,7 @@ import { applyA11y, paintPartVolumes } from '../ui/15-5-settings.ts';
 
 export function buildToolbar(): void {
   const tun=document.getElementById('tb-tuning')!;
-  tun.innerHTML=TUNINGS.map((tu,i)=>`<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`).join('');
+  tun.innerHTML=tuningOrder().map(i=>{ const tu=TUNINGS[i]; return `<option value="${i}"${i===tuningIdx?' selected':''}>${lang==='en'?tu.en:tu.uk}</option>`; }).join('');
   const fr=document.getElementById('tb-frets')!;
   fr.innerHTML=FRET_RANGES.map((r,i)=>`<option value="${i}"${i===fretRangeIdx?' selected':''}>${r.key?t(r.key):r.label}</option>`).join('');
   const cp=document.getElementById('tb-capo');
@@ -271,6 +271,7 @@ function savedFields(): SavedField[] { return [
   sf('shapesOpen',   svBool,                                ()=>shapesOpen,   v=>{ assignShapesOpen(v); }),
   sf('capo',         svInt(0, 11),                          ()=>capo,         v=>{ assignCapo(v); }),
   sf('cbPalette',    svBool,                                ()=>cbPalette,    v=>{ assignCbPalette(v); }),
+  sf('theme',        svOneOf('auto','dark','light'),        ()=>theme,        v=>{ assignTheme(v); }),
   sf('fnShapes',     svBool,                                ()=>fnShapes,     v=>{ assignFnShapes(v); }),
   sf('welcomeSeen',  svBool,                                ()=>welcomeSeen,  v=>{ assignWelcomeSeen(v); }),
   // single-key shortcuts (new in v3.0.2; absent = on)

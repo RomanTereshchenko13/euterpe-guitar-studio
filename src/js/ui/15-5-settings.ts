@@ -1,10 +1,11 @@
 /* ===================== SETTINGS: language, the Settings sheet, tempo, the band ===================== */
 import type { Lang } from '../core/03-i18n.ts';
+import type { Theme } from '../core/04-constants.ts';
 import { assignLang, lang, t } from '../core/03-i18n.ts';
 import {
   OPEN_MIDI, TUNINGS, applyTuning, assignCapo, assignCbPalette, assignCustomTuning, assignFnShapes,
   assignFretRangeIdx, assignKbdOn, assignLefty, assignTuningIdx, cbPalette, customTuning, fnShapes,
-  kbdOn, lefty, setMeter, tempo, tuningIdx,
+  kbdOn, lefty, setMeter, tempo, tuningIdx, theme, assignTheme,
 } from '../core/04-constants.ts';
 import {
   actx, applyPartVolumes, assignClickVol, assignFxVol, assignGuitarVol, assignMasterVol, clickVol,
@@ -78,8 +79,34 @@ document.getElementById('tb-frets')!.onchange=function(){ assignFretRangeIdx(+(t
 { const mt=document.getElementById('tb-meter'); if(mt) mt.onchange=function(){ setMeter(+(this as HTMLInputElement).value); paintTempoChip(); refreshDrillsLang(); saveState(); }; }
 /* accessibility: a colour-blind-safe palette and per-function dot shapes, both pure
    body-class switches, both persisted */
+/* the colour theme: 'auto' follows the system and keeps following it while the app is
+   open; the resolved theme goes on <html> as data-theme, and the browser chrome
+   (theme-color) follows it */
+const THEME_BAR: Record<'dark'|'light', string> = { dark:'#12110E', light:'#F4F0E7' };
+const lightQuery = typeof matchMedia==='function' ? matchMedia('(prefers-color-scheme: light)') : null;
+export function resolvedTheme(): 'dark'|'light' {
+  return theme==='auto' ? (lightQuery && lightQuery.matches ? 'light' : 'dark') : theme;
+}
+export function applyTheme(){
+  if(typeof document==='undefined') return;
+  const r=resolvedTheme();
+  document.documentElement.dataset.theme=r;
+  const m=document.querySelector<HTMLMetaElement>('meta[name="theme-color"]'); if(m) m.content=THEME_BAR[r];
+  document.querySelectorAll<HTMLElement>('.themebtn').forEach(b=>{
+    const on=b.dataset.theme===theme;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on?'true':'false');
+  });
+}
+if(lightQuery){ const re=()=>{ if(theme==='auto') applyTheme(); };
+  if(typeof lightQuery.addEventListener==='function') lightQuery.addEventListener('change', re); }
+{ const ts=document.getElementById('theme-switch');
+  if(ts) ts.onclick=function(e){
+    const b=(e.target as Element).closest<HTMLElement>('.themebtn'); if(!b) return;
+    assignTheme(b.dataset.theme as Theme); applyTheme(); saveState();
+  }; }
 export function applyA11y(){
   if(typeof document==='undefined' || !document.body) return;
+  applyTheme();
   document.body.classList.toggle('cb-palette', cbPalette);
   document.body.classList.toggle('fn-shapes', fnShapes);
   const p=document.getElementById('tb-cbpalette'); if(p){ p.classList.toggle('active', cbPalette); p.setAttribute('aria-pressed', cbPalette?'true':'false'); }

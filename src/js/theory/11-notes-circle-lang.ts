@@ -112,8 +112,8 @@ export function renderCircle(): void {
     }
     const [mx,my]=cofXY(i,RO), [nx,ny]=cofXY(i,RI);
     const majCh=ring==='maj' && c.majPc===chRoot, minCh=ring==='min' && c.minPc===chRoot;
-    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${mtext}">${c.maj}</text></g>`;
-    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="10.5" fill="${ntext}">${c.min}</text></g>`;
+    s+=`<g class="cof-node${majCh?' cof-chord':''}" data-i="${i}" data-type="maj" tabindex="0" role="button" aria-label="${c.maj} ${t('major_word')}"><circle cx="${mx}" cy="${my}" r="${rMaj}" fill="${mfill}" stroke="${mstroke}" stroke-width="${mw}"/><text x="${mx}" y="${my}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${mtext}">${c.maj}</text></g>`;
+    s+=`<g class="cof-node${minCh?' cof-chord':''}" data-i="${i}" data-type="min" tabindex="0" role="button" aria-label="${c.min}"><circle cx="${nx}" cy="${ny}" r="${rMin}" fill="${nfill}" stroke="${nstroke}" stroke-width="${nw}"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="12.5" fill="${ntext}">${c.min}</text></g>`;
   });
   document.getElementById('cof-svg')!.innerHTML=s;
   renderCofInfo();
@@ -127,10 +127,14 @@ export function renderCofInfo(): void {
   // the major the key is written in: a mode's parent, spelled from the key's own letters
   // (C Dorian → B♭, C♯ Dorian → B); any other scale (pentatonic, blues, harmonic or
   // melodic minor) its family's major or relative major
-  const sigLbl = off!==undefined ? parentMajorLbl()
+  // a mode of harmonic or melodic minor is written in its parent minor's signature
+  const par=SCALES[scIdx].parent;
+  const sigLbl = par ? noteAscii(spellNote(keyLbl, mod(keyRoot+par.sigOff,12), par.sigDeg))
+    : off!==undefined ? parentMajorLbl()
     : cofMinor ? noteAscii(spellNote(keyLbl, mod(keyRoot+3,12), 3)) : keyLbl;
   const sig = KEY_SIG[sigLbl]!==undefined ? KEY_SIG[sigLbl] : COF.find(k=>k.majPc===mod(keyRoot-(off!==undefined?off:cofMinor?9:0),12))!.sig;
-  const rel = mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
+  const rel = par ? `${t('samenotes')} ${spellNote(keyLbl, mod(keyRoot+par.off,12), par.deg)} ${sKeyName(SCALES[par.si])} ${t('mode_tail')}`
+    : mode ? `${t('samenotes')} ${noteTxt(sigLbl)} ${t('major_word')} ${t('mode_tail')}`
     : cofMinor ? `${t('cof_rel_major')}: ${noteTxt(sigLbl)} ${t('major_word')}`
     : `${t('cof_rel_minor')}: ${spellNote(keyLbl, mod(keyRoot+9,12), 6)}m`;
   // the neighbours on the circle: its IV and V, on the key's own ring, spelled in the key
@@ -148,6 +152,8 @@ export function applyLang(): void {
   document.documentElement.lang = lang;
   const dict=I18N[lang] as Record<string, string>;
   document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n')!; if(dict[k]!==undefined) el.textContent=dict[k]; });
+  /* names that only a screen reader hears (icon buttons, sliders, the nav) speak the language too */
+  document.querySelectorAll('[data-i18n-aria]').forEach(el=>{ const k=el.getAttribute('data-i18n-aria')!; if(dict[k]!==undefined) el.setAttribute('aria-label', dict[k]); });
   document.title = lang==='en' ? 'Euterpe — Guitar Studio' : 'Euterpe — Гітарна студія';
   const setPair=(onId: string, offId: string)=>{ const a=document.getElementById(onId),b=document.getElementById(offId); if(a){a.classList.add('active');a.setAttribute('aria-pressed','true');} if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');} };
   gMode==='names'?setPair('g-names','g-deg'):setPair('g-deg','g-names');

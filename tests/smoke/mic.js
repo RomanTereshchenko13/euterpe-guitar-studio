@@ -467,4 +467,33 @@ module.exports = function (ctx) {
        (win.localStorage.getItem('guitarStudio.v1') || '').indexOf('"calMs":87') > 0);
     T.calSetMs(0);
   })();
+
+  /* ---- the week of 2026-12-25: the tuner says which way to turn, and lights the string ---- */
+  (function tunerAtAGlance() {
+    const doc = win.document;
+    T.buildTuner();
+    const strs = [...doc.querySelectorAll('#mt-strings .tuner-str')];
+    ok('tuner: the strings read number and name, low to high (6 · E … 1 · E), so the two Es differ',
+       strs.length === 6 && strs[0].querySelector('.ts-n').textContent === '6' && strs[5].querySelector('.ts-n').textContent === '1',
+       strs.map(b => b.textContent).join(' '));
+    ok('tuner: each string has a spoken name with its pitch', /2|E/.test(strs[0].getAttribute('aria-label')) && strs[0].getAttribute('aria-label') !== strs[5].getAttribute('aria-label'));
+    ok('tuner: the strings are on show without opening anything', !doc.getElementById('mt-ear-body').hidden);
+    // a low E string a little flat: tune up to E, the 6th string lit, no tick yet
+    let d = T.micDirection(40 - 0.3);
+    ok('tuner: 30 cents under low E says tune up, to the string\'s own note', d.dir === 'up' && d.target === 40 && d.si === 5);
+    d = T.micDirection(40 - 0.8);                                 // nearer E♭ than E, still the E string
+    ok('tuner: a string tuned nearly a semitone low still points to its own note', d.dir === 'up' && d.target === 40);
+    ok('tuner: in tune within 5 cents', T.micDirection(45.03).dir === 'ok' && T.micDirection(50 + 0.2).dir === 'down');
+    ok('tuner: far from any string, it is a chromatic tuner (nearest semitone)', T.micDirection(67.2).target === 67 && T.micDirection(67.2).dir === 'down');
+    T.micPaintIdle();
+    for (let i = 0; i < 30; i++) T.micPaint(40 - 0.3);
+    const low = doc.querySelector('#mt-strings .tuner-str[data-si="5"]');
+    ok('tuner: playing the low E lights its string, without a tick while flat', low.classList.contains('near') && !low.classList.contains('ok'));
+    ok('tuner: ...and the words say which way', doc.getElementById('mt-dir').getAttribute('data-dir') === 'up' && /E/.test(doc.getElementById('mt-dir').textContent));
+    T.micPaintIdle();
+    for (let i = 0; i < 30; i++) T.micPaint(40);
+    ok('tuner: in tune, the string gets its tick', low.classList.contains('ok') && doc.getElementById('mt-dir').getAttribute('data-dir') === 'ok');
+    T.micPaintIdle();
+    ok('tuner: idle clears the advice and the marks', doc.getElementById('mt-dir').textContent === '' && !doc.querySelector('#mt-strings .tuner-str.near'));
+  })();
 };

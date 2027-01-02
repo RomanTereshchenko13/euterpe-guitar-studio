@@ -4,6 +4,13 @@
    CHANGELOG.md; when this list grows past 5, move the oldest entry's English bullets
    there (the release skill says how). */
 export const CHANGELOG = [
+  { v:'3.3.0', date:'2027-01-02',
+    en:['A light theme: Settings ▸ Display ▸ Theme picks System, Dark or Light; the neck stays dark wood.',
+        'The tuner says which way to turn the peg ("Flat — tune up to E"), keeps the six strings on screen and ticks each one in tune; new tunings E♭ standard, D standard and Drop C, and Phrygian and Lydian dominant scales.',
+        'Clearer screens: one typeface, visible buttons and a 6×2 grid of roots in the key and chord sheets, a larger circle of fifths, chord diagrams that say "from fret 12", and each section keeps its place on the page.'],
+    uk:['Світла тема: Налаштування ▸ Показ ▸ Тема — «Як у системі», «Темна» чи «Світла»; гриф лишається темним.',
+        'Тюнер підказує, куди крутити кілок («Низько — підтягни струну до E»), тримає шість струн на екрані й позначає кожну налаштовану; нові строї E♭ стандарт, D стандарт і Drop C, фригійська й лідійська домінантові гами.',
+        'Чистіші екрани: один шрифт, помітні кнопки й тоніки сіткою 6×2 у вікнах тональності й акорду, більше коло квінт, схеми акордів із підписом «від 12 ладу», і кожен розділ пам\'ятає своє місце на сторінці.'] },
   { v:'3.2.0', date:'2026-12-26',
     en:['The band plays like a backing track: recorded drums and bass, strum patterns with lighter upstrokes, a bass line that walks into the next chord, varied fills, a crash into each phrase and an ending when the progression doesn\'t loop.',
         'Shuffle in the band drawer swings the eighths, and the 12-bar blues turns it on; the band sits in a steady groove instead of drifting at random.',
@@ -32,11 +39,4 @@ export const CHANGELOG = [
     uk:['Мікрофон оцінює чесно: гул у кімнаті більше не чується як нота, нота, що дзвенить, відповідає лише на одне питання, а у вправах на таймінг застосунок не звучить на долях, які оцінює, тож більше не ставить оцінку власному клацанню.',
         'Мікрофон вмикається одразу після натискання й пише «Слухаю», лише коли справді слухає; якщо він не запустився, вправа пояснює чому й іде далі без оцінки, а після зміни навушників просить переміряти затримку.',
         '«Стоп» одразу глушить гурт, екран не гасне під час вправ, у ціль дня йдуть прогони від 8 тактів, цифри й літери більше не викидають із вправи й працюють в українській розкладці, а в Налаштуваннях ▸ Показ їх можна вимкнути.'] },
-  { v:'3.0.1', date:'2026-12-26',
-    en:['On a phone, Settings and the key, chord and tempo sheets open over the screen on Today instead of at the bottom of the page, and they start shut.',
-        'Chord shapes read "up the neck · fret 2", D is fingered 1-3-2, and rows that scroll sideways on a phone, such as the chord pairs, keep each button on one line.',
-        'Settings says whether the recorded or the synthesized guitar is playing, scrollbars are dark, and Today no longer repeats the reason under Start.'],
-    uk:['На телефоні налаштування та вікна тональності, акорду й темпу на «Сьогодні» відкриваються поверх екрана, а не внизу сторінки, і на старті закриті.',
-        'Аплікатури підписано «вище по грифу · лад 2», D грається пальцями 1-3-2, а ряди, що гортаються вбік на телефоні, як-от пари акордів, тримають кожну кнопку в один рядок.',
-        'Налаштування кажуть, яка гітара грає, записана чи синтезована, смуги прокрутки темні, а «Сьогодні» більше не повторює причину під кнопкою «Почати».'] }
 ];

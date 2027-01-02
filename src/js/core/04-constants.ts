@@ -20,7 +20,13 @@ export const TUNINGS: Tuning[] = [
   {id:'dadgad',   en:'DADGAD',                 uk:'DADGAD',                    midi:[62,57,55,50,45,38]},
   {id:'openg',    en:'Open G (D G D G B d)',   uk:'Open G (D G D G B d)',      midi:[62,59,55,50,43,38]},
   {id:'custom',   en:'Custom',                 uk:'Власний',                   custom:true},
+  // added after Custom, so a saved index keeps its meaning; the picker lists Custom last
+  {id:'ebstd',    en:'E♭ standard (half step down)', uk:'E♭ стандарт (на пів тону нижче)', midi:[63,58,54,49,44,39]},
+  {id:'dstd',     en:'D standard (whole step down)', uk:'D стандарт (на тон нижче)',      midi:[62,57,53,48,43,38]},
+  {id:'dropc',    en:'Drop C (C G C F A d)',   uk:'Drop C (C G C F A d)',      midi:[62,57,53,48,43,36]},
 ];
+/* the order the tuning picker lists them in: Custom last */
+export function tuningOrder(): number[] { return TUNINGS.map((_,i)=>i).sort((a,b)=>(TUNINGS[a].custom?1:0)-(TUNINGS[b].custom?1:0)); }
 /* the live custom tuning (high → low MIDI), persisted */
 export let customTuning = [64,59,55,50,45,40];
 export function assignCustomTuning(v: typeof customTuning): void { customTuning=v; }
@@ -110,6 +116,11 @@ export function assignShapesOpen(v: typeof shapesOpen): void { shapesOpen=v; }
 export let cbPalette = false, fnShapes = false;
 export function assignCbPalette(v: typeof cbPalette): void { cbPalette=v; }
 export function assignFnShapes(v: typeof fnShapes): void { fnShapes=v; }
+/* the colour theme: dark, light, or whatever the system asks for ('auto', the default).
+   A data-theme attribute on <html> via applyTheme(); persisted. */
+export type Theme = 'auto' | 'dark' | 'light';
+export let theme: Theme = 'auto';
+export function assignTheme(v: Theme): void { theme=v; }
 /* single-key shortcuts (Settings → Display); off for speech input and screen readers, WCAG 2.1.4 */
 export let kbdOn = true;
 export function assignKbdOn(v: typeof kbdOn): void { kbdOn=v; }

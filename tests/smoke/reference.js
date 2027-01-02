@@ -157,4 +157,31 @@ module.exports = function (ctx) {
     ok('step 1: a hash that is not an old share link is left alone', win.location.hash === '#install');
     win.location.hash = '';
   })();
+
+  /* ---- the week of 2026-12-25: three tunings ---- */
+  (function tunings() {
+    const doc = win.document;
+    const ids = T.TUNINGS.map(tu => tu.id);
+    ok('tunings: E♭ standard, D standard and Drop C exist', ['ebstd', 'dstd', 'dropc'].every(id => ids.includes(id)));
+    ok('tunings: Custom keeps its saved index (4)', T.TUNINGS[4].custom === true);
+    ok('tunings: the picker lists Custom last', T.TUNINGS[T.tuningOrder()[T.tuningOrder().length - 1]].custom === true);
+    const opts = [...doc.querySelectorAll('#tb-tuning option')];
+    ok('tunings: ...and the select follows that order', opts.length === T.TUNINGS.length && /Custom|Власний/.test(opts[opts.length - 1].textContent));
+    ok('tunings: Drop C is C G C F A D', T.TUNINGS.find(tu => tu.id === 'dropc').midi.join() === '62,57,53,48,43,36');
+  })();
+
+  /* ---- the week of 2026-12-25: two dominant scales ---- */
+  (function dominantScales() {
+    const doc = win.document;
+    const pd = T.SCALES.findIndex(s => s.en === 'Phrygian dominant'), ld = T.SCALES.findIndex(s => s.en === 'Lydian dominant');
+    ok('scales: Phrygian dominant and Lydian dominant are appended (saved indices keep their meaning)', pd === 12 && ld === 13);
+    const was = T.state();
+    T.setKey(4, 'E', pd); T.renderCofInfo();
+    const ci = doc.getElementById('cof-info').textContent;
+    ok('scales: E Phrygian dominant is written in A minor\'s signature, the notes of A harmonic minor', /A (harmonic minor|гарм\. мінор)/.test(ci), ci);
+    T.setKey(0, 'C', ld); T.renderCofInfo();
+    const ci2 = doc.getElementById('cof-info').textContent;
+    ok('scales: C Lydian dominant shares its notes with G melodic minor', /G (melodic minor|мел\. мінор)/.test(ci2), ci2);
+    T.setKey(was.keyRoot, was.keyLbl, was.scIdx);
+  })();
 };

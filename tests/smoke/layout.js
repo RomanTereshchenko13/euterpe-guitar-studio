@@ -128,6 +128,21 @@ module.exports = function (ctx) {
     ok('A2: Practice takes its place — never both', current().join() === 'practice');
     T.setMode('reference');
     ok('A2: leaving Practice restores the subject underneath', current().join() === 'scales');
+    /* each section keeps its own place on the page; a re-tap goes to the top */
+    (function () {
+      const se = doc.scrollingElement || doc.documentElement;
+      let y = 0; Object.defineProperty(se, 'scrollTop', { configurable: true, get: () => y, set: v => { y = v; } });
+      T.navTo('harmony'); y = 640;
+      T.navTo('scales');
+      ok('C1: a section seen for the first time opens at its top', y === 0);
+      y = 210; T.navTo('harmony');
+      ok('C1: coming back finds the place you left', y === 640);
+      T.navTo('scales');
+      ok('C1: …in both directions', y === 210);
+      T.navTo('scales');
+      ok('C1: tapping the section you are in goes to its top', y === 0);
+      delete se.scrollTop;
+    })();
     /* The nav is painted from the live state, not by whatever was clicked — so a
        keyboard shortcut, a seam jump or a restored share link move it too. The seam
        is the one that used to be able to desync it: it calls setMode + a drill
@@ -354,5 +369,22 @@ module.exports = function (ctx) {
     ok('7b: setMeter is bounds-checked', (T.setMeter(99), T.getMeterIdx() === 3));   // out-of-range ignored
     T.setMeter(2);   // restore 4/4 for the rest of the suite
     ok('7b: restored to 4/4', T.curMeter().id === '4/4');
+  })();
+
+  /* ---- the strip's sheets: visible buttons, the roots as a grid, one selection colour ---- */
+  (function(){
+    const doc = win.document;
+    ok('D: inside a sheet a resting button sits one step up (--bg-raise), not on the sheet\'s own surface',
+       /\.sheet \.btn:not\(\.active\):not\(\.play\):not\(\[aria-pressed="true"\]\) \{ background: var\(--bg-raise\)/.test(html));
+    ok('D: the twelve roots are a grid, 12 across, 6 on a phone',
+       /#g-roots \{ display: grid; grid-template-columns: repeat\(12/.test(html) && /max-width: 700px\) \{[^}]*#g-roots \{ grid-template-columns: repeat\(6/.test(html));
+    const roots = doc.getElementById('g-roots');
+    ok('D: the key sheet names its root "Тоніка" (the key\'s word, not the chord\'s)',
+       roots.parentElement.querySelector('.ctrl-label').getAttribute('data-i18n') === 'leg_tonic' && roots.children.length === 12);
+    ok('D3: the picked chord of the key uses the accent like every other pick',
+       /\.btn\.dia\.active \{ background: var\(--accent\); color: var\(--on-accent\)/.test(html));
+    T.renderCircle();
+    const minor = doc.querySelector('#cof-svg .cof-node[data-type="min"] text');
+    ok('D6: the circle\'s minor keys are large enough to read', !!minor && +minor.getAttribute('font-size') >= 12);
   })();
 };

@@ -292,7 +292,7 @@ export function renderSeq(){
   strip.innerHTML = seq.map((st,i)=>
     `<span class="seq-chip${i===seqStepIdx?' active':''}" data-i="${i}"><span class="nm">${seqChordName(st)}</span>`+
     `<span class="bars" data-bars="${i}" title="${t('seq_bars')}">${st.bars}</span>`+
-    `<span class="x" data-x="${i}" aria-label="remove">×</span></span>`).join('');
+    `<span class="x" data-x="${i}" aria-label="${t('a11y_remove')}">×</span></span>`).join('');
 }
 export function buildSeqPresets(){ const c=document.getElementById('seq-presets'); if(!c) return;
   c.innerHTML=SEQ_PRESETS.map((p,i)=>`<button class="btn seq-preset" data-p="${i}">${p.name}</button>`).join(''); }

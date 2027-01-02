@@ -1,6 +1,6 @@
 # Euterpe — Plan
 
-_Shipping: v3.2.0 · Updated: 2026-12-26_
+_Shipping: v3.3.0 · Updated: 2027-01-02_
 
 ## What Euterpe is
 
